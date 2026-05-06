@@ -1,0 +1,49 @@
+{
+  "lastUpdated": "2026-05-06T00:00:00Z",
+  "marketSignal": "neutral",
+  "signalAdvice": "Current market conditions are within normal range. Maintain your planned allocation.",
+  "profiles": {
+    "aggressive": {
+      "stocks": 85,
+      "bonds": 15,
+      "cash": 0,
+      "funds": ["VTI", "VXUS", "AVUV"],
+      "rebalanceFrequency": "annually"
+    },
+    "growth": {
+      "stocks": 75,
+      "bonds": 25,
+      "cash": 0,
+      "funds": ["VTI", "VXUS", "BND"],
+      "rebalanceFrequency": "annually"
+    },
+    "moderate": {
+      "stocks": 60,
+      "bonds": 35,
+      "cash": 5,
+      "funds": ["VTI", "BND", "VEA"],
+      "rebalanceFrequency": "semiannually"
+    },
+    "conservative": {
+      "stocks": 40,
+      "bonds": 55,
+      "cash": 5,
+      "funds": ["BND", "VTI", "VTIP"],
+      "rebalanceFrequency": "quarterly"
+    },
+    "preservation": {
+      "stocks": 30,
+      "bonds": 60,
+      "cash": 10,
+      "funds": ["BND", "VTIP", "VTI"],
+      "rebalanceFrequency": "quarterly"
+    }
+  },
+  "accountPriority": ["401k", "Roth IRA", "HSA", "Taxable"],
+  "affiliateLinks": {
+    "VTI": "https://www.nerdwallet.com/article/investing/vanguard-vti",
+    "Wealthfront": "https://www.nerdwallet.com/article/investing/wealthfront",
+    "Betterment": "https://www.nerdwallet.com/article/investing/betterment",
+    "M1 Finance": "https://www.nerdwallet.com/article/investing/m1-finance"
+  }
+}
