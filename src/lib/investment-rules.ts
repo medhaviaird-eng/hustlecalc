@@ -55,14 +55,14 @@ export interface MarketSignal {
  * Rules (in priority order):
  *   netWorthMultiple >= 15  → preservation
  *   age < 30                → aggressive
- *   age >= 55               → conservative
- *   savingsRate < 10        → conservative
+ *   savingsRate < 10        → conservative   (overrides moderate/growth)
  *   age >= 40 && age < 55   → moderate
  *   age >= 30 && age < 40 && savingsRate > 15 → growth
- *   else                     → moderate
+ *   age >= 55               → conservative
+ *   else                    → moderate
  */
 export function classifyRiskProfile(inputs: RiskProfileInputs): RiskProfile {
-  const { age, savingsRate, yearsToRetirement, netWorthMultiple } = inputs;
+  const { age, savingsRate, netWorthMultiple } = inputs;
 
   if (netWorthMultiple !== undefined && netWorthMultiple >= 15) {
     return 'preservation';
@@ -70,14 +70,17 @@ export function classifyRiskProfile(inputs: RiskProfileInputs): RiskProfile {
   if (age < 30) {
     return 'aggressive';
   }
-  if (age >= 55 || savingsRate < 10) {
+  if (savingsRate < 0.10) {
     return 'conservative';
   }
   if (age >= 40 && age < 55) {
     return 'moderate';
   }
-  if (age >= 30 && age < 40 && savingsRate > 15) {
+  if (age >= 30 && age < 40 && savingsRate > 0.15) {
     return 'growth';
+  }
+  if (age >= 55) {
+    return 'conservative';
   }
   return 'moderate';
 }
