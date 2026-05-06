@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import './globals.css'
+import { PlausibleAnalytics } from '@/components/analytics'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://grindstack.io'),
@@ -44,14 +45,9 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap"
           rel="stylesheet"
         />
-        {/* Plausible Analytics */}
-        <script
-          defer
-          data-domain="grindstack.io"
-          src="https://plausible.io/js/script.tagged-events.js"
-        />
       </head>
       <body className="antialiased">
+        <PlausibleAnalytics />
         <header
           className="sticky top-0 z-50 bg-surface border-b border-border"
           style={{ borderBottom: '1px solid var(--color-border)' }}
