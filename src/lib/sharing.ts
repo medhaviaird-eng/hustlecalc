@@ -6,7 +6,7 @@
 /**
  * Encodes a key-value object into a URLSearchParams string.
  */
-export function encodeInputs(inputs: Record<string, unknown>): string {
+export function encodeInputs<T extends object>(inputs: T): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(inputs)) {
     if (value !== undefined && value !== null) {
@@ -35,9 +35,9 @@ export function decodeInputs(queryString: string): Record<string, unknown> {
 /**
  * Builds a full shareable URL given a base path and an inputs object.
  */
-export function buildShareUrl(
+export function buildShareUrl<T extends object>(
   basePath: string,
-  inputs: Record<string, unknown>
+  inputs: T
 ): string {
   const qs = encodeInputs(inputs);
   return qs ? `${basePath}?${qs}` : basePath;
