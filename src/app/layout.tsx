@@ -105,16 +105,6 @@ export default function RootLayout({
         </header>
 
         <main>{children}</main>
-
-        <style>{`
-          .nav-link {
-            transition: color 150ms, background-color 150ms;
-          }
-          .nav-link:hover {
-            color: var(--color-text-primary);
-            background-color: var(--color-bg);
-          }
-        `}</style>
       </body>
     </html>
   )

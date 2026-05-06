@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 
 const valueProps = [
@@ -227,21 +229,11 @@ export default function HomePage() {
                 style={{ textDecoration: 'none' }}
               >
                 <article
-                  className="card"
+                  className="card category-card"
                   style={{
                     height: '100%',
                     display: 'flex',
                     flexDirection: 'column',
-                    cursor: 'pointer',
-                    transition: 'box-shadow 200ms, transform 200ms',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow = '0 8px 32px rgba(0,0,0,0.12)'
-                    e.currentTarget.style.transform = 'translateY(-2px)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow = '0 4px 24px rgba(0,0,0,0.08)'
-                    e.currentTarget.style.transform = 'translateY(0)'
                   }}
                 >
                   {/* Category accent bar */}

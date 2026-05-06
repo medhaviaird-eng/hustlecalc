@@ -189,4 +189,24 @@ body {
     box-shadow: var(--shadow-subtle);
     padding: 24px;
   }
+
+  .nav-link {
+    transition: color 150ms, background-color 150ms;
+  }
+
+  .nav-link:hover {
+    color: var(--color-text-primary);
+    background-color: var(--color-bg);
+  }
+
+  /* Category cards — CSS-only hover (no event handlers) */
+  .category-card {
+    transition: box-shadow 200ms, transform 200ms;
+    cursor: pointer;
+  }
+
+  .category-card:hover {
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    transform: translateY(-2px);
+  }
 }
