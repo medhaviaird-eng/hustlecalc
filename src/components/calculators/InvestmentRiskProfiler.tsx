@@ -342,8 +342,8 @@ export function InvestmentRiskProfiler() {
           label="Current liquid savings"
           prefix="$"
           value={inputs.currentSavings.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={function(val) {
+            const raw = val.replace(/[^0-9.]/g, "");
             update("currentSavings", Number(raw) || 0);
           }}
           helper="Investable assets only — not counting home equity"
@@ -353,8 +353,8 @@ export function InvestmentRiskProfiler() {
           label="Monthly investment contribution"
           prefix="$"
           value={inputs.monthlyContribution.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={function(val) {
+            const raw = val.replace(/[^0-9.]/g, "");
             update("monthlyContribution", Number(raw) || 0);
           }}
           helper="How much you invest each month"
@@ -364,8 +364,8 @@ export function InvestmentRiskProfiler() {
           label="Annual income"
           prefix="$"
           value={inputs.annualIncome.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={function(val) {
+            const raw = val.replace(/[^0-9.]/g, "");
             update("annualIncome", Number(raw) || 0);
           }}
           helper="Gross income before taxes"
@@ -375,8 +375,8 @@ export function InvestmentRiskProfiler() {
           label="Annual expenses"
           prefix="$"
           value={inputs.annualExpenses.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={function(val) {
+            const raw = val.replace(/[^0-9.]/g, "");
             update("annualExpenses", Number(raw) || 0);
           }}
           helper="Total yearly spending"

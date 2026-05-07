@@ -152,8 +152,8 @@ export function CoastFireCalculator() {
           label="Current investment balance"
           prefix="$"
           value={inputs.currentBalance.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("currentBalance", Number(raw) || 0);
           }}
           helper="Total invested assets today"
@@ -163,8 +163,8 @@ export function CoastFireCalculator() {
           label="Annual expenses"
           prefix="$"
           value={inputs.annualExpenses.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("annualExpenses", Number(raw) || 0);
           }}
           helper="Used to calculate your FI number (× 25)"
@@ -185,8 +185,8 @@ export function CoastFireCalculator() {
           label="Monthly savings"
           prefix="$"
           value={inputs.monthlySavings.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("monthlySavings", Number(raw) || 0);
           }}
           helper="Used to calculate your coast timeline — not required for the coast number itself"

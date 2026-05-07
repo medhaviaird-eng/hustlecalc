@@ -101,8 +101,8 @@ export function HelocCalculator() {
             label="Home value"
             prefix="$"
             value={homeValue.toString()}
-            onChange={(e) => {
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
+            onChange={(v) => {
+              const raw = v.replace(/[^0-9.]/g, "");
               setHomeValue(Number(raw) || 0);
             }}
             helper="Current estimated value of your home"
@@ -112,8 +112,8 @@ export function HelocCalculator() {
             label="Current mortgage balance"
             prefix="$"
             value={currentMortgage.toString()}
-            onChange={(e) => {
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
+            onChange={(v) => {
+              const raw = v.replace(/[^0-9.]/g, "");
               setCurrentMortgage(Number(raw) || 0);
             }}
             helper="Remaining balance on your current mortgage"
@@ -131,8 +131,8 @@ export function HelocCalculator() {
             label="HELOC amount requested"
             prefix="$"
             value={helocAmount.toString()}
-            onChange={(e) => {
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
+            onChange={(v) => {
+              const raw = v.replace(/[^0-9.]/g, "");
               setHelocAmount(Number(raw) || 0);
             }}
             helper="How much credit you're looking to access"

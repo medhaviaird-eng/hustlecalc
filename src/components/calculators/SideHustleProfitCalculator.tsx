@@ -124,8 +124,8 @@ export function SideHustleProfitCalculator() {
           label="Gross monthly income"
           prefix="$"
           value={inputs.grossMonthly.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("grossMonthly", Number(raw) || 0);
           }}
           helper="Your total revenue before any deductions"

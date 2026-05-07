@@ -220,8 +220,8 @@ export function LoanPrepaymentCalculator() {
           label="Original loan amount"
           prefix="$"
           value={inputs.originalAmount.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("originalAmount", Number(raw) || 0);
           }}
         />
@@ -242,8 +242,8 @@ export function LoanPrepaymentCalculator() {
           label="Current balance"
           prefix="$"
           value={inputs.currentBalance.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("currentBalance", Number(raw) || 0);
           }}
           helper="What you still owe on the loan"
@@ -254,8 +254,8 @@ export function LoanPrepaymentCalculator() {
           label="Monthly payment"
           prefix="$"
           value={inputs.monthlyPayment.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("monthlyPayment", Number(raw) || 0);
           }}
           helper="Your regular monthly payment"

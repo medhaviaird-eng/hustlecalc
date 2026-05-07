@@ -117,8 +117,8 @@ export function Match401kCalculator() {
             label="Annual salary"
             prefix="$"
             value={inputs.salary.toString()}
-            onChange={(e) => {
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
+            onChange={(v) => {
+              const raw = v.replace(/[^0-9.]/g, "");
               update("salary", Number(raw) || 0);
             }}
             helper="Your gross annual salary"

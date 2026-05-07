@@ -189,10 +189,7 @@ export function CostOfLivingCalculator() {
           label="Current annual income"
           prefix="$"
           value={currentIncome.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
-            update("currentIncome", Number(raw) || 0);
-          }}
+          onChange={(v) => { const raw = v.replace(/[^0-9.]/g, ""); update("currentIncome", Number(raw) || 0); }}
           helper="Your current gross annual income before taxes"
         />
 

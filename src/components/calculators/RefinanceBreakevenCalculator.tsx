@@ -124,8 +124,8 @@ export function RefinanceBreakevenCalculator() {
             label="Current loan balance"
             prefix="$"
             value={currentBalance.toString()}
-            onChange={(e) => {
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
+            onChange={function(val) {
+              const raw = val.replace(/[^0-9.]/g, "");
               setCurrentBalance(Number(raw) || 0);
             }}
             helper="Your remaining mortgage balance"
@@ -198,8 +198,8 @@ export function RefinanceBreakevenCalculator() {
             label="Closing costs / fees"
             prefix="$"
             value={closingCosts.toString()}
-            onChange={(e) => {
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
+            onChange={function(val) {
+              const raw = val.replace(/[^0-9.]/g, "");
               setClosingCosts(Number(raw) || 0);
             }}
             helper="Typically 1–2% of loan balance"

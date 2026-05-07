@@ -96,8 +96,8 @@ export function LifeEnergyCalculator() {
           label="Your real hourly rate"
           prefix="$"
           value={inputs.hourlyRate > 0 ? inputs.hourlyRate.toString() : ""}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("hourlyRate", Number(raw) || 0);
           }}
           helper={
@@ -112,8 +112,8 @@ export function LifeEnergyCalculator() {
           label="Price of item or service"
           prefix="$"
           value={inputs.price > 0 ? inputs.price.toString() : ""}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("price", Number(raw) || 0);
           }}
           placeholder="e.g. 15"

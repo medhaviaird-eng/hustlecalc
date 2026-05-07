@@ -3,16 +3,18 @@
 import { type InputHTMLAttributes, forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
-export interface InputFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "prefix"> {
+export interface InputFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "prefix" | "onChange" | "value"> {
   label: string;
   prefix?: string;
   suffix?: string;
   helper?: string;
   error?: string;
+  value?: string | number;
+  onChange?: (value: string) => void;
 }
 
 export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
-  ({ label, prefix, suffix, helper, error, className, id, ...props }, ref) => {
+  ({ label, prefix, suffix, helper, error, className, id, value, onChange, ...props }, ref) => {
     const inputId = id ?? label.toLowerCase().replace(/\s+/g, "-");
 
     return (
@@ -39,6 +41,10 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             id={inputId}
             type="text"
             inputMode="decimal"
+            value={value ?? ""}
+            onChange={(e) => {
+              if (onChange) onChange(e.target.value);
+            }}
             aria-describedby={
               error ? `${inputId}-error` : helper ? `${inputId}-helper` : undefined
             }

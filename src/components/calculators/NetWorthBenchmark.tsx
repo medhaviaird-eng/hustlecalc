@@ -138,8 +138,8 @@ export function NetWorthBenchmark() {
           label="Current age"
           suffix="years old"
           value={inputs.currentAge.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("currentAge", Math.max(18, Math.min(80, Number(raw) || 18)));
           }}
           helper={`Benchmark peer group: ages ${ageBucket}`}
@@ -149,8 +149,8 @@ export function NetWorthBenchmark() {
           label="Annual income"
           prefix="$"
           value={inputs.annualIncome.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("annualIncome", Number(raw) || 0);
           }}
           helper="Gross income before taxes"
@@ -165,8 +165,8 @@ export function NetWorthBenchmark() {
               label="Investments"
               prefix="$"
               value={inputs.investments.toString()}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/[^0-9.]/g, "");
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9.]/g, "");
                 update("investments", Number(raw) || 0);
               }}
               helper="401k, IRA, brokerage accounts"
@@ -175,8 +175,8 @@ export function NetWorthBenchmark() {
               label="Home equity"
               prefix="$"
               value={inputs.homeEquity.toString()}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/[^0-9.]/g, "");
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9.]/g, "");
                 update("homeEquity", Number(raw) || 0);
               }}
               helper="Home value minus remaining mortgage"
@@ -185,8 +185,8 @@ export function NetWorthBenchmark() {
               label="Cash & savings"
               prefix="$"
               value={inputs.cash.toString()}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/[^0-9.]/g, "");
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9.]/g, "");
                 update("cash", Number(raw) || 0);
               }}
               helper="Checking, savings, CDs"
@@ -203,8 +203,8 @@ export function NetWorthBenchmark() {
               label="Mortgage balance"
               prefix="$"
               value={inputs.mortgage.toString()}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/[^0-9.]/g, "");
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9.]/g, "");
                 update("mortgage", Number(raw) || 0);
               }}
               helper="Remaining mortgage principal"
@@ -213,8 +213,8 @@ export function NetWorthBenchmark() {
               label="Other debt"
               prefix="$"
               value={inputs.otherDebt.toString()}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/[^0-9.]/g, "");
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9.]/g, "");
                 update("otherDebt", Number(raw) || 0);
               }}
               helper="Car loans, student loans, credit cards"

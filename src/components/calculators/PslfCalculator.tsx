@@ -170,8 +170,8 @@ export function PslfCalculator() {
             label="Total loan balance"
             prefix="$"
             value={inputs.loanBalance.toString()}
-            onChange={(e) => {
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
+            onChange={(v) => {
+              const raw = v.replace(/[^0-9.]/g, "");
               update("loanBalance", Number(raw) || 0);
             }}
             helper="Your total federal student loan balance"
@@ -181,8 +181,8 @@ export function PslfCalculator() {
             label="Annual income"
             prefix="$"
             value={inputs.annualIncome.toString()}
-            onChange={(e) => {
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
+            onChange={(v) => {
+              const raw = v.replace(/[^0-9.]/g, "");
               update("annualIncome", Number(raw) || 0);
             }}
             helper="Your gross annual income"

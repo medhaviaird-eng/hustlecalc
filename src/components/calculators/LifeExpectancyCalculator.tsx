@@ -245,7 +245,7 @@ export function LifeExpectancyCalculator() {
             label="Expected retirement age (optional)"
             suffix="yrs"
             value={inputs.retirementAge ?? ""}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("retirementAge", e.target.value === "" ? undefined : Number(e.target.value))}
+            onChange={(v) => set("retirementAge", v === "" ? undefined : Number(v))}
             helper="Used to estimate years in retirement"
           />
         </div>

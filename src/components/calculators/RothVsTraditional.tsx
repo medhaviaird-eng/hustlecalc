@@ -137,8 +137,8 @@ export function RothVsTraditionalCalculator() {
           label="Current annual income"
           prefix="$"
           value={annualIncome.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("annualIncome", Number(raw) || 0);
           }}
           helper={`Federal effective rate: ~${effectiveFederal.toFixed(0)}% at this income`}
@@ -196,8 +196,8 @@ export function RothVsTraditionalCalculator() {
           label="Annual contribution amount"
           prefix="$"
           value={contribution.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("contribution", Number(raw) || 0);
           }}
           helper="IRA contribution limit: $7,000 in 2024 ($8,000 if 50+)"

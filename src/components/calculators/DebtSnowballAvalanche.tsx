@@ -248,7 +248,7 @@ export function DebtSnowballAvalanche() {
               <InputField
                 label="Debt name"
                 value={debt.name}
-                onChange={(e) => updateDebt(debt.id, "name", e.target.value)}
+                onChange={function(val) { updateDebt(debt.id, "name", val); }}
                 placeholder="e.g. Credit Card"
               />
 
@@ -257,8 +257,8 @@ export function DebtSnowballAvalanche() {
                   label="Balance"
                   prefix="$"
                   value={debt.balance}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/[^0-9.]/g, "");
+                  onChange={(v) => {
+                    const raw = v.replace(/[^0-9.]/g, "");
                     updateDebt(debt.id, "balance", raw);
                   }}
                 />
@@ -266,8 +266,8 @@ export function DebtSnowballAvalanche() {
                   label="Interest rate"
                   suffix="%"
                   value={debt.rate}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/[^0-9.]/g, "");
+                  onChange={(v) => {
+                    const raw = v.replace(/[^0-9.]/g, "");
                     updateDebt(debt.id, "rate", raw);
                   }}
                 />
@@ -275,8 +275,8 @@ export function DebtSnowballAvalanche() {
                   label="Min payment"
                   prefix="$"
                   value={debt.minPayment}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/[^0-9.]/g, "");
+                  onChange={(v) => {
+                    const raw = v.replace(/[^0-9.]/g, "");
                     updateDebt(debt.id, "minPayment", raw);
                   }}
                 />
@@ -301,8 +301,8 @@ export function DebtSnowballAvalanche() {
           label="Extra monthly payment"
           prefix="$"
           value={extraPayment.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             setExtraPayment(Number(raw) || 0);
           }}
           helper="Additional amount available each month to put toward debt"

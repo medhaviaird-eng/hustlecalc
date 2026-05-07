@@ -150,13 +150,12 @@ export function SalaryHourlyConverter() {
             label="Annual salary"
             prefix="$"
             value={annualSalary.toString()}
-            onChange={(e) => {
+            onChange={(v) => {
               lastEditedRef.current = "salary";
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
-              const val = Number(raw) || 0;
-              update("annualSalary", val);
-              // Propagate to hourly rate
-              update("hourlyRate", val / (weeksPerYear * hoursPerWeek));
+              const raw = v.replace(/[^0-9.]/g, "");
+              const parsed = Number(raw) || 0;
+              update("annualSalary", parsed);
+              update("hourlyRate", parsed / (weeksPerYear * hoursPerWeek));
             }}
             helper="Your total gross annual salary before any deductions"
           />
@@ -165,13 +164,12 @@ export function SalaryHourlyConverter() {
             label="Hourly rate"
             prefix="$"
             value={hourlyRate.toString()}
-            onChange={(e) => {
+            onChange={(v) => {
               lastEditedRef.current = "hourly";
-              const raw = e.target.value.replace(/[^0-9.]/g, "");
-              const val = Number(raw) || 0;
-              update("hourlyRate", val);
-              // Propagate to annual salary
-              update("annualSalary", val * hoursPerWeek * weeksPerYear);
+              const raw = v.replace(/[^0-9.]/g, "");
+              const parsed = Number(raw) || 0;
+              update("hourlyRate", parsed);
+              update("annualSalary", parsed * hoursPerWeek * weeksPerYear);
             }}
             helper="Your regular hourly wage or billable rate"
           />

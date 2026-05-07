@@ -72,8 +72,8 @@ export function RealHourlyRateCalculator() {
           label="Annual salary / income"
           prefix="$"
           value={inputs.annualIncome.toString()}
-          onChange={(e) => {
-            const raw = e.target.value.replace(/[^0-9.]/g, "");
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9.]/g, "");
             update("annualIncome", Number(raw));
           }}
           helper="Your total gross annual income before any deductions"
