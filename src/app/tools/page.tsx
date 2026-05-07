@@ -14,9 +14,9 @@ const allTools = [
   { name: "Real Hourly Rate", slug: "real-hourly-rate", category: "Income & Freelance" },
   { name: "Side Hustle Profit", slug: "side-hustle-profit", category: "Income & Freelance" },
   { name: "Gig Vehicle Cost", slug: "gig-vehicle-cost", category: "Income & Freelance" },
-  { name: "Salary → Hourly", slug: "salary-hourly", category: "Income & Freelance" },
+  { name: "Salary → Hourly", slug: "salary-hourly-converter", category: "Income & Freelance" },
   { name: "Pay Raise Impact", slug: "pay-raise-impact", category: "Income & Freelance" },
-  { name: "1099 Tax Calculator", slug: "1099-tax-calculator", category: "Income & Freelance" },
+  { name: "1099 Tax Calculator", slug: "freelance-tax-calculator", category: "Income & Freelance" },
   // Debt & Loans
   { name: "Debt Snowball vs Avalanche", slug: "debt-snowball-vs-avalanche", category: "Debt & Loans" },
   { name: "Loan Prepayment", slug: "loan-prepayment", category: "Debt & Loans" },

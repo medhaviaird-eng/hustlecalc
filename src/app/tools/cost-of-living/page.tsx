@@ -49,7 +49,7 @@ const relatedTools = [
   },
   {
     name: "Salary → Hourly",
-    slug: "salary-hourly",
+    slug: "salary-hourly-converter",
     description: "Convert any salary offer to an hourly rate for easy comparison",
   },
 ];

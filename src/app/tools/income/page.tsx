@@ -11,9 +11,9 @@ const tools = [
   { name: "Real Hourly Rate", slug: "real-hourly-rate" },
   { name: "Side Hustle Profit", slug: "side-hustle-profit" },
   { name: "Gig Vehicle Cost", slug: "gig-vehicle-cost" },
-  { name: "Salary → Hourly", slug: "salary-hourly" },
+  { name: "Salary → Hourly", slug: "salary-hourly-converter" },
   { name: "Pay Raise Impact", slug: "pay-raise-impact" },
-  { name: "1099 Tax Calculator", slug: "1099-tax-calculator" },
+  { name: "1099 Tax Calculator", slug: "freelance-tax-calculator" },
 ];
 
 export default function IncomePage() {

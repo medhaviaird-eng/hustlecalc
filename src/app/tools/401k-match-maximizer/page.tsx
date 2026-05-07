@@ -49,7 +49,7 @@ const relatedTools = [
   },
   {
     name: "Salary to Hourly",
-    slug: "salary-hourly",
+    slug: "salary-hourly-converter",
     description: "Understand the true value of employer benefits",
   },
 ];

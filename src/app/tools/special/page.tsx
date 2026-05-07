@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 const tools = [
-  { name: "Life Energy Calculator", slug: "life-energy-calculator" },
+  { name: "Life Energy Calculator", slug: "life-energy" },
   { name: "Windfall Impact", slug: "windfall-impact" },
   { name: "FIRE Health Insurance", slug: "fire-health-insurance" },
   { name: "FIRE Readiness Quiz", slug: "fire-readiness-quiz" },

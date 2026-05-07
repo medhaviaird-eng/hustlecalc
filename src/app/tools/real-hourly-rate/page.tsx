@@ -34,7 +34,7 @@ const faqItems = [
 const relatedTools = [
   {
     name: "Salary → Hourly",
-    slug: "salary-hourly",
+    slug: "salary-hourly-converter",
     description: "Convert any salary to an hourly rate",
   },
   {
@@ -49,7 +49,7 @@ const relatedTools = [
   },
   {
     name: "1099 Tax Calculator",
-    slug: "1099-tax-calculator",
+    slug: "freelance-tax-calculator",
     description: "Estimate self-employment taxes on freelance income",
   },
 ];

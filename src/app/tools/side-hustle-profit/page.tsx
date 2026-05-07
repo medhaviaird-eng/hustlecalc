@@ -33,8 +33,8 @@ const faqItems = [
 const relatedTools = [
   { name: "Real Hourly Rate", slug: "real-hourly-rate" },
   { name: "Gig Vehicle Cost", slug: "gig-vehicle-cost" },
-  { name: "Salary → Hourly", slug: "salary-hourly" },
-  { name: "1099 Tax Calculator", slug: "1099-tax-calculator" },
+  { name: "Salary → Hourly", slug: "salary-hourly-converter" },
+  { name: "1099 Tax Calculator", slug: "freelance-tax-calculator" },
 ];
 
 export default function SideHustleProfitPage() {
