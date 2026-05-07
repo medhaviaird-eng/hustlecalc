@@ -38,7 +38,6 @@ const categories = [
       { name: "Pay Rise Calculator", slug: "pay-rise-calculator", desc: "See exactly how much a raise adds to your monthly pay" },
       { name: "Bonus Calculator", slug: "bonus-calculator", desc: "Net bonus after tax and NI — and what employers pay" },
       { name: "Overtime Calculator", slug: "overtime-calculator", desc: "Time-and-a-half, double-time, and annual overtime value" },
-      { name: "Real Hourly Wage (UK)", slug: "real-hourly-wage-calculator", desc: "True hourly rate after taxes, commute, and costs" },
     ],
   },
   {
