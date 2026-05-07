@@ -1,4 +1,3 @@
-// src/app/tools/uk/national-insurance-calculator/page.tsx
 import type { Metadata } from "next";
 import { UkNationalInsuranceCalculator } from "@/components/calculators/UkNationalInsuranceCalculator";
 
@@ -8,9 +7,45 @@ export const metadata: Metadata = {
     "Calculate your UK National Insurance contributions. See exactly how much NI you pay and what's included in the 8% and 2% bands.",
 };
 
+const faqItems = [
+  {
+    question: "What are the current UK National Insurance rates for employees?",
+    answer: "For 2024-25, employees pay 0% on earnings below £12,570 (the Lower Earnings Limit), 8% on earnings between £12,570 and £50,270, and 2% on earnings above £50,270. These are Class 1 NI contributions and are deducted automatically via PAYE.",
+  },
+  {
+    question: "Does National Insurance affect my State Pension entitlement?",
+    answer: "Yes. You need 35 qualifying years of NI contributions to receive the full new State Pension (£221 per week in 2024-25). A year with no NI contributions is a 'gap year' that can be filled by making voluntary contributions, though the rules and rates for filling gaps have changed over time.",
+  },
+  {
+    question: "Are employer pension contributions treated as NI-free?",
+    answer: "Employer pension contributions paid under net pay arrangements reduce your NIable earnings, lowering your NI bill. Under relief at source arrangements (such as workplace pensions), you get basic-rate tax relief on contributions but NI is still charged on the full salary before the contribution is applied.",
+  },
+  {
+    question: "How do salary sacrifice schemes reduce National Insurance?",
+    answer: "Salary sacrifice replaces a portion of your cash salary with a non-cash benefit (such as a company car or additional pension contributions). Because NI is calculated on cash earnings, sacrificing salary reduces your NI bill. HMRC sets a minimum salary below which NI cannot be sacrificed, protecting minimum wage protections.",
+  },
+];
+
 export default function NICalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqItems.map((item) => ({
+              "@type": "Question",
+              name: item.question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: item.answer,
+              },
+            })),
+          }),
+        }}
+      />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom
@@ -25,6 +60,41 @@ export default function NICalculatorPage() {
       <div className="mb-16">
         <UkNationalInsuranceCalculator />
       </div>
+      <section className="max-w-2xl mb-16">
+        <h2 className="font-serif text-2xl text-primary mb-6">Frequently Asked Questions</h2>
+        <div className="flex flex-col gap-6">
+          {faqItems.map((item, i) => (
+            <div key={i} className="flex flex-col gap-2">
+              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
+              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              {i < faqItems.length - 1 && (
+                <div className="border-t border-primary/10 mt-2" />
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[
+            { name: "Take-Home Pay Calculator", slug: "take-home-pay-calculator" },
+            { name: "Income Tax Calculator", slug: "income-tax-calculator" },
+            { name: "Salary Calculator", slug: "salary-calculator" },
+          ].map((tool) => (
+            <a
+              key={tool.slug}
+              href={`/tools/uk/${tool.slug}`}
+              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+            >
+              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+                {tool.name}
+              </h3>
+              <p className="text-xs text-secondary">→ Explore</p>
+            </a>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
