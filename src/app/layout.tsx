@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 
 const navLinks = [
   { href: '/tools/fire', label: 'FIRE Tools' },
+  { href: '/tools/uk', label: 'UK Tools' },
   { href: '/tools/income', label: 'Freelance' },
   { href: '/tools/debt', label: 'Debt' },
   { href: '/tools/investments', label: 'Invest' },
