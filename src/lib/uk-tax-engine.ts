@@ -1,5 +1,5 @@
 // src/lib/uk-tax-engine.ts
-import { UK_INCOME_TAX_BANDS, SCOTTISH_TAX_BANDS, NI_BANDS, STUDENT_LOAN_THRESHOLDS } from './uk-tax-data';
+import { UK_INCOME_TAX_BANDS, SCOTTISH_TAX_BANDS, NI_BANDS, STUDENT_LOAN_THRESHOLDS, EMPLOYER_NI_BANDS } from './uk-tax-data';
 
 export type Country = 'england' | 'scotland' | 'wales' | 'northern_ireland';
 export type StudentLoanPlan = 'none' | 'plan1' | 'plan2' | 'plan4' | 'postgraduate';
