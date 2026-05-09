@@ -63,7 +63,8 @@ export function formatYears(years: number): string {
  * Strips commas, dollar signs, percent signs, and parses the remainder.
  */
 export function parseFormattedNumber(value: string): number {
-  const cleaned = value.replace(/[,$%$\s]/g, '');
+  // Fixed regex: properly escape $ as literal character in character class
+  const cleaned = value.replace(/[,$%\s]/g, '');
   const parsed = parseFloat(cleaned);
   return isNaN(parsed) ? 0 : parsed;
 }

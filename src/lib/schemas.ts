@@ -1,7 +1,22 @@
 import type { Metadata } from 'next';
 
 /**
+ * Escapes HTML special characters to prevent XSS when content is rendered.
+ */
+function escapeHtml(str: string): string {
+  const htmlEscapes: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  };
+  return String(str).replace(/[&<>"']/g, (chr) => htmlEscapes[chr]);
+}
+
+/**
  * Generates a JSON-LD FAQPage schema for Google search FAQ rich results.
+ * Text fields are HTML-escaped to prevent XSS via schema injection.
  */
 export function generateFAQSchema(
   faqItems: { question: string; answer: string }[]
@@ -11,10 +26,10 @@ export function generateFAQSchema(
     '@type': 'FAQPage',
     mainEntity: faqItems.map((item) => ({
       '@type': 'Question',
-      name: item.question,
+      name: escapeHtml(item.question),
       acceptedAnswer: {
         '@type': 'Answer',
-        text: item.answer,
+        text: escapeHtml(item.answer),
       },
     })),
   };
@@ -24,6 +39,7 @@ export function generateFAQSchema(
 
 /**
  * Generates a JSON-LD SoftwareApplication schema for Google search software listings.
+ * Text fields are HTML-escaped to prevent XSS.
  */
 export function generateSoftwareAppSchema({
   name,
@@ -39,8 +55,8 @@ export function generateSoftwareAppSchema({
   const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name,
-    description,
+    name: escapeHtml(name),
+    description: escapeHtml(description),
     url,
     applicationCategory: category ?? 'Finance',
     operatingSystem: 'All',
@@ -56,6 +72,8 @@ export function generateSoftwareAppSchema({
 
 /**
  * Generates a JSON-LD BreadcrumbList schema for Google breadcrumb rich results.
+ * Text fields are HTML-escaped to prevent XSS.
+ * URLs are validated to prevent javascript: and other dangerous protocols.
  */
 export function generateBreadcrumbSchema(
   items: { name: string; url: string }[]
@@ -66,8 +84,9 @@ export function generateBreadcrumbSchema(
     itemListElement: items.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      name: item.name,
-      item: item.url,
+      name: escapeHtml(item.name),
+      // Validate URL protocol to prevent javascript: injection
+      item: /^(https?:|\/)/.test(item.url) ? item.url : '#',
     })),
   };
 
@@ -76,6 +95,7 @@ export function generateBreadcrumbSchema(
 
 /**
  * Generates a JSON-LD Article schema for Google search article rich results.
+ * Text fields are HTML-escaped to prevent XSS.
  */
 export function generateArticleSchema({
   title,
@@ -93,8 +113,8 @@ export function generateArticleSchema({
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: title,
-    description,
+    headline: escapeHtml(title),
+    description: escapeHtml(description),
     url,
     datePublished: publishDate ?? new Date().toISOString(),
     author: {

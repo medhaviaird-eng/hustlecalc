@@ -251,10 +251,16 @@ type AffiliatePlatform = 'VTI' | 'Wealthfront' | 'Betterment' | 'M1 Finance';
 
 /**
  * Returns the affiliate URL for a given platform key.
+ * URL is validated to be a safe https:// link to prevent javascript: protocol attacks.
  */
 export function getAffiliateLink(platform: string): string {
   const links = investmentRulesData.affiliateLinks as Record<string, string>;
-  return links[platform] ?? '';
+  const url = links[platform] ?? '';
+  // Validate URL is a safe https:// link to prevent javascript: protocol injection
+  if (url && url.startsWith('https://')) {
+    return url;
+  }
+  return '';
 }
 
 // ---------------------------------------------------------------------------

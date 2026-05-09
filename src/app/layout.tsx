@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import './globals.css'
 import { PlausibleAnalytics } from '@/components/analytics'
+import { ThemeProvider } from '@/components/ThemeProvider'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { MobileNav } from '@/components/ui/MobileNav'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://grindstack.io'),
@@ -48,6 +51,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
+        <ThemeProvider>
         <PlausibleAnalytics />
         <header
           className="sticky top-0 z-50 bg-surface border-b border-border"
@@ -76,8 +80,8 @@ export default function RootLayout({
               </span>
             </Link>
 
-            {/* Nav Links */}
-            <ul className="flex items-center gap-1 list-none m-0 p-0">
+            {/* Nav Links — desktop */}
+            <ul className="hidden md:flex items-center gap-1 list-none m-0 p-0">
               {navLinks.map(({ href, label }) => (
                 <li key={href}>
                   <Link
@@ -97,11 +101,19 @@ export default function RootLayout({
                   </Link>
                 </li>
               ))}
+              <li>
+                <ThemeToggle />
+              </li>
             </ul>
+            {/* Nav — mobile */}
+            <div className="flex items-center md:hidden">
+              <MobileNav />
+            </div>
           </nav>
         </header>
 
         <main>{children}</main>
+        </ThemeProvider>
       </body>
     </html>
   )

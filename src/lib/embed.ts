@@ -95,5 +95,10 @@ export const CALCULATOR_MAP = {
 export type CalculatorSlug = keyof typeof CALCULATOR_MAP;
 
 export function getCalculatorBySlug(slug: string) {
+  // Strict whitelist validation: only allow known calculator slugs
+  const knownSlugs = Object.keys(CALCULATOR_MAP) as CalculatorSlug[];
+  if (!knownSlugs.includes(slug as CalculatorSlug)) {
+    return null;
+  }
   return CALCULATOR_MAP[slug as CalculatorSlug] ?? null;
 }
