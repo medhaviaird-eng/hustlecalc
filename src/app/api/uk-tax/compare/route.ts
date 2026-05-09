@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { computeFullUkTaxBreakdown, type UkTaxInput, type Country } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
+import { corsHeaders, handleCors } from "@/lib/cors";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 50 };
 
@@ -28,6 +29,9 @@ function parseInput(body: Record<string, unknown>): UkTaxInput {
 
 // POST /api/uk-tax/compare — compare two tax scenarios side-by-side
 export async function POST(req: NextRequest) {
+  const preflight = handleCors(req);
+  if (preflight) return preflight;
+
   const key = getRateLimitKey(req);
   const rl = checkRateLimit(key, CONFIG);
   if (!rl.allowed) {
@@ -72,6 +76,7 @@ export async function POST(req: NextRequest) {
       headers: {
         "X-RateLimit-Remaining": String(rl.remaining),
         "Cache-Control": "no-store",
+        ...corsHeaders(req),
       },
     }
   );

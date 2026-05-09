@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { computeFullUkTaxBreakdown, type UkTaxInput } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
+import { corsHeaders, handleCors } from "@/lib/cors";
 
 const STANDARD_CONFIG = { windowMs: 60_000, maxRequests: 100 };
 
@@ -30,6 +31,9 @@ function rateLimitHeaders(remaining: number, resetIn: number) {
 
 // POST /api/uk-tax — full tax breakdown
 export async function POST(req: NextRequest) {
+  const preflight = handleCors(req);
+  if (preflight) return preflight;
+
   const key = getRateLimitKey(req);
   const rl = checkRateLimit(key, STANDARD_CONFIG);
   if (!rl.allowed) return build429(rl.resetIn, rl.remaining);
@@ -69,14 +73,14 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json(
     { input, result },
-    { headers: { ...rateLimitHeaders(rl.remaining, rl.resetIn) } }
+    { headers: { ...rateLimitHeaders(rl.remaining, rl.resetIn), ...corsHeaders(req) } }
   );
 }
 
 // GET /api/uk-tax — health
-export async function GET() {
+export async function GET(req: NextRequest) {
   return NextResponse.json(
     { status: "ok", service: "uk-tax-api", taxYear: "2024-25" },
-    { headers: { "Cache-Control": "public, max-age=60" } }
+    { headers: { "Cache-Control": "public, max-age=60", ...corsHeaders(req) } }
   );
 }

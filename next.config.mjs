@@ -55,6 +55,20 @@ const nextConfig = {
               "form-action 'self'",
             ].join('; '),
           },
+          {
+            // Restrict browser features we don't use — calculators don't need camera, mic, geolocation, etc.
+            key: 'Permissions-Policy',
+            value: [
+              "camera=()",
+              "microphone=()",
+              "geolocation=()",
+              "payment=()",
+              "usb=()",
+              "vr=()",
+              "xr=()",
+              "interest-cohort=()",
+            ].join(', '),
+          },
         ],
       },
     ];

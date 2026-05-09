@@ -2,10 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getMarginalRate } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
+import { corsHeaders, handleCors } from "@/lib/cors";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 200 };
 
 export async function GET(req: NextRequest) {
+  const preflight = handleCors(req);
+  if (preflight) return preflight;
+
   const key = getRateLimitKey(req);
   const rl = checkRateLimit(key, CONFIG);
   if (!rl.allowed) {
@@ -37,6 +41,7 @@ export async function GET(req: NextRequest) {
       headers: {
         "X-RateLimit-Remaining": String(rl.remaining),
         "Cache-Control": "public, max-age=300",
+        ...corsHeaders(req),
       },
     }
   );

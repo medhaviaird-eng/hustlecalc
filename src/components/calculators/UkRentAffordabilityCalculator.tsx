@@ -6,6 +6,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
+import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { clampNumber, validateCurrency } from "@/lib/validation";
 
 // Maximum annual income to prevent numeric overflow / DoS
@@ -154,6 +155,20 @@ export function UkRentAffordabilityCalculator() {
               <span className="text-xs text-secondary">Gross-based safe (33%)</span>
               <span className="text-xs font-medium text-secondary">{isZeroIncome ? "£0" : `${formatGBP2(safeRentGross)}/mo`}</span>
             </div>
+          </div>
+
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up
+            hover:shadow-md hover:border-primary/30 hover:bg-primary/5 transition-all duration-200" style={{ animationDelay: '175ms' }}>
+            <TaxBreakdownChart
+              data={{
+                incomeTax: taxResult.incomeTax,
+                nationalInsurance: taxResult.nationalInsurance,
+                studentLoan: 0,
+                pension: 0,
+                netAnnual: taxResult.netAnnual,
+              }}
+              grossAnnual={taxResult.grossAnnual}
+            />
           </div>
 
           <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up
