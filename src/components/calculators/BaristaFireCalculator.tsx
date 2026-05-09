@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { formatCurrency, formatPercent, formatYears } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
+import { validateCurrency, validatePercentage, validatePositiveNumber } from "@/lib/validation";
 
 interface BaristaFireInputs {
   currentSavings: number;
@@ -29,17 +30,19 @@ function parseFromSearchParams(): Partial<BaristaFireInputs> {
   const params = new URLSearchParams(window.location.search);
   return {
     currentSavings: params.has("currentSavings")
-      ? Number(params.get("currentSavings"))
+      ? validateCurrency(Number(params.get("currentSavings")))
       : undefined,
-    targetFI: params.has("targetFI") ? Number(params.get("targetFI")) : undefined,
+    targetFI: params.has("targetFI")
+      ? validateCurrency(Number(params.get("targetFI")))
+      : undefined,
     partTimeIncome: params.has("partTimeIncome")
-      ? Number(params.get("partTimeIncome"))
+      ? validateCurrency(Number(params.get("partTimeIncome")))
       : undefined,
     annualReturn: params.has("annualReturn")
-      ? Number(params.get("annualReturn"))
+      ? validatePercentage(Number(params.get("annualReturn")))
       : undefined,
     yearsToRetirement: params.has("yearsToRetirement")
-      ? Number(params.get("yearsToRetirement"))
+      ? validatePositiveNumber(Number(params.get("yearsToRetirement")))
       : undefined,
   };
 }
@@ -83,8 +86,8 @@ export function BaristaFireCalculator() {
 
   // Sync URL params on input change
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const url = buildShareUrl("/tools/barista-fire", inputs as any);
+    // inputs is already typed as BaristaFireInputs which extends object
+    const url = buildShareUrl("/tools/barista-fire", inputs);
     window.history.replaceState(null, "", url);
   }, [inputs]);
 
@@ -95,7 +98,7 @@ export function BaristaFireCalculator() {
     []
   );
 
-  // ── Core calculations ───────────────────────────────────────────────────────
+  // -- Core calculations -------------------------------------------------------
   const annualExpenses = inputs.targetFI / 25;
   const requiredAtFI = (annualExpenses - inputs.partTimeIncome) * 25;
   const supportedExpenses = inputs.currentSavings * 0.04 + inputs.partTimeIncome;
@@ -126,7 +129,7 @@ export function BaristaFireCalculator() {
   // Find year when requiredAtFI is reached in projection
   const fiYearInProjection = projection.find((p) => p.value >= requiredAtFI)?.year ?? null;
 
-  // ── Share ───────────────────────────────────────────────────────────────────
+  // -- Share -------------------------------------------------------------------
   async function handleShare() {
     const url = buildShareUrl("/tools/barista-fire", inputs);
     await copyToClipboard(url);
@@ -142,9 +145,15 @@ export function BaristaFireCalculator() {
 
   return (
     <div className="space-y-8">
-      {/* ── Input section ── */}
-      <Card className="space-y-6">
-        <h2 className="font-serif text-2xl text-primary">Your Numbers</h2>
+      {/* -- Input section -- */}
+      <Card className="animate-slide-up space-y-6" style={{ animationDelay: '0ms' }}>
+        <div className="flex items-center gap-2">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+            <path d="M17 21H3a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M14 3v5h5M7 13l3 3 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          <h2 className="font-serif text-2xl text-primary">Your Numbers</h2>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <InputField
             label="Current savings / investments"
@@ -184,47 +193,57 @@ export function BaristaFireCalculator() {
         </div>
       </Card>
 
-      {/* ── Primary results ── */}
+      {/* -- Primary results -- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ResultCard
-          label="Part-Time Income Offset"
-          value={formatCurrency(inputs.partTimeIncome)}
-          sublabel="Annual expenses covered by your part-time work"
-          variant="primary"
-        />
-        <ResultCard
-          label="Amount Needed at FIRE"
-          value={formatCurrency(Math.max(0, requiredAtFI))}
-          sublabel={`vs ${formatCurrency(inputs.targetFI)} traditional FI`}
-          variant="accent"
-        />
-        <ResultCard
-          label="Years to Full FI"
-          value={
-            yearsToFI < 0
-              ? "Adjust inputs"
-              : yearsToFI === 0
-              ? "Already there!"
-              : formatYears(yearsToFI)
-          }
-          sublabel={
-            yearsToFI > 0
-              ? `With ${formatCurrency(inputs.partTimeIncome)}/yr part-time income`
-              : "Your investments cover all expenses"
-          }
-          variant="neutral"
-        />
+        <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
+          <ResultCard
+            label="Part-Time Income Offset"
+            value={formatCurrency(inputs.partTimeIncome)}
+            sublabel="Annual expenses covered by your part-time work"
+            variant="primary"
+          />
+        </div>
+        <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+          <ResultCard
+            label="Amount Needed at FIRE"
+            value={formatCurrency(Math.max(0, requiredAtFI))}
+            sublabel={`vs ${formatCurrency(inputs.targetFI)} traditional FI`}
+            variant="accent"
+          />
+        </div>
+        <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
+          <ResultCard
+            label="Years to Full FI"
+            value={
+              yearsToFI < 0
+                ? "Adjust inputs"
+                : yearsToFI === 0
+                ? "Already there!"
+                : formatYears(yearsToFI)
+            }
+            sublabel={
+              yearsToFI > 0
+                ? `With ${formatCurrency(inputs.partTimeIncome)}/yr part-time income`
+                : "Your investments cover all expenses"
+            }
+            variant="neutral"
+          />
+        </div>
       </div>
 
-      {/* ── Comparison / progress section ── */}
-      <Card className="space-y-5">
+      {/* -- Comparison / progress section -- */}
+      <Card className="animate-slide-up space-y-5" style={{ animationDelay: '300ms' }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
+          <div className="flex items-center gap-2">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+              <path d="M3 14v-8l4-2 4 2 4-2v8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <circle cx="17" cy="6" r="2" fill="currentColor"/>
+            </svg>
             <h3 className="font-serif text-xl text-primary mb-1">Savings Reduction</h3>
+          </div>
             <p className="text-sm text-secondary">
               Barista FIRE reduces how much you need invested at retirement
             </p>
-          </div>
           <button
             onClick={handleShare}
             className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
@@ -249,25 +268,25 @@ export function BaristaFireCalculator() {
 
         {/* Stats row */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-primary/5 transition-colors">
             <p className="text-xs text-secondary uppercase tracking-wider">Traditional FI</p>
             <p className="text-lg font-bold text-secondary line-through tabular-nums">
               {formatCurrency(inputs.targetFI)}
             </p>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-primary/5 transition-colors">
             <p className="text-xs text-secondary uppercase tracking-wider">Barista FI</p>
             <p className="text-lg font-bold text-primary tabular-nums">
               {formatCurrency(Math.max(0, requiredAtFI))}
             </p>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-primary/5 transition-colors">
             <p className="text-xs text-secondary uppercase tracking-wider">Savings Reduction</p>
             <p className="text-lg font-bold text-accent tabular-nums">
               {formatCurrency(Math.max(0, savingsReduction))}
             </p>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-primary/5 transition-colors">
             <p className="text-xs text-secondary uppercase tracking-wider">Supported Expenses</p>
             <p className="text-lg font-bold text-primary tabular-nums">
               {formatCurrency(supportedExpenses)}
@@ -295,15 +314,18 @@ export function BaristaFireCalculator() {
         </div>
       </Card>
 
-      {/* ── Part-Time Income Effect visualization ── */}
-      <Card className="space-y-5">
-        <div>
+      {/* -- Part-Time Income Effect visualization -- */}
+      <Card className="animate-slide-up space-y-5" style={{ animationDelay: '400ms' }}>
+        <div className="flex items-center gap-2">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+            <path d="M2 17l5-5 4 3 4-6 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
           <h3 className="font-serif text-xl text-primary mb-1">Part-Time Income Effect</h3>
+        </div>
           <p className="text-sm text-secondary">
             How your investments grow toward your reduced Barista FI number over{" "}
             {inputs.yearsToRetirement} years
           </p>
-        </div>
 
         {/* Simple bar chart */}
         <div className="relative">
@@ -348,21 +370,21 @@ export function BaristaFireCalculator() {
 
         {/* Key milestones */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="flex flex-col gap-1 p-4 bg-primary/5 rounded-card border border-primary/10">
+          <div className="flex flex-col gap-1 p-4 bg-primary/5 rounded-card border border-primary/10 hover:bg-primary/10 transition-colors cursor-default">
             <p className="text-xs text-secondary uppercase tracking-wider">Investment Coverage</p>
             <p className="text-xl font-bold text-primary tabular-nums">
               {formatCurrency(investmentCoverage)}
             </p>
             <p className="text-xs text-secondary">Annual expenses your investments alone cover (4% rule)</p>
           </div>
-          <div className="flex flex-col gap-1 p-4 bg-primary/5 rounded-card border border-primary/10">
+          <div className="flex flex-col gap-1 p-4 bg-primary/5 rounded-card border border-primary/10 hover:bg-primary/10 transition-colors cursor-default">
             <p className="text-xs text-secondary uppercase tracking-wider">Gap Reduction</p>
             <p className="text-xl font-bold text-accent tabular-nums">
               {formatCurrency(Math.max(0, savingsReduction))}
             </p>
             <p className="text-xs text-secondary">How much less you need vs. traditional FIRE</p>
           </div>
-          <div className="flex flex-col gap-1 p-4 bg-primary/5 rounded-card border border-primary/10">
+          <div className="flex flex-col gap-1 p-4 bg-primary/5 rounded-card border border-primary/10 hover:bg-primary/10 transition-colors cursor-default">
             <p className="text-xs text-secondary uppercase tracking-wider">FI Reached In</p>
             <p className="text-xl font-bold text-primary tabular-nums">
               {fiYearInProjection !== null ? `~${fiYearInProjection} yrs` : "Adjust inputs"}

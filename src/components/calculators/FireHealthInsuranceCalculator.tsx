@@ -119,77 +119,123 @@ export function FireHealthInsuranceCalculator() {
 
   return (
     <div className="flex flex-col gap-10">
+
+      {/* ── Decorative gradient header ── */}
+      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/10 p-6 animate-slide-up" style={{ animationDelay: '0ms' }}>
+        <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+        <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
+        <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+        <div className="relative flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Early Retirement Planning</p>
+            <h2 className="font-serif text-2xl text-primary">FIRE Health Insurance Calculator</h2>
+            <p className="text-sm text-secondary mt-0.5">Factor health insurance costs into your FIRE number</p>
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
         {/* LEFT: Inputs */}
         <div className="flex flex-col gap-7">
-          <InputField
-            label="Annual household income"
-            prefix="$"
-            value={inputs.annualIncome > 0 ? inputs.annualIncome.toString() : ""}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9.]/g, "");
-              update("annualIncome", Number(raw) || 0);
-            }}
-            helper="Used to estimate ACA subsidy eligibility"
-          />
+          {/* ── Section 1: Income & Demographics ── */}
+          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+            <InputField
+              label="Annual household income"
+              prefix="$"
+              value={inputs.annualIncome > 0 ? inputs.annualIncome.toString() : ""}
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9.]/g, "");
+                update("annualIncome", Number(raw) || 0);
+              }}
+              helper="Used to estimate ACA subsidy eligibility"
+            />
+          </div>
 
-          <SliderInput
-            label="Current age"
-            value={inputs.age}
-            onChange={(v) => update("age", v)}
-            min={18}
-            max={65}
-            step={1}
-            formatValue={(v) => `${v} years old`}
-            helper="Monthly premiums increase with age under ACA rules"
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <SliderInput
+              label="Current age"
+              value={inputs.age}
+              onChange={(v) => update("age", v)}
+              min={18}
+              max={65}
+              step={1}
+              formatValue={(v) => `${v} years old`}
+              helper="Monthly premiums increase with age under ACA rules"
+            />
+          </div>
 
-          <SliderInput
-            label="Family size"
-            value={inputs.familySize}
-            onChange={(v) => update("familySize", v)}
-            min={1}
-            max={10}
-            step={1}
-            formatValue={(v) => `${v} ${v === 1 ? "person" : "people"}`}
-            helper={`FPL threshold: ${formatCurrency(fpl)} for your family size`}
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
+            <SliderInput
+              label="Family size"
+              value={inputs.familySize}
+              onChange={(v) => update("familySize", v)}
+              min={1}
+              max={10}
+              step={1}
+              formatValue={(v) => `${v} ${v === 1 ? "person" : "people"}`}
+              helper={`FPL threshold: ${formatCurrency(fpl)} for your family size`}
+            />
+          </div>
 
-          <SelectField
-            label="Coverage level desired"
-            value={inputs.coverageLevel}
-            onChange={(e) =>
-              update("coverageLevel", e.target.value as FireHealthInsuranceState["coverageLevel"])
-            }
-            options={COVERAGE_OPTIONS}
-          />
+          {/* ── Section divider ── */}
+          <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '200ms' }}>
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+            <span className="text-xs text-secondary/60 uppercase tracking-widest">Coverage</span>
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+          </div>
 
-          <SelectField
-            label="State"
-            value={inputs.state}
-            onChange={(e) => update("state", e.target.value as FireHealthInsuranceState["state"])}
-            options={STATE_OPTIONS}
-            helper={
-              stateMultiplier !== 1.0
-                ? `${state === "CA" || state === "NY" || state === "MA" ? "Higher" : "Lower"} than average premiums`
-                : "Average premium range"
-            }
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '250ms' }}>
+            <SelectField
+              label="Coverage level desired"
+              value={inputs.coverageLevel}
+              onChange={(e) =>
+                update("coverageLevel", e.target.value as FireHealthInsuranceState["coverageLevel"])
+              }
+              options={COVERAGE_OPTIONS}
+            />
+          </div>
+
+          <div className="animate-slide-up" style={{ animationDelay: '300ms' }}>
+            <SelectField
+              label="State"
+              value={inputs.state}
+              onChange={(e) => update("state", e.target.value as FireHealthInsuranceState["state"])}
+              options={STATE_OPTIONS}
+              helper={
+                stateMultiplier !== 1.0
+                  ? `${state === "CA" || state === "NY" || state === "MA" ? "Higher" : "Lower"} than average premiums`
+                  : "Average premium range"
+              }
+            />
+          </div>
+
+          {/* ── Section divider ── */}
+          <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '350ms' }}>
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+            <span className="text-xs text-secondary/60 uppercase tracking-widest">Lifestyle</span>
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+          </div>
 
           {/* Tobacco use toggle */}
-          <div className="flex flex-col gap-1.5">
+          <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-1.5" style={{ animationDelay: '400ms' }}>
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-primary">Tobacco use</span>
               <button
                 onClick={() => update("tobaccoUse", !inputs.tobaccoUse)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 hover:scale-105 active:scale-95 ${
                   inputs.tobaccoUse ? "bg-primary" : "bg-primary/20"
                 }`}
                 role="switch"
                 aria-checked={inputs.tobaccoUse}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-300 ${
                     inputs.tobaccoUse ? "translate-x-6" : "translate-x-1"
                   }`}
                 />
@@ -200,10 +246,10 @@ export function FireHealthInsuranceCalculator() {
             </p>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 animate-slide-up" style={{ animationDelay: '450ms' }}>
             <button
               onClick={handleCopyShare}
-              className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                 <path
@@ -225,29 +271,34 @@ export function FireHealthInsuranceCalculator() {
         {/* RIGHT: Results */}
         <div className="lg:sticky lg:top-8 flex flex-col gap-4">
           {/* Primary: Annual Health Insurance Cost */}
-          <ResultCard
-            label="Estimated Annual Health Insurance Cost"
-            value={formatCurrency(annualCost)}
-            sublabel={`${formatCurrency(adjustedMonthlyPremium)}/month for ${familySize}-person household`}
-            variant="primary"
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <ResultCard
+              label="Estimated Annual Health Insurance Cost"
+              value={formatCurrency(annualCost)}
+              sublabel={`${formatCurrency(adjustedMonthlyPremium)}/month for ${familySize}-person household`}
+              variant="primary"
+            />
+          </div>
 
           {/* FIRE-Adjusted FI Number */}
-          <ResultCard
-            label="FIRE-Adjusted FI Number"
-            value={formatCurrency(fireAdjustedFINumber)}
-            sublabel={`Base FI: ${formatCurrency(baseFINumber)} → add ${formatCurrency(annualCost)}/yr in health costs`}
-            variant="accent"
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
+            <ResultCard
+              label="FIRE-Adjusted FI Number"
+              value={formatCurrency(fireAdjustedFINumber)}
+              sublabel={`Base FI: ${formatCurrency(baseFINumber)} → add ${formatCurrency(annualCost)}/yr in health costs`}
+              variant="accent"
+            />
+          </div>
 
           {/* ACA Subsidy Estimate */}
           <div
-            className={`rounded-card p-5 text-center border ${
-              acaEligible ? "border-green-500/40 bg-green-50" : "border-primary/20 bg-surface"
+            className={`animate-slide-up rounded-card p-5 text-center border transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 ${
+              acaEligible ? "border-green-500/40 bg-gradient-to-br from-green-50 to-green-100/50" : "border-primary/20 bg-surface"
             }`}
+            style={{ animationDelay: '200ms' }}
           >
             <p
-              className={`text-xs uppercase tracking-wider font-medium mb-2 ${
+              className={`text-xs uppercase tracking-wider font-medium mb-2 transition-colors duration-300 ${
                 acaEligible ? "text-green-700" : "text-primary"
               }`}
             >
@@ -275,7 +326,7 @@ export function FireHealthInsuranceCalculator() {
           </div>
 
           {/* Monthly cost breakdown */}
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+          <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5" style={{ animationDelay: '250ms' }}>
             <p className="text-xs uppercase tracking-wider text-primary font-medium">
               Monthly Cost Breakdown
             </p>
@@ -319,7 +370,7 @@ export function FireHealthInsuranceCalculator() {
           </div>
 
           {/* Why This Matters */}
-          <div className="rounded-card border border-accent/30 bg-accent/5 p-5 flex flex-col gap-3">
+          <div className="animate-slide-up rounded-card border border-accent/30 bg-gradient-to-br from-accent/5 to-accent/10 p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5" style={{ animationDelay: '300ms' }}>
             <div className="flex items-start gap-2">
               <svg
                 width="16"
@@ -362,7 +413,7 @@ export function FireHealthInsuranceCalculator() {
           </div>
 
           {/* Estimate disclaimer */}
-          <p className="text-xs text-secondary/70 text-center">
+          <p className="text-xs text-secondary/70 text-center animate-fade-in" style={{ animationDelay: '400ms' }}>
             All outputs are estimates, not actual insurance quotes. Consult healthcare.gov or your state marketplace for real quotes.
           </p>
         </div>

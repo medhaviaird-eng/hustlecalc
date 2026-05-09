@@ -315,7 +315,7 @@ export function InvestmentRiskProfiler() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-      {/* ── LEFT: Inputs ───────────────────────────────────── */}
+      {/* -- LEFT: Inputs ------------------------------------- */}
       <div className="flex flex-col gap-6">
         <SliderInput
           label="Current age"
@@ -438,7 +438,7 @@ export function InvestmentRiskProfiler() {
         </div>
       </div>
 
-      {/* ── RIGHT: Results ──────────────────────────────────── */}
+      {/* -- RIGHT: Results ------------------------------------ */}
       <div className="lg:sticky lg:top-8 flex flex-col gap-4">
 
         {/* 1. Risk Profile */}

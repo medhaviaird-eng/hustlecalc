@@ -183,7 +183,7 @@ export function CostOfLivingCalculator() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-      {/* ── LEFT: Input panel ─────────────────────────────────────── */}
+      {/* -- LEFT: Input panel --------------------------------------- */}
       <div className="flex flex-col gap-7">
         <InputField
           label="Current annual income"
@@ -242,7 +242,7 @@ export function CostOfLivingCalculator() {
         </div>
       </div>
 
-      {/* ── RIGHT: Results panel ───────────────────────────────────── */}
+      {/* -- RIGHT: Results panel ------------------------------------- */}
       <div className="lg:sticky lg:top-8 flex flex-col gap-4">
         {/* Equivalent income needed — primary */}
         <ResultCard

@@ -5,3 +5,5 @@ export { SliderInput, type SliderInputProps } from "./SliderInput";
 export { Card, type CardProps, type CardVariant } from "./Card";
 export { ResultCard, type ResultCardProps, type ResultCardVariant } from "./ResultCard";
 export { GuideCard, type GuideCardProps } from "./GuideCard";
+export { TaxBreakdownChart, type TaxBreakdownData } from "./TaxBreakdownChart";
+export { TaxBandsChart, type TaxBandEntry } from "./TaxBandsChart";

@@ -1,0 +1,61 @@
+/**
+ * Simple in-memory rate limiter for Next.js API routes.
+ * Suitable for single-instance deployments. For multi-instance,
+ * replace with Redis-backed implementation.
+ */
+
+interface RateLimitEntry {
+  count: number;
+  resetAt: number;
+}
+
+const store = new Map<string, RateLimitEntry>();
+
+// Clean up expired entries periodically
+const CLEANUP_INTERVAL_MS = 5 * 60_000;
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, val] of store.entries()) {
+    if (now > val.resetAt) store.delete(key);
+  }
+}, CLEANUP_INTERVAL_MS);
+
+export interface RateLimitConfig {
+  windowMs: number;
+  maxRequests: number;
+}
+
+export interface RateLimitResult {
+  allowed: boolean;
+  remaining: number;
+  resetIn: number;
+}
+
+export function checkRateLimit(
+  key: string,
+  config: RateLimitConfig = { windowMs: 60_000, maxRequests: 100 }
+): RateLimitResult {
+  const now = Date.now();
+  const entry = store.get(key);
+
+  if (!entry || now > entry.resetAt) {
+    store.set(key, { count: 1, resetAt: now + config.windowMs });
+    return { allowed: true, remaining: config.maxRequests - 1, resetIn: config.windowMs };
+  }
+
+  if (entry.count >= config.maxRequests) {
+    return { allowed: false, remaining: 0, resetIn: entry.resetAt - now };
+  }
+
+  entry.count++;
+  return { allowed: true, remaining: config.maxRequests - entry.count, resetIn: entry.resetAt - now };
+}
+
+export function getRateLimitKey(req: Request): string {
+  const headers = req.headers;
+  return (
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    headers.get("x-real-ip") ??
+    "unknown"
+  );
+}

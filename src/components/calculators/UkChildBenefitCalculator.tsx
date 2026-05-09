@@ -5,84 +5,140 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { validateCurrency, clampNumber } from "@/lib/validation";
+import { CHILD_BENEFIT_RATES } from "@/lib/uk-tax-data";
 
 export function UkChildBenefitCalculator() {
   const [numChildren, setNumChildren] = useState(2);
   const [householdIncome, setHouseholdIncome] = useState(65000);
 
-  const HCTC_THRESHOLD = 60000;
-  const HCTC_CUTOFF = 80000;
-  const HCTC_RATE = 0.10;
-  const FIRST_CHILD = 1394;
-  const ADDITIONAL_CHILD = 927;
+  const firstChildRate = CHILD_BENEFIT_RATES.firstChild;
+  const additionalChildRate = CHILD_BENEFIT_RATES.additionalChild;
+  const hctcThreshold = CHILD_BENEFIT_RATES.hctcThreshold;
+  const hctcCutoff = CHILD_BENEFIT_RATES.hctcCutoff;
+  const hctcRate = CHILD_BENEFIT_RATES.hctcRate;
 
-  const firstChild = FIRST_CHILD;
-  const additionalChildren = Math.max(0, numChildren - 1) * ADDITIONAL_CHILD;
+  const firstChild = firstChildRate;
+  const additionalChildren = Math.max(0, numChildren - 1) * additionalChildRate;
   const grossBenefit = firstChild + additionalChildren;
-  const incomeOverThreshold = Math.max(0, householdIncome - HCTC_THRESHOLD);
-  const clawbackBand = HCTC_CUTOFF - HCTC_THRESHOLD;
-  const clawbackPercent = Math.min(1, incomeOverThreshold / clawbackBand);
-  const annualClawback = grossBenefit * clawbackPercent;
-  const netBenefit = grossBenefit - annualClawback;
+  const incomeOverThreshold = Math.max(0, householdIncome - hctcThreshold);
+  // HMRC HCTC formula: 10% of child benefit for every full £100 of income over £60,000
+  // Each £100 portion = 10% of benefit, so at £80k+ (200 portions) = 2000% capped at 100%
+  // Use Math.ceil to match HMRC "per £100 (or part thereof)" rounding
+  const clawbackBand = hctcCutoff - hctcThreshold;
+  const clawbackPercentPerHundred = clawbackBand > 0
+    ? Math.min(1, (Math.ceil(incomeOverThreshold / 100) * 100) / clawbackBand * hctcRate)
+    : (householdIncome >= hctcCutoff ? 1 : 0);
+  const annualClawback = grossBenefit * clawbackPercentPerHundred;
+  const netBenefit = Math.max(0, grossBenefit - annualClawback);
   const monthlyNet = netBenefit / 12;
 
   return (
     <div className="flex flex-col gap-10">
+      {/* Enhanced header with gradient and decorative elements */}
+      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/10 p-6 animate-slide-up" style={{ animationDelay: '0ms' }}>
+        <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+        <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
+        <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+        <div className="relative flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Family Support</p>
+            <h2 className="font-serif text-2xl text-primary">Child Benefit Calculator</h2>
+            <p className="text-sm text-secondary mt-0.5">Calculate your child benefit and see any HCTC clawback</p>
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
         <div className="flex flex-col gap-6">
-          <SliderInput
-            label="Number of children"
-            value={numChildren}
-            onChange={setNumChildren}
-            min={1}
-            max={5}
-            step={1}
-            formatValue={(v) => `${v} child${v > 1 ? "ren" : ""}`}
-          />
-
-          <InputField
-            label="Household adjusted income"
-            prefix="£"
-            value={householdIncome.toString()}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9]/g, "");
-              setHouseholdIncome(Number(raw) || 0);
-            }}
-            helper="The higher earner's income. If you're the only earner, this is your income."
-          />
-
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-            <p className="text-xs text-amber-800 leading-relaxed">
-              <strong>2024-25 Child Benefit:</strong> £1,394/yr for first child, £927/yr for each additional child. The "tax charge" (HCTC taper) claws back 10% of child benefit for every £100 your income exceeds £60,000 — fully clawed back at £80,000+.
-            </p>
+          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+            <SliderInput
+              label="Number of children"
+              value={numChildren}
+              onChange={(v) => setNumChildren(clampNumber(v, 1, 5))}
+              min={1}
+              max={5}
+              step={1}
+              formatValue={(v) => `${v} child${v > 1 ? "ren" : ""}`}
+            />
           </div>
 
-          {householdIncome > HCTC_CUTOFF && (
-            <div className="bg-red-50 border border-red-300 rounded-card p-4">
-              <p className="text-xs text-red-800 leading-relaxed">
-                <strong>Full clawback:</strong> At {formatGBP(householdIncome)}/yr, HMRC will reclaim all {formatGBP(grossBenefit)}/yr of child benefit through your tax return. You're effectively paying the charge to HMRC.
+          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <InputField
+              label="Household adjusted income"
+              prefix="£"
+              value={householdIncome.toString()}
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9]/g, "");
+                setHouseholdIncome(validateCurrency(Number(raw) || 0));
+              }}
+              helper="The higher earner's income. If you're the only earner, this is your income."
+            />
+          </div>
+
+          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 animate-slide-up hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300" style={{ animationDelay: '150ms' }}>
+            <div className="flex items-start gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+              <p className="text-xs text-amber-800 leading-relaxed">
+                <strong>2024-25 Child Benefit:</strong> {formatGBP(firstChildRate)}/yr for first child, {formatGBP(additionalChildRate)}/yr for each additional child. The "tax charge" (HCTC taper) claws back {Math.round(hctcRate * 100)}% of child benefit for every £100 your income exceeds {formatGBP(hctcThreshold)} — fully clawed back at {formatGBP(hctcCutoff)}+.
               </p>
+            </div>
+          </div>
+
+          {householdIncome > hctcCutoff && (
+            <div className="bg-red-50/80 border border-red-200/60 rounded-card p-4 animate-slide-up hover:bg-red-100 hover:border-red-400 hover:shadow-md transition-all duration-300" style={{ animationDelay: '200ms' }}>
+              <div className="flex items-start gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="15" y1="9" x2="9" y2="15" />
+                  <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+                <p className="text-xs text-red-800 leading-relaxed">
+                  <strong>Full clawback:</strong> At {formatGBP(householdIncome)}/yr, HMRC will reclaim all {formatGBP(grossBenefit)}/yr of child benefit through your tax return. You're effectively paying the charge to HMRC.
+                </p>
+              </div>
             </div>
           )}
         </div>
 
         <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <ResultCard
-            label="Monthly Child Benefit"
-            value={formatGBP(Math.round(monthlyNet))}
-            sublabel={netBenefit < grossBenefit ? `£${Math.round(grossBenefit - netBenefit)}/yr clawed back` : "Tax-free"}
-            variant="primary"
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <ResultCard
+              label="Monthly Child Benefit"
+              value={formatGBP(Math.round(monthlyNet))}
+              sublabel={netBenefit < grossBenefit ? `£${Math.round(grossBenefit - netBenefit)}/yr clawed back` : "Tax-free"}
+              variant="primary"
+            />
+          </div>
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Child Benefit Breakdown</p>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">First child (£1,394/yr)</span>
+          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '150ms' }}>
+            <div className="flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Child Benefit Breakdown</p>
+            </div>
+            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+              <span className="text-sm text-secondary">First child ({formatGBP(firstChildRate)}/yr)</span>
               <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(firstChild)}</span>
             </div>
             {additionalChildren > 0 && (
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">{numChildren - 1}× additional (£927/yr)</span>
+              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                <span className="text-sm text-secondary">{numChildren - 1}× additional ({formatGBP(additionalChildRate)}/yr)</span>
                 <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(additionalChildren)}</span>
               </div>
             )}
@@ -91,8 +147,8 @@ export function UkChildBenefitCalculator() {
               <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(grossBenefit)}</span>
             </div>
             {annualClawback > 0 && (
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">HCTC clawback ({Math.round(clawbackPercent * 100)}%)</span>
+              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                <span className="text-sm text-secondary">HCTC clawback ({Math.round(clawbackPercentPerHundred * 100)}%)</span>
                 <span className="text-sm font-semibold text-red-600 tabular-nums">-{formatGBP(Math.round(annualClawback))}</span>
               </div>
             )}
@@ -102,20 +158,25 @@ export function UkChildBenefitCalculator() {
             </div>
           </div>
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">HCTC Taper at Your Income</p>
+          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '200ms' }}>
+            <div className="flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">HCTC Taper at Your Income</p>
+            </div>
             {[
               { income: 55000, label: "£55,000 — below taper" },
               { income: 65000, label: "£65,000 — partial clawback" },
               { income: 75000, label: "£75,000 — significant clawback" },
               { income: 85000, label: "£85,000 — full clawback" },
             ].map(({ income, label }) => {
-              const excess = Math.max(0, income - HCTC_THRESHOLD);
+              const excess = Math.max(0, income - hctcThreshold);
               const pct = Math.min(1, excess / clawbackBand);
               const clawback = grossBenefit * pct;
               const net = grossBenefit - clawback;
               return (
-                <div key={income} className="flex items-start justify-between gap-3">
+                <div key={income} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                   <span className="text-sm text-secondary">{label}</span>
                   <span className={`text-sm font-semibold tabular-nums ${income === householdIncome ? "text-primary" : "text-secondary"}`}>
                     {formatGBP(Math.round(net))}

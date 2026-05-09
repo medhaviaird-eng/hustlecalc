@@ -1,13 +1,14 @@
 // src/components/calculators/UkRemittanceCalculator.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
+import { validateCurrency, clampNumber } from "@/lib/validation";
 
-// GBP to target currency mid-market base rates (approximate live rates)
+// GBP to target currency mid-market base rates (approximate live rates as of 2024-25)
 const MID_RATES: Record<string, number> = {
   EUR: 1.17,
   USD: 1.27,
@@ -23,6 +24,9 @@ const MID_RATES: Record<string, number> = {
   BDT: 149.5,
   PKR: 354,
 };
+
+// Maximum transfer amount to prevent abuse
+const MAX_TRANSFER_GBP = 100_000;
 
 type Provider = "bank" | "wise" | "revolut" | "western_union" | "remitly";
 type Speed = "standard" | "express" | "instant";
@@ -82,15 +86,22 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
 };
 
 function computeOption(opt: TransferOption, amountGBP: number, midRate: number) {
+  // Guard against invalid inputs
+  const safeAmount = validateCurrency(amountGBP, MAX_TRANSFER_GBP);
+  const safeRate = midRate > 0 && Number.isFinite(midRate) ? midRate : 0;
+
+  // Guard against division issues
+  const clampedSpreadPct = clampNumber(opt.spreadPct, 0, 100);
+
   // effective rate = midRate * (1 - spreadPct/100)
-  const effectiveRate = midRate * (1 - opt.spreadPct / 100);
-  const destinationAmount = amountGBP * effectiveRate;
+  const effectiveRate = safeRate * (1 - clampedSpreadPct / 100);
+  const destinationAmount = safeAmount * effectiveRate;
   const flatFeeGBP = opt.flatFeeGBP;
   // cost in GBP: fees + (amount * spread)
-  const spreadCostGBP = amountGBP * (opt.spreadPct / 100);
+  const spreadCostGBP = safeAmount * (clampedSpreadPct / 100);
   const totalCostGBP = flatFeeGBP + spreadCostGBP;
   // total GBP out including what you send
-  const totalGBPSent = amountGBP + flatFeeGBP;
+  const totalGBPSent = safeAmount + flatFeeGBP;
   return { effectiveRate, destinationAmount, flatFeeGBP, spreadCostGBP, totalCostGBP, totalGBPSent };
 }
 
@@ -124,7 +135,7 @@ export function UkRemittanceCalculator() {
             value={amountGBP > 0 ? amountGBP.toString() : ""}
             onChange={(v) => {
               const raw = v.replace(/[^0-9]/g, "");
-              setAmountGBP(Number(raw) || 0);
+              setAmountGBP(validateCurrency(Number(raw) || 0, MAX_TRANSFER_GBP));
             }}
           />
 
@@ -153,23 +164,32 @@ export function UkRemittanceCalculator() {
         </div>
 
         <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <ResultCard
-            label="Mid-market rate"
-            value={`1 GBP = ${midRate.toFixed(4)} ${currency}`}
-            sublabel="Interbank / true rate (no markup)"
-            variant="neutral"
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
+            <ResultCard
+              label="Mid-market rate"
+              value={`1 GBP = ${midRate.toFixed(4)} ${currency}`}
+              sublabel="Interbank / true rate (no markup)"
+              variant="neutral"
+            />
+          </div>
 
-          <ResultCard
-            label="Best total cost"
-            value={formatGBP2(best.totalCostGBP)}
-            sublabel={best.opt.label}
-            variant="primary"
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <ResultCard
+              label="Best total cost"
+              value={formatGBP2(best.totalCostGBP)}
+              sublabel={best.opt.label}
+              variant="primary"
+            />
+          </div>
 
           {savings > 0.01 && (
-            <div className="rounded-card border border-green-300 bg-green-50 p-5 flex flex-col gap-2">
-              <p className="text-xs uppercase tracking-wider text-green-800 font-medium">Savings vs worst option</p>
+            <div className="animate-slide-up rounded-card border border-green-300 bg-green-50 p-5 flex flex-col gap-2 hover:bg-green-100/50 transition-colors duration-200" style={{ animationDelay: '200ms' }}>
+              <div className="flex items-center gap-2">
+                <svg className="w-4 h-4 text-green-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <p className="text-xs uppercase tracking-wider text-green-800 font-medium">Savings vs worst option</p>
+              </div>
               <p className="text-xl font-bold text-green-800 tabular-nums">
                 {formatGBP2(savings)}
               </p>
@@ -182,7 +202,13 @@ export function UkRemittanceCalculator() {
       </div>
 
       {/* Full comparison table */}
-      <div className="overflow-x-auto rounded-card border border-primary/20">
+      <div className="animate-slide-up overflow-x-auto rounded-card border border-primary/20 hover:shadow-card transition-shadow duration-200" style={{ animationDelay: '300ms' }}>
+        <div className="flex items-center gap-2 px-4 py-3 border-b border-primary/10 bg-surface">
+          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span className="text-xs uppercase tracking-wider font-medium text-primary">Provider Comparison</span>
+        </div>
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-surface">
@@ -198,7 +224,7 @@ export function UkRemittanceCalculator() {
             {results.map((r, i) => {
               const isBest = r.opt.provider === best.opt.provider && r.opt.spreadPct === best.opt.spreadPct;
               return (
-                <tr key={i} className={isBest ? "bg-green-50" : "border-t border-primary/10"}>
+                <tr key={i} className={`${isBest ? "bg-green-50" : "border-t border-primary/10"} hover:bg-primary/5 transition-colors duration-150`}>
                   <td className="px-4 py-3 font-medium text-primary">
                     {isBest && <span className="mr-1">★</span>}
                     {r.opt.label}

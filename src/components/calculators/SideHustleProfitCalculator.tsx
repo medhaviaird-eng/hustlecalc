@@ -7,6 +7,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatCurrency, formatPercent } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
+import { validateCurrency, validatePositiveNumber } from "@/lib/validation";
 
 type Platform = "none" | "uber" | "upwork" | "fiverr" | "etsy" | "doordash" | "taskrabbit" | "other";
 
@@ -50,6 +51,10 @@ const INITIAL_STATE: SideHustleState = {
 const RIDESHARE_PLATFORMS: Platform[] = ["uber", "doordash"];
 
 function calcWorthItScore(netHourly: number): { score: number; label: string; color: string } {
+  // Guard against NaN, Infinity, and negative values
+  if (!Number.isFinite(netHourly) || netHourly < 0) {
+    return { score: 0, label: "Invalid calculation", color: "error" };
+  }
   if (netHourly < 15) return { score: 3, label: "Maybe worth it", color: "error" };
   if (netHourly < 30) return { score: 5, label: "Decent side income", color: "warning" };
   if (netHourly < 50) return { score: 7, label: "Worth your time", color: "success" };
@@ -63,7 +68,28 @@ export function SideHustleProfitCalculator() {
     key: K,
     value: SideHustleState[K]
   ) => {
-    setInputs((prev) => ({ ...prev, [key]: value }));
+    setInputs((prev) => {
+      switch (key) {
+        case "grossMonthly":
+        case "vehicleExpenses":
+        case "equipmentCosts":
+          // Validate currency inputs: non-negative, finite
+          return { ...prev, [key]: validateCurrency(value as number, 10_000_000) };
+        case "hoursPerWeek": {
+          // Validate hours: positive integer, capped at 168 (24*7)
+          const hours = validatePositiveNumber(value as number, 168);
+          return { ...prev, [key]: Math.max(1, Math.round(hours)) };
+        }
+        case "taxRate":
+        case "platformFeeOverride":
+          // Validate percentages: 0-100
+          return { ...prev, [key]: Math.max(0, Math.min(100, value as number)) };
+        case "platform":
+          return { ...prev, [key]: value };
+        default:
+          return prev;
+      }
+    });
   }, []);
 
   const selectedPlatform = PLATFORMS.find((p) => p.value === inputs.platform)!;
@@ -80,7 +106,9 @@ export function SideHustleProfitCalculator() {
 
   const netMonthly = netBeforeExpenses - totalExpenses;
   const netAnnual = netMonthly * 12;
-  const annualHours = inputs.hoursPerWeek * 52;
+
+  // Guard against overflow: cap annual hours at a reasonable maximum (max 100 hours/week * 52 weeks)
+  const annualHours = Math.min(inputs.hoursPerWeek, 100) * 52;
   const netHourly = annualHours > 0 ? netAnnual / annualHours : 0;
 
   // After-tax net
@@ -89,6 +117,7 @@ export function SideHustleProfitCalculator() {
   const afterTaxAnnual = afterTaxMonthly * 12;
   const afterTaxHourly = annualHours > 0 ? afterTaxAnnual / annualHours : 0;
 
+  // Cache annual platform fees to avoid repeated calculation
   const platformFeesAnnual = platformFeeAmount * 12;
   const totalExpensesAnnual = totalExpenses * 12;
   const worthIt = calcWorthItScore(afterTaxHourly);
@@ -117,16 +146,17 @@ export function SideHustleProfitCalculator() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-      {/* ── LEFT: Input panel ─────────────────────────────────── */}
+      {/* -- LEFT: Input panel ----------------------------------- */}
       <div className="flex flex-col gap-7">
         {/* Gross monthly income */}
         <InputField
           label="Gross monthly income"
           prefix="$"
-          value={inputs.grossMonthly.toString()}
+          value={inputs.grossMonthly > 0 ? inputs.grossMonthly.toString() : ""}
           onChange={(v) => {
             const raw = v.replace(/[^0-9.]/g, "");
-            update("grossMonthly", Number(raw) || 0);
+            // Use validateCurrency for robust parsing (handles NaN, Infinity)
+            update("grossMonthly", validateCurrency(Number(raw), 10_000_000));
           }}
           helper="Your total revenue before any deductions"
         />
@@ -235,7 +265,7 @@ export function SideHustleProfitCalculator() {
         </div>
       </div>
 
-      {/* ── RIGHT: Results panel ────────────────────────────────── */}
+      {/* -- RIGHT: Results panel ---------------------------------- */}
       <div className="lg:sticky lg:top-8 flex flex-col gap-4">
         {/* Net monthly income — primary */}
         <ResultCard

@@ -47,7 +47,7 @@ export function LoanPrepaymentCalculator() {
   // Monthly rate
   const monthlyRate = inputs.interestRate / 100 / 12;
 
-  // ── Standard amortization (no extra payments) ──────────────────────
+  // -- Standard amortization (no extra payments) ----------------------
   // Find the number of payments on the original schedule
   const standardSchedule = useMemo(() => {
     if (inputs.interestRate === 0) {
@@ -87,7 +87,7 @@ export function LoanPrepaymentCalculator() {
     };
   }, [inputs.currentBalance, inputs.monthlyPayment, monthlyRate, inputs.interestRate]);
 
-  // ── With extra payment ───────────────────────────────────────────────
+  // -- With extra payment -----------------------------------------------
   const withExtraSchedule = useMemo(() => {
     if (inputs.interestRate === 0) {
       const payment = inputs.monthlyPayment + inputs.extraPayment;
@@ -142,7 +142,7 @@ export function LoanPrepaymentCalculator() {
     year: "numeric",
   });
 
-  // ── Amortization shift: what % of first extra payment goes to principal? ──
+  // -- Amortization shift: what % of first extra payment goes to principal? --
   // We simulate just the first extra payment month to show the split
   const amortizationShift = useMemo(() => {
     if (inputs.interestRate === 0) {
@@ -174,7 +174,7 @@ export function LoanPrepaymentCalculator() {
     };
   }, [inputs.currentBalance, inputs.monthlyPayment, inputs.extraPayment, monthlyRate, inputs.interestRate]);
 
-  // ── Invest vs pay off comparison ─────────────────────────────────────
+  // -- Invest vs pay off comparison -------------------------------------
   const investVsPayoff = useMemo(() => {
     const extraMonthly = inputs.extraPayment;
     const monthsSaved = withExtraSchedule.monthsSaved;
@@ -213,7 +213,7 @@ export function LoanPrepaymentCalculator() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-      {/* ── LEFT: Input panel ─────────────────────────────────────── */}
+      {/* -- LEFT: Input panel --------------------------------------- */}
       <div className="flex flex-col gap-7">
         {/* Loan amount */}
         <InputField
@@ -318,7 +318,7 @@ export function LoanPrepaymentCalculator() {
         </div>
       </div>
 
-      {/* ── RIGHT: Results panel ───────────────────────────────────── */}
+      {/* -- RIGHT: Results panel ------------------------------------- */}
       <div className="lg:sticky lg:top-8 flex flex-col gap-4">
         {/* Months saved — primary */}
         <ResultCard

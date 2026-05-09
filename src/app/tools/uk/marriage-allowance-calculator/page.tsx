@@ -71,7 +71,7 @@ export default function MarriageAllowancePage() {
         <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
-            { name: "Child Benefit Calculator", slug: "child-benefit-calculator" },
+            { name: "Child Benefit Tax Calculator", slug: "child-benefit-tax-calculator" },
             { name: "Income Tax Calculator", slug: "income-tax-calculator" },
             { name: "Take-Home Pay Calculator", slug: "take-home-pay-calculator" },
           ].map((tool) => (

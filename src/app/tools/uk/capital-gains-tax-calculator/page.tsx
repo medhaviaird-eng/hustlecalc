@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UkCapitalGainsCalculator } from "@/components/calculators/UkCapitalGainsCalculator";
+import { UkCapitalGainsTaxCalculator } from "@/components/calculators/UkCapitalGainsTaxCalculator";
 
 export const metadata: Metadata = {
   title: "UK Capital Gains Tax Calculator — GrindStack",
@@ -56,7 +56,7 @@ export default function CapitalGainsPage() {
       <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
         Calculate exactly how much CGT you owe on any asset. Shows the £3,000 annual exemption, how rates differ between shares and property, and your net proceeds after tax.
       </p>
-      <div className="mb-16"><UkCapitalGainsCalculator /></div>
+      <div className="mb-16"><UkCapitalGainsTaxCalculator /></div>
       <section className="max-w-2xl mb-16">
         <h2 className="font-serif text-2xl text-primary mb-6">
           Frequently Asked Questions

@@ -71,7 +71,7 @@ export default function LandlordProfitPage() {
         <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
-            { name: "Airbnb Profit Calculator", slug: "airbnb-profit-calculator" },
+            { name: "Airbnb Calculator", slug: "airbnb-calculator" },
             { name: "Buy vs Rent Calculator", slug: "buy-vs-rent-calculator" },
             { name: "ISA Calculator", slug: "isa-calculator" },
           ].map((tool) => (

@@ -5,6 +5,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { clampNumber, validateCurrency } from "@/lib/validation";
 
 type SubscriptionCategory =
   | "streaming"
@@ -33,14 +34,14 @@ const CATEGORY_LABELS: Record<SubscriptionCategory, string> = {
   other: "Other",
 };
 
-const CATEGORY_EMOJIS: Record<SubscriptionCategory, string> = {
-  streaming: "🎬",
-  fitness: "💪",
-  news: "📰",
-  software: "💻",
-  gaming: "🎮",
-  food: "🍔",
-  other: "📦",
+const CATEGORY_ICONS: Record<SubscriptionCategory, { icon: string; color: string }> = {
+  streaming: { icon: "M4 4h16v16H4zM8 8h8v8H8z", color: "from-red-500 to-rose-600" },
+  fitness: { icon: "M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z", color: "from-green-500 to-emerald-600" },
+  news: { icon: "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5", color: "from-blue-500 to-indigo-600" },
+  software: { icon: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5", color: "from-purple-500 to-violet-600" },
+  gaming: { icon: "M6 6h4v4H6zM14 6h4v4h-4zM6 14h4v4H6zM14 14h4v4h-4zM10 2v4M14 2v4M10 18v4M14 18v4M2 10h4M18 10h4M2 14h4M18 14h4", color: "from-pink-500 to-rose-600" },
+  food: { icon: "M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3", color: "from-amber-500 to-orange-600" },
+  other: { icon: "M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1zM1 10h22", color: "from-slate-500 to-gray-600" },
 };
 
 const PRESET_SUBSCRIPTIONS: Omit<Subscription, "id">[] = [
@@ -71,6 +72,8 @@ function generateId(): string {
 function getDaysSinceLastUsed(lastUsed: string): number {
   const last = new Date(lastUsed);
   const now = new Date();
+  // Guard against invalid dates
+  if (Number.isNaN(last.getTime())) return 0;
   const diffMs = now.getTime() - last.getTime();
   return Math.floor(diffMs / (1000 * 60 * 60 * 24));
 }
@@ -136,9 +139,15 @@ export function UkSubscriptionCalculator() {
 
   function handleAddManual() {
     if (!newName.trim() || !newMonthlyCost) return;
+    const name = newName.trim().slice(0, 100); // Prevent excessively long names
+    const parsedCost = Number(newMonthlyCost);
+    // Reject zero or invalid costs to prevent meaningless subscriptions
+    if (!Number.isFinite(parsedCost) || parsedCost <= 0) return;
+    const monthlyCost = validateCurrency(parsedCost, 100_000); // Cap at £100k/month
+    if (monthlyCost <= 0) return; // Defensive: never add zero-cost subscriptions
     addSubscription({
-      name: newName.trim(),
-      monthlyCost: Number(newMonthlyCost),
+      name,
+      monthlyCost,
       category: newCategory,
       lastUsed: newLastUsed,
     });
@@ -152,9 +161,27 @@ export function UkSubscriptionCalculator() {
 
   return (
     <div className="flex flex-col gap-10">
+      {/* Decorative gradient header */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-rose-500/10 border border-primary/15 p-6 animate-fade-in-up" style={{ animationDelay: '0ms' }}>
+        <div className="absolute -top-6 -right-6 w-28 h-28 bg-rose-500/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-3 -left-3 w-20 h-20 bg-primary/10 rounded-full blur-2xl" />
+        <div className="relative flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-rose-500 flex items-center justify-center shadow-lg shadow-primary/20">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+              <path d="M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1z" />
+              <path d="M1 10h22" />
+            </svg>
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-primary">Subscription Calculator</h2>
+            <p className="text-sm text-secondary mt-0.5">Track and manage your recurring subscriptions</p>
+          </div>
+        </div>
+      </div>
+
       {/* Subscription list */}
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between animate-slide-up" style={{ animationDelay: '50ms' }}>
           <h2 className="font-serif text-xl text-primary">Your Subscriptions</h2>
           <button
             onClick={() => setShowPreset((v) => !v)}
@@ -166,7 +193,7 @@ export function UkSubscriptionCalculator() {
 
         {/* Preset picker */}
         {showPreset && (
-          <div className="bg-surface border border-primary/20 rounded-card p-4 flex flex-col gap-4">
+          <div className="bg-surface border border-primary/20 rounded-card p-4 flex flex-col gap-4 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '100ms' }}>
             <InputField
               label="Search UK presets"
               value={presetSearch}
@@ -184,7 +211,11 @@ export function UkSubscriptionCalculator() {
                     }}
                     className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-full border border-primary/30 bg-white hover:bg-primary hover:text-white transition-colors"
                   >
-                    <span>{CATEGORY_EMOJIS[preset.category]}</span>
+                    <span className={`w-5 h-5 rounded bg-gradient-to-br ${CATEGORY_ICONS[preset.category].color} flex items-center justify-center`}>
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={CATEGORY_ICONS[preset.category].icon} />
+                      </svg>
+                    </span>
                     <span>{preset.name}</span>
                     <span className="text-xs opacity-70">£{preset.monthlyCost}/mo</span>
                   </button>
@@ -197,10 +228,16 @@ export function UkSubscriptionCalculator() {
         )}
 
         {/* Add manually */}
-        <div className="bg-surface border border-primary/20 rounded-card p-4 flex flex-col gap-4">
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
-            Add custom subscription
-          </p>
+        <div className="bg-surface border border-primary/20 rounded-card p-4 flex flex-col gap-4 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '150ms' }}>
+          <div className="flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v8M8 12h8" />
+            </svg>
+            <p className="text-xs uppercase tracking-wider text-primary font-medium">
+              Add custom subscription
+            </p>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <InputField
               label="Name"
@@ -213,8 +250,15 @@ export function UkSubscriptionCalculator() {
               prefix="£"
               value={newMonthlyCost}
               onChange={(v) => {
-                const raw = v.replace(/[^0-9.]/g, "");
-                setNewMonthlyCost(raw);
+                // Allow only digits and a single decimal point to prevent malformed inputs
+                const cleaned = v.replace(/[^0-9.]/g, "");
+                const parts = cleaned.split(".");
+                if (parts.length > 2) {
+                  // Multiple decimal points: keep only the first one
+                  setNewMonthlyCost(parts[0] + "." + parts.slice(1).join(""));
+                } else {
+                  setNewMonthlyCost(cleaned);
+                }
               }}
               placeholder="10.99"
             />
@@ -259,15 +303,18 @@ export function UkSubscriptionCalculator() {
               return (
                 <div
                   key={sub.id}
-                  className={`rounded-card border p-4 flex items-center justify-between gap-4 transition-colors ${
+                  className={`rounded-card border p-4 flex items-center justify-between gap-4 transition-colors animate-slide-up hover:bg-primary/5 ${
                     isUnused
                       ? "border-amber-300 bg-amber-50"
                       : "border-primary/20 bg-surface"
                   }`}
+                  style={{ animationDelay: `${200 + subscriptions.indexOf(sub) * 50}ms` }}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-xl flex-shrink-0" aria-hidden="true">
-                      {CATEGORY_EMOJIS[sub.category]}
+                    <span className={`w-9 h-9 rounded-lg bg-gradient-to-br ${CATEGORY_ICONS[sub.category].color} flex items-center justify-center flex-shrink-0 shadow-sm`} aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={CATEGORY_ICONS[sub.category].icon} />
+                      </svg>
                     </span>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-primary truncate">{sub.name}</p>
@@ -315,20 +362,36 @@ export function UkSubscriptionCalculator() {
       </div>
 
       {/* Results */}
+      <div className="flex items-center gap-4 animate-fade-in-up" style={{ animationDelay: '240ms' }}>
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+        <span className="text-xs text-secondary/60 uppercase tracking-widest font-medium">Summary</span>
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
         {/* Left: Category breakdown */}
         <div className="flex flex-col gap-5">
-          <h2 className="font-serif text-xl text-primary">Spending by Category</h2>
+          <div className="flex items-center gap-2 animate-slide-up" style={{ animationDelay: '250ms' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <path d="M3 3v18h18" />
+              <path d="M18 9l-5 5-4-4-3 3" />
+            </svg>
+            <h2 className="font-serif text-xl text-primary">Spending by Category</h2>
+          </div>
           {(["streaming", "fitness", "news", "software", "gaming", "food", "other"] as SubscriptionCategory[]).map(
             (cat) => {
               const total = categoryTotals[cat] || 0;
               if (total === 0) return null;
               const pct = totalMonthly > 0 ? (total / totalMonthly) * 100 : 0;
               return (
-                <div key={cat} className="flex flex-col gap-1.5">
+                <div key={cat} className="flex flex-col gap-1.5 hover:bg-primary/5 p-3 -mx-3 rounded-xl transition-all duration-200 animate-slide-up hover:scale-[1.01]" style={{ animationDelay: `${300 + Object.keys(categoryTotals).indexOf(cat) * 50}ms` }}>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-2 text-sm font-medium text-primary">
-                      <span aria-hidden="true">{CATEGORY_EMOJIS[cat]}</span>
+                      <span className={`w-7 h-7 rounded-lg bg-gradient-to-br ${CATEGORY_ICONS[cat].color} flex items-center justify-center shadow-sm`} aria-hidden="true">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d={CATEGORY_ICONS[cat].icon} />
+                        </svg>
+                      </span>
                       {CATEGORY_LABELS[cat]}
                     </span>
                     <span className="text-sm font-semibold text-primary tabular-nums">
@@ -337,7 +400,7 @@ export function UkSubscriptionCalculator() {
                   </div>
                   <div className="h-2 bg-primary/10 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-primary rounded-full transition-all duration-300"
+                      className={`h-full bg-gradient-to-r ${CATEGORY_ICONS[cat].color} rounded-full transition-all duration-500`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -350,17 +413,23 @@ export function UkSubscriptionCalculator() {
 
         {/* Right: Summary cards */}
         <div className="lg:sticky lg:top-8 flex flex-col gap-4">
+          <div className="animate-fade-in-up rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300" style={{ animationDelay: '100ms' }}>
           <ResultCard
             label="Monthly Spend"
             value={formatGBP(totalMonthly)}
-            sublabel={`£${(totalAnnual / 12).toFixed(0)}/mo — £${totalAnnual.toLocaleString()}/yr`}
+            sublabel={Number.isFinite(totalMonthly) ? `£${totalMonthly.toFixed(0)}/mo — £${totalAnnual.toLocaleString()}/yr` : "Enter subscriptions above"}
             variant="primary"
           />
+          </div>
 
           {unusedSubscriptions.length > 0 && (
-            <div className="rounded-card border border-amber-300 bg-amber-50 p-5 flex flex-col gap-3">
+            <div className="rounded-xl border border-amber-300/60 bg-gradient-to-br from-amber-50/50 to-orange-50/30 p-5 flex flex-col gap-3 animate-slide-up hover:border-amber-400 hover:shadow-lg hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '150ms' }}>
               <div className="flex items-center gap-2">
-                <span className="text-amber-600 text-lg" aria-hidden="true">⚠️</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
                 <p className="text-xs uppercase tracking-wider text-amber-800 font-medium">
                   Unused Subscriptions
                 </p>
@@ -390,9 +459,15 @@ export function UkSubscriptionCalculator() {
             </div>
           )}
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Summary</p>
-            <div className="flex items-start justify-between gap-3">
+          <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-rose-50/20 p-5 flex flex-col gap-3 animate-slide-up hover:border-rose-500/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '200ms' }}>
+            <div className="flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+              </svg>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Summary</p>
+            </div>
+            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
               <span className="text-sm text-secondary">Total subscriptions</span>
               <span className="text-sm font-semibold text-primary tabular-nums">
                 {subscriptions.length}

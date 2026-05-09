@@ -75,7 +75,7 @@ export function SalaryHourlyConverter() {
 
   const { annualSalary, hourlyRate, hoursPerWeek, weeksPerYear } = inputs;
 
-  // ── Derived values ──────────────────────────────────────────────
+  // -- Derived values ----------------------------------------------
   const weeklySalary = annualSalary / weeksPerYear;
   const biweeklySalary = annualSalary / (weeksPerYear / 2);
   const monthlySalary = annualSalary / 12;
@@ -119,7 +119,7 @@ export function SalaryHourlyConverter() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-      {/* ── LEFT: Input panel ─────────────────────────────────── */}
+      {/* -- LEFT: Input panel ----------------------------------- */}
       <div className="flex flex-col gap-7">
         {/* Source toggle */}
         <div className="flex flex-col gap-2">
@@ -237,7 +237,7 @@ export function SalaryHourlyConverter() {
         </div>
       </div>
 
-      {/* ── RIGHT: Results panel ────────────────────────────────── */}
+      {/* -- RIGHT: Results panel ---------------------------------- */}
       <div className="lg:sticky lg:top-8 flex flex-col gap-4">
         {/* Conversion grid — Annual / Monthly / Biweekly / Weekly / Hourly */}
         <div className="rounded-card border border-primary/20 bg-surface p-5">

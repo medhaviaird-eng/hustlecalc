@@ -6,8 +6,9 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { validateCurrency } from "@/lib/validation";
 
-// ─── SOC code going rates (2024 Home Office thresholds) ───────────────────────
+// --- SOC code going rates (2024 Home Office thresholds) -----------------------
 // Standard threshold for Skilled Worker Visa (2024): £38,700 per year
 // London threshold: £33,000 (where going rate applies differently)
 
@@ -72,29 +73,52 @@ export function UkVisaSalaryCalculator() {
   const [location, setLocation] = useState<LocationType>("rest_of_uk");
   const [socCode, setSocCode] = useState("2135");
   const [isNewEntrant, setIsNewEntrant] = useState(false);
-  const [customSalary, setCustomSalary] = useState(false);
+
+  // Clamp salary to reasonable bounds (0 to £10M) to prevent edge cases
+  const safeAnnualSalary = Math.max(0, Math.min(annualSalary, 10_000_000));
 
   const threshold = determineThreshold(location);
   const socData = SOC_CODES[socCode];
   const goingRate = socData ? socData.goingRate : threshold;
-  const effectiveThreshold = Math.max(threshold, goingRate);
+  // New entrants can use 70% of the going rate, but still must meet the standard threshold as a floor
+  const adjustedGoingRate = isNewEntrant ? goingRate * 0.7 : goingRate;
+  const effectiveThreshold = Math.max(threshold, adjustedGoingRate);
 
-  const shortfall = Math.max(0, effectiveThreshold - annualSalary);
-  const meetsThreshold = annualSalary >= effectiveThreshold;
-  const meetsGoingRateCheck = annualSalary >= goingRate;
+  // When new entrant 70% rate is below standard threshold, the standard threshold dominates
+  // We show the "binding" minimum (the higher one that actually determines eligibility)
+  const goingRateBasedMin = goingRate * 0.7;
+  const newEntrantRateBelowThreshold = isNewEntrant && goingRateBasedMin < threshold;
+  // The shortfall against what the applicant must actually meet
+  const shortfall = Math.max(0, effectiveThreshold - safeAnnualSalary);
+  const meetsThreshold = safeAnnualSalary >= effectiveThreshold;
 
   return (
     <div className="flex flex-col gap-10">
+      {/* Decorative header */}
+      <div className="flex items-center gap-4 animate-slide-up" style={{ animationDelay: '0ms' }}>
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 via-primary/15 to-emerald-500/10 flex items-center justify-center shadow-lg border border-primary/20">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+          </svg>
+        </div>
+        <div>
+          <h2 className="font-serif text-2xl text-primary">Skilled Worker Visa Salary Calculator</h2>
+          <p className="text-sm text-secondary">Check if your job offer meets the 2024 Home Office threshold</p>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* ── Input ── */}
+        {/* -- Input -- */}
         <div className="flex flex-col gap-6">
           <InputField
             label="Annual salary offered"
             prefix="£"
-            value={annualSalary > 0 ? annualSalary.toString() : ""}
+            value={safeAnnualSalary > 0 ? safeAnnualSalary.toString() : ""}
             onChange={(v) => {
               const raw = v.replace(/[^0-9]/g, "");
-              setAnnualSalary(Number(raw) || 0);
+              setAnnualSalary(validateCurrency(Number(raw) || 0, 10_000_000));
             }}
             helper="The total annual salary stated in your Certificate of Sponsorship (CoS)"
           />
@@ -128,13 +152,13 @@ export function UkVisaSalaryCalculator() {
 
           {/* SOC code info */}
           {socData && (
-            <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
-              <div className="flex items-start gap-2">
-                <span className="text-xs font-mono font-bold text-blue-800 bg-blue-100 px-2 py-0.5 rounded mt-0.5">
+            <div className="bg-gradient-to-r from-blue-50/80 to-blue-50/40 border border-blue-200/60 rounded-xl p-5 animate-slide-up hover:shadow-md hover:shadow-blue-500/10 transition-all duration-300" style={{ animationDelay: '200ms' }}>
+              <div className="flex items-start gap-3">
+                <span className="text-xs font-mono font-bold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg mt-0.5">
                   SOC {socCode}
                 </span>
                 <div>
-                  <p className="text-xs font-semibold text-blue-800">{socData.title}</p>
+                  <p className="text-sm font-semibold text-blue-800">{socData.title}</p>
                   <p className="text-xs text-blue-700 mt-1">
                     Going rate: <strong>{formatGBP(goingRate)}</strong>/yr
                     {isNewEntrant && (
@@ -147,77 +171,117 @@ export function UkVisaSalaryCalculator() {
           )}
 
           {/* Threshold info */}
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-            <p className="text-xs text-amber-800 leading-relaxed">
-              <strong>2024 thresholds:</strong> Standard salary must meet the higher of the standard threshold
-              (£{STANDARD_THRESHOLD.toLocaleString()}) or the SOC code going rate. London roles may use
-              £{LONDON_THRESHOLD.toLocaleString()} as the base threshold if going rate is higher.
-            </p>
+          <div className="bg-gradient-to-r from-amber-50/80 to-amber-50/40 border border-amber-200/60 rounded-xl p-5 animate-slide-up hover:shadow-md hover:shadow-amber-500/10 transition-all duration-300" style={{ animationDelay: '250ms' }}>
+            <div className="flex items-start gap-2">
+              <svg className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p className="text-xs text-amber-800 leading-relaxed">
+                <strong>2024 thresholds:</strong> Standard salary must meet the higher of the standard threshold
+                (£{STANDARD_THRESHOLD.toLocaleString()}) or the SOC code going rate. London roles may use
+                £{LONDON_THRESHOLD.toLocaleString()} as the base threshold if going rate is higher.
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* ── Results ── */}
+        {/* -- Results -- */}
         <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <ResultCard
-            label="Meets Skilled Worker Threshold"
-            value={meetsThreshold ? "Yes" : "No"}
-            sublabel={
-              meetsThreshold
-                ? "Salary meets 2024 requirements"
-                : `${formatGBP(shortfall)} below required threshold`
-            }
-            variant={meetsThreshold ? "primary" : "neutral"}
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
+            <ResultCard
+              label="Meets Skilled Worker Threshold"
+              value={meetsThreshold ? "Yes" : "No"}
+              sublabel={
+                meetsThreshold
+                  ? "Salary meets 2024 requirements"
+                  : `${formatGBP(shortfall)} below required threshold`
+              }
+              variant={meetsThreshold ? "primary" : "neutral"}
+            />
+          </div>
 
           {!meetsThreshold && (
-            <div className="rounded-card border border-red-300 bg-red-50 p-5">
-              <p className="text-xs text-red-800 leading-relaxed">
-                <strong>Salary shortfall:</strong> Your offer of {formatGBP(annualSalary)} is below the
-                minimum threshold of {formatGBP(effectiveThreshold)}. The Home Office will not approve
-                the visa unless the salary is increased or a different SOC code applies.
-              </p>
+            <div className="animate-slide-up rounded-xl border border-red-200/60 bg-gradient-to-br from-red-50/80 to-red-50/40 p-5 hover:shadow-lg hover:shadow-red-500/10 hover:border-red-300/60 transition-all duration-300 hover:scale-[1.01]" style={{ animationDelay: '100ms' }}>
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                  <svg className="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-red-800">Salary Shortfall Detected</p>
+                  <p className="text-xs text-red-700 mt-1 leading-relaxed">
+                    Your offer of {formatGBP(safeAnnualSalary)} is below the
+                    minimum threshold of {formatGBP(effectiveThreshold)}.
+                    {newEntrantRateBelowThreshold && (
+                      <> Although 70% of your SOC going rate is {formatGBP(goingRateBasedMin)}, the standard threshold of {formatGBP(threshold)} applies as a minimum floor.</>
+                    )} The Home Office will not approve
+                    the visa unless the salary is increased or a different SOC code applies.
+                  </p>
+                </div>
+              </div>
             </div>
           )}
 
           {meetsThreshold && (
-            <div className="rounded-card border border-green-300 bg-green-50 p-5">
-              <p className="text-xs text-green-800 leading-relaxed">
-                <strong>Salary check passed:</strong> {formatGBP(annualSalary)} exceeds the higher of
-                the standard threshold (£{STANDARD_THRESHOLD.toLocaleString()}) and the {socData?.title} going rate
-                ({formatGBP(goingRate)}). Your application can proceed.
-              </p>
+            <div className="animate-slide-up rounded-xl border border-green-200/60 bg-gradient-to-br from-green-50/80 to-green-50/40 p-5 hover:shadow-lg hover:shadow-green-500/10 hover:border-green-300/60 transition-all duration-300 hover:scale-[1.01]" style={{ animationDelay: '100ms' }}>
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                  <svg className="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-green-800">Salary Check Passed</p>
+                  <p className="text-xs text-green-700 mt-1 leading-relaxed">
+                    {formatGBP(safeAnnualSalary)} exceeds the higher of
+                    the standard threshold (£{STANDARD_THRESHOLD.toLocaleString()}) and the {socData?.title} going rate
+                    ({formatGBP(goingRate)}). Your application can proceed.
+                  </p>
+                </div>
+              </div>
             </div>
           )}
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Threshold Breakdown</p>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Standard threshold</span>
+          <div className="animate-slide-up rounded-xl border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 transition-all duration-300" style={{ animationDelay: '200ms' }}>
+            <div className="flex items-center gap-2">
+              <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Threshold Breakdown</p>
+            </div>
+            <div className="flex items-start justify-between gap-3 group">
+              <span className="text-sm text-secondary group-hover:text-primary transition-colors">Standard threshold</span>
               <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(STANDARD_THRESHOLD)}</span>
             </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">SOC {socCode} going rate</span>
+            <div className="flex items-start justify-between gap-3 group">
+              <span className="text-sm text-secondary group-hover:text-primary transition-colors">SOC {socCode} going rate</span>
               <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(goingRate)}</span>
             </div>
             {isNewEntrant && (
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">New entrant discount (70%)</span>
+              <div className="flex items-start justify-between gap-3 group">
+                <span className="text-sm text-secondary group-hover:text-primary transition-colors">New entrant discount (70%)</span>
                 <span className="text-sm font-semibold text-green-700 tabular-nums">{formatGBP(Math.round(goingRate * 0.7))}</span>
               </div>
             )}
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Minimum required</span>
+            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group">
+              <span className="text-sm font-bold text-primary">Minimum required</span>
               <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(effectiveThreshold)}</span>
             </div>
           </div>
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Financial Maintenance</p>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Required funds (28 days)</span>
+          <div className="animate-slide-up rounded-xl border border-accent/30 bg-gradient-to-br from-accent/5 to-accent/0 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-accent/10 hover:border-accent/40 transition-all duration-300" style={{ animationDelay: '300ms' }}>
+            <div className="flex items-center gap-2">
+              <svg className="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+              </svg>
+              <p className="text-xs uppercase tracking-wider text-accent font-medium">Financial Maintenance</p>
+            </div>
+            <div className="flex items-start justify-between gap-3 group">
+              <span className="text-sm text-secondary group-hover:text-primary transition-colors">Required funds (28 days)</span>
               <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(FINANCIAL_REQUIREMENT)}</span>
             </div>
-            <p className="text-xs text-secondary leading-relaxed mt-1">
+            <p className="text-xs text-secondary leading-relaxed mt-1 group-hover:text-primary/80 transition-colors">
               You must show {formatGBP(FINANCIAL_REQUIREMENT)} held for 28 consecutive days before
               applying, unless your certificate of sponsorship shows your sponsor will certify your maintenance.
             </p>
@@ -225,42 +289,57 @@ export function UkVisaSalaryCalculator() {
         </div>
       </div>
 
-      {/* ── Going rates reference table ── */}
-      <div className="border-t border-primary/10 pt-8">
-        <h3 className="font-serif text-xl text-primary mb-4">Common SOC Code Going Rates (2024)</h3>
+      {/* -- Going rates reference table -- */}
+      <div className="animate-slide-up rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300" style={{ animationDelay: '400ms' }}>
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+            <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="font-serif text-xl text-primary">Common SOC Code Going Rates (2024)</h3>
+            <p className="text-xs text-secondary">Median salaries from Annual Survey of Hours and Earnings</p>
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-primary/20">
-                <th className="text-left py-2 pr-4 font-medium text-secondary">SOC Code</th>
-                <th className="text-left py-2 pr-4 font-medium text-secondary">Job Title</th>
-                <th className="text-right py-2 font-medium text-secondary">Going Rate</th>
+                <th className="text-left py-3 pr-4 font-semibold text-primary">SOC Code</th>
+                <th className="text-left py-3 pr-4 font-semibold text-primary">Job Title</th>
+                <th className="text-right py-3 font-semibold text-primary">Going Rate</th>
               </tr>
             </thead>
             <tbody>
               {Object.entries(SOC_CODES).map(([code, data]) => (
-                <tr key={code} className="border-b border-primary/10">
-                  <td className="py-2.5 pr-4 font-mono text-xs text-primary">{code}</td>
-                  <td className="py-2.5 pr-4 text-secondary">{data.title}</td>
-                  <td className="py-2.5 text-right text-secondary tabular-nums">{formatGBP(data.goingRate)}</td>
+                <tr key={code} className="border-b border-primary/10 hover:bg-primary/5 hover:scale-[1.005] transition-all duration-150 cursor-default">
+                  <td className="py-3 pr-4 font-mono text-sm font-semibold text-primary bg-primary/5">{code}</td>
+                  <td className="py-3 pr-4 text-secondary">{data.title}</td>
+                  <td className="py-3 text-right text-primary font-semibold tabular-nums">{formatGBP(data.goingRate)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-secondary mt-3">
-          Going rates are the 2024 median salaries from Annual Survey of Hours and Earnings (ASHE).
-          Your actual SOC code must match the role described in your CoS. Check the{" "}
-          <a
-            href="https://www.gov.uk/government/publications/skilled-worker-visa-going-rates-for-soc-codes"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary underline"
-          >
-            Home Office SOC code list
-          </a>{" "}
-          for the official rates.
-        </p>
+        <div className="mt-5 pt-4 border-t border-primary/10 flex items-start gap-2">
+          <svg className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p className="text-xs text-secondary leading-relaxed">
+            Going rates are the 2024 median salaries from Annual Survey of Hours and Earnings (ASHE).
+            Your actual SOC code must match the role described in your CoS. Check the{" "}
+            <a
+              href="https://www.gov.uk/government/publications/skilled-worker-visa-going-rates-for-soc-codes"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary font-medium hover:underline"
+            >
+              Home Office SOC code list
+            </a>{" "}
+            for the official rates.
+          </p>
+        </div>
       </div>
     </div>
   );

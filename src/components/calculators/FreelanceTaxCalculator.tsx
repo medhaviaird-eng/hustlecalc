@@ -7,6 +7,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatCurrency, formatPercent } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
+import { validateCurrency, validatePositiveNumber, clampNumber } from "@/lib/validation";
 
 interface FreelanceTaxState {
   grossIncome: number;
@@ -70,7 +71,8 @@ const TAX_BRACKETS: Record<string, TaxBracket[]> = {
 };
 
 function computeFederalTax(taxableIncome: number, filingStatus: string): number {
-  if (taxableIncome <= 0) return 0;
+  // Guard against non-finite values
+  if (!Number.isFinite(taxableIncome) || taxableIncome <= 0) return 0;
   const brackets = TAX_BRACKETS[filingStatus] ?? TAX_BRACKETS.single;
   let tax = 0;
   let prevThreshold = 0;
@@ -94,7 +96,27 @@ export function FreelanceTaxCalculator() {
   const [inputs, setInputs] = useState<FreelanceTaxState>(INITIAL);
 
   const update = (key: keyof FreelanceTaxState, value: FreelanceTaxState[keyof FreelanceTaxState]) => {
-    setInputs((prev) => ({ ...prev, [key]: value }));
+    setInputs((prev) => {
+      switch (key) {
+        case "grossIncome":
+        case "expenses":
+          // Validate currency inputs: non-negative, finite
+          return { ...prev, [key]: validateCurrency(value as number, 10_000_000) };
+        case "homeOfficeSqFt": {
+          // Validate square footage: positive integer, capped at 1000
+          const sqFt = validatePositiveNumber(value as number, 1000);
+          return { ...prev, [key]: Math.max(1, Math.round(sqFt)) };
+        }
+        case "stateRate":
+          // Validate state rate: 0-20%
+          return { ...prev, [key]: clampNumber(value as number, 0, 20) };
+        case "filingStatus":
+        case "homeOfficeEnabled":
+          return { ...prev, [key]: value };
+        default:
+          return prev;
+      }
+    });
   };
 
   const {
@@ -121,7 +143,8 @@ export function FreelanceTaxCalculator() {
   const totalTax = federalTax + stateTax + seTaxTotal;
   const netAfterTax = grossIncome - totalTax;
   const quarterlyPayment = totalTax / 4;
-  const effectiveRate = grossIncome > 0 ? totalTax / grossIncome : 0;
+  // Guard against division by zero and invalid values
+  const effectiveRate = (grossIncome > 0 && Number.isFinite(grossIncome)) ? totalTax / grossIncome : 0;
 
   const shareUrl = buildShareUrl("/tools/freelance-tax-calculator", {
     grossIncome: inputs.grossIncome,
@@ -151,7 +174,8 @@ export function FreelanceTaxCalculator() {
             value={inputs.grossIncome > 0 ? inputs.grossIncome.toString() : ""}
             onChange={(v) => {
               const raw = v.replace(/[^0-9.]/g, "");
-              update("grossIncome", Number(raw) || 0);
+              // Use validateCurrency for robust parsing (handles NaN, Infinity)
+              update("grossIncome", validateCurrency(Number(raw), 10_000_000));
             }}
             helper="Your total gross freelance income before any deductions"
           />
@@ -162,7 +186,7 @@ export function FreelanceTaxCalculator() {
             value={inputs.expenses > 0 ? inputs.expenses.toString() : ""}
             onChange={(v) => {
               const raw = v.replace(/[^0-9.]/g, "");
-              update("expenses", Number(raw) || 0);
+              update("expenses", validateCurrency(Number(raw), 10_000_000));
             }}
             helper="Equipment, software, marketing, supplies, etc."
           />

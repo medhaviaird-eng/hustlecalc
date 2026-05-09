@@ -73,12 +73,17 @@ function parseFromSearchParams(): Partial<FireInputs> {
 }
 
 export function FireCalculator() {
-  const [inputs, setInputs] = useState<FireInputs>(() => {
-    const url = parseFromSearchParams();
-    return { ...DEFAULTS, ...url };
-  });
+  const [inputs, setInputs] = useState<FireInputs>(DEFAULTS);
 
   const [shareCopied, setShareCopied] = useState(false);
+
+  // Read URL params only AFTER mount to prevent SSR/hydration mismatch
+  useEffect(() => {
+    const url = parseFromSearchParams();
+    if (Object.keys(url).length > 0) {
+      setInputs((prev) => ({ ...prev, ...url }));
+    }
+  }, []);
 
   // Sync URL params on input change
   useEffect(() => {

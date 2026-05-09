@@ -16,6 +16,7 @@ import {
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { formatCurrency } from "@/lib/numberFormat";
+import { validateCurrency, clampNumber } from "@/lib/validation";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
 
 // Benchmark data: [minAge, median, p50, p75]
@@ -30,7 +31,7 @@ const BENCHMARK_DATA: Record<string, { p25: number; median: number; p75: number 
 };
 
 function getAgeBucket(age: number): string {
-  if (age < 25) return "20-24";
+  if (age < 25) return "25-29"; // Under-25s map to youngest benchmark bracket (no "20-24" data exists)
   if (age < 30) return "25-29";
   if (age < 35) return "30-34";
   if (age < 40) return "35-39";
@@ -45,21 +46,23 @@ function getAgeBucketFromKey(key: string, age: number): string {
 }
 
 function computePercentile(netWorth: number, benchmark: { p25: number; median: number; p75: number }): number {
-  if (netWorth <= benchmark.p25) {
+  // Handle zero or negative net worth: clamp to 0 for percentile calc
+  const clampedNetWorth = Math.max(0, netWorth);
+  if (clampedNetWorth <= benchmark.p25) {
     // Linear between 0 and 25
-    const ratio = netWorth / benchmark.p25;
+    const ratio = clampedNetWorth / benchmark.p25;
     return Math.round(ratio * 25);
-  } else if (netWorth <= benchmark.median) {
+  } else if (clampedNetWorth <= benchmark.median) {
     // Linear between 25 and 50
-    const ratio = (netWorth - benchmark.p25) / (benchmark.median - benchmark.p25);
+    const ratio = (clampedNetWorth - benchmark.p25) / (benchmark.median - benchmark.p25);
     return Math.round(25 + ratio * 25);
-  } else if (netWorth <= benchmark.p75) {
+  } else if (clampedNetWorth <= benchmark.p75) {
     // Linear between 50 and 75
-    const ratio = (netWorth - benchmark.median) / (benchmark.p75 - benchmark.median);
+    const ratio = (clampedNetWorth - benchmark.median) / (benchmark.p75 - benchmark.median);
     return Math.round(50 + ratio * 25);
   } else {
     // Above p75 — give realistic ceiling
-    const ratio = (netWorth - benchmark.p75) / benchmark.p75;
+    const ratio = (clampedNetWorth - benchmark.p75) / benchmark.p75;
     const bonus = Math.min(24, Math.round(ratio * 50));
     return Math.min(99, 75 + bonus);
   }
@@ -96,6 +99,7 @@ export function NetWorthBenchmark() {
   }, []);
 
   const netWorth = inputs.investments + inputs.homeEquity + inputs.cash - inputs.mortgage - inputs.otherDebt;
+  // Handle zero or negative income: show 0x multiplier to avoid Infinity/NaN
   const wealthMultiplier = inputs.annualIncome > 0 ? netWorth / inputs.annualIncome : 0;
 
   const ageBucket = getAgeBucket(inputs.currentAge);
@@ -130,9 +134,27 @@ export function NetWorthBenchmark() {
   const totalLiabilities = inputs.mortgage + inputs.otherDebt;
 
   return (
+    <div className="space-y-8">
+      {/* ── Decorative gradient header ── */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/5 border border-primary/15 p-6 animate-fade-in-up">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-accent/10 to-transparent rounded-bl-full opacity-60" />
+        <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-primary/10 to-transparent rounded-tr-full opacity-40" />
+        <div className="relative flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20 flex-shrink-0">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-white" aria-hidden="true">
+              <path d="M3 3v18h18"/><path d="M18 9l-5-6-4 5-3-2"/>
+            </svg>
+          </div>
+          <div>
+            <h1 className="font-serif text-2xl md:text-3xl text-primary leading-tight">Net Worth Benchmark</h1>
+            <p className="text-sm text-secondary mt-1">See how your wealth compares to peers in your age group</p>
+          </div>
+        </div>
+      </div>
+
     <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
       {/* ── LEFT: Inputs ───────────────────────────────────── */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 animate-fade-in-up" style={{ animationDelay: '80ms' }}>
         <div className="text-sm font-medium text-primary mb-1">Your Age</div>
         <InputField
           label="Current age"
@@ -140,7 +162,7 @@ export function NetWorthBenchmark() {
           value={inputs.currentAge.toString()}
           onChange={(v) => {
             const raw = v.replace(/[^0-9.]/g, "");
-            update("currentAge", Math.max(18, Math.min(80, Number(raw) || 18)));
+            update("currentAge", clampNumber(Number(raw) || 18, 18, 80));
           }}
           helper={`Benchmark peer group: ages ${ageBucket}`}
         />
@@ -151,7 +173,7 @@ export function NetWorthBenchmark() {
           value={inputs.annualIncome.toString()}
           onChange={(v) => {
             const raw = v.replace(/[^0-9.]/g, "");
-            update("annualIncome", Number(raw) || 0);
+            update("annualIncome", validateCurrency(Number(raw) || 0));
           }}
           helper="Gross income before taxes"
         />
@@ -167,7 +189,7 @@ export function NetWorthBenchmark() {
               value={inputs.investments.toString()}
               onChange={(v) => {
                 const raw = v.replace(/[^0-9.]/g, "");
-                update("investments", Number(raw) || 0);
+                update("investments", validateCurrency(Number(raw) || 0));
               }}
               helper="401k, IRA, brokerage accounts"
             />
@@ -177,7 +199,7 @@ export function NetWorthBenchmark() {
               value={inputs.homeEquity.toString()}
               onChange={(v) => {
                 const raw = v.replace(/[^0-9.]/g, "");
-                update("homeEquity", Number(raw) || 0);
+                update("homeEquity", validateCurrency(Number(raw) || 0));
               }}
               helper="Home value minus remaining mortgage"
             />
@@ -187,7 +209,7 @@ export function NetWorthBenchmark() {
               value={inputs.cash.toString()}
               onChange={(v) => {
                 const raw = v.replace(/[^0-9.]/g, "");
-                update("cash", Number(raw) || 0);
+                update("cash", validateCurrency(Number(raw) || 0));
               }}
               helper="Checking, savings, CDs"
             />
@@ -205,7 +227,7 @@ export function NetWorthBenchmark() {
               value={inputs.mortgage.toString()}
               onChange={(v) => {
                 const raw = v.replace(/[^0-9.]/g, "");
-                update("mortgage", Number(raw) || 0);
+                update("mortgage", validateCurrency(Number(raw) || 0));
               }}
               helper="Remaining mortgage principal"
             />
@@ -215,7 +237,7 @@ export function NetWorthBenchmark() {
               value={inputs.otherDebt.toString()}
               onChange={(v) => {
                 const raw = v.replace(/[^0-9.]/g, "");
-                update("otherDebt", Number(raw) || 0);
+                update("otherDebt", validateCurrency(Number(raw) || 0));
               }}
               helper="Car loans, student loans, credit cards"
             />
@@ -435,6 +457,7 @@ export function NetWorthBenchmark() {
           </Link>
         </div>
       </div>
+    </div>
     </div>
   );
 }

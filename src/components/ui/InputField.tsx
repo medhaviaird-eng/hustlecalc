@@ -2,6 +2,7 @@
 
 import { type InputHTMLAttributes, forwardRef } from "react";
 import { cn } from "@/lib/utils";
+import { clampNumber } from "@/lib/validation";
 
 export interface InputFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "prefix" | "onChange" | "value"> {
   label: string;
@@ -14,7 +15,7 @@ export interface InputFieldProps extends Omit<InputHTMLAttributes<HTMLInputEleme
 }
 
 export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
-  ({ label, prefix, suffix, helper, error, className, id, value, onChange, ...props }, ref) => {
+  ({ label, prefix, suffix, helper, error, className, id, value, onChange, min, max, ...props }, ref) => {
     const inputId = id ?? label.toLowerCase().replace(/\s+/g, "-");
 
     return (
@@ -43,7 +44,28 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             inputMode="decimal"
             value={value ?? ""}
             onChange={(e) => {
-              if (onChange) onChange(e.target.value);
+              if (onChange) {
+                const rawValue = e.target.value;
+                // Strip all non-numeric characters for security and UX
+                const sanitized = rawValue.replace(/[^0-9.]/g, "");
+                // Prevent multiple decimal points
+                const parts = sanitized.split(".");
+                const cleaned = parts.length > 2
+                  ? parts[0] + "." + parts.slice(1).join("")
+                  : sanitized;
+                // Empty input treated as 0
+                if (cleaned === "" || cleaned === ".") {
+                  onChange("0");
+                  return;
+                }
+                const parsed = Number(cleaned);
+                if (Number.isNaN(parsed)) {
+                  // Defensive: shouldn't happen after sanitization, but guard anyway
+                  return;
+                }
+                // No clamping here — allow partial typing (e.g. typing "25" in an age field)
+                onChange(String(parsed));
+              }
             }}
             aria-describedby={
               error ? `${inputId}-error` : helper ? `${inputId}-helper` : undefined
@@ -62,6 +84,22 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
               className
             )}
             {...props}
+            onBlur={() => {
+              // Clamp to min/max only when user finishes typing (blur)
+              if (onChange && (typeof min === "number" || typeof max === "number")) {
+                const current = Number(value);
+                if (!Number.isNaN(current)) {
+                  const clamped = clampNumber(
+                    current,
+                    typeof min === "number" ? min : undefined,
+                    typeof max === "number" ? max : undefined
+                  );
+                  if (clamped !== current) {
+                    onChange(String(clamped));
+                  }
+                }
+              }
+            }}
           />
 
           {/* Suffix */}

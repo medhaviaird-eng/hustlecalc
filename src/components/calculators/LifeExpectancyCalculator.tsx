@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { formatNumber } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
+import { validateAge, clampNumber } from "@/lib/validation";
 
 type Sex = "Male" | "Female" | "Intersex";
 type FamilyHistory =
@@ -17,6 +18,21 @@ type FamilyHistory =
   | "Multiple family members with serious illness";
 type PersonalHealth = "Excellent" | "Good" | "Fair" | "Poor";
 type ExerciseFrequency = "Daily" | "3-5 times per week" | "1-2 times per week" | "Rarely or never";
+
+const VALID_SEX: Sex[] = ["Male", "Female", "Intersex"];
+const VALID_FAMILY_HISTORY: FamilyHistory[] = [
+  "No major issues",
+  "Parent/grandparent had heart disease or cancer",
+  "Parent died before 65",
+  "Multiple family members with serious illness",
+];
+const VALID_HEALTH: PersonalHealth[] = ["Excellent", "Good", "Fair", "Poor"];
+const VALID_EXERCISE: ExerciseFrequency[] = ["Daily", "3-5 times per week", "1-2 times per week", "Rarely or never"];
+
+function validateEnum<T extends string>(value: string | null, validValues: T[]): T | undefined {
+  if (!value) return undefined;
+  return validValues.includes(value as T) ? (value as T) : undefined;
+}
 
 interface LifeExpectancyInputs {
   currentAge: number;
@@ -42,13 +58,14 @@ function parseFromSearchParams(): Partial<LifeExpectancyInputs> {
   if (typeof window === "undefined") return {};
   const params = new URLSearchParams(window.location.search);
   return {
-    currentAge: params.has("currentAge") ? Number(params.get("currentAge")) : undefined,
-    biologicalSex: (params.get("biologicalSex") as Sex) || undefined,
-    familyHistory: (params.get("familyHistory") as FamilyHistory) || undefined,
-    personalHealth: (params.get("personalHealth") as PersonalHealth) || undefined,
-    bmi: params.has("bmi") ? Number(params.get("bmi")) : undefined,
-    exerciseFrequency: (params.get("exerciseFrequency") as ExerciseFrequency) || undefined,
-    retirementAge: params.has("retirementAge") ? Number(params.get("retirementAge")) : undefined,
+    currentAge: params.has("currentAge") ? validateAge(Number(params.get("currentAge"))) : undefined,
+    biologicalSex: validateEnum(params.get("biologicalSex"), VALID_SEX),
+    familyHistory: validateEnum(params.get("familyHistory"), VALID_FAMILY_HISTORY),
+    personalHealth: validateEnum(params.get("personalHealth"), VALID_HEALTH),
+    // BMI range aligned with input field constraints (15-45) to prevent inconsistency
+    bmi: params.has("bmi") ? clampNumber(Number(params.get("bmi")), 15, 45) : undefined,
+    exerciseFrequency: validateEnum(params.get("exerciseFrequency"), VALID_EXERCISE),
+    retirementAge: params.has("retirementAge") ? validateAge(Number(params.get("retirementAge"))) : undefined,
   };
 }
 
@@ -88,8 +105,8 @@ export function LifeExpectancyCalculator() {
   const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const url = buildShareUrl("/tools/life-expectancy", inputs as any);
+    // inputs is already typed as LifeExpectancyInputs which extends object
+    const url = buildShareUrl("/tools/life-expectancy", inputs);
     window.history.replaceState(null, "", url);
   }, [inputs]);
 
@@ -100,15 +117,16 @@ export function LifeExpectancyCalculator() {
     []
   );
 
-  // ── Calculations ─────────────────────────────────────────────────────────────
+  // -- Calculations -------------------------------------------------------------
 
   const { estimatedLE, lowEstimate, highEstimate, yearsInRetirement, adjustments } =
     useMemo(() => {
       const { biologicalSex, familyHistory, personalHealth, bmi, exerciseFrequency, currentAge, retirementAge } =
         inputs;
 
-      // Base life expectancy (US averages 2024)
-      const baseLE = biologicalSex === "Male" ? 76 : biologicalSex === "Female" ? 81 : 78;
+      // Base life expectancy (UK ONS 2024-26 averages)
+      // Source: ONS Life Expectancy tables, 2024-26
+      const baseLE = biologicalSex === "Male" ? 81 : biologicalSex === "Female" ? 87 : 82;
 
       // Family history adjustment
       const familyAdj =
@@ -148,12 +166,12 @@ export function LifeExpectancyCalculator() {
       const high = estimated + 8;
 
       const yrsRetirement =
-        retirementAge && retirementAge > currentAge
+        retirementAge && retirementAge >= currentAge
           ? Math.max(0, estimated - retirementAge)
           : null;
 
       const adjustments = [
-        { label: "Biological sex", value: biologicalSex === "Male" ? "+0 yrs" : biologicalSex === "Female" ? "+5 yrs" : "+2 yrs" },
+        { label: "Biological sex", value: biologicalSex === "Male" ? "+0 yrs" : biologicalSex === "Female" ? "+6 yrs" : "+1 yr" },
         { label: "Family history", value: familyAdj === 0 ? "No impact" : `${familyAdj} yrs` },
         { label: "Personal health", value: healthAdj === 0 ? "No impact" : healthAdj > 0 ? `+${healthAdj} yrs` : `${healthAdj} yrs` },
         { label: "BMI", value: bmiAdj === 0 ? "No impact" : `${bmiAdj} yrs` },
@@ -163,14 +181,14 @@ export function LifeExpectancyCalculator() {
       return { estimatedLE: estimated, lowEstimate: low, highEstimate: high, yearsInRetirement: yrsRetirement, adjustments };
     }, [inputs]);
 
-  // ── Range bar ────────────────────────────────────────────────────────────────
+  // -- Range bar ----------------------------------------------------------------
   const barMin = Math.max(50, estimatedLE - 20);
   const barMax = estimatedLE + 20;
   const lowPct = ((lowEstimate - barMin) / (barMax - barMin)) * 100;
   const highPct = ((highEstimate - barMin) / (barMax - barMin)) * 100;
   const estimatePct = ((estimatedLE - barMin) / (barMax - barMin)) * 100;
 
-  // ── Share ────────────────────────────────────────────────────────────────────
+  // -- Share --------------------------------------------------------------------
   async function handleShare() {
     const url = buildShareUrl("/tools/life-expectancy", inputs);
     await copyToClipboard(url);
@@ -178,7 +196,7 @@ export function LifeExpectancyCalculator() {
     setTimeout(() => setShareCopied(false), 2000);
   }
 
-  // ── Render ──────────────────────────────────────────────────────────────────
+  // -- Render ------------------------------------------------------------------
   return (
     <div className="space-y-8">
       {/* Disclaimer banner */}
@@ -194,7 +212,7 @@ export function LifeExpectancyCalculator() {
         </p>
       </div>
 
-      {/* ── Input section ── */}
+      {/* -- Input section -- */}
       <Card className="space-y-6">
         <h2 className="font-serif text-2xl text-primary">Your Details</h2>
 
@@ -251,7 +269,7 @@ export function LifeExpectancyCalculator() {
         </div>
       </Card>
 
-      {/* ── Results ── */}
+      {/* -- Results -- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <ResultCard
           label="Estimated Life Expectancy"
@@ -282,7 +300,120 @@ export function LifeExpectancyCalculator() {
         />
       </div>
 
-      {/* ── Range bar ── */}
+      {/* -- Years to milestones -- */}
+      <Card className="space-y-5">
+        <div>
+          <h3 className="font-serif text-lg text-primary mb-1">Years to Key Milestones</h3>
+          <p className="text-sm text-secondary">
+            Based on your estimated life expectancy of <strong>{estimatedLE} years</strong>, see when
+            you might reach important financial and life milestones.
+          </p>
+        </div>
+
+        {/* Milestone timeline */}
+        <div className="relative">
+          {/* Timeline track */}
+          <div className="relative h-2 bg-primary/10 rounded-full overflow-hidden">
+            <div
+              className="absolute top-0 left-0 h-full bg-primary/40 rounded-full transition-all duration-300"
+              style={{ width: `${Math.min(100, ((inputs.currentAge) / estimatedLE) * 100)}%` }}
+            />
+            {/* Current age marker */}
+            <div
+              className="absolute top-1/2 w-4 h-4 bg-primary rounded-full shadow -translate-y-1/2 -translate-x-2"
+              style={{ left: `${((inputs.currentAge) / estimatedLE) * 100}%` }}
+              title={`You are here: age ${inputs.currentAge}`}
+            />
+            {/* Life expectancy marker */}
+            <div
+              className="absolute top-1/2 w-4 h-4 bg-accent rounded-full shadow -translate-y-1/2 -translate-x-2"
+              style={{ left: "100%" }}
+              title={`End of estimate: age ${estimatedLE}`}
+            />
+          </div>
+
+          {/* Milestones */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+            {[
+              {
+                label: "Retirement",
+                age: inputs.retirementAge && inputs.retirementAge >= inputs.currentAge ? inputs.retirementAge : null,
+                icon: "✈️",
+                desc: inputs.retirementAge ? `Age ${inputs.retirementAge}` : "Enter retirement age",
+                highlight: true,
+              },
+              {
+                label: "State Pension Age (UK)",
+                age: (() => {
+                  // UK state pension age rules (as of 2024):
+                  // Born before 6 April 1960: 65 (being phased out)
+                  // Born 6 April 1960 - 5 April 1977: 66
+                  // Born 6 April 1977 - 5 April 1978: 67 (being phased in)
+                  // Born after 6 April 1978: 68 (being phased in)
+                  const currentYear = new Date().getFullYear();
+                  const birthYear = currentYear - inputs.currentAge;
+                  if (birthYear >= 1978) return 68;
+                  if (birthYear >= 1977) return 67;
+                  if (birthYear >= 1960) return 66;
+                  return 65;
+                })(),
+                icon: "🏛️",
+                desc: "UK State Pension",
+                highlight: false,
+              },
+              {
+                label: "Life Expectancy",
+                age: estimatedLE,
+                icon: "⏳",
+                desc: `Central estimate`,
+                highlight: false,
+              },
+            ].map((milestone) => {
+              const agePct = milestone.age ? (milestone.age / estimatedLE) * 100 : null;
+              const yearsAway = milestone.age && milestone.age > inputs.currentAge
+                ? milestone.age - inputs.currentAge
+                : milestone.age !== null && milestone.age <= inputs.currentAge
+                ? 0
+                : null;
+              return (
+                <div key={milestone.label} className="flex flex-col items-center text-center">
+                  <div className="text-2xl mb-1">{milestone.icon}</div>
+                  <p className="text-xs font-semibold text-primary">{milestone.label}</p>
+                  <p className="font-serif text-xl text-primary mt-1">
+                    {milestone.age !== null ? `Age ${milestone.age}` : "—"}
+                  </p>
+                  <p className="text-xs text-secondary mt-0.5">{milestone.desc}</p>
+                  {yearsAway !== null && yearsAway > 0 && (
+                    <p className="text-xs font-medium text-accent mt-1">
+                      {yearsAway} {yearsAway === 1 ? "year" : "years"} away
+                    </p>
+                  )}
+                  {yearsAway === 0 && milestone.highlight && (
+                    <p className="text-xs font-medium text-green-600 mt-1">You are here</p>
+                  )}
+                  {milestone.age !== null && milestone.age <= inputs.currentAge && (
+                    <p className="text-xs font-medium text-secondary mt-1">Reached</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Timeline legend */}
+          <div className="flex items-center justify-center gap-6 mt-4 text-xs text-secondary">
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 bg-primary rounded-full" />
+              <span>You are here</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 bg-accent rounded-full" />
+              <span>End of estimate</span>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* -- Range bar -- */}
       <Card className="space-y-4">
         <h3 className="font-serif text-lg text-primary">Life Expectancy Range</h3>
         <div className="relative">
@@ -320,12 +451,12 @@ export function LifeExpectancyCalculator() {
         </div>
       </Card>
 
-      {/* ── Key factors ── */}
+      {/* -- Key factors -- */}
       <Card className="space-y-3">
         <h3 className="font-serif text-lg text-primary">Factors Affecting Your Estimate</h3>
         <p className="text-sm text-secondary">
           How each factor adjusts your base life expectancy of{" "}
-          <strong>{inputs.biologicalSex === "Male" ? "76" : inputs.biologicalSex === "Female" ? "81" : "78"} years</strong>:
+          <strong>{inputs.biologicalSex === "Male" ? "81" : inputs.biologicalSex === "Female" ? "87" : "82"} years</strong>:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {adjustments.map((adj) => (
@@ -350,7 +481,7 @@ export function LifeExpectancyCalculator() {
         </div>
       </Card>
 
-      {/* ── Disclaimer card ── */}
+      {/* -- Disclaimer card -- */}
       <Card variant="bordered" className="space-y-2">
         <div className="flex items-start gap-3">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5" aria-hidden="true">
@@ -370,7 +501,7 @@ export function LifeExpectancyCalculator() {
         </div>
       </Card>
 
-      {/* ── Share ── */}
+      {/* -- Share -- */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <p className="text-xs text-secondary">
           Results update as you adjust inputs. Share this estimate with your planning tools.

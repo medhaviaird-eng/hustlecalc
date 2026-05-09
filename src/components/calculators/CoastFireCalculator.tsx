@@ -6,6 +6,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatCurrency, formatPercent } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
+import { validateAge, validateCurrency, validatePercentage } from "@/lib/validation";
 
 interface CoastFireInputs {
   currentAge: number;
@@ -24,6 +25,29 @@ const INITIAL: CoastFireInputs = {
   annualReturn: 7,
   monthlySavings: 500,
 };
+
+function parseFromSearchParams(): Partial<CoastFireInputs> {
+  if (typeof window === "undefined") return {};
+  const params = new URLSearchParams(window.location.search);
+  return {
+    currentAge: params.has("currentAge") ? validateAge(Number(params.get("currentAge"))) : undefined,
+    targetRetirementAge: params.has("targetRetirementAge")
+      ? validateAge(Number(params.get("targetRetirementAge")))
+      : undefined,
+    currentBalance: params.has("currentBalance")
+      ? validateCurrency(Number(params.get("currentBalance")))
+      : undefined,
+    annualExpenses: params.has("annualExpenses")
+      ? validateCurrency(Number(params.get("annualExpenses")))
+      : undefined,
+    annualReturn: params.has("annualReturn")
+      ? validatePercentage(Number(params.get("annualReturn")))
+      : undefined,
+    monthlySavings: params.has("monthlySavings")
+      ? validateCurrency(Number(params.get("monthlySavings")))
+      : undefined,
+  };
+}
 
 function computeYearsUntilCoast(
   startBalance: number,
@@ -47,7 +71,10 @@ function computeYearsUntilCoast(
 }
 
 export function CoastFireCalculator() {
-  const [inputs, setInputs] = useState<CoastFireInputs>(INITIAL);
+  const [inputs, setInputs] = useState<CoastFireInputs>(() => ({
+    ...INITIAL,
+    ...parseFromSearchParams(),
+  }));
 
   const update = useCallback(<K extends keyof CoastFireInputs>(
     key: K,
@@ -125,8 +152,14 @@ export function CoastFireCalculator() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-      {/* ── LEFT: Input panel ─────────────────────────────────────── */}
+      {/* -- LEFT: Input panel --------------------------------------- */}
       <div className="flex flex-col gap-7">
+        <div className="flex items-center gap-2 mb-2">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+            <path d="M10 18s-7-5.5-7-10a7 7 0 0114 0 7 7 0 01-7 10z" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+          </svg>
+          <h2 className="font-serif text-xl text-primary">Your Retirement Timeline</h2>
+        </div>
         <SliderInput
           label="Current age"
           value={inputs.currentAge}
@@ -217,18 +250,20 @@ export function CoastFireCalculator() {
         </div>
       </div>
 
-      {/* ── RIGHT: Results panel ───────────────────────────────────── */}
+      {/* -- RIGHT: Results panel ------------------------------------- */}
       <div className="lg:sticky lg:top-8 flex flex-col gap-4">
         {/* Coast Number — primary */}
-        <ResultCard
-          label="Coast FIRE Number"
-          value={`${formatCurrency(coastNumber)}`}
-          sublabel={`Invested by age ${inputs.targetRetirementAge} — then let compound growth do the rest`}
-          variant="primary"
-        />
+        <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
+          <ResultCard
+            label="Coast FIRE Number"
+            value={`${formatCurrency(coastNumber)}`}
+            sublabel={`Invested by age ${inputs.targetRetirementAge} — then let compound growth do the rest`}
+            variant="primary"
+          />
+        </div>
 
         {/* Progress to coast */}
-        <div className="rounded-card border border-accent/30 bg-accent/5 p-6 text-center">
+        <div className="animate-slide-up rounded-card border border-accent/30 bg-accent/5 p-6 text-center hover:bg-primary/5 transition-colors" style={{ animationDelay: '100ms' }}>
           <p className="text-xs uppercase tracking-wider text-primary mb-2">
             Progress to Coast
           </p>
@@ -253,38 +288,40 @@ export function CoastFireCalculator() {
         </div>
 
         {/* Years until coast */}
-        <ResultCard
-          label="Years to Hit Coast"
-          value={
-            yearsUntilCoast !== null
-              ? yearsUntilCoast === 0
-                ? "Already there!"
-                : `~${yearsUntilCoast.toFixed(1)} yrs`
-              : "Adjust savings"
-          }
-          sublabel={
-            yearsUntilCoast !== null && yearsUntilCoast > 0
-              ? `At ${formatCurrency(inputs.monthlySavings)}/mo, you'll coast in ${yearsUntilCoast.toFixed(1)} years`
-              : yearsUntilCoast === 0
-              ? "No more savings needed to hit your coast number"
-              : "Increase monthly savings to reach coast faster"
-          }
-          variant="neutral"
-        />
+        <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
+          <ResultCard
+            label="Years to Hit Coast"
+            value={
+              yearsUntilCoast !== null
+                ? yearsUntilCoast === 0
+                  ? "Already there!"
+                  : `~${yearsUntilCoast.toFixed(1)} yrs`
+                : "Adjust savings"
+            }
+            sublabel={
+              yearsUntilCoast !== null && yearsUntilCoast > 0
+                ? `At ${formatCurrency(inputs.monthlySavings)}/mo, you'll coast in ${yearsUntilCoast.toFixed(1)} years`
+                : yearsUntilCoast === 0
+                ? "No more savings needed to hit your coast number"
+                : "Increase monthly savings to reach coast faster"
+            }
+            variant="neutral"
+          />
+        </div>
 
         {/* Comparison: coast vs keep saving */}
-        <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+        <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors" style={{ animationDelay: '300ms' }}>
           <p className="text-xs uppercase tracking-wider text-primary font-medium">
             Coast vs. Keep Saving
           </p>
           <div className="flex flex-col gap-2">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
               <span className="text-sm text-secondary">If you coast (no more savings)</span>
               <span className="text-sm font-semibold text-primary tabular-nums">
                 {formatCurrency(coastBalanceAtRetirement)}
               </span>
             </div>
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
               <span className="text-sm text-secondary">If you keep saving until age {inputs.targetRetirementAge}</span>
               <span className="text-sm font-semibold text-accent tabular-nums">
                 {formatCurrency(keepSavingBalance)}
@@ -304,7 +341,7 @@ export function CoastFireCalculator() {
 
         {/* Savings advice */}
         {inputs.currentBalance < coastNumber && monthlyToReachCoast !== null && (
-          <div className="rounded-card border border-warning/30 bg-warning/5 p-5 flex flex-col gap-2">
+          <div className="animate-slide-up rounded-card border border-warning/30 bg-warning/5 p-5 flex flex-col gap-2 hover:bg-primary/5 transition-colors" style={{ animationDelay: '400ms' }}>
             <p className="text-xs uppercase tracking-wider text-primary font-medium">
               Savings Advice
             </p>

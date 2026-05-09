@@ -111,7 +111,7 @@ export function Match401kCalculator() {
   return (
     <div className="flex flex-col gap-10">
       <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* ── LEFT: Inputs ─────────────────────────────────────── */}
+        {/* -- LEFT: Inputs --------------------------------------- */}
         <div className="flex flex-col gap-7">
           <InputField
             label="Annual salary"
@@ -211,7 +211,7 @@ export function Match401kCalculator() {
           </div>
         </div>
 
-        {/* ── RIGHT: Results ─────────────────────────────────────── */}
+        {/* -- RIGHT: Results --------------------------------------- */}
         <div className="lg:sticky lg:top-8 flex flex-col gap-4">
           {/* Primary: what you're getting */}
           <ResultCard

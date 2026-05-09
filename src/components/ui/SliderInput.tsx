@@ -27,9 +27,10 @@ export function SliderInput({
   className,
 }: SliderInputProps) {
   const rangeRef = useRef<HTMLInputElement>(null);
+  const safeValue = value ?? min;
 
   // Compute the percentage fill for the visual track.
-  const percent = ((value - min) / (max - min)) * 100;
+  const percent = ((safeValue - min) / (max - min)) * 100;
 
   // Sync CSS custom property for the filled track.
   useEffect(() => {
@@ -40,9 +41,11 @@ export function SliderInput({
 
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
-      onChange(Number(e.target.value));
+      const raw = Number(e.target.value);
+      const clamped = Math.max(min, Math.min(max, raw));
+      onChange(clamped);
     },
-    [onChange]
+    [onChange, min, max]
   );
 
   return (
@@ -54,7 +57,7 @@ export function SliderInput({
           aria-live="polite"
           aria-atomic="true"
         >
-          {formatValue(value)}
+          {formatValue(value ?? min)}
         </span>
       </div>
 
@@ -75,7 +78,7 @@ export function SliderInput({
           min={min}
           max={max}
           step={step}
-          value={value}
+          value={safeValue}
           onChange={handleChange}
           aria-label={label}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"

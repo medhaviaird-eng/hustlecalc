@@ -4,7 +4,7 @@ import { UkSideHustleTaxCalculator } from "@/components/calculators/UkSideHustle
 export const metadata: Metadata = {
   title: "UK Side Hustle Tax Calculator — GrindStack",
   description:
-    "Calculate the tax you owe on side hustle income in the UK. Includes the £1,000 trading allowance, Self Assessment registration thresholds, Class 2 and 4 National Insurance, and MTD requirements.",
+    "Calculate the tax you owe on side hustle income in the UK. Includes the £1,000 trading allowance, Self Assessment registration thresholds, Class 4 National Insurance (Class 2 abolished April 2024), and MTD requirements.",
 };
 
 const faqItems = [
@@ -21,7 +21,7 @@ const faqItems = [
   {
     question: "What's the difference between Class 2 and Class 4 National Insurance?",
     answer:
-      "Class 2 NIC is a flat weekly rate of £3.45 (£179.40/year), paid if your profits are £12,570 or more. It counts towards your State Pension and other benefits. Class 4 NIC is a percentage-based contribution: 9% on profits between £12,570 and £50,270, then 2% above that. Class 4 does not count towards State Pension. Both are only due if you're profitable after the trading allowance or expenses.",
+      "Class 2 NIC was abolished from April 2024 — self-employed now receive National Insurance credits through their State Pension contributions instead. Class 4 NIC is a percentage-based contribution: 9% on profits between £12,570 and £50,270, then 2% above that. Class 4 does not count towards State Pension and is deductible against Income Tax.",
   },
   {
     question: "What counts as allowable business expenses for side hustles?",
@@ -71,7 +71,7 @@ export default function SideHustleTaxCalculatorPage() {
         UK Side Hustle Tax Calculator
       </h1>
       <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
-        Calculate the tax and National Insurance due on your side hustle income. Includes the £1,000 trading allowance, income tax by marginal rate, Class 2 and Class 4 NIC, and whether you need to register for Self Assessment or MTD — 2024-25 tax year.
+        Calculate the tax and National Insurance due on your side hustle income. Includes the £1,000 trading allowance, income tax by marginal rate, Class 4 NIC (Class 2 abolished April 2024), and whether you need to register for Self Assessment or MTD.
       </p>
 
       <div className="mb-16">

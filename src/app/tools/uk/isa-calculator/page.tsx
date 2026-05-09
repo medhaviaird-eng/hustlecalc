@@ -75,7 +75,7 @@ export default function IsaCalculatorPage() {
           {[
             { name: "Savings Interest Tax Calculator", slug: "savings-interest-tax-calculator" },
             { name: "Take-Home Pay Calculator", slug: "take-home-pay-calculator" },
-            { name: "Pension Contribution Calculator", slug: "pension-contribution-calculator" },
+            { name: "Pension Salary Sacrifice Calculator", slug: "pension-salary-sacrifice-calculator" },
           ].map((tool) => (
             <a
               key={tool.slug}

@@ -46,8 +46,17 @@ const categories = [
     tools: [
       { name: "Pension Salary Sacrifice Calculator", slug: "pension-salary-sacrifice-calculator", desc: "Salary sacrifice vs. relief at source — what saves you more?" },
       { name: "ISA Calculator", slug: "isa-calculator", desc: "Growth projections across Cash, Stocks & Shares, and Lifetime ISA" },
+      { name: "Savings Account Comparison", slug: "savings-account-comparison", desc: "Compare easy access, fixed rate, and ISA accounts" },
       { name: "Savings Interest Tax Calculator", slug: "savings-interest-tax-calculator", desc: "Check if your savings interest exceeds your PSA" },
       { name: "Emergency Fund Calculator", slug: "emergency-fund-calculator", desc: "How much to save based on your monthly burn rate" },
+      { name: "National Insurance Credits Calculator", slug: "national-insurance-credits-calculator", desc: "Check your NI record for gaps and see how to fill them" },
+    ],
+  },
+  {
+    name: "Inflation & Purchasing Power",
+    emoji: "📊",
+    tools: [
+      { name: "Inflation Calculator", slug: "inflation-calculator", desc: "See how inflation erodes your purchasing power over time" },
     ],
   },
   {
@@ -58,6 +67,7 @@ const categories = [
       { name: "Rent Affordability Calculator", slug: "rent-affordability-calculator", desc: "What rent is safe at your salary level" },
       { name: "Buy vs. Rent Calculator", slug: "buy-vs-rent-calculator", desc: "Compare 10-year total cost of buying vs. renting" },
       { name: "Car Finance Calculator", slug: "car-finance-calculator", desc: "HP, PCP, and lease — true cost comparison" },
+      { name: "Mortgage Overpayment Calculator", slug: "mortgage-overpayment-calculator", desc: "See interest savings from overpaying your mortgage" },
     ],
   },
   {
@@ -84,15 +94,24 @@ const categories = [
     emoji: "👨‍👩‍👧",
     tools: [
       { name: "Child Benefit Tax Calculator", slug: "child-benefit-tax-calculator", desc: "HCTC taper — are you losing child benefit to tax?" },
+      { name: "Tax Credit Checker", slug: "tax-credit-checker", desc: "Working Tax Credit and Child Tax Credit estimates" },
       { name: "Marriage Allowance Calculator", slug: "marriage-allowance-calculator", desc: "Transfer £1,260 of PA between spouses — who benefits?" },
       { name: "Maternity Pay Calculator", slug: "maternity-pay-calculator", desc: "SMP: 6 weeks at 90% + 33 weeks at £184.03/week" },
       { name: "Childcare Cost Calculator", slug: "childcare-cost-calculator", desc: "Tax-free childcare, 30 hours, and nursery costs" },
     ],
   },
   {
+    name: "Estate & Legacy",
+    emoji: "🏛️",
+    tools: [
+      { name: "Inheritance Tax Calculator", slug: "inheritance-tax-calculator", desc: "Estimate IHT liability with nil-rate band and tapered gifts" },
+    ],
+  },
+  {
     name: "Everyday",
     emoji: "🧮",
     tools: [
+      { name: "Energy Bills Calculator", slug: "energy-calculator", desc: "UK energy price cap changes — track your bills from 2019 to now" },
       { name: "Budget Calculator", slug: "budget-calculator", desc: "50/30/20 and zero-based budgeting tracker" },
       { name: "Cost of Living Calculator", slug: "cost-of-living-calculator", desc: "Compare purchasing power between UK regions" },
       { name: "Council Tax Calculator", slug: "council-tax-calculator", desc: "Estimate your council tax band and bills" },

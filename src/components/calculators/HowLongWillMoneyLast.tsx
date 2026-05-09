@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { formatCurrency, formatNumber, formatPercent } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
+import { validateCurrency, validatePercentage, validateAge, validatePositiveNumber } from "@/lib/validation";
 
 interface HowLongWillMoneyLastInputs {
   currentSavings: number;
@@ -31,12 +32,24 @@ function parseFromSearchParams(): Partial<HowLongWillMoneyLastInputs> {
   if (typeof window === "undefined") return {};
   const params = new URLSearchParams(window.location.search);
   return {
-    currentSavings: params.has("currentSavings") ? Number(params.get("currentSavings")) : undefined,
-    annualWithdrawal: params.has("annualWithdrawal") ? Number(params.get("annualWithdrawal")) : undefined,
-    returnRate: params.has("returnRate") ? Number(params.get("returnRate")) : undefined,
-    inflationRate: params.has("inflationRate") ? Number(params.get("inflationRate")) : undefined,
-    lifeExpectancy: params.has("lifeExpectancy") ? Number(params.get("lifeExpectancy")) : undefined,
-    retirementAge: params.has("retirementAge") ? Number(params.get("retirementAge")) : undefined,
+    currentSavings: params.has("currentSavings")
+      ? validateCurrency(Number(params.get("currentSavings")))
+      : undefined,
+    annualWithdrawal: params.has("annualWithdrawal")
+      ? validateCurrency(Number(params.get("annualWithdrawal")))
+      : undefined,
+    returnRate: params.has("returnRate")
+      ? validatePercentage(Number(params.get("returnRate")))
+      : undefined,
+    inflationRate: params.has("inflationRate")
+      ? validatePercentage(Number(params.get("inflationRate")))
+      : undefined,
+    lifeExpectancy: params.has("lifeExpectancy")
+      ? validateAge(Number(params.get("lifeExpectancy")))
+      : undefined,
+    retirementAge: params.has("retirementAge")
+      ? validateAge(Number(params.get("retirementAge")))
+      : undefined,
   };
 }
 
@@ -117,8 +130,8 @@ export function HowLongWillMoneyLast() {
   const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const url = buildShareUrl("/tools/how-long-will-money-last", inputs as any);
+    // inputs is already typed as HowLongWillMoneyLastInputs which extends object
+    const url = buildShareUrl("/tools/how-long-will-money-last", inputs);
     window.history.replaceState(null, "", url);
   }, [inputs]);
 
@@ -129,7 +142,7 @@ export function HowLongWillMoneyLast() {
     []
   );
 
-  // ── Calculations ─────────────────────────────────────────────────────────────
+  // -- Calculations -------------------------------------------------------------
   const { realReturn, yearsLasted, runsOutAge, yearData, riskLevel, safeWithdrawal, suggestedWithdrawal, suggestedYears } =
     useMemo(() => {
       const { currentSavings, annualWithdrawal, returnRate, inflationRate, lifeExpectancy, retirementAge } =
@@ -195,7 +208,7 @@ export function HowLongWillMoneyLast() {
     HIGH: "High Risk — may outlive savings",
   };
 
-  // ── Share ────────────────────────────────────────────────────────────────────
+  // -- Share --------------------------------------------------------------------
   async function handleShare() {
     const url = buildShareUrl("/tools/how-long-will-money-last", inputs);
     await copyToClipboard(url);
@@ -208,7 +221,7 @@ export function HowLongWillMoneyLast() {
 
   return (
     <div className="space-y-8">
-      {/* ── Input section ── */}
+      {/* -- Input section -- */}
       <Card className="space-y-6">
         <h2 className="font-serif text-2xl text-primary">Your Retirement Numbers</h2>
 
@@ -266,7 +279,7 @@ export function HowLongWillMoneyLast() {
         </div>
       </Card>
 
-      {/* ── Primary result ── */}
+      {/* -- Primary result -- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {runsOutAge !== null ? (
           <ResultCard
@@ -299,7 +312,7 @@ export function HowLongWillMoneyLast() {
         />
       </div>
 
-      {/* ── Comparison cards ── */}
+      {/* -- Comparison cards -- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <ResultCard
           label="Safe Withdrawal (4% Rule)"
@@ -324,7 +337,7 @@ export function HowLongWillMoneyLast() {
         )}
       </div>
 
-      {/* ── Depletion table ── */}
+      {/* -- Depletion table -- */}
       <Card className="space-y-4">
         <h3 className="font-serif text-lg text-primary">Year-by-Year Portfolio Depletion</h3>
         <p className="text-sm text-secondary">
@@ -376,7 +389,7 @@ export function HowLongWillMoneyLast() {
         </div>
       </Card>
 
-      {/* ── Disclaimer ── */}
+      {/* -- Disclaimer -- */}
       <Card variant="bordered" className="space-y-2">
         <div className="flex items-start gap-3">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5" aria-hidden="true">
@@ -396,7 +409,7 @@ export function HowLongWillMoneyLast() {
         </div>
       </Card>
 
-      {/* ── Share ── */}
+      {/* -- Share -- */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <p className="text-xs text-secondary">
           Results update as you adjust inputs. Share this scenario with your planning tools.

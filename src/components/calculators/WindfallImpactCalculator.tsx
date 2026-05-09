@@ -8,12 +8,20 @@ import { SelectField } from "@/components/ui/SelectField";
 import { Card } from "@/components/ui/Card";
 import { formatCurrency, formatPercent, formatNumber } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
+import { validateCurrency, validatePercentage, validatePositiveNumber } from "@/lib/validation";
 
 type WindfallAction =
   | "invest_all"
   | "pay_off_debt"
   | "split"
   | "keep_cash";
+
+const VALID_ACTIONS: WindfallAction[] = ["invest_all", "pay_off_debt", "split", "keep_cash"];
+
+function validateAction(action: string | null): WindfallAction | undefined {
+  if (!action) return undefined;
+  return VALID_ACTIONS.includes(action as WindfallAction) ? (action as WindfallAction) : undefined;
+}
 
 interface WindfallInputs {
   windfallAmount: number;
@@ -40,24 +48,24 @@ function parseFromSearchParams(): Partial<WindfallInputs> {
   const params = new URLSearchParams(window.location.search);
   return {
     windfallAmount: params.has("windfallAmount")
-      ? Number(params.get("windfallAmount"))
+      ? validateCurrency(Number(params.get("windfallAmount")))
       : undefined,
     currentSavings: params.has("currentSavings")
-      ? Number(params.get("currentSavings"))
+      ? validateCurrency(Number(params.get("currentSavings")))
       : undefined,
     annualIncome: params.has("annualIncome")
-      ? Number(params.get("annualIncome"))
+      ? validateCurrency(Number(params.get("annualIncome")))
       : undefined,
     annualExpenses: params.has("annualExpenses")
-      ? Number(params.get("annualExpenses"))
+      ? validateCurrency(Number(params.get("annualExpenses")))
       : undefined,
     yearsToRetirement: params.has("yearsToRetirement")
-      ? Number(params.get("yearsToRetirement"))
+      ? validatePositiveNumber(Number(params.get("yearsToRetirement")))
       : undefined,
     annualReturn: params.has("annualReturn")
-      ? Number(params.get("annualReturn"))
+      ? validatePercentage(Number(params.get("annualReturn")))
       : undefined,
-    action: (params.get("action") as WindfallAction) || undefined,
+    action: validateAction(params.get("action")),
   };
 }
 
@@ -96,7 +104,8 @@ function computeScenarios(inputs: WindfallInputs) {
     inputs;
   const annualReturnRate = annualReturn / 100;
   const annualSavings = Math.max(0, annualIncome - annualExpenses);
-  const fiNumber = annualExpenses * 25;
+  // Guard against zero/negative expenses — FI number would be meaningless
+  const fiNumber = annualExpenses > 0 ? annualExpenses * 25 : 0;
 
   // --- No windfall ---
   const yearsWithout = calcYearsToFI(fiNumber, currentSavings, annualSavings, annualReturnRate);
@@ -245,10 +254,34 @@ export function WindfallImpactCalculator() {
 
   return (
     <div className="space-y-8">
-      {/* ── Input section ── */}
+      {/* Decorative gradient header */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-accent/10 via-accent/5 to-primary/10 border border-accent/15 p-6 animate-fade-in-up" style={{ animationDelay: '0ms' }}>
+        <div className="absolute -top-6 -right-6 w-28 h-28 rounded-full bg-gradient-to-br from-accent/15 to-primary/10 blur-xl opacity-50" />
+        <div className="absolute -bottom-4 -left-4 w-20 h-20 rounded-full bg-gradient-to-tr from-primary/15 to-accent/10 blur-lg opacity-40" />
+        <div className="relative flex items-center gap-4">
+          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center shadow-lg ring-2 ring-accent/20">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+            </svg>
+          </div>
+          <div>
+            <h2 className="font-serif text-2xl text-primary">Windfall Impact Calculator</h2>
+            <p className="text-sm text-secondary mt-0.5">See how any one-time windfall accelerates your path to financial independence</p>
+          </div>
+        </div>
+      </div>
+
+      {/* -- Input section -- */}
       <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
         {/* Left: inputs */}
         <div className="flex flex-col gap-6">
+          <div className="flex items-center gap-2 mb-2">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+              <path d="M10 2a8 8 0 100 16 8 8 0 000-16z" stroke="currentColor" strokeWidth="1.5"/>
+              <path d="M10 6v4l2.5 2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+            </svg>
+            <h2 className="font-serif text-xl text-primary">Your Windfall Details</h2>
+          </div>
           <InputField
             label="One-time windfall amount"
             prefix="$"
@@ -302,7 +335,7 @@ export function WindfallImpactCalculator() {
 
         {/* Right: primary result card */}
         <div className="flex flex-col gap-4 lg:sticky lg:top-8">
-          <div className="rounded-card border-2 border-accent bg-accent/5 p-6 text-center">
+          <div className="animate-fade-in-up rounded-2xl border-2 border-accent/40 bg-gradient-to-br from-accent/8 to-accent/3 p-6 text-center hover:shadow-xl hover:scale-[1.02] hover:border-accent/60 transition-all duration-200" style={{ animationDelay: '0ms' }}>
             <p className="text-xs uppercase tracking-wider text-primary mb-3">
               Time Saved to Financial Independence
             </p>
@@ -326,7 +359,7 @@ export function WindfallImpactCalculator() {
             </p>
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-5 py-2.5 hover:border-primary/60 hover:bg-primary/10 hover:shadow-md active:scale-95 transition-all duration-200"
             >
               {shareCopied ? (
                 <>
@@ -346,18 +379,20 @@ export function WindfallImpactCalculator() {
             </button>
           </div>
 
-          <ResultCard
-            label="Your FI Number"
-            value={formatCurrency(scenarios.fiNumber)}
-            sublabel={`Based on ${formatCurrency(inputs.annualExpenses)}/yr × 25 (4% rule)`}
-            variant="neutral"
-          />
+          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <ResultCard
+              label="Your FI Number"
+              value={formatCurrency(scenarios.fiNumber)}
+              sublabel={`Based on ${formatCurrency(inputs.annualExpenses)}/yr × 25 (4% rule)`}
+              variant="neutral"
+            />
+          </div>
         </div>
       </div>
 
-      {/* ── Without vs With comparison ── */}
+      {/* -- Without vs With comparison -- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-card border border-primary/20 bg-surface p-6">
+        <div className="animate-fade-in-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 hover:shadow-lg hover:scale-[1.02] hover:border-primary/30 transition-all duration-200" style={{ animationDelay: '200ms' }}>
           <p className="text-xs uppercase tracking-wider text-secondary mb-3">Without Windfall</p>
           <p className="font-serif text-4xl text-secondary leading-tight mb-2">
             {scenarios.yearsWithout < 0
@@ -369,7 +404,7 @@ export function WindfallImpactCalculator() {
           <p className="text-sm text-secondary">to reach {formatCurrency(scenarios.fiNumber)}</p>
         </div>
 
-        <div className="rounded-card border-2 border-accent/40 bg-accent/5 p-6">
+        <div className="animate-fade-in-up rounded-2xl border-2 border-accent/40 bg-gradient-to-br from-accent/8 to-accent/3 p-6 hover:shadow-xl hover:scale-[1.02] hover:border-accent/60 transition-all duration-200" style={{ animationDelay: '300ms' }}>
           <p className="text-xs uppercase tracking-wider text-primary mb-3">
             With {formatCurrency(inputs.windfallAmount)} Windfall
           </p>
@@ -386,9 +421,22 @@ export function WindfallImpactCalculator() {
         </div>
       </div>
 
-      {/* ── Scenario comparison table ── */}
-      <div className="rounded-card border border-primary/20 bg-surface p-6">
-        <h3 className="font-serif text-xl text-primary mb-4">Scenario Comparison</h3>
+      {/* Section divider with gradient line */}
+      <div className="relative flex items-center gap-4 py-2">
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent" />
+        <div className="w-2 h-2 rounded-full bg-accent/40" />
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent" />
+      </div>
+
+      {/* -- Scenario comparison table -- */}
+      <div className="animate-fade-in-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 hover:shadow-lg hover:border-primary/30 transition-all duration-200" style={{ animationDelay: '400ms' }}>
+        <div className="flex items-center gap-2 mb-4">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+            <path d="M3 14v-7l4-2 4 2 4-2v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle cx="17" cy="6" r="2" fill="currentColor"/>
+          </svg>
+          <h3 className="font-serif text-xl text-primary">Scenario Comparison</h3>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -408,7 +456,7 @@ export function WindfallImpactCalculator() {
                 return (
                   <tr
                     key={opt.action}
-                    className={`border-b border-primary/5 ${isSelected ? "bg-primary/5" : ""}`}
+                    className={`border-b border-primary/5 transition-colors hover:bg-primary/5 ${isSelected ? "bg-primary/5" : ""}`}
                   >
                     <td className="py-3.5 pr-4">
                       <div className="flex items-center gap-2">
@@ -447,9 +495,22 @@ export function WindfallImpactCalculator() {
         </p>
       </div>
 
-      {/* ── What your windfall becomes ── */}
-      <div className="rounded-card border border-primary/20 bg-surface p-6">
-        <h3 className="font-serif text-xl text-primary mb-4">What Your Windfall Becomes</h3>
+      {/* Section divider with gradient line */}
+      <div className="relative flex items-center gap-4 py-2">
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent" />
+        <div className="w-2 h-2 rounded-full bg-accent/40" />
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent" />
+      </div>
+
+      {/* -- What your windfall becomes -- */}
+      <div className="animate-fade-in-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 hover:shadow-lg hover:border-primary/30 transition-all duration-200" style={{ animationDelay: '500ms' }}>
+        <div className="flex items-center gap-2 mb-4">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+            <path d="M10 18s-7-5.5-7-10a7 7 0 0114 0 7 7 0 01-7 10z" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+            <circle cx="10" cy="8" r="3" stroke="currentColor" strokeWidth="1.5"/>
+          </svg>
+          <h3 className="font-serif text-xl text-primary">What Your Windfall Becomes</h3>
+        </div>
         <p className="text-sm text-secondary mb-5">
           Your {formatCurrency(inputs.windfallAmount)} grows over {inputs.yearsToRetirement} years
           at {inputs.annualReturn}% annual return:
@@ -464,12 +525,12 @@ export function WindfallImpactCalculator() {
             return (
               <div
                 key={opt.action}
-                className={`rounded-card p-4 border ${
+                className={`rounded-xl p-4 border transition-all duration-200 hover:shadow-md hover:scale-105 ${
                   isSelected
-                    ? "border-accent/40 bg-accent/5"
+                    ? "border-accent/40 bg-gradient-to-br from-accent/10 to-accent/5"
                     : isBest
-                    ? "border-accent/20 bg-accent/5"
-                    : "border-primary/10 bg-surface"
+                    ? "border-accent/20 bg-gradient-to-br from-accent/8 to-accent/3"
+                    : "border-primary/10 bg-surface hover:border-primary/20"
                 }`}
               >
                 <p className="text-xs text-secondary mb-1">{opt.label}</p>
@@ -483,9 +544,9 @@ export function WindfallImpactCalculator() {
         </div>
       </div>
 
-      {/* ── Emotional note card ── */}
+      {/* -- Emotional note card -- */}
       {(savedYearsDisplay > 0 || savedMonthsDisplay > 0) ? (
-        <div className="rounded-card border border-accent/30 bg-accent/5 p-6 text-center">
+        <div className="animate-fade-in-up rounded-2xl border-2 border-accent/30 bg-gradient-to-br from-accent/8 to-accent/3 p-6 text-center hover:shadow-lg hover:scale-[1.01] hover:border-accent/50 transition-all duration-200" style={{ animationDelay: '600ms' }}>
           <p className="font-serif text-xl text-primary leading-snug">
             A {formatCurrency(inputs.windfallAmount)} windfall saved{" "}
             {savedYearsDisplay > 0
@@ -495,7 +556,7 @@ export function WindfallImpactCalculator() {
           </p>
         </div>
       ) : (
-        <div className="rounded-card border border-primary/20 bg-surface p-6 text-center">
+        <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 text-center hover:shadow-md transition-all duration-200">
           <p className="text-sm text-secondary">
             With your current trajectory, this windfall may already put you at financial
             independence — or very close.
