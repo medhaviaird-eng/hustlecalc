@@ -5,6 +5,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP, formatGBP2, computeFullUkTaxBreakdown } from "@/lib/uk-tax-engine";
+import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 
 function calcMonthlyPayment(principal: number, annualRate: number, years: number): number {
   const r = Math.max(0, annualRate) / 100 / 12;
@@ -201,6 +202,19 @@ export function UkAffordabilityCalculator() {
                 );
               })}
             </div>
+          </div>
+
+          <div className="rounded-2xl border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '175ms' }}>
+            <TaxBreakdownChart
+              data={{
+                incomeTax: taxBreakdown.incomeTax,
+                nationalInsurance: taxBreakdown.nationalInsurance,
+                studentLoan: 0,
+                pension: 0,
+                netAnnual: taxBreakdown.netAnnual,
+              }}
+              grossAnnual={taxBreakdown.grossAnnual}
+            />
           </div>
 
           <div className="rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/15 p-5 flex flex-col gap-3 animate-slide-up hover:border-primary/25 hover:shadow-lg hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '200ms' }}>

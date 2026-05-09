@@ -16,6 +16,14 @@ import { NetWorthBenchmark } from "@/components/calculators/NetWorthBenchmark";
 import { InvestmentRiskProfiler } from "@/components/calculators/InvestmentRiskProfiler";
 import { HowLongWillMoneyLast } from "@/components/calculators/HowLongWillMoneyLast";
 import { WindfallImpactCalculator } from "@/components/calculators/WindfallImpactCalculator";
+import { UkTakeHomePayCalculator } from "@/components/calculators/UkTakeHomePayCalculator";
+import { UkIncomeTaxCalculator } from "@/components/calculators/UkIncomeTaxCalculator";
+import { UkNationalInsuranceCalculator } from "@/components/calculators/UkNationalInsuranceCalculator";
+import { UkOvertimeCalculator } from "@/components/calculators/UkOvertimeCalculator";
+import { UkPayRiseCalculator } from "@/components/calculators/UkPayRiseCalculator";
+import { UkSalaryHourlyCalculator } from "@/components/calculators/UkSalaryHourlyCalculator";
+import { UkStudentLoanCalculator } from "@/components/calculators/UkStudentLoanCalculator";
+import { UkSelfEmployedTaxCalculator } from "@/components/calculators/UkSelfEmployedTaxCalculator";
 
 export const CALCULATOR_MAP = {
   "real-hourly-rate": {
@@ -89,6 +97,39 @@ export const CALCULATOR_MAP = {
   "windfall-impact": {
     name: "Windfall Impact Calculator",
     Component: WindfallImpactCalculator,
+  },
+  // UK Calculators
+  "uk-take-home-pay": {
+    name: "UK Take-Home Pay Calculator",
+    Component: UkTakeHomePayCalculator,
+  },
+  "uk-income-tax": {
+    name: "UK Income Tax Calculator",
+    Component: UkIncomeTaxCalculator,
+  },
+  "uk-national-insurance": {
+    name: "UK National Insurance Calculator",
+    Component: UkNationalInsuranceCalculator,
+  },
+  "uk-overtime": {
+    name: "UK Overtime Calculator",
+    Component: UkOvertimeCalculator,
+  },
+  "uk-pay-rise": {
+    name: "UK Pay Rise Calculator",
+    Component: UkPayRiseCalculator,
+  },
+  "uk-salary-hourly": {
+    name: "UK Salary to Hourly Calculator",
+    Component: UkSalaryHourlyCalculator,
+  },
+  "uk-student-loan": {
+    name: "UK Student Loan Calculator",
+    Component: UkStudentLoanCalculator,
+  },
+  "uk-self-employed-tax": {
+    name: "UK Self-Employed Tax Calculator",
+    Component: UkSelfEmployedTaxCalculator,
   },
 } as const;
 

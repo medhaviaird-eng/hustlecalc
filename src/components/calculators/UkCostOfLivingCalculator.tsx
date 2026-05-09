@@ -6,6 +6,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP2, computeFullUkTaxBreakdown } from "@/lib/uk-tax-engine";
+import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { copyToClipboard } from "@/lib/sharing";
 import { Button } from "@/components/ui/Button";
 
@@ -199,6 +200,19 @@ export function UkCostOfLivingCalculator() {
               <span className="text-sm text-secondary">Take-home rate</span>
               <span className="text-sm font-semibold text-primary tabular-nums">{(taxBreakdown.takeHomePercent * 100).toFixed(1)}%</span>
             </div>
+          </div>
+
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '175ms' }}>
+            <TaxBreakdownChart
+              data={{
+                incomeTax: taxBreakdown.incomeTax,
+                nationalInsurance: taxBreakdown.nationalInsurance,
+                studentLoan: 0,
+                pension: 0,
+                netAnnual: taxBreakdown.netAnnual,
+              }}
+              grossAnnual={taxBreakdown.grossAnnual}
+            />
           </div>
 
           <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '200ms' }}>
