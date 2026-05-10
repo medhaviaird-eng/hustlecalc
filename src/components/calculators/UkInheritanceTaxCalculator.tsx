@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
-import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
+import { formatGBP } from "@/lib/uk-tax-engine";
 import { INHERITANCE_TAX } from "@/lib/uk-tax-data";
 import { validateCurrency, clampNumber } from "@/lib/validation";
 
@@ -75,57 +76,52 @@ export function UkInheritanceTaxCalculator() {
   const effectiveRate = inputs.estateValue > 0 ? totalIHT / inputs.estateValue : 0;
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Enhanced header with gradient */}
-      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-16 h-16 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-        <div className="relative flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-              <polyline points="9 22 9 12 15 12 15 22"/>
-            </svg>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Estate Planning</p>
-            <h2 className="font-serif text-2xl text-primary">Inheritance Tax Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">Estimate Inheritance Tax on your estate and explore reliefs</p>
+    <CalculatorShell
+      header={
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/20 p-6">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-16 h-16 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+          <div className="relative flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Estate Planning</p>
+              <h2 className="font-serif text-2xl text-primary">Inheritance Tax Calculator</h2>
+              <p className="text-sm text-secondary mt-0.5">Estimate Inheritance Tax on your estate and explore reliefs</p>
+            </div>
           </div>
         </div>
-      </div>
+      }
+      left={
+        <>
+          <InputField
+            label="Total estate value"
+            prefix="£"
+            value={inputs.estateValue > 0 ? inputs.estateValue.toString() : ""}
+            onChange={(v) => {
+              const raw = v.replace(/[^0-9]/g, "");
+              const num = validateCurrency(Number(raw) || 0, 50000000);
+              update("estateValue", num);
+            }}
+            helper="Total value of all assets at death"
+          />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* LEFT: Inputs */}
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
-            <InputField
-              label="Total estate value"
-              prefix="£"
-              value={inputs.estateValue > 0 ? inputs.estateValue.toString() : ""}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                const num = validateCurrency(Number(raw) || 0, 50000000);
-                update("estateValue", num);
-              }}
-              helper="Total value of all assets at death"
-            />
-          </div>
+          <SliderInput
+            label="Residence nil-rate band used"
+            value={inputs.residenceNilRateBandUsed}
+            onChange={(v) => update("residenceNilRateBandUsed", clampNumber(v, 0, 175000))}
+            min={0}
+            max={175000}
+            step={5000}
+            formatValue={(v) => `£${v.toLocaleString()}`}
+            helper="If passing a home to direct descendants, you may get an additional £175k nil-rate band"
+          />
 
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-            <SliderInput
-              label="Residence nil-rate band used"
-              value={inputs.residenceNilRateBandUsed}
-              onChange={(v) => update("residenceNilRateBandUsed", clampNumber(v, 0, 175000))}
-              min={0}
-              max={175000}
-              step={5000}
-              formatValue={(v) => `£${v.toLocaleString()}`}
-              helper="If passing a home to direct descendants, you may get an additional £175k nil-rate band"
-            />
-          </div>
-
-          <div className="animate-slide-up bg-primary/5 border border-primary/20 rounded-card p-4 hover:shadow-md hover:border-primary/30 transition-all duration-300" style={{ animationDelay: '150ms' }}>
+          <div className="bg-primary/5 border border-primary/20 rounded-card p-4">
             <div className="flex items-center gap-2 mb-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
@@ -134,99 +130,82 @@ export function UkInheritanceTaxCalculator() {
               </svg>
               <p className="text-xs text-primary font-medium">Nil-Rate Band Summary</p>
             </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-              <span className="text-xs text-secondary">Standard nil-rate band</span>
-              <span className="text-xs font-semibold text-primary">{formatGBP(nilRateBand)}</span>
-            </div>
-            {inputs.spouseExemption && (
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-                <span className="text-xs text-secondary">Spouse exemption (transferred NRB)</span>
-                <span className="text-xs font-semibold text-green-700">+{formatGBP(nilRateBand)}</span>
+            {[
+              { label: "Standard nil-rate band", value: formatGBP(nilRateBand) },
+              ...(inputs.spouseExemption ? [{ label: "Spouse exemption (transferred NRB)", value: `+${formatGBP(nilRateBand)}`, color: "text-green-700" }] : []),
+              { label: "Residence nil-rate band", value: formatGBP(Math.min(inputs.residenceNilRateBandUsed, residenceNilRateBand)) },
+              { label: "Total nil-rate band", value: formatGBP(totalNilRateBand), bold: true },
+            ].map(({ label, value, color, bold }) => (
+              <div key={label} className={`flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200 ${bold ? 'border-t border-primary/10 mt-2 pt-2' : ''}`}>
+                <span className="text-xs text-secondary">{label}</span>
+                <span className={`text-xs font-semibold ${color || (bold ? 'font-bold text-primary' : 'text-primary')}`}>{value}</span>
               </div>
-            )}
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-              <span className="text-xs text-secondary">Residence nil-rate band</span>
-              <span className="text-xs font-semibold text-primary">{formatGBP(Math.min(inputs.residenceNilRateBandUsed, residenceNilRateBand))}</span>
-            </div>
-            <div className="border-t border-primary/10 mt-2 pt-2 flex items-start justify-between gap-3">
-              <span className="text-xs font-semibold text-primary">Total nil-rate band</span>
-              <span className="text-xs font-bold text-primary">{formatGBP(totalNilRateBand)}</span>
-            </div>
+            ))}
           </div>
 
-          <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-            <InputField
-              label="Gifts made in last 7 years"
-              prefix="£"
-              value={inputs.giftsInLast7Years > 0 ? inputs.giftsInLast7Years.toString() : ""}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                const num = validateCurrency(Number(raw) || 0, 10000000);
-                update("giftsInLast7Years", num);
-              }}
-              helper="Potentially exempt transfers (PETs) made before death"
-            />
-          </div>
+          <InputField
+            label="Gifts made in last 7 years"
+            prefix="£"
+            value={inputs.giftsInLast7Years > 0 ? inputs.giftsInLast7Years.toString() : ""}
+            onChange={(v) => {
+              const raw = v.replace(/[^0-9]/g, "");
+              const num = validateCurrency(Number(raw) || 0, 10000000);
+              update("giftsInLast7Years", num);
+            }}
+            helper="Potentially exempt transfers (PETs) made before death"
+          />
 
           {inputs.giftsInLast7Years > 0 && (
-            <div className="animate-slide-up" style={{ animationDelay: '250ms' }}>
-              <SelectField
-                label="When were gifts made?"
-                value={inputs.giftTiming}
-                onChange={(e) => {
-                  const safe = GIFT_TIMING_VALUES.includes(e.target.value) ? e.target.value : "none";
-                  update("giftTiming", safe as typeof inputs.giftTiming);
-                }}
-                options={GIFT_TIMING_OPTIONS}
-              />
-            </div>
+            <SelectField
+              label="When were gifts made?"
+              value={inputs.giftTiming}
+              onChange={(e) => {
+                const safe = GIFT_TIMING_VALUES.includes(e.target.value) ? e.target.value : "none";
+                update("giftTiming", safe as typeof inputs.giftTiming);
+              }}
+              options={GIFT_TIMING_OPTIONS}
+            />
           )}
 
-          <div className="animate-slide-up" style={{ animationDelay: '300ms' }}>
-            <SliderInput
-              label="Annual gifts from income"
-              value={inputs.annualGiftsFromIncome}
-              onChange={(v) => update("annualGiftsFromIncome", clampNumber(v, 0, 10000))}
-              min={0}
-              max={10000}
-              step={500}
-              formatValue={(v) => `£${v.toLocaleString()}/yr`}
-              helper="Regular gifts from surplus income are usually exempt"
+          <SliderInput
+            label="Annual gifts from income"
+            value={inputs.annualGiftsFromIncome}
+            onChange={(v) => update("annualGiftsFromIncome", clampNumber(v, 0, 10000))}
+            min={0}
+            max={10000}
+            step={500}
+            formatValue={(v) => `£${v.toLocaleString()}/yr`}
+            helper="Regular gifts from surplus income are usually exempt"
+          />
+
+          <SliderInput
+            label="Charitable donations"
+            value={inputs.charityPercentage}
+            onChange={(v) => update("charityPercentage", clampNumber(v, 0, 100))}
+            min={0}
+            max={100}
+            step={1}
+            formatValue={(v) => `${v}%`}
+            helper={inputs.charityPercentage >= 10 ? "10%+ to charity = 36% IHT rate" : "Leave 10%+ to charity to reduce IHT to 36%"}
+          />
+
+          <div className="flex items-center gap-3 p-3 bg-primary/5 border border-primary/20 rounded-lg">
+            <input
+              type="checkbox"
+              id="spouseExemption"
+              checked={inputs.spouseExemption}
+              onChange={(e) => update("spouseExemption", e.target.checked)}
+              className="w-4 h-4 rounded border-primary/40 text-primary focus:ring-primary"
             />
+            <label htmlFor="spouseExemption" className="text-sm text-primary cursor-pointer">
+              <strong>Spouse/civil partner exemption:</strong> Transfer unused nil-rate band to surviving spouse (doubles nil-rate band to £650,000)
+            </label>
           </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '350ms' }}>
-            <SliderInput
-              label="Charitable donations"
-              value={inputs.charityPercentage}
-              onChange={(v) => update("charityPercentage", clampNumber(v, 0, 100))}
-              min={0}
-              max={100}
-              step={1}
-              formatValue={(v) => `${v}%`}
-              helper={inputs.charityPercentage >= 10 ? "10%+ to charity = 36% IHT rate" : "Leave 10%+ to charity to reduce IHT to 36%"}
-            />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '375ms' }}>
-            <div className="flex items-center gap-3 p-3 bg-primary/5 border border-primary/20 rounded-lg hover:shadow-sm hover:border-primary/30 transition-all duration-200">
-              <input
-                type="checkbox"
-                id="spouseExemption"
-                checked={inputs.spouseExemption}
-                onChange={(e) => update("spouseExemption", e.target.checked)}
-                className="w-4 h-4 rounded border-primary/40 text-primary focus:ring-primary"
-              />
-              <label htmlFor="spouseExemption" className="text-sm text-primary cursor-pointer">
-                <strong>Spouse/civil partner exemption:</strong> Transfer unused nil-rate band to surviving spouse (doubles nil-rate band to £650,000)
-              </label>
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT: Results */}
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+        </>
+      }
+      right={
+        <>
+          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Inheritance Tax Due"
               value={totalIHT > 0 ? formatGBP(Math.round(totalIHT)) : "Nil"}
@@ -236,79 +215,44 @@ export function UkInheritanceTaxCalculator() {
           </div>
 
           {totalIHT > 0 && (
-            <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-              <ResultCard
-                label="Net Estate to Beneficiaries"
-                value={formatGBP(Math.round(inputs.estateValue - totalIHT))}
-                sublabel={`After IHT and exemptions`}
-                variant="neutral"
-              />
-            </div>
+            <ResultCard
+              label="Net Estate to Beneficiaries"
+              value={formatGBP(Math.round(inputs.estateValue - totalIHT))}
+              sublabel="After IHT and exemptions"
+              variant="neutral"
+            />
           )}
 
-          <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all duration-300" style={{ animationDelay: '150ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">
-                Estate Breakdown
-              </p>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Estate Breakdown</p>
             </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-              <span className="text-sm text-secondary">Gross estate</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(inputs.estateValue)}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-              <span className="text-sm text-secondary">Nil-rate band</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">
-                -{formatGBP(totalNilRateBand)}
-              </span>
-            </div>
-            {chargeableGifts > 0 && (
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-                <span className="text-sm text-secondary">Chargeable gifts (tapered)</span>
-                <span className="text-sm font-semibold text-amber-600 tabular-nums">
-                  {formatGBP(chargeableGifts)} (taxed separately)
-                </span>
+            {[
+              { label: "Gross estate", value: formatGBP(inputs.estateValue) },
+              { label: "Nil-rate band", value: `-${formatGBP(totalNilRateBand)}`, color: "text-green-700" },
+              ...(chargeableGifts > 0 ? [{ label: "Chargeable gifts (tapered)", value: `${formatGBP(chargeableGifts)} (taxed separately)`, color: "text-amber-600" }] : []),
+              ...(giftTax > 0 ? [{ label: "Gift tax (tapered)", value: `+${formatGBP(Math.round(giftTax))}`, color: "text-red-600" }] : []),
+              ...(charityAmount > 0 ? [{ label: "Charity deduction", value: `-${formatGBP(charityAmount)}`, color: "text-green-700" }] : []),
+              { label: "Taxable estate", value: formatGBP(Math.max(0, estateAfterCharity - totalNilRateBand)), bold: true },
+            ].map(({ label, value, color, bold }) => (
+              <div key={label} className={`flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200 ${bold ? 'border-t border-primary/10 pt-3' : ''}`}>
+                <span className="text-sm text-secondary">{label}</span>
+                <span className={`text-sm ${bold ? 'font-bold text-primary' : color ? `font-semibold ${color}` : 'font-semibold text-primary'} tabular-nums`}>{value}</span>
               </div>
-            )}
-            {giftTax > 0 && (
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-                <span className="text-sm text-secondary">Gift tax (tapered)</span>
-                <span className="text-sm font-semibold text-red-600 tabular-nums">
-                  +{formatGBP(Math.round(giftTax))}
-                </span>
-              </div>
-            )}
-            {charityAmount > 0 && (
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-                <span className="text-sm text-secondary">Charity deduction</span>
-                <span className="text-sm font-semibold text-green-700 tabular-nums">
-                  -{formatGBP(charityAmount)}
-                </span>
-              </div>
-            )}
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Taxable estate</span>
-              <span className="text-sm font-bold text-primary tabular-nums">
-                {formatGBP(Math.max(0, estateAfterCharity - totalNilRateBand))}
-              </span>
-            </div>
+            ))}
           </div>
 
-          <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all duration-300" style={{ animationDelay: '200ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <circle cx="12" cy="12" r="10"/>
                 <line x1="12" y1="8" x2="12" y2="12"/>
                 <line x1="12" y1="16" x2="12.01" y2="16"/>
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">
-                IHT Rate Applied
-              </p>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">IHT Rate Applied</p>
             </div>
             <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
               <span className="text-sm text-secondary">Standard rate (40%)</span>
@@ -316,56 +260,46 @@ export function UkInheritanceTaxCalculator() {
             </div>
             {usesReducedRate && (
               <div className="bg-gradient-to-r from-green-50 to-green-100 border border-green-200 rounded-lg p-3">
-                <div className="flex items-start gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600 mt-0.5 flex-shrink-0">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                    <polyline points="22 4 12 14.01 9 11.01"/>
-                  </svg>
-                  <p className="text-xs text-green-800">
-                    Reduced 36% rate applied because {inputs.charityPercentage}% goes to charity
-                  </p>
-                </div>
+                <p className="text-xs text-green-800">
+                  Reduced 36% rate applied because {inputs.charityPercentage}% goes to charity
+                </p>
               </div>
             )}
           </div>
 
-          <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-2 hover:shadow-md hover:border-primary/30 transition-all duration-300" style={{ animationDelay: '250ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                 <polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">
-                Key Exemptions
-              </p>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Key Exemptions</p>
             </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-              <span className="text-xs text-secondary">Annual gift exemption</span>
-              <span className="text-xs font-semibold text-primary">{formatGBP(INHERITANCE_TAX.annualExemption)}/yr</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-              <span className="text-xs text-secondary">Small gifts (per person)</span>
-              <span className="text-xs font-semibold text-primary">{formatGBP(INHERITANCE_TAX.smallGiftsExemption)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-              <span className="text-xs text-secondary">Wedding gifts (child)</span>
-              <span className="text-xs font-semibold text-primary">{formatGBP(INHERITANCE_TAX.weddingGifts.child)}</span>
-            </div>
+            {[
+              { label: "Annual gift exemption", value: `${formatGBP(INHERITANCE_TAX.annualExemption)}/yr` },
+              { label: "Small gifts (per person)", value: formatGBP(INHERITANCE_TAX.smallGiftsExemption) },
+              { label: "Wedding gifts (child)", value: formatGBP(INHERITANCE_TAX.weddingGifts.child) },
+            ].map(({ label, value }) => (
+              <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
+                <span className="text-xs text-secondary">{label}</span>
+                <span className="text-xs font-semibold text-primary tabular-nums">{value}</span>
+              </div>
+            ))}
           </div>
 
-          <div className="animate-slide-up bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-50 hover:border-amber-300 transition-colors duration-300" style={{ animationDelay: '300ms' }}>
+          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4">
             <div className="flex items-start gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 8v4M12 16h.01"/>
               </svg>
-            <p className="text-xs text-amber-800 leading-relaxed">
-              <strong>Note:</strong> The nil-rate band (£325,000) has been frozen since 2009 and will remain at this level until April 2028, meaning more estates are likely to fall into IHT.
-            </p>
+              <p className="text-xs text-amber-800 leading-relaxed">
+                <strong>Note:</strong> The nil-rate band (£325,000) has been frozen since 2009 and will remain at this level until April 2028, meaning more estates are likely to fall into IHT.
+              </p>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
