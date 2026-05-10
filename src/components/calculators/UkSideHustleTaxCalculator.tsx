@@ -4,8 +4,9 @@ import { useState } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
-import { formatGBP, formatGBP2, getMarginalRate, type Country } from "@/lib/uk-tax-engine";
+import { formatGBP, formatGBP2, getMarginalRate, computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { CLASS4_NI_BANDS, TRADING_ALLOWANCE, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
+import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { clampNumber } from "@/lib/validation";
 
 type BusinessType = "gig" | "delivery" | "creative" | "professional";
@@ -59,6 +60,16 @@ export function UkSideHustleTaxCalculator() {
 
   // Calculate side hustle tax using marginal rate approach
   const sideTax = taxableProfit * getMarginalRate(totalIncome, country);
+
+  // Main employment tax breakdown (for context in TaxBreakdownChart)
+  const mainEmploymentTax = computeFullUkTaxBreakdown({
+    grossAnnual: validMainEmployment,
+    country,
+    studentLoanPlan: "none",
+    pensionContributionAnnual: 0,
+    salarySacrificeAnnual: 0,
+    giftAidAnnual: 0,
+  });
 
   // Class 2 NIC was abolished from April 2024 — self-employed now receive NI credits via State Pension
   // Class 4 NIC — using centralized CLASS4_NI_BANDS
@@ -235,6 +246,19 @@ export function UkSideHustleTaxCalculator() {
                 {formatGBP2(totalTax)}
               </span>
             </div>
+          </div>
+
+          <div className="rounded-xl border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '175ms' }}>
+            <TaxBreakdownChart
+              data={{
+                incomeTax: mainEmploymentTax.incomeTax,
+                nationalInsurance: mainEmploymentTax.nationalInsurance,
+                studentLoan: mainEmploymentTax.studentLoanRepayment,
+                pension: 0,
+                netAnnual: mainEmploymentTax.netAnnual,
+              }}
+              grossAnnual={mainEmploymentTax.grossAnnual}
+            />
           </div>
 
           <div className="animate-fade-in-up rounded-xl border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.02] to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '200ms' }}>
