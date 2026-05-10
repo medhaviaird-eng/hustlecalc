@@ -168,7 +168,7 @@ export function UkCouncilTaxCalculator() {
     };
     const updated = [...savedScenarios, scenario];
     setSavedScenarios(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch { /* storage full */ }
     setScenarioLabel("");
   }
 
@@ -185,7 +185,7 @@ export function UkCouncilTaxCalculator() {
   function deleteScenario(id: string) {
     const updated = savedScenarios.filter(s => s.id !== id);
     setSavedScenarios(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch { /* storage full */ }
   }
 
   function copyToClipboard() {
