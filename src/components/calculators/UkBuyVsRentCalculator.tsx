@@ -2,12 +2,12 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 
-/** UK stamp duty rates (2024–25, England & Wales, main residence) */
 function computeStampDuty(price: number): number {
   if (price <= 125000) return 0;
   if (price <= 250000) return (price - 125000) * 0.02;
@@ -52,7 +52,6 @@ export function UkBuyVsRentCalculator() {
   const monthlyRate = mortgageRate / 100 / 12;
   const totalMonths = mortgageYears * 12;
 
-  // Monthly mortgage payment (repayment formula)
   const monthlyPayment =
     monthlyRate > 0 && totalMonths > 0
       ? (loanAmt * (monthlyRate * Math.pow(1 + monthlyRate, totalMonths))) /
@@ -60,7 +59,7 @@ export function UkBuyVsRentCalculator() {
       : 0;
 
   let outstandingBalance = loanAmt;
-  let cumBuyCost = stampDuty + depositAmt; // upfront costs
+  let cumBuyCost = stampDuty + depositAmt;
   let cumRentCost = 0;
   let depositInvested = depositAmt;
   let totalInterestPaid = 0;
@@ -72,7 +71,6 @@ export function UkBuyVsRentCalculator() {
     let yearPrincipal = 0;
     let yearMortgagePayment = 0;
 
-    // Simulate 12 months of mortgage payments
     let balance = outstandingBalance;
     for (let m = 0; m < 12; m++) {
       if (balance > 0) {
@@ -97,7 +95,6 @@ export function UkBuyVsRentCalculator() {
     const rentCost = monthlyRent * 12 * Math.pow(1 + rentInflation / 100, y - 1);
     cumRentCost += rentCost;
 
-    // Opportunity cost: deposit growing in investment
     depositInvested *= 1 + investmentReturn / 100;
     const depositOppCost = depositInvested;
 
@@ -127,246 +124,202 @@ export function UkBuyVsRentCalculator() {
   const buyWins = totalBuyCost < totalRentCost;
   const savings = Math.abs(totalBuyCost - totalRentCost);
 
-  // Break-even rent-to-buy ratio: what monthly rent would make buying break even?
-  // Solve: totalRentCost = totalBuyCost → sum of rent payments over 10 years = totalBuyCost
-  // Assuming flat rent (no inflation) for simplicity: rent * 12 * 10 ≈ totalBuyCost
-  // With inflation, break-even is more complex; we compute a ratio based on year 1 costs
-  const buyYear1Cost =
-    years[0].mortgagePayment +
-    years[0].maintenanceCost +
-    years[0].homeInsurance +
-    years[0].groundRent;
   const breakEvenMonthlyRent = (totalBuyCost - depositAmt * (1 + investmentReturn / 100) ** 10) / (12 * 10);
   const currentRatio = monthlyRent / (monthlyPayment > 0 ? monthlyPayment : 1);
-  const breakEvenRatio = breakEvenMonthlyRent > 0 ? breakEvenMonthlyRent / (monthlyPayment > 0 ? monthlyPayment : 1) : 0;
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* LEFT — Inputs */}
-        <div className="flex flex-col gap-6">
-          <InputField
-            label="Property price"
-            prefix="£"
-            value={propertyPrice > 0 ? propertyPrice.toString() : ""}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9]/g, "");
-              setPropertyPrice(Number(raw) || 0);
-            }}
-            helper={`Stamp duty: ${formatGBP(Math.round(stampDuty))} (included in upfront costs)`}
-          />
-
-          <SliderInput
-            label="Deposit"
-            value={depositPct}
-            onChange={setDepositPct}
-            min={5}
-            max={75}
-            step={1}
-            formatValue={(v) => `${v}% — ${formatGBP(Math.round(depositAmt))}`}
-          />
-
-          <SliderInput
-            label="Mortgage rate"
-            value={mortgageRate}
-            onChange={setMortgageRate}
-            min={1}
-            max={10}
-            step={0.1}
-            formatValue={(v) => `${v.toFixed(1)}%`}
-          />
-
-          <SliderInput
-            label="Mortgage term"
-            value={mortgageYears}
-            onChange={setMortgageYears}
-            min={5}
-            max={30}
-            step={1}
-            formatValue={(v) => `${v} years`}
-          />
-
-          <InputField
-            label="Monthly rent (current)"
-            prefix="£"
-            value={monthlyRent > 0 ? monthlyRent.toString() : ""}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9]/g, "");
-              setMonthlyRent(Number(raw) || 0);
-            }}
-          />
-
-          <SliderInput
-            label="Rent inflation rate"
-            value={rentInflation}
-            onChange={setRentInflation}
-            min={0}
-            max={8}
-            step={0.5}
-            formatValue={(v) => `${v.toFixed(1)}%/yr`}
-          />
-
-          <SliderInput
-            label="Investment return rate (deposit opportunity cost)"
-            value={investmentReturn}
-            onChange={setInvestmentReturn}
-            min={0}
-            max={12}
-            step={0.5}
-            formatValue={(v) => `${v.toFixed(1)}%/yr`}
-          />
-
-          <SliderInput
-            label="Annual property appreciation"
-            value={appreciation}
-            onChange={setAppreciation}
-            min={-2}
-            max={10}
-            step={0.5}
-            formatValue={(v) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%/yr`}
-          />
-
-          <SliderInput
-            label="Maintenance (% of property value)"
-            value={maintenancePct}
-            onChange={setMaintenancePct}
-            min={0}
-            max={5}
-            step={0.1}
-            formatValue={(v) => `${v.toFixed(1)}% — ${formatGBP(Math.round(propertyPrice * (v / 100)))}/yr`}
-          />
-
-          <SliderInput
-            label="Ground rent"
-            value={groundRent}
-            onChange={setGroundRent}
-            min={0}
-            max={1000}
-            step={10}
-            formatValue={(v) => `${formatGBP(v)}/mo`}
-          />
-
-          <SliderInput
-            label="Home insurance"
-            value={homeInsurance}
-            onChange={setHomeInsurance}
-            min={0}
-            max={2000}
-            step={25}
-            formatValue={(v) => `${formatGBP(v)}/yr`}
-          />
-        </div>
-
-        {/* RIGHT — Results */}
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <ResultCard
-            label={buyWins ? "Buying Wins" : "Renting Wins"}
-            value={formatGBP(Math.round(savings))}
-            sublabel={`10-year saving (${buyWins ? "buy" : "rent"} is cheaper)`}
-            variant={buyWins ? "primary" : "neutral"}
-          />
-
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">
-              10-Year Cost Summary
-            </p>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Buying total cost</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(Math.round(totalBuyCost))}
-              </span>
+    <>
+      <CalculatorShell
+        header={
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
             </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Renting total cost</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(Math.round(totalRentCost))}
-              </span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Difference</span>
-              <span
-                className={`text-sm font-bold tabular-nums ${
-                  buyWins ? "text-green-700" : "text-red-600"
-                }`}
-              >
-                {buyWins ? "" : "+"}
-                {formatGBP(Math.round(savings))}
-              </span>
+            <div>
+              <h2 className="font-serif text-xl text-primary">Buy vs Rent Calculator</h2>
+              <p className="text-xs text-secondary">Compare the true cost of buying versus renting over 10 years</p>
             </div>
           </div>
+        }
+        left={
+          <>
+            <InputField
+              label="Property price"
+              prefix="£"
+              value={propertyPrice > 0 ? propertyPrice.toString() : ""}
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9]/g, "");
+                setPropertyPrice(Number(raw) || 0);
+              }}
+              helper={`Stamp duty: ${formatGBP(Math.round(stampDuty))} (included in upfront costs)`}
+            />
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">
-              Key Metrics
-            </p>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Loan amount</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(Math.round(loanAmt))}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Monthly mortgage</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP2(monthlyPayment)}/mo
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Upfront costs (SDLT + deposit)</span>
-              <span className="text-sm font-semibold text-red-600 tabular-nums">
-                {formatGBP(Math.round(stampDuty + depositAmt))}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Total mortgage interest (10yr)</span>
-              <span className="text-sm font-semibold text-red-600 tabular-nums">
-                {formatGBP(Math.round(totalInterestPaid))}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Property value (yr 10)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(Math.round(lastYear.propertyValue))}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Equity at yr 10</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">
-                {formatGBP(Math.round(lastYear.equity))}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Mortgage outstanding (yr 10)</span>
-              <span className="text-sm font-semibold text-secondary tabular-nums">
-                {formatGBP(Math.round(lastYear.outstandingMortgage))}
-              </span>
-            </div>
-          </div>
+            <SliderInput
+              label="Deposit"
+              value={depositPct}
+              onChange={setDepositPct}
+              min={5}
+              max={75}
+              step={1}
+              formatValue={(v) => `${v}% — ${formatGBP(Math.round(depositAmt))}`}
+            />
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">
-              Break-Even Analysis
-            </p>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Rent-to-mortgage ratio</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {(currentRatio * 100).toFixed(1)}%
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Break-even rent</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP2(Math.max(0, breakEvenMonthlyRent))}/mo
-              </span>
-            </div>
-            <p className="text-xs text-secondary leading-relaxed">
-              At {formatGBP2(Math.max(0, breakEvenMonthlyRent))}/mo rent, buying and renting cost the same over 10 years.
-            </p>
-          </div>
-        </div>
-      </div>
+            <SliderInput
+              label="Mortgage rate"
+              value={mortgageRate}
+              onChange={setMortgageRate}
+              min={1}
+              max={10}
+              step={0.1}
+              formatValue={(v) => `${v.toFixed(1)}%`}
+            />
 
-      {/* Year-by-year table */}
+            <SliderInput
+              label="Mortgage term"
+              value={mortgageYears}
+              onChange={setMortgageYears}
+              min={5}
+              max={30}
+              step={1}
+              formatValue={(v) => `${v} years`}
+            />
+
+            <InputField
+              label="Monthly rent (current)"
+              prefix="£"
+              value={monthlyRent > 0 ? monthlyRent.toString() : ""}
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9]/g, "");
+                setMonthlyRent(Number(raw) || 0);
+              }}
+            />
+
+            <SliderInput
+              label="Rent inflation rate"
+              value={rentInflation}
+              onChange={setRentInflation}
+              min={0}
+              max={8}
+              step={0.5}
+              formatValue={(v) => `${v.toFixed(1)}%/yr`}
+            />
+
+            <SliderInput
+              label="Investment return rate (deposit opportunity cost)"
+              value={investmentReturn}
+              onChange={setInvestmentReturn}
+              min={0}
+              max={12}
+              step={0.5}
+              formatValue={(v) => `${v.toFixed(1)}%/yr`}
+            />
+
+            <SliderInput
+              label="Annual property appreciation"
+              value={appreciation}
+              onChange={setAppreciation}
+              min={-2}
+              max={10}
+              step={0.5}
+              formatValue={(v) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%/yr`}
+            />
+
+            <SliderInput
+              label="Maintenance (% of property value)"
+              value={maintenancePct}
+              onChange={setMaintenancePct}
+              min={0}
+              max={5}
+              step={0.1}
+              formatValue={(v) => `${v.toFixed(1)}% — ${formatGBP(Math.round(propertyPrice * (v / 100)))}/yr`}
+            />
+
+            <SliderInput
+              label="Ground rent"
+              value={groundRent}
+              onChange={setGroundRent}
+              min={0}
+              max={1000}
+              step={10}
+              formatValue={(v) => `${formatGBP(v)}/mo`}
+            />
+
+            <SliderInput
+              label="Home insurance"
+              value={homeInsurance}
+              onChange={setHomeInsurance}
+              min={0}
+              max={2000}
+              step={25}
+              formatValue={(v) => `${formatGBP(v)}/yr`}
+            />
+          </>
+        }
+        right={
+          <>
+            <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+              <ResultCard
+                label={buyWins ? "Buying Wins" : "Renting Wins"}
+                value={formatGBP(Math.round(savings))}
+                sublabel={`10-year saving (${buyWins ? "buy" : "rent"} is cheaper)`}
+                variant={buyWins ? "primary" : "neutral"}
+              />
+            </div>
+
+            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">10-Year Cost Summary</p>
+              {[
+                { label: "Buying total cost", value: formatGBP(Math.round(totalBuyCost)) },
+                { label: "Renting total cost", value: formatGBP(Math.round(totalRentCost)) },
+                { label: "Difference", value: `${buyWins ? "" : "+"}${formatGBP(Math.round(savings))}`, color: buyWins ? "text-green-700" : "text-red-600" },
+              ].map(({ label, value, color }) => (
+                <div key={label} className={`flex items-start justify-between gap-3 ${label === "Difference" ? "border-t border-primary/10 pt-3" : ""}`}>
+                  <span className="text-sm text-secondary">{label}</span>
+                  <span className={`text-sm font-semibold tabular-nums ${color || "text-primary"}`}>{value}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Key Metrics</p>
+              {[
+                { label: "Loan amount", value: formatGBP(Math.round(loanAmt)) },
+                { label: "Monthly mortgage", value: `${formatGBP2(monthlyPayment)}/mo` },
+                { label: "Upfront costs (SDLT + deposit)", value: formatGBP(Math.round(stampDuty + depositAmt)), color: "text-red-600" },
+                { label: "Total mortgage interest (10yr)", value: formatGBP(Math.round(totalInterestPaid)), color: "text-red-600" },
+                { label: "Property value (yr 10)", value: formatGBP(Math.round(lastYear.propertyValue)) },
+                { label: "Equity at yr 10", value: formatGBP(Math.round(lastYear.equity)), color: "text-green-700" },
+                { label: "Mortgage outstanding (yr 10)", value: formatGBP(Math.round(lastYear.outstandingMortgage)) },
+              ].map(({ label, value, color }) => (
+                <div key={label} className="flex items-start justify-between gap-3">
+                  <span className="text-sm text-secondary">{label}</span>
+                  <span className={`text-sm font-semibold tabular-nums ${color || ""}`}>{value}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Break-Even Analysis</p>
+              {[
+                { label: "Rent-to-mortgage ratio", value: `${(currentRatio * 100).toFixed(1)}%` },
+                { label: "Break-even rent", value: `${formatGBP2(Math.max(0, breakEvenMonthlyRent))}/mo` },
+              ].map(({ label, value }) => (
+                <div key={label} className="flex items-start justify-between gap-3">
+                  <span className="text-sm text-secondary">{label}</span>
+                  <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+                </div>
+              ))}
+              <p className="text-xs text-secondary leading-relaxed">
+                At {formatGBP2(Math.max(0, breakEvenMonthlyRent))}/mo rent, buying and renting cost the same over 10 years.
+              </p>
+            </div>
+          </>
+        }
+      />
+
       <div className="flex flex-col gap-4">
         <h2 className="font-serif text-2xl text-primary">Year-by-Year Breakdown</h2>
         <div className="overflow-x-auto rounded-card border border-primary/20">
@@ -388,36 +341,20 @@ export function UkBuyVsRentCalculator() {
               {years.map((yr) => (
                 <tr key={yr.year} className="border-b border-primary/10 hover:bg-surface/60">
                   <td className="px-4 py-3 font-medium text-primary tabular-nums">{yr.year}</td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">
-                    {formatGBP(Math.round(yr.mortgagePayment))}
-                  </td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">
-                    {formatGBP(Math.round(yr.interestPaid))}
-                  </td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">
-                    {formatGBP(Math.round(yr.maintenanceCost))}
-                  </td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">
-                    {formatGBP(Math.round(yr.propertyValue))}
-                  </td>
-                  <td className="text-right px-4 py-3 text-green-700 font-semibold tabular-nums">
-                    {formatGBP(Math.round(yr.equity))}
-                  </td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">
-                    {formatGBP(Math.round(yr.rentCost))}
-                  </td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">
-                    {formatGBP(Math.round(yr.cumulativeBuyCost))}
-                  </td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">
-                    {formatGBP(Math.round(yr.cumulativeRentCost))}
-                  </td>
+                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.mortgagePayment))}</td>
+                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.interestPaid))}</td>
+                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.maintenanceCost))}</td>
+                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.propertyValue))}</td>
+                  <td className="text-right px-4 py-3 text-green-700 font-semibold tabular-nums">{formatGBP(Math.round(yr.equity))}</td>
+                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.rentCost))}</td>
+                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.cumulativeBuyCost))}</td>
+                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.cumulativeRentCost))}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
-    </div>
+    </>
   );
 }
