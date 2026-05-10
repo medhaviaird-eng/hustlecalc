@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkLoanCalculator } from "@/components/calculators/UkLoanCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Loan Calculator — GrindStack",
@@ -32,6 +33,7 @@ const faqItems = [
 export default function LoanCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Loan Calculator", description: "Calculate UK monthly loan payment, total interest, and total cost. Supports any loan amount, rate, and term.", url: "/tools/uk/loan-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

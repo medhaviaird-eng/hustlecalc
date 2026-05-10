@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkBuyVsRentCalculator } from "@/components/calculators/UkBuyVsRentCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "Buy vs. Rent Calculator (UK) — GrindStack",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 export default function BuyVsRentPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Buy vs Rent Calculator", description: "Compare the true 10-year cost of buying vs. renting in the UK. Accounts for mortgage interest, stamp duty, maintenance, property appreciation, and deposit opportunity cost.", url: "/tools/uk/buy-vs-rent-calculator", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom
