@@ -38,3 +38,14 @@ export function trackConversion(event: string, properties?: Record<string, strin
     props: properties,
   })
 }
+
+export function trackButtonClick(label: string, context?: string) {
+  if (typeof window === 'undefined' || !window.plausible) return
+
+  window.plausible('Button Click', {
+    props: {
+      label,
+      context: context ?? 'unknown',
+    },
+  })
+}

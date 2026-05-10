@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { UkVisaSalaryCalculator } from "@/components/calculators/UkVisaSalaryCalculator";
 import { PremiumGate } from "@/components/PremiumGate";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Skilled Worker Visa Salary Calculator — GrindStack",
@@ -62,6 +63,7 @@ export default function VisaSalaryCalculatorPage() {
         }}
       />
 
+      <CalculatorSchemaMarkup metadata={{ name: "UK Skilled Worker Visa Salary Calculator", description: "Check if your job offer meets the 2024 UK Skilled Worker visa salary threshold. Enter your SOC code, annual salary, and location to see if you meet the £38,700 (or £33,000 London) requirement.", url: "/tools/uk/visa-salary-calculator", category: "UK Immigration" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom

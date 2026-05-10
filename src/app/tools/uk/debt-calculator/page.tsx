@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkDebtPayoffCalculator } from "@/components/calculators/UkDebtPayoffCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Debt Calculator — GrindStack",
@@ -45,6 +46,7 @@ export default function DebtCalculatorPage() {
           }),
         }}
       />
+      <CalculatorSchemaMarkup metadata={{ name: "UK Debt Calculator", description: "Add your debts, see which payoff strategy saves you the most. Snowball (smallest first) vs Avalanche (highest APR first).", url: "/tools/uk/debt-calculator", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
       </div>

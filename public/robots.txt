@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Disallow API routes
+Disallow: /api/
+
+# Disallow widget/embed routes from search indexing (they're utility tools)
+Disallow: /widget/
+Disallow: /embed/
+
+# Sitemap location
+Sitemap: https://grindstack.io/sitemap.xml
