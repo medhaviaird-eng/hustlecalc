@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -72,28 +73,28 @@ export function UkEnergyBillsCalculator() {
   const percentChange = compareCost.total > 0 ? ((costDifference / compareCost.total) * 100) : compareCost.total < 0 ? NaN : 0;
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Decorative gradient header with blur orbs */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-yellow-500/10 border border-primary/15 p-6 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="absolute -top-6 -right-6 w-32 h-32 bg-yellow-500/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/15 rounded-full blur-2xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-yellow-500/5 rounded-full blur-3xl" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-yellow-500 flex items-center justify-center shadow-lg shadow-primary/20 ring-1 ring-white/10">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-primary">Energy Bills Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">Estimate your annual energy costs based on Ofgem price caps</p>
+    <CalculatorShell
+      header={
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-yellow-500/10 border border-primary/15 p-6">
+          <div className="absolute -top-6 -right-6 w-32 h-32 bg-yellow-500/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/15 rounded-full blur-2xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-yellow-500/5 rounded-full blur-3xl" />
+          <div className="relative flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-yellow-500 flex items-center justify-center shadow-lg shadow-primary/20 ring-1 ring-white/10">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-primary">Energy Bills Calculator</h2>
+              <p className="text-sm text-secondary mt-0.5">Estimate your annual energy costs based on Ofgem price caps</p>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center justify-between animate-slide-up" style={{ animationDelay: '50ms' }}>
+      }
+      left={
+        <>
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
@@ -111,33 +112,29 @@ export function UkEnergyBillsCalculator() {
             </label>
           </div>
 
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+          <SliderInput
+            label="Current period"
+            value={selectedPeriod}
+            onChange={setSelectedPeriod}
+            min={0}
+            max={ENERGY_PERIODS.length - 1}
+            step={1}
+            formatValue={() => selectedPeriodKey ?? "Unknown"}
+          />
+
+          {showComparison && (
             <SliderInput
-              label="Current period"
-              value={selectedPeriod}
-              onChange={setSelectedPeriod}
+              label="Compare with"
+              value={comparePeriod}
+              onChange={setComparePeriod}
               min={0}
               max={ENERGY_PERIODS.length - 1}
               step={1}
-              formatValue={() => selectedPeriodKey ?? "Unknown"}
+              formatValue={() => comparePeriodKey ?? "Unknown"}
             />
-          </div>
-
-          {showComparison && (
-            <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
-              <SliderInput
-                label="Compare with"
-                value={comparePeriod}
-                onChange={setComparePeriod}
-                min={0}
-                max={ENERGY_PERIODS.length - 1}
-                step={1}
-                formatValue={() => comparePeriodKey ?? "Unknown"}
-              />
-            </div>
           )}
 
-          <div className="flex flex-col gap-4 p-4 bg-surface rounded-card border border-primary/20 animate-slide-up hover:border-primary/30 hover:bg-primary/5 transition-colors" style={{ animationDelay: '200ms' }}>
+          <div className="flex flex-col gap-4 p-4 bg-surface rounded-card border border-primary/20">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <path d="M18.36 6.64a9 9 0 11-12.73 0"/>
@@ -151,9 +148,7 @@ export function UkEnergyBillsCalculator() {
               value={electricityKwh.toString()}
               onChange={(v) => {
                 const raw = v.replace(/[^0-9]/g, "");
-                // Use clampNumber for proper validation: max 1,000,000 kWh/year (reasonable upper limit, ~40x typical usage)
                 const parsed = parseInt(raw, 10);
-                // Guard against NaN explicitly since Number("") returns NaN, not 0
                 const safeParsed = Number.isNaN(parsed) ? 0 : parsed;
                 setElectricityKwh(clampNumber(safeParsed, 0, 1_000_000));
               }}
@@ -165,9 +160,7 @@ export function UkEnergyBillsCalculator() {
               value={gasKwh.toString()}
               onChange={(v) => {
                 const raw = v.replace(/[^0-9]/g, "");
-                // Use clampNumber for proper validation: max 5,000,000 kWh/year (reasonable upper limit for gas)
                 const parsed = parseInt(raw, 10);
-                // Guard against NaN explicitly since Number("") returns NaN, not 0
                 const safeParsed = Number.isNaN(parsed) ? 0 : parsed;
                 setGasKwh(clampNumber(safeParsed, 0, 5_000_000));
               }}
@@ -175,7 +168,7 @@ export function UkEnergyBillsCalculator() {
             />
           </div>
 
-          <div className="animate-slide-up" style={{ animationDelay: '250ms' }}>
+          <div>
             <label className="block text-sm font-medium text-primary mb-2">Payment method</label>
             <div className="flex flex-wrap gap-2">
               {PAYMENT_OPTIONS.map((option) => (
@@ -195,8 +188,7 @@ export function UkEnergyBillsCalculator() {
             </div>
           </div>
 
-          {/* Price cap info */}
-          <div className="rounded-card border border-primary/20 bg-surface p-4 animate-slide-up hover:border-primary/30 hover:bg-primary/5 transition-colors" style={{ animationDelay: '300ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-4">
             <div className="flex items-center gap-2 mb-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <circle cx="12" cy="12" r="10"/>
@@ -207,42 +199,24 @@ export function UkEnergyBillsCalculator() {
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="flex justify-between hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors">
-                <span className="text-secondary">Electricity</span>
-                <span className="font-semibold text-primary">{(currentCap.elecPerKwh * 100).toFixed(1)}p/kWh</span>
-              </div>
-              <div className="flex justify-between hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors">
-                <span className="text-secondary">Gas</span>
-                <span className="font-semibold text-primary">{(currentCap.gasPerKwh * 100).toFixed(1)}p/kWh</span>
-              </div>
-              <div className="flex justify-between hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors">
-                <span className="text-secondary">Elec. standing charge</span>
-                <span className="font-semibold text-primary">{(currentCap.elecScd * 100).toFixed(1)}p/day</span>
-              </div>
-              <div className="flex justify-between hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors">
-                <span className="text-secondary">Gas standing charge</span>
-                <span className="font-semibold text-primary">{(currentCap.gasScd * 100).toFixed(1)}p/day</span>
-              </div>
+              {[
+                { label: "Electricity", value: `${(currentCap.elecPerKwh * 100).toFixed(1)}p/kWh` },
+                { label: "Gas", value: `${(currentCap.gasPerKwh * 100).toFixed(1)}p/kWh` },
+                { label: "Elec. standing charge", value: `${(currentCap.elecScd * 100).toFixed(1)}p/day` },
+                { label: "Gas standing charge", value: `${(currentCap.gasScd * 100).toFixed(1)}p/day` },
+              ].map(({ label, value }) => (
+                <div key={label} className="flex justify-between hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors">
+                  <span className="text-secondary">{label}</span>
+                  <span className="font-semibold text-primary">{value}</span>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          {/* Section divider */}
-          <div className="flex items-center gap-4 animate-slide-up" style={{ animationDelay: '0ms' }}>
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-            <span className="text-xs text-secondary/60 uppercase tracking-widest font-medium">Results</span>
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-          </div>
-          {/* Decorative icon */}
-          <div className="flex items-center gap-2 mb-2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Energy Costs</p>
-          </div>
-
-          <div className="animate-slide-up rounded-2xl bg-gradient-to-br from-amber-500 via-amber-500/95 to-amber-500/90 p-6 shadow-xl shadow-amber-500/20 hover:shadow-2xl hover:shadow-amber-500/25 hover:scale-[1.02] transition-all duration-300" style={{ animationDelay: '0ms' }}>
+        </>
+      }
+      right={
+        <>
+          <div className="rounded-2xl bg-gradient-to-br from-amber-500 via-amber-500/95 to-amber-500/90 p-6 shadow-xl shadow-amber-500/20 hover:shadow-2xl hover:shadow-amber-500/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Estimated Annual Cost"
               value={`£${Math.round(currentCost.total).toLocaleString()}`}
@@ -252,7 +226,7 @@ export function UkEnergyBillsCalculator() {
           </div>
 
           {showComparison && (
-            <div className="animate-slide-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '100ms' }}>
+            <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 hover:scale-[1.01] transition-all duration-300">
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
@@ -265,7 +239,7 @@ export function UkEnergyBillsCalculator() {
               </div>
               <div className="flex items-center gap-3 mb-3">
                 <span className={`text-lg font-semibold ${costDifference > 0 ? 'text-red-600' : costDifference < 0 ? 'text-green-600' : 'text-primary'}`}>
-                  {costDifference > 0 ? '+' : ''}{costDifference > 0 ? '£' : '£'}{Math.abs(Math.round(costDifference)).toLocaleString()}/yr
+                  {costDifference > 0 ? '+' : ''}{Math.abs(Math.round(costDifference)).toLocaleString()}/yr
                 </span>
                 <span className={`text-xs px-2 py-0.5 rounded-full ${costDifference > 0 ? 'bg-red-100 text-red-700' : costDifference < 0 ? 'bg-green-100 text-green-700' : 'bg-surface text-secondary'}`}>
                   {percentChange > 0 ? '+' : ''}{percentChange.toFixed(1)}%
@@ -280,7 +254,7 @@ export function UkEnergyBillsCalculator() {
             </div>
           )}
 
-          <div className="animate-slide-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '200ms' }}>
+          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2 mb-3">
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
@@ -289,41 +263,27 @@ export function UkEnergyBillsCalculator() {
                   <line x1="9" y1="21" x2="9" y2="9"/>
                 </svg>
               </div>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">
-                Cost Breakdown
-              </p>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Cost Breakdown</p>
             </div>
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">Electricity</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  £{Math.round(currentCost.electricity).toLocaleString()}
-                </span>
+            {[
+              { label: "Electricity", value: `£${Math.round(currentCost.electricity).toLocaleString()}` },
+              { label: "Gas", value: `£${Math.round(currentCost.gas).toLocaleString()}` },
+              { label: "Monthly average", value: `£${Math.round(currentCost.total / 12).toLocaleString()}`, bold: true },
+            ].map(({ label, value, bold }) => (
+              <div key={label} className={`flex items-center justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded ${bold ? 'border-t border-primary/10 mt-2 pt-2' : ''}`}>
+                <span className="text-sm text-secondary">{label}</span>
+                <span className={`text-sm ${bold ? 'font-semibold text-primary' : 'font-semibold text-primary'} tabular-nums`}>{value}</span>
               </div>
-              <div className="flex items-center justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">Gas</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  £{Math.round(currentCost.gas).toLocaleString()}
-                </span>
-              </div>
-              <div className="border-t border-primary/10 mt-2 pt-2 flex items-center justify-between gap-3">
-                <span className="text-sm font-medium text-primary">Monthly average</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  £{Math.round(currentCost.total / 12).toLocaleString()}
-                </span>
-              </div>
-            </div>
+            ))}
           </div>
 
-          <div className="animate-slide-up rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-surface p-5 text-center hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '300ms' }}>
+          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-surface p-5 text-center hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center justify-center gap-2 mb-1">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">
-                Daily Cost
-              </p>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Daily Cost</p>
             </div>
             <p className="font-serif text-2xl text-primary leading-tight">
               £{(currentCost.total / 365).toFixed(2)}
@@ -332,8 +292,8 @@ export function UkEnergyBillsCalculator() {
               Based on your {electricityKwh.toLocaleString()} kWh electricity + {gasKwh.toLocaleString()} kWh gas usage
             </p>
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
