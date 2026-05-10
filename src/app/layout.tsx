@@ -5,6 +5,8 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { MobileNav } from '@/components/ui/MobileNav'
 import { PlausibleProvider } from '@/components/PlausibleProvider'
+import { ToastProvider } from '@/components/ToastProvider'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import Link from 'next/link'
 
 export const dynamic = 'force-dynamic';
@@ -57,6 +59,8 @@ export default function RootLayout({
       <body className="antialiased">
         <ThemeProvider>
         <PlausibleProvider>
+        <ToastProvider>
+        <ErrorBoundary>
         <Script
           defer
           data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? 'grindstack.io'}
@@ -123,6 +127,8 @@ export default function RootLayout({
         </header>
 
         <main>{children}</main>
+        </ErrorBoundary>
+        </ToastProvider>
         </PlausibleProvider>
         </ThemeProvider>
       </body>

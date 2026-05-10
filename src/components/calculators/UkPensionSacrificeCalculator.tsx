@@ -6,7 +6,7 @@ import { CalculatorShell, animationDelay } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
-import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { formatGBP, formatGBP2, getMarginalRate, computeEmployeeNI, computeEmployerNI, getTaperedPensionAllowance } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
@@ -666,7 +666,7 @@ export function UkPensionSacrificeCalculator() {
               </div>
 
               <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 shadow-sm hover:shadow-lg hover:border-primary/30 hover:bg-gradient-to-br from-primary/5 to-primary/0 transition-all duration-300">
-                <TaxBreakdownChart
+                <LazyTaxBreakdownChart
                   data={{
                     incomeTax: (pensionApiResult ?? pensionResult).incomeTax,
                     nationalInsurance: (pensionApiResult ?? pensionResult).nationalInsurance,

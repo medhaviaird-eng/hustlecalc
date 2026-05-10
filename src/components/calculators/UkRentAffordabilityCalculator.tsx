@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
-import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { clampNumber, validateCurrency } from "@/lib/validation";
@@ -204,7 +204,7 @@ export function UkRentAffordabilityCalculator() {
 
       <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3
         hover:shadow-md hover:border-primary/30 hover:bg-primary/5 transition-all duration-200">
-        <TaxBreakdownChart
+        <LazyTaxBreakdownChart
           data={{
             incomeTax: taxResult.incomeTax,
             nationalInsurance: taxResult.nationalInsurance,

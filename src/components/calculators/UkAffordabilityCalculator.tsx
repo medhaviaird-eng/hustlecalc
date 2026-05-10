@@ -7,7 +7,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP, formatGBP2, computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
-import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 
 function calcMonthlyPayment(principal: number, annualRate: number, years: number): number {
   const r = Math.max(0, annualRate) / 100 / 12;
@@ -231,7 +231,7 @@ export function UkAffordabilityCalculator() {
           </div>
 
           <div className="rounded-2xl border border-primary/20 bg-surface p-5 hover:bg-primary/5 transition-colors">
-            <TaxBreakdownChart
+            <LazyTaxBreakdownChart
               data={{
                 incomeTax: taxBreakdown.incomeTax,
                 nationalInsurance: taxBreakdown.nationalInsurance,

@@ -8,7 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { Button } from "@/components/ui/Button";
 import { formatGBP2, computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
-import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { copyToClipboard } from "@/lib/sharing";
 
@@ -248,7 +248,7 @@ export function UkCostOfLivingCalculator() {
           </div>
 
           <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <TaxBreakdownChart
+            <LazyTaxBreakdownChart
               data={{
                 incomeTax: taxBreakdown.incomeTax,
                 nationalInsurance: taxBreakdown.nationalInsurance,

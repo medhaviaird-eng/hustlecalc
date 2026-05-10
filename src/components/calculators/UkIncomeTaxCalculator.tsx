@@ -136,9 +136,9 @@ export function UkIncomeTaxCalculator() {
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
               </svg>
             </div>
-            <div>
-              <p className="text-xs uppercase tracking-widest text-secondary mb-1">UK Taxation</p>
-              <h2 className="font-serif text-2xl text-primary mb-1">Income Tax Calculator</h2>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs uppercase tracking-widest text-secondary mb-1 truncate">UK Taxation</p>
+              <h2 className="font-serif text-xl sm:text-2xl text-primary mb-1">Income Tax Calculator</h2>
               <p className="text-sm text-secondary leading-relaxed">Calculate UK income tax by country with pension relief</p>
             </div>
           </div>

@@ -53,11 +53,12 @@ export function UkBuyVsRentCalculator() {
   const monthlyRate = mortgageRate / 100 / 12;
   const totalMonths = mortgageYears * 12;
 
-  const monthlyPayment =
+  const rawMonthlyPayment =
     monthlyRate > 0 && totalMonths > 0
       ? (loanAmt * (monthlyRate * Math.pow(1 + monthlyRate, totalMonths))) /
         (Math.pow(1 + monthlyRate, totalMonths) - 1)
       : 0;
+  const monthlyPayment = Math.round(rawMonthlyPayment * 100) / 100;
 
   let outstandingBalance = loanAmt;
   let cumBuyCost = stampDuty + depositAmt;

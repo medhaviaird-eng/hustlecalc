@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -9,7 +9,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
-import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 
 type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
 
@@ -27,6 +27,45 @@ const INITIAL = {
   commuteCostPerDay: 4.50,
   country: "england" as Country,
 };
+
+const VALIDATION = {
+  grossAnnual: {
+    min: 0,
+    max: 10_000_000,
+    messages: {
+      min: "Salary must be positive",
+      max: "Salary cannot exceed £10,000,000",
+    },
+  },
+  hoursPerWeek: {
+    min: 1,
+    max: 168,
+    messages: {
+      min: "Hours per week must be at least 1",
+      max: "Hours per week cannot exceed 168",
+    },
+  },
+  weeksPerYear: {
+    min: 1,
+    max: 52,
+    messages: {
+      min: "Weeks per year must be at least 1",
+      max: "Weeks per year cannot exceed 52",
+    },
+  },
+};
+
+function clampField(name: keyof typeof VALIDATION, value: number): number {
+  const config = VALIDATION[name];
+  return Math.max(config.min, Math.min(config.max, value));
+}
+
+function getFieldError(fieldName: keyof typeof VALIDATION, value: number): string | null {
+  const config = VALIDATION[fieldName];
+  if (value < config.min) return config.messages.min;
+  if (value > config.max) return config.messages.max;
+  return null;
+}
 
 export function UkSalaryHourlyCalculator() {
   const [inputs, setInputs] = useState(INITIAL);
@@ -205,7 +244,7 @@ export function UkSalaryHourlyCalculator() {
           />
 
           <div className="rounded-2xl border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
-            <TaxBreakdownChart
+            <LazyTaxBreakdownChart
               data={{
                 incomeTax: result.incomeTax,
                 nationalInsurance: result.nationalInsurance,

@@ -15,8 +15,8 @@ function formatGBP2(n: number): string {
 
 function monthlyPaymentHP(principal: number, apr: number, months: number): number {
   const r = apr / 100 / 12;
-  if (r === 0) return principal / months;
-  return (principal * (r * Math.pow(1 + r, months))) / (Math.pow(1 + r, months) - 1);
+  if (r === 0) return Math.round(principal / months * 100) / 100;
+  return Math.round((principal * (r * Math.pow(1 + r, months))) / (Math.pow(1 + r, months) - 1) * 100) / 100;
 }
 
 function remainingBalanceHP(principal: number, apr: number, termMonths: number, monthsPaid: number): number {

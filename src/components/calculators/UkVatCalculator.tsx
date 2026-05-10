@@ -194,9 +194,9 @@ export function UkVatCalculator() {
               <path d="M6 20c0-3 3-5 6-5s6 2 6 5"/>
             </svg>
           </div>
-          <div className="flex-1">
-            <p className="text-xs uppercase tracking-widest text-secondary mb-1">Taxation</p>
-            <h2 className="font-serif text-2xl text-primary mb-1">UK VAT Calculator</h2>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs uppercase tracking-widest text-secondary mb-1 truncate">Taxation</p>
+            <h2 className="font-serif text-xl sm:text-2xl text-primary mb-1">UK VAT Calculator</h2>
             <p className="text-sm text-secondary leading-relaxed">Add or remove VAT at standard, reduced, or zero rates</p>
           </div>
           <div className="flex bg-surface/80 backdrop-blur-sm rounded-lg p-1 gap-1 border border-primary/10">

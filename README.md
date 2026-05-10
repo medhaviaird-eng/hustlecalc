@@ -17,6 +17,23 @@ docker-compose up
 
 Open [http://localhost:3000](http://localhost:3000) to start calculating.
 
+## Staging Environment
+
+A staging environment mirrors production for pre-deployment testing:
+
+- **URL:** `https://staging.hustlecalc.com` (configure in Vercel dashboard)
+- **Env file:** `.env.staging.example` — copy to `.env.staging.local`
+- **Environment variables:** Set in Vercel dashboard → Project → Environment Variables → staging
+
+### Vercel Deployment Setup
+
+1. In Vercel dashboard, create a staging environment under your project
+2. Add environment variables matching `.env.staging.example`:
+   - `NEXT_PUBLIC_APP_URL=https://staging.hustlecalc.com`
+   - `NEXT_PUBLIC_PLAUSIBLE_DOMAIN=hustlecalc.com`
+   - Stripe keys (same as production for full integration testing)
+3. Deploy with `vercel --environment=staging` or via Git branch
+
 ## Tech Stack
 
 - **Framework:** Next.js 14 (App Router)

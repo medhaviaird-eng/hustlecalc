@@ -9,7 +9,7 @@ import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP, formatGBP2, getMarginalRate, computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { CLASS4_NI_BANDS, TRADING_ALLOWANCE, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
-import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { clampNumber } from "@/lib/validation";
 
 type BusinessType = "gig" | "delivery" | "creative" | "professional";
@@ -287,7 +287,7 @@ export function UkSideHustleTaxCalculator() {
       </div>
 
       <div className="rounded-xl border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
-        <TaxBreakdownChart
+        <LazyTaxBreakdownChart
           data={{
             incomeTax: mainEmploymentTax.incomeTax,
             nationalInsurance: mainEmploymentTax.nationalInsurance,

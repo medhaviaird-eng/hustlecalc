@@ -68,11 +68,13 @@ export function CalculatorShell({
         {header}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
+      {/* Two-column layout: inputs (left) + results (right, sticky) */}
+      {/* Mobile: single column stacked. md+: 55/45 split. lg+: sticky results column. */}
+      <div className="grid grid-cols-1 md:grid-cols-[55%_45%] gap-8 md:gap-10 lg:gap-12 items-start">
         {/* Left: Inputs */}
         <div className={`flex flex-col gap-${leftGap}`}>{left}</div>
 
-        {/* Right: Results — sticky on desktop */}
+        {/* Right: Results — sticky on large screens, stacked below inputs on mobile/tablet */}
         <div className="lg:sticky lg:top-8 flex flex-col gap-4">{right}</div>
       </div>
     </div>

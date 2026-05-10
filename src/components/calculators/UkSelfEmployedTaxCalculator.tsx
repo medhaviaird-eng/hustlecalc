@@ -4,7 +4,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
-import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
@@ -418,7 +418,7 @@ export function UkSelfEmployedTaxCalculator() {
 
       {viewMode === "single" && (
         <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200">
-          <TaxBreakdownChart
+          <LazyTaxBreakdownChart
             data={{
               incomeTax: result.incomeTax,
               nationalInsurance: result.class2Annual + result.class4Total,

@@ -26,11 +26,12 @@ export function UkLoanCalculator() {
   const monthlyRate = annualRate / 100 / 12;
   const numPayments = termYears * 12;
 
-  const monthlyPayment =
+  const rawMonthlyPayment =
     monthlyRate > 0
       ? (loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numPayments))) /
         (Math.pow(1 + monthlyRate, numPayments) - 1)
       : loanAmount / numPayments;
+  const monthlyPayment = Math.round(rawMonthlyPayment * 100) / 100;
 
   const totalCost = monthlyPayment * numPayments;
   const totalInterest = totalCost - loanAmount;

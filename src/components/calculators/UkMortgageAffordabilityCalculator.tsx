@@ -21,9 +21,10 @@ function calcMonthlyPayment(principal: number, annualRate: number, years: number
   if (principal <= 0) return 0;
   const r = annualRate / 100 / 12;
   const n = years * 12;
-  return r > 0
+  const raw = r > 0
     ? (principal * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1)
     : principal / n;
+  return Math.round(raw * 100) / 100;
 }
 
 function calcTotalInterest(principal: number, annualRate: number, years: number): number {

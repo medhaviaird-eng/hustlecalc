@@ -50,10 +50,10 @@ function calculateMortgageScenario(
 
   let monthlyPayment: number;
   if (monthlyRate === 0) {
-    monthlyPayment = safePrincipal / totalMonths;
+    monthlyPayment = Math.round(safePrincipal / totalMonths * 100) / 100;
   } else {
     const factor = Math.pow(1 + monthlyRate, totalMonths);
-    monthlyPayment = safePrincipal * (monthlyRate * factor) / (factor - 1);
+    monthlyPayment = Math.round((safePrincipal * (monthlyRate * factor) / (factor - 1)) * 100) / 100;
   }
 
   const interestOnlyPayment = monthlyRate === 0 ? 0 : safePrincipal * monthlyRate;
