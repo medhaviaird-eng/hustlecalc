@@ -185,17 +185,23 @@ export function UkDebtPayoffPriorityCalculator() {
       <CalculatorActions calculatorName="Debt Payoff Priority" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-error to-red-400 flex items-center justify-center shadow-lg shadow-error/20 border border-error/20">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wider text-error font-semibold mb-0.5">Debt Freedom</p>
-              <h2 className="font-serif text-2xl text-primary">Debt Payoff Priority Calculator</h2>
-              <p className="text-sm text-secondary mt-0.5">Compare snowball, avalanche, and consolidation strategies to find your best path to debt freedom</p>
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+            <div className="relative flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-widest text-secondary mb-1">Debt Freedom</p>
+                <h2 className="font-serif text-2xl text-primary mb-1">Debt Payoff Priority Calculator</h2>
+                <p className="text-sm text-secondary leading-relaxed">Compare snowball, avalanche, and consolidation strategies to find your best path to debt freedom</p>
+              </div>
             </div>
           </div>
         }

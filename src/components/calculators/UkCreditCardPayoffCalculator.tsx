@@ -154,23 +154,26 @@ export function UkCreditCardPayoffCalculator() {
       <CalculatorActions calculatorName="UK Credit Card Payoff Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/5 border border-primary/15 p-6">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-accent/10 to-transparent rounded-bl-full opacity-60" />
-          <div className="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-primary/10 to-transparent rounded-tr-full opacity-40" />
-          <div className="relative flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20 flex-shrink-0">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-                <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
-              </svg>
-            </div>
-            <div>
-              <h2 className="font-serif text-2xl md:text-3xl text-primary leading-tight">Credit Card Payoff Calculator</h2>
-              <p className="text-sm text-secondary mt-1">Compare payoff strategies and save on interest</p>
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+            <div className="relative flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-widest text-secondary mb-1">Debt Management</p>
+                <h2 className="font-serif text-2xl text-primary mb-1">Credit Card Payoff Calculator</h2>
+                <p className="text-sm text-secondary leading-relaxed">Compare payoff strategies and save on interest</p>
+              </div>
             </div>
           </div>
-        </div>
-      }
+        }
       left={
         <>
           <InputField

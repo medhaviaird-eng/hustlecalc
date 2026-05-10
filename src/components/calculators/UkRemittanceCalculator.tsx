@@ -106,12 +106,14 @@ export function UkRemittanceCalculator() {
       <CalculatorActions calculatorName="Remittance" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-amber-500/10 border border-primary/20 p-6">
-            <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-            <div className="absolute bottom-0 left-0 w-20 h-20 bg-amber-500/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
             <div className="relative flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <path d="M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1z" />
                   <path d="M1 10h22" />
                   <path d="M12 2v8" />
@@ -119,9 +121,9 @@ export function UkRemittanceCalculator() {
                 </svg>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">International Transfers</p>
-                <h2 className="font-serif text-2xl text-primary">Remittance Calculator</h2>
-                <p className="text-sm text-secondary mt-0.5">Compare provider costs and exchange rates for international transfers</p>
+                <p className="text-xs uppercase tracking-widest text-secondary mb-1">International Transfers</p>
+                <h2 className="font-serif text-2xl text-primary mb-1">Remittance Calculator</h2>
+                <p className="text-sm text-secondary leading-relaxed">Compare provider costs and exchange rates for international transfers</p>
               </div>
             </div>
           </div>

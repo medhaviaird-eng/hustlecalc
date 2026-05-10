@@ -322,76 +322,29 @@ export function UkBonusCalculator() {
   ];
 
   return (
+    <>
+      <CalculatorActions calculatorName="UK Bonus Calculator" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
-        <>
-          <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-amber-50/50 to-primary/[0.04] p-6">
-            <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-amber-200/30 to-transparent rounded-full -translate-y-1/2 translate-x-1/4" />
-            <div className="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-primary/8 to-transparent rounded-full translate-y-1/2 -translate-x-1/4" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-amber-500/5 rounded-full blur-3xl" />
-            <div className="relative flex items-center gap-4">
-              <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-amber-400/20 to-primary/10 flex items-center justify-center shadow-lg border border-primary/15">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-                  <rect x="2" y="4" width="20" height="16" rx="2" />
-                  <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
-                </svg>
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-xs font-medium text-amber-700 uppercase tracking-wider">Income</span>
-                </div>
-                <h2 className="font-serif text-2xl md:text-3xl text-primary">Bonus Calculator</h2>
-                <p className="text-sm text-secondary mt-1">Calculate your net bonus after tax and National Insurance</p>
-              </div>
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+          <div className="relative flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
+              <h2 className="font-serif text-2xl text-primary mb-1">Bonus Calculator</h2>
+              <p className="text-sm text-secondary leading-relaxed">Calculate your net bonus after tax and National Insurance</p>
             </div>
           </div>
-
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex gap-1 bg-surface border border-primary/20 rounded-xl p-1 shadow-sm">
-              <button
-                onClick={() => setViewMode("single")}
-                className={`px-3 py-1.5 text-xs rounded transition-all ${viewMode === "single" ? "bg-primary text-white" : "text-secondary hover:text-primary"}`}
-              >
-                Single Bonus
-              </button>
-              <button
-                onClick={() => setViewMode("comparison")}
-                className={`px-3 py-1.5 text-xs rounded transition-all ${viewMode === "comparison" ? "bg-primary text-white" : "text-secondary hover:text-primary"}`}
-              >
-                Compare
-              </button>
-              <button
-                onClick={() => setViewMode("grosspay")}
-                className={`px-3 py-1.5 text-xs rounded transition-all ${viewMode === "grosspay" ? "bg-primary text-white" : "text-secondary hover:text-primary"}`}
-              >
-                Gross-Up
-              </button>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={handleCopyToClipboard}
-                className="flex items-center gap-1.5 text-xs text-secondary hover:text-primary transition-colors"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" />
-                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
-                </svg>
-                {copied ? "Copied!" : "Copy"}
-              </button>
-              <button
-                onClick={handleExportCSV}
-                className="flex items-center gap-1.5 text-xs text-secondary hover:text-primary transition-colors"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                </svg>
-                Export CSV
-              </button>
-              <CalculatorActions calculatorName="UK Bonus Calculator" resultsSummary={resultsSummary} />
-            </div>
-          </div>
-        </>
+        </div>
       }
       left={
         <>
@@ -747,5 +700,6 @@ export function UkBonusCalculator() {
         </>
       }
     />
+    </>
   );
 }

@@ -288,18 +288,21 @@ export function UkPensionSacrificeCalculator() {
     <>
       <CalculatorActions calculatorName="Pension Salary Sacrifice" resultsSummary={resultsSummary} />
       {/* Decorative gradient header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 border border-primary/15 p-6">
-        <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-gradient-to-br from-primary/15 to-accent/10 blur-xl opacity-60" />
-        <div className="absolute -bottom-3 -left-3 w-16 h-16 rounded-full bg-gradient-to-tr from-accent/15 to-primary/10 blur-lg opacity-50" />
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+        <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+        <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+        <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
         <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg ring-2 ring-primary/20">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
           <div>
-            <h2 className="font-serif text-2xl text-primary">Pension Salary Sacrifice Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">See the true net cost of pension contributions after tax relief and NI savings</p>
+            <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement Planning</p>
+            <h2 className="font-serif text-2xl text-primary mb-1">Pension Salary Sacrifice Calculator</h2>
+            <p className="text-sm text-secondary leading-relaxed">See the true net cost of pension contributions after tax relief and NI savings</p>
           </div>
         </div>
       </div>

@@ -324,12 +324,24 @@ export function UkMaternityPayCalculator() {
       {viewMode === "single" ? (
         <CalculatorShell
           header={
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <rect x="2" y="5" width="20" height="14" rx="2" />
-                <path d="M2 10h20" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Your Details</p>
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-rose-500/10 border border-primary/15 p-6">
+              <div className="absolute -top-8 -right-8 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl" />
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+              <div className="absolute top-4 right-4 w-2 h-2 bg-rose-500/30 rounded-full" />
+              <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+              <div className="relative flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center shadow-lg shadow-primary/20">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <path d="M2 10h20" />
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-secondary mb-1">Family Benefits</p>
+                  <h2 className="font-serif text-2xl text-primary mb-1">Maternity Pay Calculator</h2>
+                  <p className="text-sm text-secondary leading-relaxed">Calculate your SMP, MA, and paternity pay entitlements</p>
+                </div>
+              </div>
             </div>
           }
           left={
