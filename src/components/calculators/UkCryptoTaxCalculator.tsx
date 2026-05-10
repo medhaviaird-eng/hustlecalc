@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
@@ -32,7 +33,6 @@ export function UkCryptoTaxCalculator() {
   };
   const rate = cgtRates[incomeTaxBand] ?? CGT_RATES.higherRate;
 
-  // Use validation utility for consistent edge case handling
   const handleProceedsChange = useCallback((v: string) => {
     const raw = v.replace(/[^0-9]/g, "");
     setDisposalProceeds(validateCurrency(Number(raw) || 0));
@@ -45,18 +45,15 @@ export function UkCryptoTaxCalculator() {
 
   const handleOtherGainsChange = useCallback((v: string) => {
     const raw = v.replace(/[^0-9]/g, "");
-    // Other gains should be capped at annual exemption
     setAnnualGainUsed(Math.min(annualExemption, validateCurrency(Number(raw) || 0)));
   }, [annualExemption]);
 
-  // Memoized main calculation
   const grossGain = Math.max(0, disposalProceeds - costBasis);
   const remainingExemption = Math.max(0, annualExemption - annualGainUsed);
   const taxableGain = Math.max(0, grossGain - remainingExemption);
   const cgt = taxableGain * rate;
   const netAfterTax = disposalProceeds - costBasis - cgt;
 
-  // Generate timeline events for capital gains/losses
   const generateTimeline = (): TimelineEvent[] => {
     const months = ['Jan', 'Apr', 'Jul', 'Oct'];
     const events: TimelineEvent[] = [];
@@ -72,15 +69,7 @@ export function UkCryptoTaxCalculator() {
       const taxable = Math.max(0, gain - remaining);
       const cgtAmount = taxable * rate;
 
-      events.push({
-        month,
-        proceeds,
-        costBasis: cb,
-        gain,
-        taxable,
-        cgt: cgtAmount,
-      });
-
+      events.push({ month, proceeds, costBasis: cb, gain, taxable, cgt: cgtAmount });
       runningGainUsed += Math.min(gain, remaining);
     }
 
@@ -93,25 +82,24 @@ export function UkCryptoTaxCalculator() {
   const totalTaxable = timeline.reduce((sum, e) => sum + e.taxable, 0);
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Decorative header */}
-      <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
-            <path d="M12 17h.01" />
-          </svg>
+    <CalculatorShell
+      header={
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
+              <path d="M12 17h.01" />
+            </svg>
+          </div>
+          <div>
+            <h2 className="font-serif text-xl text-primary">Crypto Tax Calculator</h2>
+            <p className="text-xs text-secondary">Estimate your UK capital gains tax on cryptocurrency</p>
+          </div>
         </div>
-        <div>
-          <h2 className="font-serif text-xl text-primary">Crypto Tax Calculator</h2>
-          <p className="text-xs text-secondary">Estimate your UK capital gains tax on cryptocurrency</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+      }
+      left={
+        <>
           <InputField
             label="Total disposal proceeds"
             prefix="£"
@@ -119,9 +107,7 @@ export function UkCryptoTaxCalculator() {
             onChange={handleProceedsChange}
             helper="What you received when you sold/exchanged crypto"
           />
-          </div>
 
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
           <InputField
             label="Cost basis (what you paid)"
             prefix="£"
@@ -129,9 +115,7 @@ export function UkCryptoTaxCalculator() {
             onChange={handleCostBasisChange}
             helper="Use FIFO or average cost basis method"
           />
-          </div>
 
-          <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
           <SelectField
             label="Income tax band (sets CGT rate)"
             value={incomeTaxBand}
@@ -141,9 +125,7 @@ export function UkCryptoTaxCalculator() {
               { value: "higher", label: "Higher rate (24% CGT)" },
             ]}
           />
-          </div>
 
-          <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
           <InputField
             label="Other CGT gains already this year"
             prefix="£"
@@ -151,9 +133,8 @@ export function UkCryptoTaxCalculator() {
             onChange={handleOtherGainsChange}
             helper={`Annual exemption: £${annualExemption.toLocaleString()}. ${remainingExemption > 0 ? `${formatGBP(remainingExemption)} remaining.` : "Fully used."}`}
           />
-          </div>
 
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4 animate-slide-up hover:bg-amber-100/50 transition-colors" style={{ animationDelay: '250ms' }}>
+          <div className="bg-amber-50 border border-amber-300 rounded-card p-4 hover:bg-amber-100/50 transition-colors">
             <div className="flex items-start gap-2">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
                 <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
@@ -166,8 +147,7 @@ export function UkCryptoTaxCalculator() {
             </div>
           </div>
 
-          {/* Capital Gains/Losses Timeline */}
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-4 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '300ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-4 hover:bg-primary/5 transition-colors">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
@@ -200,7 +180,6 @@ export function UkCryptoTaxCalculator() {
                   </div>
                 </div>
 
-                {/* Timeline visualization */}
                 <div className="relative">
                   <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-primary/50 to-primary/20"></div>
                   <div className="space-y-3 pl-6">
@@ -224,7 +203,6 @@ export function UkCryptoTaxCalculator() {
                   </div>
                 </div>
 
-                {/* Timeline summary */}
                 <div className="border-t border-primary/10 pt-3 space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-secondary">Total gains:</span>
@@ -242,53 +220,48 @@ export function UkCryptoTaxCalculator() {
               </>
             )}
           </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-          <ResultCard
-            label="Estimated CGT"
-            value={formatGBP(Math.round(cgt))}
-            sublabel={grossGain < 0 ? "Loss - no CGT payable" : `${(rate * 100).toFixed(0)}% rate on ${formatGBP(Math.round(taxableGain))} taxable`}
-            variant={grossGain < 0 ? "accent" : "primary"}
-          />
+        </>
+      }
+      right={
+        <>
+          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+            <ResultCard
+              label="Estimated CGT"
+              value={formatGBP(Math.round(cgt))}
+              sublabel={grossGain < 0 ? "Loss - no CGT payable" : `${(rate * 100).toFixed(0)}% rate on ${formatGBP(Math.round(taxableGain))} taxable`}
+              variant={grossGain < 0 ? "accent" : "primary"}
+            />
           </div>
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '150ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
               </svg>
               <p className="text-xs uppercase tracking-wider text-primary font-medium">Gain Calculation</p>
             </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Disposal proceeds</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(disposalProceeds)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Cost basis</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">-{formatGBP(costBasis)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">{grossGain < 0 ? "Loss" : "Gross gain"}</span>
-              <span className={`text-sm font-semibold tabular-nums ${grossGain < 0 ? 'text-red-600' : 'text-primary'}`}>
-                {grossGain < 0 ? `-${formatGBP(Math.abs(grossGain))}` : formatGBP(grossGain)}
-              </span>
-            </div>
+            {[
+              { label: "Disposal proceeds", value: formatGBP(disposalProceeds) },
+              { label: "Cost basis", value: `-${formatGBP(costBasis)}`, color: "text-primary" },
+              { label: grossGain < 0 ? "Loss" : "Gross gain", value: grossGain < 0 ? `-${formatGBP(Math.abs(grossGain))}` : formatGBP(grossGain), color: grossGain < 0 ? "text-red-600" : "text-primary" },
+            ].map(({ label, value, color }) => (
+              <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                <span className="text-sm text-secondary">{label}</span>
+                <span className={`text-sm font-semibold tabular-nums ${color || ""}`}>{value}</span>
+              </div>
+            ))}
             {grossGain >= 0 && (
               <>
-                <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                  <span className="text-sm text-secondary">Annual exemption used</span>
-                  <span className="text-sm font-semibold text-green-700 tabular-nums">-{formatGBP(Math.min(grossGain, remainingExemption))}</span>
-                </div>
-                <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-                  <span className="text-sm font-semibold text-primary">Taxable gain</span>
-                  <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(taxableGain))}</span>
-                </div>
-                <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                  <span className="text-sm text-secondary">CGT at {(rate * 100).toFixed(0)}%</span>
-                  <span className="text-sm font-bold text-red-600 tabular-nums">{formatGBP(Math.round(cgt))}</span>
-                </div>
+                {[
+                  { label: "Annual exemption used", value: `-${formatGBP(Math.min(grossGain, remainingExemption))}`, color: "text-green-700" },
+                  { label: "Taxable gain", value: formatGBP(Math.round(taxableGain)), bold: true },
+                  { label: `CGT at ${(rate * 100).toFixed(0)}%`, value: formatGBP(Math.round(cgt)), color: "text-red-600", bold: true },
+                ].map(({ label, value, color, bold }) => (
+                  <div key={label} className={`flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
+                    <span className="text-sm text-secondary">{label}</span>
+                    <span className={`text-sm font-semibold tabular-nums ${color || ""} ${bold ? "font-bold" : ""}`}>{value}</span>
+                  </div>
+                ))}
               </>
             )}
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
@@ -298,8 +271,8 @@ export function UkCryptoTaxCalculator() {
               </span>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
