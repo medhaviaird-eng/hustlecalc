@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -47,22 +47,51 @@ export function UkLifetimeIsaDecisionCalculator() {
   const [goal, setGoal] = useState<Goal>("first_home");
   const [alreadyContributed, setAlreadyContributed] = useState(0);
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    balanceWithoutLISA: number; balanceWithLISA: number; totalBonusReceived: number;
+    annualBonus: number; withdrawalPenalty: number; withdrawalNetProceeds: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   const cappedAnnual = Math.min(annualContribution, LISA_ANNUAL_LIMIT);
   const annualBonus = cappedAnnual * LISA_BONUS_RATE;
 
-  const balanceWithoutLISA = calcLisaBalance(annualContribution, growthRate, years, false);
-  const balanceWithLISA = calcLisaBalance(annualContribution, growthRate, years, true);
+  const clientBalanceWithoutLISA = calcLisaBalance(annualContribution, growthRate, years, false);
+  const clientBalanceWithLISA = calcLisaBalance(annualContribution, growthRate, years, true);
+  const clientTotalBonusReceived = clientBalanceWithLISA - clientBalanceWithoutLISA;
+  const clientPenalty = calcWithdrawalPenalty(clientBalanceWithLISA, goal).penalty;
+  const clientNetProceeds = calcWithdrawalPenalty(clientBalanceWithLISA, goal).netProceeds;
 
-  const totalBonusReceived = balanceWithLISA - balanceWithoutLISA;
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/lifetime-isa", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ annualContribution, years, growthRate, goal, alreadyContributed }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [annualContribution, years, growthRate, goal, alreadyContributed]);
 
-  const { penalty, netProceeds } = calcWithdrawalPenalty(balanceWithLISA, goal);
+  // Use API result when available, fall back to client computation
+  const displayBalanceWithLISA = apiResult?.balanceWithLISA ?? clientBalanceWithLISA;
+  const displayTotalBonusReceived = apiResult?.totalBonusReceived ?? clientTotalBonusReceived;
+  const displayPenalty = apiResult?.withdrawalPenalty ?? clientPenalty;
+  const displayNetProceeds = apiResult?.withdrawalNetProceeds ?? clientNetProceeds;
 
   const pensionGrossRate = 0.20;
   const pensionEmployerMatch = annualContribution * 0.05;
   const pensionTotalAnnual = annualContribution + pensionEmployerMatch;
   const lisaImmediateBonus = annualContribution * LISA_BONUS_RATE;
 
-  const resultsSummary = `Contribution: ${formatGBP(annualContribution)}/yr | Goal: ${goal} | Years: ${years} | LISA balance: ${formatGBP(Math.round(balanceWithLISA))} | Bonus: ${formatGBP(Math.round(totalBonusReceived))}`;
+  const resultsSummary = `Contribution: ${formatGBP(annualContribution)}/yr | Goal: ${goal} | Years: ${years} | LISA balance: ${formatGBP(Math.round(displayBalanceWithLISA))} | Bonus: ${formatGBP(Math.round(displayTotalBonusReceived))}`;
 
   return (
     <>
@@ -159,7 +188,7 @@ export function UkLifetimeIsaDecisionCalculator() {
                   <line x1="9" y1="9" x2="15" y2="15"/>
                 </svg>
                 <p className="text-xs text-red-800 leading-relaxed">
-                  <strong>Withdrawal penalty warning:</strong> A non-qualifying withdrawal will cost you {formatGBP(Math.round(penalty))} on a balance of {formatGBP(Math.round(balanceWithLISA))}. This is the 6.25% charge applied by NS&I.
+                  <strong>Withdrawal penalty warning:</strong> A non-qualifying withdrawal will cost you {formatGBP(Math.round(displayPenalty))} on a balance of {formatGBP(Math.round(displayBalanceWithLISA))}. This is the 6.25% charge applied by NS&I.
                 </p>
               </div>
             </div>
@@ -170,7 +199,7 @@ export function UkLifetimeIsaDecisionCalculator() {
         <>
           <ResultCard
             label="LISA Balance"
-            value={formatGBP(Math.round(balanceWithLISA))}
+            value={formatGBP(Math.round(displayBalanceWithLISA))}
             sublabel={`after ${years} years with 25% bonus`}
             variant="primary"
           />
@@ -178,22 +207,22 @@ export function UkLifetimeIsaDecisionCalculator() {
           {goal !== "other" ? (
             <ResultCard
               label="Net Withdrawal (Qualifying)"
-              value={formatGBP(Math.round(balanceWithLISA))}
+              value={formatGBP(Math.round(displayBalanceWithLISA))}
               sublabel="No penalty — you keep everything"
               variant="accent"
             />
           ) : (
             <ResultCard
               label="Net After Penalty"
-              value={formatGBP(Math.round(netProceeds))}
-              sublabel={`-${formatGBP(Math.round(penalty))} penalty (6.25%)`}
+              value={formatGBP(Math.round(displayNetProceeds))}
+              sublabel={`-${formatGBP(Math.round(displayPenalty))} penalty (6.25%)`}
               variant="primary"
             />
           )}
 
           <ResultCard
             label="Government Bonus"
-            value={formatGBP(Math.round(totalBonusReceived))}
+            value={formatGBP(Math.round(displayTotalBonusReceived))}
             sublabel="Free money from HMRC"
             variant="accent"
           />
@@ -207,9 +236,9 @@ export function UkLifetimeIsaDecisionCalculator() {
             </div>
             {[
               { label: "Your contributions", value: formatGBP(Math.round(cappedAnnual * years)), color: "text-primary" },
-              { label: "Government bonuses received", value: formatGBP(Math.round(totalBonusReceived)), color: "text-green-700" },
-              { label: "Investment growth", value: formatGBP(Math.round(balanceWithLISA - cappedAnnual * years - totalBonusReceived)), color: "text-primary" },
-              { label: "Without LISA (plain savings)", value: formatGBP(Math.round(balanceWithoutLISA)), color: "text-secondary" },
+              { label: "Government bonuses received", value: formatGBP(Math.round(displayTotalBonusReceived)), color: "text-green-700" },
+              { label: "Investment growth", value: formatGBP(Math.round(displayBalanceWithLISA - cappedAnnual * years - displayTotalBonusReceived)), color: "text-primary" },
+              { label: "Without LISA (plain savings)", value: formatGBP(Math.round(apiResult?.balanceWithoutLISA ?? clientBalanceWithoutLISA)), color: "text-secondary" },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                 <span className="text-sm text-secondary">{label}</span>
@@ -218,7 +247,7 @@ export function UkLifetimeIsaDecisionCalculator() {
             ))}
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">LISA advantage over plain savings</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">+{formatGBP(Math.round(totalBonusReceived))}</span>
+              <span className="text-sm font-bold text-green-700 tabular-nums">+{formatGBP(Math.round(displayTotalBonusReceived))}</span>
             </div>
           </div>
 

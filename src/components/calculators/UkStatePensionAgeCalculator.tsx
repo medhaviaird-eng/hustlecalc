@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -61,10 +61,40 @@ export function UkStatePensionAgeCalculator() {
   const [birthYear, setBirthYear] = useState(1980);
   const [birthMonth, setBirthMonth] = useState(1);
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    statePensionAge: number; statePensionDate: string; yearsToPension: number;
+    fullAnnualPension: number; canCheckNI: boolean;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/state-pension-age", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ birthYear, birthMonth }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [birthYear, birthMonth]);
+
   const result = calculateStatePensionAge(birthYear, birthMonth);
   const yearsUntil = result.yearsToPension;
 
-  const resultsSummary = `Born: ${birthMonth}/${birthYear} | Pension age: ${result.statePensionAge} | Date: ${result.statePensionDate} | Years to wait: ${yearsUntil}`;
+  // Use API result when available, fall back to client computation
+  const displaySPAge = apiResult?.statePensionAge ?? result.statePensionAge;
+  const displaySPDate = apiResult?.statePensionDate ?? result.statePensionDate;
+  const displayYearsToPension = apiResult?.yearsToPension ?? yearsUntil;
+  const displayFullAnnualSP = apiResult?.fullAnnualPension ?? result.fullStatePension;
+
+  const resultsSummary = `Born: ${birthMonth}/${birthYear} | Pension age: ${displaySPAge} | Date: ${displaySPDate} | Years to wait: ${displayYearsToPension}`;
 
   return (
     <>
@@ -122,7 +152,7 @@ export function UkStatePensionAgeCalculator() {
           </div>
           <div className="bg-primary/5 border border-primary/20 rounded-card p-4">
             <p className="text-xs text-primary leading-relaxed">
-              <strong>Full New State Pension (2024-25):</strong> {formatGBP(result.fullStatePension)}/year ({formatGBP(STATE_PENSION.fullNewStatePension)}/week). You need {STATE_PENSION.qualifyingYearsForFull} qualifying years of National Insurance contributions to get the full amount.
+              <strong>Full New State Pension (2024-25):</strong> {formatGBP(displayFullAnnualSP)}/year ({formatGBP(STATE_PENSION.fullNewStatePension)}/week). You need {STATE_PENSION.qualifyingYearsForFull} qualifying years of National Insurance contributions to get the full amount.
             </p>
           </div>
         </>
@@ -132,17 +162,17 @@ export function UkStatePensionAgeCalculator() {
           <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="State Pension Age"
-              value={`${result.statePensionAge}`}
-              sublabel={result.statePensionDate}
+              value={`${displaySPAge}`}
+              sublabel={displaySPDate}
               variant="primary"
             />
           </div>
 
-          {yearsUntil > 0 ? (
+          {displayYearsToPension > 0 ? (
             <ResultCard
               label="Years to State Pension"
-              value={yearsUntil.toString()}
-              sublabel={`You can claim from ${result.statePensionDate}`}
+              value={displayYearsToPension.toString()}
+              sublabel={`You can claim from ${displaySPDate}`}
               variant="neutral"
             />
           ) : (
@@ -186,8 +216,8 @@ export function UkStatePensionAgeCalculator() {
             </div>
             {[
               { label: "Weekly", value: formatGBP(STATE_PENSION.fullNewStatePension) },
-              { label: "Monthly", value: formatGBP(Math.round(result.fullStatePension / 12)) },
-              { label: "Annual", value: formatGBP(result.fullStatePension) },
+              { label: "Monthly", value: formatGBP(Math.round(displayFullAnnualSP / 12)) },
+              { label: "Annual", value: formatGBP(displayFullAnnualSP) },
             ].map(({ label, value }) => (
               <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
                 <span className="text-sm text-secondary">{label}</span>
