@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkLifetimeIsaDecisionCalculator } from "@/components/calculators/UkLifetimeIsaDecisionCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Lifetime ISA (LISA) Decision Calculator — GrindStack",
@@ -32,6 +33,7 @@ const faqItems = [
 export default function LifetimeIsaDecisionPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Lifetime ISA (LISA) Decision Calculator", description: "Compare using your Lifetime ISA for a first home vs retirement. Calculate the 25% government bonus, withdrawal penalties, and LISA vs pension comparison.", url: "/tools/uk/lifetime-isa-decision-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

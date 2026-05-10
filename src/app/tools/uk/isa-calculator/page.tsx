@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkIsaCalculator } from "@/components/calculators/UkIsaCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK ISA Calculator — GrindStack",
@@ -28,6 +29,7 @@ const faqItems = [
 export default function IsaCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK ISA Calculator", description: "Compare growth projections across Cash ISA, Stocks & Shares ISA, and Lifetime ISA. See compound interest and LISA bonus projections.", url: "/tools/uk/isa-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

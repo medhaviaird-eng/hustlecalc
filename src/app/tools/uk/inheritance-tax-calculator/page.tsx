@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkInheritanceTaxCalculator } from "@/components/calculators/UkInheritanceTaxCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Inheritance Tax Calculator — GrindStack",
@@ -33,6 +34,7 @@ const faqItems = [
 export default function InheritanceTaxCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Inheritance Tax Calculator", description: "Calculate potential Inheritance Tax (IHT) liability on your estate including nil-rate band, residence nil-rate band, tapered gifts, and charity exemptions.", url: "/tools/uk/inheritance-tax-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

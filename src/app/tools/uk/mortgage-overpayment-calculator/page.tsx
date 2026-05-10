@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkMortgageOverpaymentCalculator } from "@/components/calculators/UkMortgageOverpaymentCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Mortgage Overpayment Calculator — GrindStack",
@@ -32,6 +33,7 @@ const faqItems = [
 export default function MortgageOverpaymentPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Mortgage Overpayment Calculator", description: "See how much interest you can save by making overpayments on your UK mortgage. Compare payoff timelines and total costs.", url: "/tools/uk/mortgage-overpayment-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

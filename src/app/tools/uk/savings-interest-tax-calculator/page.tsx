@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkSavingsInterestTaxCalculator } from "@/components/calculators/UkSavingsInterestTaxCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Savings Interest Tax Calculator — GrindStack",
@@ -28,6 +29,7 @@ const faqItems = [
 export default function SavingsTaxCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Savings Interest Tax Calculator", description: "Check if your savings interest exceeds your Personal Savings Allowance and calculate how much tax you owe on non-ISA savings.", url: "/tools/uk/savings-interest-tax-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

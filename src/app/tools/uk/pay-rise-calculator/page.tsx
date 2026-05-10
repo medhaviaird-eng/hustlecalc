@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkPayRiseCalculator } from "@/components/calculators/UkPayRiseCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Pay Rise Calculator — GrindStack",
@@ -33,6 +34,7 @@ const faqItems = [
 export default function PayRisePage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Pay Rise Calculator", description: "See exactly how much a pay rise adds to your monthly take-home after income tax and NI. Includes threshold-crossing warnings.", url: "/tools/uk/pay-rise-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
