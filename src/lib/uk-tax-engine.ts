@@ -31,13 +31,22 @@ export function computeIncomeTax(taxableIncome: number, country: Country = 'engl
 
   let tax = 0;
   let remaining = taxable;
-  remaining -= Math.min(remaining, UK_INCOME_TAX_BANDS.basicRate.threshold);
-  tax += Math.max(0, remaining) * UK_INCOME_TAX_BANDS.basicRate.rate;
-  remaining = Math.max(0, remaining - UK_INCOME_TAX_BANDS.basicRate.threshold);
-  remaining -= Math.min(remaining, UK_INCOME_TAX_BANDS.higherRate.threshold - UK_INCOME_TAX_BANDS.basicRate.threshold);
-  tax += Math.max(0, remaining) * UK_INCOME_TAX_BANDS.higherRate.rate;
-  remaining = Math.max(0, remaining - (UK_INCOME_TAX_BANDS.higherRate.threshold - UK_INCOME_TAX_BANDS.basicRate.threshold));
+
+  // Basic rate: first £37,700 of taxable income (20%)
+  const basicBandWidth = UK_INCOME_TAX_BANDS.basicRate.threshold;
+  const basicTaxable = Math.min(remaining, basicBandWidth);
+  tax += basicTaxable * UK_INCOME_TAX_BANDS.basicRate.rate;
+  remaining -= basicTaxable;
+
+  // Higher rate: £37,701 to £125,140 (40%)
+  const higherBandWidth = UK_INCOME_TAX_BANDS.higherRate.threshold - UK_INCOME_TAX_BANDS.basicRate.threshold;
+  const higherTaxable = Math.min(remaining, higherBandWidth);
+  tax += higherTaxable * UK_INCOME_TAX_BANDS.higherRate.rate;
+  remaining -= higherTaxable;
+
+  // Additional rate: above £125,140 (45%)
   tax += remaining * UK_INCOME_TAX_BANDS.additionalRate.rate;
+
   return tax;
 }
 
