@@ -208,7 +208,7 @@ export function UkChildcareCostCalculator() {
     const scenario: ChildcareScenario = { id: generateId(), label: scenarioLabel || `Scenario ${savedScenarios.length + 1}`, inputs: { ...inputs } };
     const updated = [...savedScenarios, scenario];
     setSavedScenarios(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch { /* storage full */ }
     setScenarioLabel("");
   }
 
@@ -216,7 +216,7 @@ export function UkChildcareCostCalculator() {
   function deleteScenario(id: string) {
     const updated = savedScenarios.filter(s => s.id !== id);
     setSavedScenarios(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch { /* storage full */ }
   }
 
   function copyToClipboard() {

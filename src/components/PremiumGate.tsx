@@ -16,8 +16,12 @@ export function PremiumGate({ children, title }: PremiumGateProps) {
   const { trackProConversion } = useAnalytics()
 
   useEffect(() => {
-    const stored = localStorage.getItem(PRO_STORAGE_KEY)
-    setIsPro(stored === 'true')
+    try {
+      const stored = localStorage.getItem(PRO_STORAGE_KEY)
+      setIsPro(stored === 'true')
+    } catch {
+      setIsPro(false)
+    }
   }, [])
 
   // Show loading state while checking
@@ -88,8 +92,12 @@ export function PremiumGate({ children, title }: PremiumGateProps) {
           {/* Demo mode toggle for testing */}
           <button
             onClick={() => {
-              localStorage.setItem(PRO_STORAGE_KEY, 'true')
-              setIsPro(true)
+              try {
+                localStorage.setItem(PRO_STORAGE_KEY, 'true')
+                setIsPro(true)
+              } catch {
+                // localStorage unavailable
+              }
             }}
             className="mt-6 text-xs text-secondary hover:text-primary no-underline underline"
           >

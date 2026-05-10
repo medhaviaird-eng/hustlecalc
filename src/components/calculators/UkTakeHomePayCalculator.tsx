@@ -5,7 +5,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
-import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import {
@@ -186,16 +186,16 @@ export function UkTakeHomePayCalculator() {
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
         const parsed = JSON.parse(saved);
         const validated = validateStoredInputs(parsed?.inputs);
         setInputs(validated);
         setSavedLabel(typeof parsed?.label === "string" ? parsed.label : null);
-      } catch {
-        // Corrupt localStorage data — ignore and use defaults
       }
+    } catch {
+      // Corrupt localStorage data — ignore and use defaults
     }
   }, []);
 
@@ -269,7 +269,7 @@ export function UkTakeHomePayCalculator() {
 
   function saveScenario() {
     const label = `Scenario ${new Date().toLocaleDateString()} £${inputs.grossAnnual.toLocaleString()}`;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ inputs, label }));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ inputs, label })); } catch { /* storage full */ }
     setSavedLabel(label);
   }
 
@@ -435,7 +435,7 @@ export function UkTakeHomePayCalculator() {
     <>
       {/* Tax breakdown chart */}
       <div className="rounded-card border border-primary/20 bg-surface p-5 hover:border-primary/30 transition-colors">
-        <TaxBreakdownChart
+        <LazyTaxBreakdownChart
           data={{
             incomeTax: result.incomeTax,
             nationalInsurance: result.nationalInsurance,

@@ -8,7 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
-import { TaxBreakdownChart, type TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
+import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { clampNumber } from "@/lib/validation";
 
@@ -174,7 +174,7 @@ export function UkOvertimeCalculator() {
   // Basic hourly rate
   const weeksPerYear = 52;
   const totalNormalHoursAnnual = normalHoursPerWeek * 52;
-  const basicHourlyRate = grossAnnual / totalNormalHoursAnnual;
+  const basicHourlyRate = totalNormalHoursAnnual > 0 ? grossAnnual / totalNormalHoursAnnual : 0;
 
   // Overtime rates
   const standardOTRate = basicHourlyRate * overtimeMultiplier;
@@ -193,8 +193,8 @@ export function UkOvertimeCalculator() {
   const totalGrossOT = standardOTIncomeAnnual + bhOTIncomeAnnual;
 
   // Weekly / monthly breakdown
-  const weeklyOTIncome = totalGrossOT / 52;
-  const monthlyOTIncome = totalGrossOT / 12;
+  const weeklyOTIncome = Number.isFinite(totalGrossOT) ? totalGrossOT / 52 : 0;
+  const monthlyOTIncome = Number.isFinite(totalGrossOT) ? totalGrossOT / 12 : 0;
 
   // Effective extra hourly rate (net / hours)
   const totalOTHoursAnnual = standardOTHoursPerYear + bhOTHoursPerYear;
@@ -483,7 +483,7 @@ export function UkOvertimeCalculator() {
       />
 
       <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
-        <TaxBreakdownChart
+        <LazyTaxBreakdownChart
           data={{
             incomeTax: withOTTax.incomeTax,
             nationalInsurance: withOTTax.nationalInsurance,

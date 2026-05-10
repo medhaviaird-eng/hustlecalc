@@ -98,7 +98,8 @@ export function UkRentalYieldCalculator() {
       return loanAmount * monthlyRate;
     }
     const factor = Math.pow(1 + monthlyRate, numPayments);
-    return loanAmount * (monthlyRate * factor) / (factor - 1);
+    const denominator = factor - 1;
+    return denominator !== 0 && Number.isFinite(denominator) ? loanAmount * (monthlyRate * factor) / denominator : 0;
   })();
 
   const annualMortgage = monthlyMortgagePayment * 12;
