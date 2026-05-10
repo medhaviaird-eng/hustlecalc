@@ -28,32 +28,32 @@ export function middleware(req: NextRequest) {
     // Validate embed domain (basic hostname check)
     const safeDomain = /^[\w.-]+$/.test(embedDomain) ? embedDomain : "";
 
-    const frameAncestors = safeDomain ? `'self' https://${safeDomain} https://*.${safeDomain}` : "'self'";
+    const frameAncestors = safeDomain
+      ? `'self' https://${safeDomain} https://*.${safeDomain}`
+      : "'self'";
 
-    const headers = new Headers(req.headers);
-    headers.set(
+    const response = NextResponse.next();
+    response.headers.set(
       "Content-Security-Policy",
       [CSP_BASE, `frame-ancestors ${frameAncestors}`].join("; ")
     );
-    headers.set("X-Frame-Options", safeDomain ? "SAMEORIGIN" : "DENY");
-
-    return NextResponse.next({ request: { headers } });
+    response.headers.set("X-Frame-Options", safeDomain ? "SAMEORIGIN" : "DENY");
+    return response;
   }
 
   // Apply global security headers to all other routes
-  const response = NextResponse.next();
-
-  // Frame-ancestors: none for everything except /widget/
-  // (embed pages use frame-ancestors 'self' via next.config.mjs)
+  // (embed pages get 'self' frame-ancestors via next.config.mjs)
   if (!pathname.startsWith("/embed/")) {
+    const response = NextResponse.next();
     response.headers.set(
       "Content-Security-Policy",
       [CSP_BASE, "frame-ancestors 'none'"].join("; ")
     );
     response.headers.set("X-Frame-Options", "DENY");
+    return response;
   }
 
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
