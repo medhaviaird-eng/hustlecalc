@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -27,6 +27,13 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
   const [showTimeline, setShowTimeline] = useState(false);
   const [disposalsPerYear, setDisposalsPerYear] = useState(4);
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    grossGain: number; remainingExemption: number; taxableGain: number;
+    cgt: number; netAfterTax: number; cgtRate: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   const annualExemption = CGT_RATES.annualExemption;
   const cgtRates: Record<string, number> = {
     basic: CGT_RATES.basicRate,
@@ -49,11 +56,35 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
     setAnnualGainUsed(Math.min(annualExemption, validateCurrency(Number(raw) || 0)));
   }, [annualExemption]);
 
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/crypto-cgt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ disposalProceeds, costBasis, annualGainUsed, incomeTaxBand }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [disposalProceeds, costBasis, annualGainUsed, incomeTaxBand]);
+
   const grossGain = Math.max(0, disposalProceeds - costBasis);
   const remainingExemption = Math.max(0, annualExemption - annualGainUsed);
   const taxableGain = Math.max(0, grossGain - remainingExemption);
   const cgt = taxableGain * rate;
   const netAfterTax = disposalProceeds - costBasis - cgt;
+
+  // Use API result when available, fall back to client computation
+  const displayGrossGain = apiResult?.grossGain ?? grossGain;
+  const displayTaxableGain = apiResult?.taxableGain ?? taxableGain;
+  const displayCgt = apiResult?.cgt ?? cgt;
+  const displayNetAfterTax = apiResult?.netAfterTax ?? netAfterTax;
+  const displayCgtRate = apiResult?.cgtRate ?? rate;
 
   const generateTimeline = (): TimelineEvent[] => {
     const months = ['Jan', 'Apr', 'Jul', 'Oct'];
@@ -82,7 +113,7 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
   const totalGain = timeline.reduce((sum, e) => sum + e.gain, 0);
   const totalTaxable = timeline.reduce((sum, e) => sum + e.taxable, 0);
 
-  const resultsSummary = `Proceeds: ${formatGBP(disposalProceeds)} | Cost basis: ${formatGBP(costBasis)} | Gross gain: ${formatGBP(grossGain)} | CGT: ${formatGBP(Math.round(cgt))}`;
+  const resultsSummary = `Proceeds: ${formatGBP(disposalProceeds)} | Cost basis: ${formatGBP(costBasis)} | Gross gain: ${formatGBP(displayGrossGain)} | CGT: ${formatGBP(Math.round(displayCgt))}`;
 
   return (
     <>
@@ -233,9 +264,9 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
           <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Estimated CGT"
-              value={formatGBP(Math.round(cgt))}
-              sublabel={grossGain < 0 ? "Loss - no CGT payable" : `${(rate * 100).toFixed(0)}% rate on ${formatGBP(Math.round(taxableGain))} taxable`}
-              variant={grossGain < 0 ? "accent" : "primary"}
+              value={formatGBP(Math.round(displayCgt))}
+              sublabel={displayGrossGain < 0 ? "Loss - no CGT payable" : `${(displayCgtRate * 100).toFixed(0)}% rate on ${formatGBP(Math.round(displayTaxableGain))} taxable`}
+              variant={displayGrossGain < 0 ? "accent" : "primary"}
             />
           </div>
 
@@ -259,9 +290,9 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
             {grossGain >= 0 && (
               <>
                 {[
-                  { label: "Annual exemption used", value: `-${formatGBP(Math.min(grossGain, remainingExemption))}`, color: "text-green-700" },
-                  { label: "Taxable gain", value: formatGBP(Math.round(taxableGain)), bold: true },
-                  { label: `CGT at ${(rate * 100).toFixed(0)}%`, value: formatGBP(Math.round(cgt)), color: "text-red-600", bold: true },
+                  { label: "Annual exemption used", value: `-${formatGBP(Math.min(displayGrossGain, apiResult?.remainingExemption ?? remainingExemption))}`, color: "text-green-700" },
+                  { label: "Taxable gain", value: formatGBP(Math.round(displayTaxableGain)), bold: true },
+                  { label: `CGT at ${(displayCgtRate * 100).toFixed(0)}%`, value: formatGBP(Math.round(displayCgt)), color: "text-red-600", bold: true },
                 ].map(({ label, value, color, bold }) => (
                   <div key={label} className={`flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
                     <span className="text-sm text-secondary">{label}</span>
@@ -272,8 +303,8 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
             )}
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Net after tax</span>
-              <span className={`text-sm font-bold tabular-nums ${grossGain < 0 ? 'text-red-600' : 'text-green-700'}`}>
-                {grossGain < 0 ? `-${formatGBP(Math.abs(disposalProceeds - costBasis))}` : formatGBP(Math.round(netAfterTax))}
+              <span className={`text-sm font-bold tabular-nums ${displayGrossGain < 0 ? 'text-red-600' : 'text-green-700'}`}>
+                {displayGrossGain < 0 ? `-${formatGBP(Math.abs(disposalProceeds - costBasis))}` : formatGBP(Math.round(displayNetAfterTax))}
               </span>
             </div>
           </div>
