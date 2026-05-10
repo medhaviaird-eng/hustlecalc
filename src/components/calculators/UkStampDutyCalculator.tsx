@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { SelectField } from "@/components/ui/SelectField";
@@ -83,6 +83,12 @@ export function UkStampDutyCalculator() {
   const [isAdditionalProperty, setIsAdditionalProperty] = useState(false);
   const [country, setCountry] = useState<Country>("england");
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    stampDuty: number; effectiveRate: number; breakdown: { label: string; amount: number }[];
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   const surcharge = isAdditionalProperty ? NI_SDLT_RATES.surchargeRate : 0;
 
   let stampDuty = 0;
@@ -145,7 +151,30 @@ export function UkStampDutyCalculator() {
   }
 
   const monthlyMortgage = propertyPrice * 0.95 / 300; // Approx 95% LTV, 25yr term at 5%
-  const resultsSummary = `Price: ${formatGBP(propertyPrice)} | ${country} | ${isFirstTimeBuyer ? "First-time buyer" : "Not first-time buyer"} | Stamp duty: ${formatGBP(Math.round(stampDuty))}`;
+
+  // Use API result when available, fall back to client computation
+  const displayStampDuty = apiResult?.stampDuty ?? stampDuty;
+  const displayEffectiveRate = apiResult?.effectiveRate ?? effectiveRate;
+  const displayBreakdown = apiResult?.breakdown ?? breakdown;
+
+  const resultsSummary = `Price: ${formatGBP(propertyPrice)} | ${country} | ${isFirstTimeBuyer ? "First-time buyer" : "Not first-time buyer"} | Stamp duty: ${formatGBP(Math.round(displayStampDuty))}`;
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/stamp-duty", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ propertyPrice, isFirstTimeBuyer, isAdditionalProperty, country }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [propertyPrice, isFirstTimeBuyer, isAdditionalProperty, country]);
 
   return (
     <>
@@ -225,8 +254,8 @@ export function UkStampDutyCalculator() {
           <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label={`Stamp Duty / ${country === "scotland" ? "LBTT" : country === "wales" ? "WLT" : "SDLT"}`}
-              value={formatGBP(Math.round(stampDuty))}
-              sublabel={`${country === "england" ? "England & Wales" : country === "scotland" ? "Scotland" : country === "wales" ? "Wales" : "Northern Ireland"} — ${(effectiveRate * 100).toFixed(2)}% effective rate`}
+              value={formatGBP(Math.round(displayStampDuty))}
+              sublabel={`${country === "england" ? "England & Wales" : country === "scotland" ? "Scotland" : country === "wales" ? "Wales" : "Northern Ireland"} — ${(displayEffectiveRate * 100).toFixed(2)}% effective rate`}
               variant="primary"
             />
           </div>
@@ -234,7 +263,7 @@ export function UkStampDutyCalculator() {
           <div className="grid grid-cols-2 gap-3">
             <ResultCard
               label="Due on purchase"
-              value={formatGBP(Math.round(stampDuty))}
+              value={formatGBP(Math.round(displayStampDuty))}
               sublabel="One-off payment"
               variant="neutral"
             />
@@ -246,7 +275,7 @@ export function UkStampDutyCalculator() {
             />
           </div>
 
-          {breakdown.length > 0 && (
+          {displayBreakdown.length > 0 && (
             <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
               <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
@@ -254,7 +283,7 @@ export function UkStampDutyCalculator() {
                 </svg>
                 <p className="text-xs uppercase tracking-wider text-primary font-medium">Breakdown</p>
               </div>
-              {breakdown.map((item, i) => (
+              {displayBreakdown.map((item, i) => (
                 <div key={i} className="flex items-start justify-between gap-3">
                   <span className="text-sm text-secondary">{item.label}</span>
                   <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(item.amount))}</span>
@@ -262,7 +291,7 @@ export function UkStampDutyCalculator() {
               ))}
               <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
                 <span className="text-sm font-semibold text-primary">Total</span>
-                <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(stampDuty))}</span>
+                <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(displayStampDuty))}</span>
               </div>
             </div>
           )}
