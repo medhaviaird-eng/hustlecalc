@@ -8,6 +8,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type SubscriptionCategory =
   | "streaming"
@@ -159,8 +160,11 @@ export function UkSubscriptionCalculator() {
 
   const categoryKeys = Object.keys(categoryTotals) as SubscriptionCategory[];
 
+  const resultsSummary = `Subs: ${subscriptions.length} | Monthly: ${formatGBP(totalMonthly)} | Annual: ${formatGBP(Math.round(totalAnnual))} | Potential savings: ${formatGBP(Math.round(potentialAnnualSavings))}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="UK Subscription Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-rose-500/10 border border-primary/15 p-6">

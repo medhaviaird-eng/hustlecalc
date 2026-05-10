@@ -7,6 +7,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import {
   computeFullUkTaxBreakdown,
   formatGBP,
@@ -541,11 +542,12 @@ export function UkTakeHomePayCalculator() {
     </>
   );
 
+  const resultsSummary = `Gross: £${inputs.grossAnnual.toLocaleString()} | Net: ${formatGBP2(result.netMonthly)}/mo | Tax: ${formatGBP2(result.totalTax)}/yr`;
+
   return (
-    <CalculatorShell
-      header={header}
-      left={left}
-      right={right}
-    />
+    <>
+      <CalculatorActions calculatorName="UK Take-Home Pay Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} />
+    </>
   );
 }

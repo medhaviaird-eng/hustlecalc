@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { STATE_PENSION } from "@/lib/uk-tax-data";
 import { clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface SPAResult {
   statePensionAge: number;
@@ -63,9 +64,13 @@ export function UkStatePensionAgeCalculator() {
   const result = calculateStatePensionAge(birthYear, birthMonth);
   const yearsUntil = result.yearsToPension;
 
+  const resultsSummary = `Born: ${birthMonth}/${birthYear} | Pension age: ${result.statePensionAge} | Date: ${result.statePensionDate} | Years to wait: ${yearsUntil}`;
+
   return (
-    <CalculatorShell
-      header={
+    <>
+      <CalculatorActions calculatorName="UK State Pension Age Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
           <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl" />
@@ -201,5 +206,6 @@ export function UkStatePensionAgeCalculator() {
         </>
       }
     />
+    </>
   );
 }

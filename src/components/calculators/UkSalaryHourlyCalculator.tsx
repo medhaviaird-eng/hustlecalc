@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -89,8 +90,12 @@ export function UkSalaryHourlyCalculator() {
     ? (result.netAnnual - commuteCostAnnual) / annualHours
     : 0;
 
+  const resultsSummary = `Gross: £${inputs.grossAnnual.toLocaleString()} | Net: ${formatGBP2(result.netMonthly)}/mo | ${formatGBP2(result.netAnnual)}/yr`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="UK Salary & Hourly Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/10 border border-primary/15 p-6">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
@@ -258,5 +263,6 @@ export function UkSalaryHourlyCalculator() {
         </>
       }
     />
+    </>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
-import { formatGBP, formatGBP2, computeFullUkTaxBreakdown } from "@/lib/uk-tax-engine";
+import { formatGBP, formatGBP2, computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 
 function calcMonthlyPayment(principal: number, annualRate: number, years: number): number {
@@ -60,12 +61,47 @@ function calcOverpaymentScenario(
   };
 }
 
+type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
+
 export function UkAffordabilityCalculator() {
   const [annualIncome, setAnnualIncome] = useState(40000);
   const [monthlyOutgoings, setMonthlyOutgoings] = useState(800);
   const [rate, setRate] = useState(5.5);
   const [term, setTerm] = useState(25);
   const [monthlyOverpayment, setMonthlyOverpayment] = useState(0);
+  const [apiResult, setApiResult] = useState<UkTaxApiResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const payload = {
+      grossAnnual: annualIncome,
+      country: "england" as Country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: 0,
+      salarySacrificeAnnual: 0,
+      giftAidAnnual: 0,
+    };
+
+    const clientResult = computeFullUkTaxBreakdown(payload);
+    setApiResult(clientResult);
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) {} });
+
+    return () => controller.abort();
+  }, [annualIncome]);
 
   const multipliers = [
     { label: "3× income", mult: 3, note: "Conservative / high outgoings" },
@@ -74,8 +110,7 @@ export function UkAffordabilityCalculator() {
     { label: "5× income", mult: 5, note: "Maximum stretch" },
   ];
 
-  // Use tax engine for accurate net income calculation
-  const taxBreakdown = computeFullUkTaxBreakdown({
+  const taxBreakdown = apiResult ?? computeFullUkTaxBreakdown({
     grossAnnual: annualIncome,
     country: 'england',
     studentLoanPlan: 'none',
@@ -89,8 +124,12 @@ export function UkAffordabilityCalculator() {
   const netMonthly = Math.max(-netMonthlyIncome, netMonthlyIncome - safeOutgoings);
   const maxSafeRent = netMonthlyIncome * 0.35;
 
+  const resultsSummary = `Income: £${annualIncome.toLocaleString()} | Net: ${formatGBP2(taxBreakdown.netMonthly)}/mo | Max Mortgage: ${formatGBP(taxBreakdown.netMonthly * 12 * 4.5)}`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="UK Affordability Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
@@ -284,5 +323,6 @@ export function UkAffordabilityCalculator() {
         </>
       }
     />
+    </>
   );
 }

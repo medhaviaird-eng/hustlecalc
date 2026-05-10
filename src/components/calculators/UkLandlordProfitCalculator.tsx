@@ -6,6 +6,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type ViewMode = "single" | "compare" | "scenarios";
 type ScenarioType = "best" | "expected" | "worst";
@@ -237,8 +238,11 @@ export function UkLandlordProfitCalculator() {
     { label: "Net yield (after tax)", value: `${result.netYield.toFixed(2)}%`, color: "text-green-700" },
   ];
 
+  const resultsSummary = `Property: ${formatGBP(inputs.propertyValue)} | Rent: ${formatGBP(inputs.monthlyRent)}/mo | Net profit: ${formatGBP(Math.round(result.netAfterTax))}/yr | Net yield: ${result.netYield.toFixed(2)}%`;
+
   return (
     <div className="flex flex-col gap-10">
+      <CalculatorActions calculatorName="Landlord Profit" resultsSummary={resultsSummary} />
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">

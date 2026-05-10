@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 // Maximum savings balance to prevent numeric overflow / DoS
 const MAX_SAVINGS_BALANCE = 10_000_000;
@@ -28,7 +29,11 @@ export function UkSavingsInterestTaxCalculator() {
   const effectiveRate = grossInterest > 0 ? taxOnInterest / grossInterest : 0;
   const netAPY = (netInterest / savingsBalance) * 100;
 
+  const resultsSummary = `Savings: ${formatGBP(savingsBalance)}, Rate: ${annualRate}%, Tax band: ${incomeTaxBand}, Gross interest: ${formatGBP(Math.round(grossInterest))}, Tax: ${formatGBP(Math.round(taxOnInterest))}, Net: ${formatGBP(Math.round(netInterest))}`;
+
   return (
+    <>
+      <CalculatorActions calculatorName="Savings Interest Tax" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
         <div className="flex items-center gap-3">
@@ -156,5 +161,6 @@ export function UkSavingsInterestTaxCalculator() {
         </>
       }
     />
+    </>
   );
 }

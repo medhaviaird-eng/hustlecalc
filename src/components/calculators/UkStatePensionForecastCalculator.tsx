@@ -7,6 +7,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { STATE_PENSION } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const FULL_PENSION_WEEKLY = STATE_PENSION.fullNewStatePension;
 const FULL_PENSION_ANNUAL = FULL_PENSION_WEEKLY * 52;
@@ -343,15 +344,20 @@ export function UkStatePensionForecastCalculator() {
     </>
   );
 
+  const resultsSummary = `Birth year: ${birthYear} | Qualifying years: ${currentQualifyingYears} | Annual income: ${formatGBP(annualIncome)} | Projected pension: ${formatGBP(Math.round(adjustedPension))}/yr`;
+
   return (
-    <CalculatorShell
-      header={header}
-      left={left}
-      right={right}
-      leftStartDelay={50}
-      leftDelayStep={25}
-      rightStartDelay={50}
-      rightDelayStep={50}
-    />
+    <>
+      <CalculatorActions calculatorName="State Pension Forecast" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={header}
+        left={left}
+        right={right}
+        leftStartDelay={50}
+        leftDelayStep={25}
+        rightStartDelay={50}
+        rightDelayStep={50}
+      />
+    </>
   );
 }

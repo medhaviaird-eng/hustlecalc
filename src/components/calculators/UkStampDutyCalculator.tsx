@@ -7,6 +7,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { STAMP_DUTY_RATES, computeStampDuty } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type Country = "england" | "scotland" | "wales" | "northern_ireland";
 
@@ -144,10 +145,13 @@ export function UkStampDutyCalculator() {
   }
 
   const monthlyMortgage = propertyPrice * 0.95 / 300; // Approx 95% LTV, 25yr term at 5%
+  const resultsSummary = `Price: ${formatGBP(propertyPrice)} | ${country} | ${isFirstTimeBuyer ? "First-time buyer" : "Not first-time buyer"} | Stamp duty: ${formatGBP(Math.round(stampDuty))}`;
 
   return (
-    <CalculatorShell
-      header={
+    <>
+      <CalculatorActions calculatorName="UK Stamp Duty Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-accent/10 border border-primary/20 p-6">
           <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="relative flex items-center gap-4">
@@ -292,5 +296,6 @@ export function UkStampDutyCalculator() {
         </>
       }
     />
+    </>
   );
 }

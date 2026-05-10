@@ -9,6 +9,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { CGT_RATES } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const ASSET_TYPE_OPTIONS = [
   { value: "property", label: "Residential property" },
@@ -79,8 +80,11 @@ export function UkCapitalGainsTaxCalculator() {
 
   const remainingExemption = Math.max(0, annualExemption - annualGainUsed);
 
+  const resultsSummary = `Proceeds: ${formatGBP(proceeds)} | Cost: ${formatGBP(cost)} | Gain: ${formatGBP(Math.round(grossGain))} | CGT: ${formatGBP(Math.round(cgt))}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="Capital Gains Tax" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6">

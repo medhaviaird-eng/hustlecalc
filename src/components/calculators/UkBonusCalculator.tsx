@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -29,7 +29,7 @@ interface BonusScenario {
   country: Country;
 }
 
-function calcBonusMetrics(salary: number, bonus: number, country: Country) {
+function calcBonusMetrics(salary: number, bonus: number, country: Country, marginalRateOverride?: number) {
   if (!Number.isFinite(salary) || !Number.isFinite(bonus) || salary < 0 || bonus < 0) {
     return {
       marginalRate: 0.2,
@@ -45,7 +45,7 @@ function calcBonusMetrics(salary: number, bonus: number, country: Country) {
   }
 
   const totalIncome = salary + bonus;
-  const marginalRate = getMarginalRate(totalIncome, country);
+  const marginalRate = marginalRateOverride ?? getMarginalRate(totalIncome, country);
   const taxOnBonus = bonus * marginalRate;
 
   const niOnLower = Math.min(bonus, Math.max(0, NI_UPPER_EARNINGS_LIMIT - salary)) * NI_EMPLOYEE_RATE;
@@ -133,20 +133,51 @@ export function UkBonusCalculator() {
   const [showSave, setShowSave] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const [marginalRateApi, setMarginalRateApi] = useState<number | null>(null);
+  const [compareMarginalRateApi, setCompareMarginalRateApi] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
     setScenarios(loadScenarios());
   }, []);
 
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const income = grossAnnual + bonusAmount;
+    fetch(`/api/uk-tax/marginal-rate?income=${income}&country=${country}`, {
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.marginalRate) setMarginalRateApi(data.marginalRate); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+  }, [grossAnnual, bonusAmount, country]);
+
+  useEffect(() => {
+    if (viewMode !== "comparison") return;
+    const controller = new AbortController();
+
+    const income = compareSalary + compareBonus;
+    fetch(`/api/uk-tax/marginal-rate?income=${income}&country=${compareCountry}`, { signal: controller.signal })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.marginalRate) setCompareMarginalRateApi(data.marginalRate); })
+      .catch(() => { /* ignore */ });
+
+    return () => controller.abort();
+  }, [viewMode, compareSalary, compareBonus, compareCountry]);
+
   const calculations = useMemo(() =>
-    calcBonusMetrics(grossAnnual, bonusAmount, country),
-    [grossAnnual, bonusAmount, country]
+    calcBonusMetrics(grossAnnual, bonusAmount, country, marginalRateApi ?? undefined),
+    [grossAnnual, bonusAmount, country, marginalRateApi]
   );
 
   const compareCalc = useMemo(() =>
     viewMode === "comparison"
-      ? calcBonusMetrics(compareSalary, compareBonus, compareCountry)
+      ? calcBonusMetrics(compareSalary, compareBonus, compareCountry, compareMarginalRateApi ?? undefined)
       : null,
-    [viewMode, compareSalary, compareBonus, compareCountry]
+    [viewMode, compareSalary, compareBonus, compareCountry, compareMarginalRateApi]
   );
 
   const grossUpCalc = useMemo(() => {
@@ -157,7 +188,7 @@ export function UkBonusCalculator() {
 
     for (let i = 0; i < 50; i++) {
       const mid = (low + high) / 2;
-      const { netBonus } = calcBonusMetrics(grossAnnual, mid, country);
+      const { netBonus } = calcBonusMetrics(grossAnnual, mid, country, marginalRateApi ?? undefined);
       if (Math.abs(netBonus - targetNet) < 0.01) {
         result = mid;
         break;
@@ -172,7 +203,7 @@ export function UkBonusCalculator() {
 
     const { netBonus, taxOnBonus, totalNiOnBonus, keepPercentage, employerNIOnBonus } = calcBonusMetrics(grossAnnual, result, country);
     return { requiredGross: result, taxOnBonus, totalNiOnBonus, netBonus, keepPercentage, employerNIOnBonus };
-  }, [viewMode, targetNet, grossAnnual, country]);
+  }, [viewMode, targetNet, grossAnnual, country, marginalRateApi]);
 
   const handleGrossAnnualChange = useCallback((value: string) => {
     const raw = value.replace(/[^0-9]/g, "");

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { clampNumber, validateCurrency } from "@/lib/validation";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { formatGBP2 } from "@/lib/uk-tax-engine";
@@ -48,15 +49,49 @@ export function UkRentAffordabilityCalculator() {
   // Validate country with type guard before using in tax calculation
   const safeCountry: Country = isValidCountry(country) ? country : "england";
 
-  // Memoize expensive tax calculation
-  const taxResult = useMemo(() => computeFullUkTaxBreakdown({
+  type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
+  const [taxApiResult, setTaxApiResult] = useState<UkTaxApiResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const payload = {
+      grossAnnual: safeGrossAnnual,
+      country: safeCountry,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: 0,
+      salarySacrificeAnnual: 0,
+      giftAidAnnual: 0,
+    };
+
+    const clientResult = computeFullUkTaxBreakdown(payload);
+    setTaxApiResult(clientResult);
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setTaxApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) {} });
+
+    return () => controller.abort();
+  }, [safeGrossAnnual, safeCountry]);
+
+  const taxResult = taxApiResult ?? computeFullUkTaxBreakdown({
     grossAnnual: safeGrossAnnual,
     country: safeCountry,
-    studentLoanPlan: "none",
+    studentLoanPlan: "none" as const,
     pensionContributionAnnual: 0,
     salarySacrificeAnnual: 0,
     giftAidAnnual: 0,
-  }), [safeGrossAnnual, safeCountry]);
+  });
 
   const netMonthly = taxResult.netMonthly;
   const grossMonthly = safeGrossAnnual / 12;
@@ -193,12 +228,12 @@ export function UkRentAffordabilityCalculator() {
     </>
   );
 
+  const resultsSummary = `Income: £${safeGrossAnnual.toLocaleString()} | Net: ${formatGBP2(taxResult.netMonthly)}/mo | Rent: ${formatGBP2(taxResult.netMonthly * 0.3)}/mo (30%)`;
+
   return (
-    <CalculatorShell
-      header={header}
-      left={left}
-      right={right}
-      leftGap={5}
-    />
+    <>
+      <CalculatorActions calculatorName="UK Rent Affordability Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} leftGap={5} />
+    </>
   );
 }

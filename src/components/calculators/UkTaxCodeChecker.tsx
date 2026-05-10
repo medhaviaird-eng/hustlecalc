@@ -2,11 +2,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeIncomeTax, getPersonalAllowance } from "@/lib/uk-tax-engine";
+import { TaxBandsChart } from "@/components/ui/TaxBandsChart";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
@@ -142,6 +143,73 @@ export function UkTaxCodeChecker() {
   const [taxCodeInput, setTaxCodeInput] = useState("1257L");
   const [grossAnnual, setGrossAnnual] = useState(35000);
 
+  // API result states
+  const [enginePAApi, setEnginePAApi] = useState<number | null>(null);
+  const [annualTaxApi, setAnnualTaxApi] = useState<number | null>(null);
+  const [engineTaxApi, setEngineTaxApi] = useState<number | null>(null);
+  const [bandsApi, setBandsApi] = useState<{band: string; rate: number; taxableInBand: number; taxInBand: number; cumulativeTax: number}[] | null>(null);
+  const paAbortRef = useRef<AbortController | null>(null);
+  const taxAbortRef = useRef<AbortController | null>(null);
+  const engineTaxAbortRef = useRef<AbortController | null>(null);
+  const bandsAbortRef = useRef<AbortController | null>(null);
+
+  // Personal allowance API call
+  useEffect(() => {
+    const controller = new AbortController();
+    paAbortRef.current = controller;
+    fetch(`/api/uk-tax/personal-allowance?grossAnnual=${grossAnnual}&country=england`, {
+      signal: controller.signal,
+    })
+      .then(res => res.json())
+      .then(data => { if (!controller.signal.aborted) setEnginePAApi(data.personalAllowance); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [grossAnnual]);
+
+  // Income tax API call for code scenario (depends on grossAnnual + taxCodeInput for PA derivation)
+  useEffect(() => {
+    const taxable = Math.max(0, grossAnnual - effectivePA);
+    const controller = new AbortController();
+    taxAbortRef.current = controller;
+    fetch("/api/uk-tax/income-tax", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ taxableIncome: taxable, country: "england" }),
+      signal: controller.signal,
+    })
+      .then(res => res.json())
+      .then(data => { if (!controller.signal.aborted) setAnnualTaxApi(data.incomeTax); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [grossAnnual, taxCodeInput]);
+
+  // Income tax API call for engine comparison
+  useEffect(() => {
+    const controller = new AbortController();
+    engineTaxAbortRef.current = controller;
+    fetch("/api/uk-tax/income-tax", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ taxableIncome: grossAnnual, country: "england" }),
+      signal: controller.signal,
+    })
+      .then(res => res.json())
+      .then(data => { if (!controller.signal.aborted) setEngineTaxApi(data.incomeTax); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [grossAnnual]);
+
+  // Tax bands API call
+  useEffect(() => {
+    const controller = new AbortController();
+    bandsAbortRef.current = controller;
+    fetch(`/api/uk-tax/bands?income=${grossAnnual}&country=england`, { signal: controller.signal })
+      .then(res => res.json())
+      .then(data => { if (!controller.signal.aborted) setBandsApi(data.bands); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [grossAnnual]);
+
   const parsed = parseTaxCode(taxCodeInput);
   const suffixUpper = parsed.suffix.toUpperCase();
 
@@ -171,16 +239,16 @@ export function UkTaxCodeChecker() {
     isEmergency = true;
   }
 
-  const enginePA = getPersonalAllowance(grossAnnual);
+  const enginePA = enginePAApi ?? getPersonalAllowance(grossAnnual);
   const usedPA = personalAllowance > 0 ? Math.min(personalAllowance, enginePA) : 0;
   const effectivePA = parsed.base > 0 ? parsed.base : usedPA;
 
   const taxableIncome = Math.max(0, grossAnnual - effectivePA);
-  const annualTax = computeIncomeTax(taxableIncome, "england");
+  const annualTax = annualTaxApi ?? computeIncomeTax(taxableIncome, "england");
   const monthlyTax = annualTax / 12;
   const weeklyTax = annualTax / 52;
 
-  const engineTax = computeIncomeTax(grossAnnual, "england");
+  const engineTax = engineTaxApi ?? computeIncomeTax(grossAnnual, "england");
   const paShortfall = Math.max(0, enginePA - effectivePA);
   const taxDifference = annualTax - engineTax;
 
@@ -276,6 +344,18 @@ export function UkTaxCodeChecker() {
         variant="neutral"
       />
 
+      {bandsApi && bandsApi.length > 0 && (
+        <div className="rounded-card border border-primary/20 bg-surface p-4">
+          <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Tax Band Breakdown</p>
+          <TaxBandsChart
+            bands={bandsApi}
+            taxableIncome={taxableIncome}
+            personalAllowance={effectivePA}
+            country="england"
+          />
+        </div>
+      )}
+
       <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -348,12 +428,10 @@ export function UkTaxCodeChecker() {
 
   return (
     <>
-      <div className="flex justify-end print:hidden">
-        <CalculatorActions
-          calculatorName="UK Tax Code Checker"
-          resultsSummary={resultsSummary}
-        />
-      </div>
+      <CalculatorActions
+        calculatorName="UK Tax Code Checker"
+        resultsSummary={resultsSummary}
+      />
 
       <CalculatorShell
         header={headerContent}

@@ -8,6 +8,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP2 } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const MID_RATES: Record<string, number> = {
   EUR: 1.17,
@@ -98,8 +99,11 @@ export function UkRemittanceCalculator() {
   const worst = results.reduce((a, b) => (a.totalCostGBP > b.totalCostGBP ? a : b));
   const savings = worst.totalCostGBP - best.totalCostGBP;
 
+  const resultsSummary = `Amount: ${formatGBP2(amountGBP)} | Currency: ${currency} | Speed: ${speed} | Best cost: ${formatGBP2(best.totalCostGBP)} | Mid rate: ${midRate.toFixed(4)}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="Remittance" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-amber-500/10 border border-primary/20 p-6">

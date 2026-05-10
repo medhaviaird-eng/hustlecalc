@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -9,22 +9,45 @@ import { formatGBP, type Country } from "@/lib/uk-tax-engine";
 import { computeMarriageAllowance, type MarriageAllowanceResult } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { MARRIAGE_ALLOWANCE, SCOTTISH_TAX_BANDS, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 export function UkMarriageAllowanceCalculator() {
   const [lowerEarner, setLowerEarner] = useState(12000);
   const [higherEarner, setHigherEarner] = useState(35000);
   const [country, setCountry] = useState<Country>("england");
 
+  const [maApiResult, setMaApiResult] = useState<MarriageAllowanceResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/marriage-allowance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lowerEarnerIncome: lowerEarner, higherEarnerIncome: higherEarner, country }),
+      signal: controller.signal,
+    })
+      .then(res => res.json())
+      .then(data => { if (!controller.signal.aborted) setMaApiResult(data); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [lowerEarner, higherEarner, country]);
+
   const higherEarnerUpperLimit = country === "scotland"
     ? SCOTTISH_TAX_BANDS.higherRate.threshold
     : UK_INCOME_TAX_BANDS.basicRate.threshold + UK_INCOME_TAX_BANDS.personalAllowance;
 
   const result: MarriageAllowanceResult = useMemo(() => {
-    return computeMarriageAllowance(lowerEarner, higherEarner, country);
-  }, [lowerEarner, higherEarner, country]);
+    return maApiResult ?? computeMarriageAllowance(lowerEarner, higherEarner, country);
+  }, [maApiResult, lowerEarner, higherEarner, country]);
+
+  const resultsSummary = `Lower earner: ${formatGBP(lowerEarner)} | Higher earner: ${formatGBP(higherEarner)} | Country: ${country} | Eligible: ${result.eligible ? "Yes" : "No"} | Tax saving: ${result.eligible ? formatGBP(result.taxSaving) : "£0"}`;
 
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="Marriage Allowance" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-rose-50/60 to-primary/[0.04] border border-primary/20 p-6">
           <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-rose-200/30 to-transparent rounded-full -translate-y-1/2 translate-x-1/4" />
@@ -171,5 +194,6 @@ export function UkMarriageAllowanceCalculator() {
         </>
       }
     />
+    </>
   );
 }

@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import {
   BarChart,
   Bar,
@@ -272,8 +273,11 @@ export function UkSavingsAccountComparison() {
     </>
   );
 
+  const resultsSummary = `Deposit: ${formatGBP(deposit)} | Monthly: ${formatGBP(monthly)} | Period: ${years}yr | Best: ${bestAccount.name} at ${bestAccount.rate}% = ${formatGBP0(Math.round(bestAccount.finalValue))}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="UK Savings Account Comparison" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={header}
         left={left}

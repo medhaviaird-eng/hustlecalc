@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { STATE_PENSION, CLASS3_NI_RATES } from "@/lib/uk-tax-data";
 import { validatePositiveNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const GAP_YEAR_OPTIONS = Object.keys(CLASS3_NI_RATES).map((year) => ({
   value: year,
@@ -43,8 +44,11 @@ export function UkNationalInsuranceCreditsCalculator() {
     { label: "Projected total", value: `${projectedYears}` },
   ] as const;
 
+  const resultsSummary = `Current qualifying years: ${currentQualifyingYears} | Gap years: ${gapYears.length} | Projected total: ${projectedYears} | Weekly pension: ${formatGBP(weeklyPension)}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="National Insurance Credits" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 border border-primary/15 p-6">

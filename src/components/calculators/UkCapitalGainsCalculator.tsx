@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { CGT_RATES } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 export function UkCapitalGainsCalculator() {
   const [proceeds, setProceeds] = useState(50000);
@@ -29,7 +30,11 @@ export function UkCapitalGainsCalculator() {
   const cgt = taxableGain * cgtRate;
   const netProceeds = proceeds - cgt;
 
+  const resultsSummary = `Sale proceeds: ${formatGBP(proceeds)}, Cost: ${formatGBP(cost)}, Asset type: ${assetType}, CGT: ${formatGBP(Math.round(cgt))}, Net: ${formatGBP(Math.round(netProceeds))}`;
+
   return (
+    <>
+      <CalculatorActions calculatorName="Capital Gains Tax" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
         <div className="flex items-center gap-3">
@@ -156,5 +161,6 @@ export function UkCapitalGainsCalculator() {
         </>
       }
     />
+    </>
   );
 }

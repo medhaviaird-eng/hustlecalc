@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 function formatGBP2(n: number): string {
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -146,9 +147,13 @@ export function UkCreditCardPayoffCalculator() {
     return { snowball, avalanche }
   }, [balance, apr, minPaymentPercent, minPaymentFloor, showSnowballAvalanche, extraSnowballPayment]);
 
+  const resultsSummary = `Balance: ${formatGBP(balance)} | APR: ${apr}% | Fixed payment: ${formatGBP(fixedPayment)}/mo | Payoff: ${fixedResult.months} months`;
+
   return (
-    <CalculatorShell
-      header={
+    <>
+      <CalculatorActions calculatorName="UK Credit Card Payoff Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/5 border border-primary/15 p-6">
           <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-accent/10 to-transparent rounded-bl-full opacity-60" />
           <div className="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-primary/10 to-transparent rounded-tr-full opacity-40" />
@@ -399,5 +404,6 @@ export function UkCreditCardPayoffCalculator() {
         </>
       }
     />
+    </>
   );
 }

@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { CGT_RATES } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface TimelineEvent {
   month: string;
@@ -81,8 +82,12 @@ export function UkCryptoTaxCalculator() {
   const totalGain = timeline.reduce((sum, e) => sum + e.gain, 0);
   const totalTaxable = timeline.reduce((sum, e) => sum + e.taxable, 0);
 
+  const resultsSummary = `Proceeds: ${formatGBP(disposalProceeds)} | Cost basis: ${formatGBP(costBasis)} | Gross gain: ${formatGBP(grossGain)} | CGT: ${formatGBP(Math.round(cgt))}`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="Crypto Tax" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -274,5 +279,6 @@ export function UkCryptoTaxCalculator() {
         </>
       }
     />
+    </>
   );
 }

@@ -9,6 +9,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
 import { ISA_LIMITS } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 // LISA constants 2024/25
 const LISA_ANNUAL_LIMIT = ISA_LIMITS.lifetime;
@@ -61,8 +62,12 @@ export function UkLifetimeIsaDecisionCalculator() {
   const pensionTotalAnnual = annualContribution + pensionEmployerMatch;
   const lisaImmediateBonus = annualContribution * LISA_BONUS_RATE;
 
+  const resultsSummary = `Contribution: ${formatGBP(annualContribution)}/yr | Goal: ${goal} | Years: ${years} | LISA balance: ${formatGBP(Math.round(balanceWithLISA))} | Bonus: ${formatGBP(Math.round(totalBonusReceived))}`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="Lifetime ISA Decision" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-emerald-500/10 border border-primary/20 p-6">
           <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -278,5 +283,6 @@ export function UkLifetimeIsaDecisionCalculator() {
         </>
       }
     />
+    </>
   );
 }

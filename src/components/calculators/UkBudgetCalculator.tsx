@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { Button } from "@/components/ui/Button";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { copyToClipboard } from "@/lib/sharing";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface Goal {
   id: string;
@@ -166,8 +167,11 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
   if (needsPercent > 55) FOCUS_ITEMS.push("⚠ Needs above 55% — consider whether rent is affordable or if a move is needed.");
   if (savingsPercent >= 20 && needsPercent <= 55) FOCUS_ITEMS.push("✓ Your budget is well-balanced.");
 
+  const resultsSummary = `Income: ${formatGBP(netMonthly)}/mo | Needs: ${formatGBP(needs)} | Wants: ${formatGBP(wants)} | Savings: ${formatGBP(savings)}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="UK Budget Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/10 p-6">

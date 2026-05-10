@@ -17,6 +17,7 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 export function UkAirbnbCalculator() {
   const [nightlyRate, setNightlyRate] = useState(120);
@@ -65,8 +66,11 @@ export function UkAirbnbCalculator() {
     },
   ];
 
+  const resultsSummary = `Rate: ${formatGBP(nightlyRate)}/night | Occupancy: ${occupancyRate}% | Annual net: ${formatGBP(Math.round(netIncomeAfterFixed))}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="UK Airbnb Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-teal-500/10 border border-primary/15 p-6">

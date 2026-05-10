@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP2 } from "@/lib/uk-tax-engine";
 import { SMP_RATES } from "@/lib/uk-tax-data";
 import { clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 // -- Constants from uk-tax-data ----------------------------------------------
 const SMP_RATE = SMP_RATES.flatRate;             // £184.03/week (2024-25)
@@ -213,8 +214,11 @@ export function UkSharedParentalLeaveCalculator() {
     [includeSPL, scenarioWithSPL, includeShPP, fatherEligible, scenarioWithFatherShPPOnly, scenarioMotherOnly]
   );
 
+  const resultsSummary = `Mother AWE: ${formatGBP2(mother.awe)} | Father eligible: ${fatherEligible ? "Yes" : "No"} | SPL: ${includeSPL ? "Yes" : "No"} | Household total: ${formatGBP2(totalHousehold)}`;
+
   return (
     <div className="flex flex-col gap-10">
+      <CalculatorActions calculatorName="Shared Parental Leave" resultsSummary={resultsSummary} />
       {/* Decorative gradient header */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 border border-primary/15 p-6">
         <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-gradient-to-br from-primary/15 to-accent/10 blur-xl opacity-60" />

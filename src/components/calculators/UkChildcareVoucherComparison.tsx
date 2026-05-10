@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type TaxBand = "basic" | "higher" | "additional";
 type SchemeOption = "vouchers_only" | "tfc_only" | "both";
@@ -88,8 +89,12 @@ export function UkChildcareVoucherComparison() {
 
   const totalAnnualChildcare = annualChildcareCost * numChildren;
 
+  const resultsSummary = `Childcare: ${formatGBP(annualChildcareCost)}/yr | Children: ${numChildren} | Tax band: ${taxBand} | Best scheme: ${bestSchemeLabel} | Saving: ${formatGBP(Math.round(bestSchemeSaving))}/yr`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="Childcare Voucher" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 via-primary/10 to-accent/10 flex items-center justify-center shadow-lg border border-primary/20">
@@ -297,5 +302,6 @@ export function UkChildcareVoucherComparison() {
         </>
       }
     />
+    </>
   );
 }

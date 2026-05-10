@@ -1,7 +1,7 @@
 // src/components/calculators/UkPensionSacrificeCalculator.tsx
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { CalculatorShell, animationDelay } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -10,6 +10,7 @@ import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { formatGBP, formatGBP2, getMarginalRate, computeEmployeeNI, computeEmployerNI, getTaperedPensionAllowance } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface PensionScenario {
   grossAnnual: number;
@@ -91,8 +92,76 @@ export function UkPensionSacrificeCalculator() {
     } catch { /* ignore */ }
   }, []);
 
+  type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
+  const [pensionApiResult, setPensionApiResult] = useState<UkTaxApiResult | null>(null);
+  const [scenarioBApiResult, setScenarioBApiResult] = useState<UkTaxApiResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const scenarioBAbortRef = useRef<AbortController | null>(null);
+
   const scenario = scenarios[activeScenario];
   const { grossAnnual, contributionAnnual, isSalarySacrifice, country } = scenario;
+  const scenarioB = scenarios.B;
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const payload = {
+      grossAnnual,
+      country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: isSalarySacrifice ? 0 : contributionAnnual,
+      salarySacrificeAnnual: isSalarySacrifice ? contributionAnnual : 0,
+      giftAidAnnual: 0,
+    };
+
+    const clientResult = computeFullUkTaxBreakdown(payload);
+    setPensionApiResult(clientResult);
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setPensionApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) {} });
+
+    return () => controller.abort();
+  }, [grossAnnual, contributionAnnual, isSalarySacrifice, country]);
+
+  useEffect(() => {
+    scenarioBAbortRef.current?.abort();
+    const controller = new AbortController();
+    scenarioBAbortRef.current = controller;
+
+    const payload = {
+      grossAnnual: scenarioB.grossAnnual,
+      country: scenarioB.country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: scenarioB.isSalarySacrifice ? 0 : scenarioB.contributionAnnual,
+      salarySacrificeAnnual: scenarioB.isSalarySacrifice ? scenarioB.contributionAnnual : 0,
+      giftAidAnnual: 0,
+    };
+
+    const clientResult = computeFullUkTaxBreakdown(payload);
+    if (!controller.signal.aborted) setScenarioBApiResult(clientResult);
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted && data.result) setScenarioBApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+
+    return () => controller.abort();
+  }, [scenarioB.grossAnnual, scenarioB.contributionAnnual, scenarioB.isSalarySacrifice, scenarioB.country]);
 
   const noPensionResult = useMemo(() => computeFullUkTaxBreakdown({
     grossAnnual, country, studentLoanPlan: "none", pensionContributionAnnual: 0, salarySacrificeAnnual: 0, giftAidAnnual: 0,
@@ -121,8 +190,9 @@ export function UkPensionSacrificeCalculator() {
   const isZeroContribution = contributionAnnual === 0;
   const isHighIncome = grossAnnual > 100000;
 
+  const resultsSummary = `Salary: ${formatGBP(grossAnnual)} | Contribution: ${formatGBP(contributionAnnual)} | ${isSalarySacrifice ? "Salary sacrifice" : "Net pension"} | Real cost: ${formatGBP(Math.round(realCost))} | Tax relief: ${formatGBP(Math.round(reliefValue))}`;
+
   // Scenario B calculations
-  const scenarioB = scenarios.B;
   const scenarioBResult = useMemo(() => computeFullUkTaxBreakdown({
     grossAnnual: scenarioB.grossAnnual, country: scenarioB.country, studentLoanPlan: "none",
     pensionContributionAnnual: scenarioB.isSalarySacrifice ? 0 : scenarioB.contributionAnnual,
@@ -162,8 +232,8 @@ export function UkPensionSacrificeCalculator() {
 
   const exportCSV = useCallback(() => {
     const rows: string[][] = [["Type", "Gross", "Tax Relief", "NI Saving", "Real Cost", "Take-Home Monthly"]];
-    rows.push([`Scenario A: ${scenarios.A.name}`, scenarios.A.grossAnnual.toString(), formatGBP(Math.round(reliefValue)), formatGBP(Math.round(niSavingAmt)), formatGBP(Math.round(realCost)), formatGBP2(pensionResult.netMonthly)]);
-    rows.push([`Scenario B: ${scenarios.B.name}`, scenarios.B.grossAnnual.toString(), formatGBP(Math.round(scenarioBRelief)), "—", formatGBP(Math.round(scenarioBRealCost)), formatGBP2(scenarioBResult.netMonthly)]);
+    rows.push([`Scenario A: ${scenarios.A.name}`, scenarios.A.grossAnnual.toString(), formatGBP(Math.round(reliefValue)), formatGBP(Math.round(niSavingAmt)), formatGBP(Math.round(realCost)), formatGBP2((pensionApiResult ?? pensionResult).netMonthly)]);
+    rows.push([`Scenario B: ${scenarios.B.name}`, scenarios.B.grossAnnual.toString(), formatGBP(Math.round(scenarioBRelief)), "—", formatGBP(Math.round(scenarioBRealCost)), formatGBP2((scenarioBApiResult ?? scenarioBResult).netMonthly)]);
     rows.push([]);
     rows.push(["Year", "Fund Value (A)", "Fund Value (B)"]);
     projection.forEach((p, i) => {
@@ -176,7 +246,7 @@ export function UkPensionSacrificeCalculator() {
     const a = document.createElement("a");
     a.href = url; a.download = `pension-sacrifice-${Date.now()}.csv`; a.click();
     URL.revokeObjectURL(url);
-  }, [scenarios, reliefValue, niSavingAmt, realCost, pensionResult, scenarioBRelief, scenarioBRealCost, scenarioBResult, projection, projectionB]);
+  }, [scenarios, reliefValue, niSavingAmt, realCost, pensionResult, pensionApiResult, scenarioBRelief, scenarioBRealCost, scenarioBResult, scenarioBApiResult, projection, projectionB]);
 
   const updateScenario = useCallback(<K extends keyof PensionScenario>(key: K, value: PensionScenario[K]) => {
     setScenarios(prev => ({ ...prev, [activeScenario]: { ...prev[activeScenario], [key]: value } }));
@@ -195,7 +265,7 @@ export function UkPensionSacrificeCalculator() {
 
   const takeHomeRows: { label: string; value: string; isBold?: boolean }[] = [
     { label: "Without pension", value: `${formatGBP2(noPensionResult.netMonthly)}/mo` },
-    { label: "With pension", value: `${formatGBP2(pensionResult.netMonthly)}/mo` },
+    { label: "With pension", value: `${formatGBP2((pensionApiResult ?? pensionResult).netMonthly)}/mo` },
     { label: "Monthly difference", value: `-${formatGBP2(takeHomeReduction / 12)}/mo`, isBold: true },
   ];
 
@@ -216,6 +286,7 @@ export function UkPensionSacrificeCalculator() {
 
   return (
     <>
+      <CalculatorActions calculatorName="Pension Salary Sacrifice" resultsSummary={resultsSummary} />
       {/* Decorative gradient header */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 border border-primary/15 p-6">
         <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-gradient-to-br from-primary/15 to-accent/10 blur-xl opacity-60" />
@@ -594,11 +665,11 @@ export function UkPensionSacrificeCalculator() {
               <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 shadow-sm hover:shadow-lg hover:border-primary/30 hover:bg-gradient-to-br from-primary/5 to-primary/0 transition-all duration-300">
                 <TaxBreakdownChart
                   data={{
-                    incomeTax: pensionResult.incomeTax,
-                    nationalInsurance: pensionResult.nationalInsurance,
-                    studentLoan: pensionResult.studentLoanRepayment,
+                    incomeTax: (pensionApiResult ?? pensionResult).incomeTax,
+                    nationalInsurance: (pensionApiResult ?? pensionResult).nationalInsurance,
+                    studentLoan: (pensionApiResult ?? pensionResult).studentLoanRepayment,
                     pension: contributionAnnual,
-                    netAnnual: pensionResult.netAnnual,
+                    netAnnual: (pensionApiResult ?? pensionResult).netAnnual,
                   }}
                   grossAnnual={postSacrificeIncome}
                 />

@@ -7,6 +7,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 function computeStampDuty(price: number): number {
   if (price <= 125000) return 0;
@@ -127,8 +128,11 @@ export function UkBuyVsRentCalculator() {
   const breakEvenMonthlyRent = (totalBuyCost - depositAmt * (1 + investmentReturn / 100) ** 10) / (12 * 10);
   const currentRatio = monthlyRent / (monthlyPayment > 0 ? monthlyPayment : 1);
 
+  const resultsSummary = `Price: ${formatGBP(propertyPrice)} | Rent: ${formatGBP(monthlyRent)}/mo | ${buyWins ? "Buying" : "Renting"} saves ${formatGBP(Math.round(savings))} over 10 years`;
+
   return (
     <>
+      <CalculatorActions calculatorName="UK Buy vs Rent Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="flex items-center gap-3">

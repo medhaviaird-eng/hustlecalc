@@ -19,6 +19,7 @@ import {
 } from "recharts";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const TAX_FREE_CHILDCARE_ANNUAL_LIMIT = 10000;
 const TAX_FREE_CHILDCARE_RATE = 0.20;
@@ -276,8 +277,11 @@ Support: ${formatGBP(result.totalSupport)}/year
     </div>
   ) : null;
 
+  const resultsSummary = `Children: ${inputs.numChildren}, Age: ${inputs.childAge}, Type: ${inputs.nurseryType}, Region: ${inputs.region}, Hours: ${inputs.hoursPerWeek}/week, Annual gross: ${formatGBP(result.annualGrossCost)}, Net: ${formatGBP(result.annualNetCost)}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="Childcare Cost" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="flex items-center gap-4">

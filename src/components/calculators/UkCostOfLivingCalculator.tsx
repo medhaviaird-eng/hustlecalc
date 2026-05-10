@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { Button } from "@/components/ui/Button";
-import { formatGBP2, computeFullUkTaxBreakdown } from "@/lib/uk-tax-engine";
+import { formatGBP2, computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { copyToClipboard } from "@/lib/sharing";
 
 const REGIONS = [
@@ -52,13 +53,48 @@ export function UkCostOfLivingCalculator() {
   const [compareCity, setCompareCity] = useState("Manchester");
   const [baseCity, setBaseCity] = useState("London");
 
+  type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
+  const [taxApiResult, setTaxApiResult] = useState<UkTaxApiResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const payload = {
+      grossAnnual: salary,
+      country: "england" as Country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: 0,
+      salarySacrificeAnnual: 0,
+      giftAidAnnual: 0,
+    };
+
+    const clientResult = computeFullUkTaxBreakdown(payload);
+    setTaxApiResult(clientResult);
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setTaxApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) {} });
+
+    return () => controller.abort();
+  }, [salary]);
+
   const base = REGIONS.find(r => r.name === baseRegion) ?? REGIONS[0];
   const compare = REGIONS.find(r => r.name === compareRegion) ?? REGIONS[1];
 
-  const taxBreakdown = computeFullUkTaxBreakdown({
+  const taxBreakdown = taxApiResult ?? computeFullUkTaxBreakdown({
     grossAnnual: salary,
-    country: 'england',
-    studentLoanPlan: 'none',
+    country: "england" as Country,
+    studentLoanPlan: "none" as const,
     pensionContributionAnnual: 0,
     salarySacrificeAnnual: 0,
     giftAidAnnual: 0,
@@ -103,8 +139,12 @@ export function UkCostOfLivingCalculator() {
     { label: "Purchasing power change", value: `${purchasingPowerChange >= 0 ? "+" : ""}${purchasingPowerChange.toFixed(1)}%`, color: purchasingPowerChange >= 0 ? "text-green-700" : "text-red-600" },
   ];
 
+  const resultsSummary = `Salary: £${salary.toLocaleString()} | Net: ${formatGBP2(taxBreakdown.netMonthly)}/mo | Annual Diff: ${formatGBP2(Math.abs(annualDiff))} (${compareCity} vs ${baseCity})`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="UK Cost of Living Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
@@ -314,5 +354,6 @@ export function UkCostOfLivingCalculator() {
         </>
       }
     />
+    </>
   );
 }

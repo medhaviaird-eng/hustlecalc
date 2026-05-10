@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -13,10 +14,31 @@ export function UkSoleTraderVsLimitedCalculator() {
   const [profit, setProfit] = useState(60000);
   const [corpTaxRate, setCorpTaxRate] = useState(25);
 
-  // Sole trader
+  // Income tax API result
+  const [incomeTaxApi, setIncomeTaxApi] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   const TRADING_ALLOWANCE = 1000;
   const soleNetProfit = Math.max(0, profit - TRADING_ALLOWANCE);
-  const soleIncomeTax = computeIncomeTax(soleNetProfit, "england");
+
+  // Sole trader income tax API call
+  useEffect(() => {
+    if (soleNetProfit <= 0) { setIncomeTaxApi(null); return; }
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/income-tax", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ taxableIncome: soleNetProfit, country: "england" }),
+      signal: controller.signal,
+    })
+      .then(res => res.json())
+      .then(data => { if (!controller.signal.aborted) setIncomeTaxApi(data.incomeTax); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [soleNetProfit]);
+
+  const soleIncomeTax = incomeTaxApi ?? computeIncomeTax(soleNetProfit, "england");
   const class2Annual = soleNetProfit >= 12570 ? 3.45 * 52 : 0;
   const class4First = Math.min(Math.max(0, soleNetProfit - 12570), 50270 - 12570) * 0.06;
   const class4Second = Math.max(0, soleNetProfit - 50270) * 0.02;
@@ -47,8 +69,12 @@ export function UkSoleTraderVsLimitedCalculator() {
     : 0;
   const profitTooLowForLtd = profit < salary;
 
+  const resultsSummary = `Profit: £${profit.toLocaleString()} | Better: ${safeWinner} | Take-home: ${formatGBP2(safeMonthly)}/mo | Diff: ${formatGBP(Math.round(savings))}/yr`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="UK Sole Trader vs Limited Company Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -177,5 +203,6 @@ export function UkSoleTraderVsLimitedCalculator() {
         </>
       }
     />
+    </>
   );
 }

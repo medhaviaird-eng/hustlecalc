@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP } from "@/lib/uk-tax-engine";
 
 type VatMode = "add" | "remove";
@@ -176,6 +177,8 @@ export function UkVatCalculator() {
   const mustRegister = taxableTurnover >= 90000;
   const voluntaryRegistration = taxableTurnover > 0 && taxableTurnover < 90000;
 
+  const resultsSummary = `Mode: ${mode === "add" ? "Add VAT" : "Remove VAT"}, Amount: ${formatGBP2(mode === "add" ? grossAmount : netAmount)}, Rate: ${effectiveRate}%, VAT: ${formatGBP2(vatAmount)}`;
+
   return (
     <div className="flex flex-col gap-10">
       {/* Decorative gradient header */}
@@ -238,6 +241,8 @@ export function UkVatCalculator() {
       </div>
 
       {viewMode === "single" && (
+        <>
+          <CalculatorActions calculatorName="UK VAT" resultsSummary={resultsSummary} />
         <CalculatorShell
           header={<></>}
           left={
@@ -400,6 +405,7 @@ export function UkVatCalculator() {
             </div>
           }
         />
+        </>
       )}
 
       {viewMode === "compare" && (

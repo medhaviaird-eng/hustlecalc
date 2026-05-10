@@ -5,6 +5,7 @@ import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface Debt {
   name: string;
@@ -105,7 +106,12 @@ export function UkDebtPayoffCalculator() {
   const avalancheBetter = avalanche.totalInterest <= snowball.totalInterest;
   const interestDiff = Math.abs(avalanche.totalInterest - snowball.totalInterest);
 
+  const totalDebt = debts.reduce((sum, d) => sum + d.balance, 0);
+  const resultsSummary = `Debts: ${debts.length} totalling ${formatGBP(totalDebt)}, Extra monthly: ${formatGBP(extraMonthly)}, Best strategy: ${avalancheBetter ? "Avalanche" : "Snowball"}`;
+
   return (
+    <>
+      <CalculatorActions calculatorName="Debt Payoff" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
         <div className="flex items-center gap-3">
@@ -240,5 +246,6 @@ export function UkDebtPayoffCalculator() {
         </>
       }
     />
+    </>
   );
 }

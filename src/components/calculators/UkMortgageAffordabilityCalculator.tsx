@@ -8,6 +8,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type ViewMode = "single" | "compare" | "scenarios";
 type LenderType = "standard" | "high_street" | "specialist";
@@ -235,8 +236,11 @@ export function UkMortgageAffordabilityCalculator() {
     return { mult, mortgage, monthly, affordable };
   });
 
+  const resultsSummary = `Income: ${formatGBP(combinedIncome)}, Deposit: ${formatGBP(deposit)}, Rate: ${effectiveRate}%, Term: ${effectiveTerm} years, Max mortgage: ${formatGBP(Math.round(maxMortgage))}, Monthly payment: ${formatGBP2(monthlyPayment)}`;
+
   return (
     <div className="flex flex-col gap-10">
+      <CalculatorActions calculatorName="Mortgage Affordability" resultsSummary={resultsSummary} />
       {/* Header with view mode tabs */}
       <div className="flex items-center gap-4">
         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">

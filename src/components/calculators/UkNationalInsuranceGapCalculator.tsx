@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 // UK State Pension qualification: 35 qualifying years needed for full pension
 // State Pension 2024/25: £221.20/week = £11,502.40/year
@@ -303,7 +304,12 @@ export function UkNationalInsuranceGapCalculator() {
     </div>
   );
 
+  const resultsSummary = `Qualifying years: ${currentQualifyingYears} | Gap years: ${gapYears} | Current pension: ${formatGBP(Math.round(currentProjectedPension))}/yr | After filling: ${formatGBP(Math.round(projectedPensionAfterFill))}/yr`;
+
   return (
-    <CalculatorShell header={header} left={left} right={right} />
+    <>
+      <CalculatorActions calculatorName="National Insurance Gap" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} />
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 export function UkEmergencyFundCalculator() {
   const [monthlyExpenses, setMonthlyExpenses] = useState(1500);
@@ -17,7 +18,11 @@ export function UkEmergencyFundCalculator() {
   const shortfall = Math.max(0, target - savings);
   const currentMonths = monthlyExpenses > 0 ? savings / monthlyExpenses : 0;
 
+  const resultsSummary = `Monthly expenses: ${formatGBP(monthlyExpenses)}, Current savings: ${formatGBP(savings)}, Monthly savings rate: ${formatGBP(monthlySaveRate)}, Target: ${formatGBP(Math.round(target))} (${monthsTarget} months)`;
+
   return (
+    <>
+      <CalculatorActions calculatorName="Emergency Fund" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
         <div className="flex items-center gap-3">
@@ -219,5 +224,6 @@ export function UkEmergencyFundCalculator() {
         </>
       }
     />
+    </>
   );
 }

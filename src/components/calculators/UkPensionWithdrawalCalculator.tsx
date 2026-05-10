@@ -1,12 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
 import { STATE_PENSION, SCOTTISH_TAX_BANDS } from "@/lib/uk-tax-data";
@@ -309,6 +310,24 @@ export function UkPensionWithdrawalCalculator() {
   const [country, setCountry] = useState<Country>("england");
   const [lumpSumTaken, setLumpSumTaken] = useState(true);
 
+  const [marginalRateApi, setMarginalRateApi] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    fetch(`/api/uk-tax/marginal-rate?income=${annualWithdrawal + STATE_PENSION_ANNUAL}&country=${country}`, {
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.marginalRate) setMarginalRateApi(data.marginalRate); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+
+    return () => controller.abort();
+  }, [annualWithdrawal, country]);
+
   // Computed values
   const taxFreeLumpSum = lumpSumTaken ? pensionFund * 0.25 : 0;
   const remainingAfterUFPLS = pensionFund - taxFreeLumpSum;
@@ -359,7 +378,7 @@ export function UkPensionWithdrawalCalculator() {
     annuityData.reduce((sum, d) => sum + d.netAnnual, 0) +
     (lumpSumTaken ? taxFreeLumpSum : 0);
 
-  const marginalRate = getMarginalRate(
+  const marginalRate = marginalRateApi ?? getMarginalRate(
     annualWithdrawal + STATE_PENSION_ANNUAL,
     country as keyof typeof getMarginalRate
   );
@@ -597,6 +616,8 @@ export function UkPensionWithdrawalCalculator() {
   );
 
   // --- Header ---
+  const resultsSummary = `Fund: £${pensionFund.toLocaleString()} | Withdrawal: ${formatGBP(annualWithdrawal)}/yr | Drawdown net: ${formatGBP(Math.round(drawdownTotalNet))}`;
+
   const header = (
     <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-primary/10 p-6">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-accent/10 to-primary/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-2xl" />
@@ -621,6 +642,7 @@ export function UkPensionWithdrawalCalculator() {
 
   return (
     <div className="flex flex-col gap-10">
+      <CalculatorActions calculatorName="UK Pension Withdrawal Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={header}
         left={left}

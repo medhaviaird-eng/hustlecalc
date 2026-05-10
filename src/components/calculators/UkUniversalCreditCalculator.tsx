@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 // ─── UK Universal Credit Rates 2024/25 ───────────────────────────────────────
 // Source: gov.uk, DWP Universal Credit rates April 2024
@@ -663,8 +664,11 @@ export function UkUniversalCreditCalculator() {
       </>
     );
 
+  const resultsSummary = `UC: ${formatGBP(Math.round(result.ucEntitlement))}/mo | Earnings: ${formatGBP(monthlyEarnings)}/mo | Children: ${children.length} | Total before income: ${formatGBP(result.totalBeforeIncome)}`;
+
     return (
       <>
+        <CalculatorActions calculatorName="Universal Credit" resultsSummary={resultsSummary} />
         {/* Taper explanation banner — outside the shell */}
         {result.hasWorkAllowance && (
           <div className="bg-blue-50 border border-blue-200/60 rounded-card p-4 flex items-start gap-3">

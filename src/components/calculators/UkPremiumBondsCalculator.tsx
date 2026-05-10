@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const OVERALL_PRIZE_RATE = 0.0400;
 const MONTHLY_WIN_ODDS_PER_POUND = 1 / 21000;
@@ -62,9 +63,13 @@ export function UkPremiumBondsCalculator() {
 
   const effectiveSavingsRate = savingsRate;
 
+  const resultsSummary = `Holding: ${formatGBP(holding)} | Expected annual prize: ${formatGBP(Math.round(expectedAnnualPrize))} | Monthly odds: 1 in ${totalBonds > 0 ? Math.round(1 / monthlyProb).toLocaleString() : "—"}`;
+
   return (
-    <CalculatorShell
-      header={
+    <>
+      <CalculatorActions calculatorName="UK Premium Bonds Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-accent/10 border border-primary/20 p-6">
           <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
@@ -230,5 +235,6 @@ export function UkPremiumBondsCalculator() {
         </>
       }
     />
+    </>
   );
 }

@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type Region = "london" | "south_east" | "south_west" | "midlands" | "north" | "wales" | "scotland" | "northern_ireland";
 type GuestTier = "intimate" | "small" | "medium" | "large" | "destination";
@@ -237,18 +238,20 @@ export function UkWeddingBudgetCalculator() {
   const safeCustomBudget = clampNumber(inputs.customBudget, 1000, 500000);
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-yellow-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-6 -right-6 w-28 h-28 bg-yellow-500/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/10 rounded-full blur-2xl" />
-      <div className="relative">
-        <p className="text-xs uppercase tracking-widest text-secondary mb-2">Wedding Planning</p>
-        <h2 className="font-serif text-2xl text-primary mb-2">UK Wedding Budget Calculator</h2>
-        <p className="text-sm text-secondary leading-relaxed">
-          Estimate your wedding costs based on region and guest count, with a detailed breakdown by category. See how your budget compares to UK averages.
-        </p>
+    <div className="flex items-center gap-3">
+      <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-rose-600">
+          <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+        </svg>
+      </div>
+      <div>
+        <h2 className="font-serif text-xl text-primary">Wedding Budget Planner</h2>
+        <p className="text-xs text-secondary">Estimate costs and plan your perfect day</p>
       </div>
     </div>
   );
+
+  const resultsSummary = `Budget: ${formatGBP(totalBudget)} | ${inputs.guestCount} guests | Per guest: ${formatGBP(perGuestCost)} | Monthly savings needed: ${formatGBP(monthlySavingsNeeded)}`;
 
   const left = (
     <div className="flex flex-col gap-6">
@@ -395,6 +398,7 @@ export function UkWeddingBudgetCalculator() {
 
   return (
     <>
+      <CalculatorActions calculatorName="UK Wedding Budget Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell header={header} left={left} right={right} />
 
       {/* Key Insights */}

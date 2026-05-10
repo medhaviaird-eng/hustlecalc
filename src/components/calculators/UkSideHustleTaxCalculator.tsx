@@ -1,11 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP, formatGBP2, getMarginalRate, computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { CLASS4_NI_BANDS, TRADING_ALLOWANCE, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
@@ -40,6 +41,42 @@ export function UkSideHustleTaxCalculator() {
   // Guard against NaN/Infinity in calculations (state setters use clampNumber but calculations bypass it)
   const validAnnualIncome = Number.isFinite(annualIncome) ? Math.max(0, annualIncome) : 0;
   const validMainEmployment = Number.isFinite(mainEmploymentIncome) ? Math.max(0, mainEmploymentIncome) : 0;
+
+  type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
+  const [mainEmploymentTaxResult, setMainEmploymentTaxResult] = useState<UkTaxApiResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const payload = {
+      grossAnnual: validMainEmployment,
+      country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: 0,
+      salarySacrificeAnnual: 0,
+      giftAidAnnual: 0,
+    };
+
+    const clientResult = computeFullUkTaxBreakdown(payload);
+    setMainEmploymentTaxResult(clientResult);
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setMainEmploymentTaxResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) {} });
+
+    return () => controller.abort();
+  }, [validMainEmployment, country]);
+
   const validExpenses = Number.isFinite(expenses) ? Math.max(0, expenses) : 0;
 
   // Determine which expenses are actually used
@@ -62,10 +99,10 @@ export function UkSideHustleTaxCalculator() {
   const sideTax = taxableProfit * getMarginalRate(totalIncome, country);
 
   // Main employment tax breakdown (for context in TaxBreakdownChart)
-  const mainEmploymentTax = computeFullUkTaxBreakdown({
+  const mainEmploymentTax = mainEmploymentTaxResult ?? computeFullUkTaxBreakdown({
     grossAnnual: validMainEmployment,
     country,
-    studentLoanPlan: "none",
+    studentLoanPlan: "none" as const,
     pensionContributionAnnual: 0,
     salarySacrificeAnnual: 0,
     giftAidAnnual: 0,
@@ -389,6 +426,7 @@ export function UkSideHustleTaxCalculator() {
 
   return (
     <>
+      <CalculatorActions calculatorName="UK Side Hustle Tax Calculator" resultsSummary={`Hustle Income: £${validAnnualIncome.toLocaleString()} | Tax: ${formatGBP(Math.round(totalTax))}/yr | Net: ${formatGBP2(netIncome)}/yr`} />
       <CalculatorShell
         header={header}
         left={left}

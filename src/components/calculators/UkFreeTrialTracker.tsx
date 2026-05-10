@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type BillingFrequency = "monthly" | "annual";
 
@@ -117,6 +118,8 @@ export function UkFreeTrialTracker() {
     (p) => p.name.toLowerCase().includes(presetSearch.toLowerCase()) && !trials.some((t) => t.name === p.name)
   );
 
+  const resultsSummary = `Trials: ${trials.length} | Active risk: ${formatGBP(totalMonthlyRisk)}/mo | Total annual risk: ${formatGBP(totalAnnualRisk)} | Expiring soon: ${expiringSoonTrials.length}`;
+
   function addTrial(trial: NewTrial) {
     setTrials((prev) => [...prev, { ...trial, id: generateId(), cancelled: false }]);
   }
@@ -154,6 +157,7 @@ export function UkFreeTrialTracker() {
 
   return (
     <>
+      <CalculatorActions calculatorName="UK Free Trial Tracker" resultsSummary={resultsSummary} />
       {/* Decorative gradient header */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 border border-primary/15 p-6">
         <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-gradient-to-br from-primary/15 to-accent/10 blur-xl opacity-60" />

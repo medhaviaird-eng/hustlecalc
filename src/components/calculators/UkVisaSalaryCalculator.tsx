@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 // --- SOC code going rates (2024 Home Office thresholds) -----------------------
 // Standard threshold for Skilled Worker Visa (2024): £38,700 per year
@@ -279,8 +280,11 @@ export function UkVisaSalaryCalculator() {
     </div>
   );
 
+  const resultsSummary = `Annual salary: ${formatGBP(safeAnnualSalary)} | Location: ${location} | SOC code: ${socCode} | Meets threshold: ${meetsThreshold ? "Yes" : "No"}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="Skilled Worker Visa Salary" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={header}
         left={left}

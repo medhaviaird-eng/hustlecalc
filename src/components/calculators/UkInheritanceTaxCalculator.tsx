@@ -9,6 +9,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { INHERITANCE_TAX } from "@/lib/uk-tax-data";
 import { validateCurrency, clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const GIFT_TIMING_OPTIONS = [
   { value: "none", label: "No gifts in last 7 years" },
@@ -75,8 +76,12 @@ export function UkInheritanceTaxCalculator() {
   // Effective IHT rate
   const effectiveRate = inputs.estateValue > 0 ? totalIHT / inputs.estateValue : 0;
 
+  const resultsSummary = `Estate value: ${formatGBP(inputs.estateValue)} | Nil-rate band: ${formatGBP(totalNilRateBand)} | Taxable estate: ${formatGBP(Math.max(0, estateAfterCharity - totalNilRateBand))} | IHT: ${totalIHT > 0 ? formatGBP(Math.round(totalIHT)) : "Nil"}`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="Inheritance Tax" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/20 p-6">
           <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -301,5 +306,6 @@ export function UkInheritanceTaxCalculator() {
         </>
       }
     />
+    </>
   );
 }

@@ -9,6 +9,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP2 } from "@/lib/uk-tax-engine";
 import { SMP_RATES } from "@/lib/uk-tax-data";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type EmploymentStatus = "employed" | "self_employed" | "freelancer";
 type SmPReclaimRate = "92" | "103";
@@ -220,6 +221,7 @@ export function UkMaternityPayCalculator() {
 
   return (
     <div className="flex flex-col gap-10">
+      <CalculatorActions calculatorName="Maternity Pay" resultsSummary={`AWE: ${formatGBP2(inputs.avgWeeklyEarnings)} | Weeks: ${inputs.weeksOff} | Employment: ${inputs.employmentStatus} | SMP total: ${formatGBP2(smpCalc.smpTotal)}`} />
       {/* Decorative header */}
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">

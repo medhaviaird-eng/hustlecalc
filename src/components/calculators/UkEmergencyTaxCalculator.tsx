@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
@@ -82,18 +83,41 @@ export function UkEmergencyTaxCalculator() {
   const [hasOtherEmployer, setHasOtherEmployer] = useState(false);
   const [taxCodeUsed, setTaxCodeUsed] = useState<TaxCode>("BR");
 
+  // API result for 1257L correct tax
+  const [correctTaxApi, setCorrectTaxApi] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   const monthlyGross = useMemo(() => toMonthly(grossPay, frequency), [grossPay, frequency]);
   const annualGross = useMemo(() => toAnnual(grossPay, frequency), [grossPay, frequency]);
+
+  // API call for 1257L correct tax path
+  useEffect(() => {
+    if (taxCodeUsed !== "1257L" || annualGross === 0) { setCorrectTaxApi(null); return; }
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/income-tax", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ taxableIncome: annualGross, country: "england" }),
+      signal: controller.signal,
+    })
+      .then(res => res.json())
+      .then(data => { if (!controller.signal.aborted) setCorrectTaxApi(data.incomeTax); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [annualGross, taxCodeUsed]);
 
   const emergencyTaxAmt = useMemo(
     () => taxAtSpecialCode(annualGross, taxCodeUsed),
     [annualGross, taxCodeUsed]
   );
 
-  const correctTaxAmt = useMemo(
-    () => correctTax(annualGross, taxCodeUsed),
-    [annualGross, taxCodeUsed]
-  );
+  const correctTaxAmt = useMemo(() => {
+    if (taxCodeUsed === "1257L" && correctTaxApi !== null) {
+      return correctTaxApi;
+    }
+    return correctTax(annualGross, taxCodeUsed);
+  }, [annualGross, taxCodeUsed, correctTaxApi]);
 
   const difference = emergencyTaxAmt - correctTaxAmt;
   const isOverpaid = difference > 0;
@@ -136,6 +160,7 @@ export function UkEmergencyTaxCalculator() {
 
   return (
     <>
+      <CalculatorActions calculatorName="UK Emergency Tax Calculator" resultsSummary={`Gross: £${Math.round(annualGross).toLocaleString()} | Emergency Tax: ${formatGBP(Math.round(emergencyTaxAmt))}/yr | Correct Tax: ${formatGBP(Math.round(correctTaxAmt))}/yr | Diff: ${formatGBP(Math.round(Math.abs(difference)))}`} />
       <CalculatorShell
         header={
           <div className="flex items-center gap-3">

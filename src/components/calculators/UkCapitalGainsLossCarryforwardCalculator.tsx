@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { CGT_RATES } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface YearEntry {
   year: string;
@@ -46,6 +47,8 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
   const cgtWithoutLosses = Math.max(0, Math.max(0, projectedGain - ANNUAL_EXEMPTION) * cgtRate);
   const lossSavings = cgtWithoutLosses - cgtDue;
 
+  const resultsSummary = `Accumulated losses: ${formatGBP(totalAccumulatedLosses)} | Projected gain: ${formatGBP(projectedGain)} | CGT: ${formatGBP(Math.round(cgtDue))} | Net after tax: ${formatGBP(Math.round(netAfterTax))}`;
+
   const projectionRows = [
     { label: "Projected gain", value: formatGBP(projectedGain) },
     ...(lossesUsedNow > 0 ? [
@@ -58,7 +61,9 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
   ];
 
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="Loss Carryforward" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
@@ -219,5 +224,6 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
         </>
       }
     />
+    </>
   );
 }

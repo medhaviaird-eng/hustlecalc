@@ -9,6 +9,7 @@ import { formatGBP } from "@/lib/uk-tax-engine";
 import { ISA_LIMITS, STATE_PENSION } from "@/lib/uk-tax-data";
 import { formatPercent } from "@/lib/numberFormat";
 import { validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface FireInputs {
   currentAge: number;
@@ -210,8 +211,11 @@ export function UkFireCalculator() {
       .filter(Boolean) as Array<{ age: number; totalAssets: number; passiveIncome: number; phase: string }>;
   }, [results, inputs.currentAge, statePensionAge]);
 
+  const resultsSummary = `Net worth: ${formatGBP(currentNetworth)} | FIRE number: ${formatGBP(Math.round(fiNumber))} | Years to FIRE: ${reachedFire ? "Achieved" : fireUnlikely ? "100+" : `${yearsToFire} years`} | Target age: ${fireAge}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="UK FIRE Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="flex items-center gap-4">

@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { DIVIDEND_RATES, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 export function UkDividendTaxCalculator() {
   const [dividendAmount, setDividendAmount] = useState(20000);
@@ -38,6 +39,8 @@ export function UkDividendTaxCalculator() {
   const allowanceUsed = Math.min(dividendAmount, allowance);
   const taxablePortion = Math.max(0, dividendAmount - allowance);
 
+  const resultsSummary = `Dividend income: ${formatGBP(dividendAmount)}, Tax band: ${incomeTaxBand}, Tax: ${formatGBP(Math.round(tax))}, Net dividend: ${formatGBP(Math.round(net))}, Effective rate: ${(effectiveRate * 100).toFixed(2)}%`;
+
   const handlePrint = () => {
     setShowPrintView(true);
     setTimeout(() => window.print(), 100);
@@ -64,6 +67,8 @@ export function UkDividendTaxCalculator() {
   }
 
   return (
+    <>
+      <CalculatorActions calculatorName="Dividend Tax" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-primary/10 border border-primary/20 p-6">
@@ -216,5 +221,6 @@ export function UkDividendTaxCalculator() {
         </>
       }
     />
+    </>
   );
 }

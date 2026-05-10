@@ -6,6 +6,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { Button } from "@/components/ui/Button";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 function formatGBP(n: number): string {
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -237,10 +238,13 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
   const maxAnnual = Math.max(...Object.values(BAND_RATES).map(r => r.annual));
   const locMultiplier = LOCAL_AUTHORITIES[inputs.localAuthority]?.multiplier ?? 1;
 
+  const resultsSummary = `Band: ${inputs.band}, Local authority: ${LOCAL_AUTHORITIES[inputs.localAuthority]?.label ?? inputs.localAuthority}, Annual: ${formatGBP0(result.annual)}, Monthly: ${formatGBP(result.annual / inputs.paymentMonths)}, Discount: ${result.discount}%`;
+
   return (
     <CalculatorShell
       header={
         <>
+          <CalculatorActions calculatorName="Council Tax" resultsSummary={resultsSummary} />
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-purple-500/10 border border-primary/15 p-6">
             <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
             <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl" />

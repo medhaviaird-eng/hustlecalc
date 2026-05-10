@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
 import { CHILD_BENEFIT_RATES } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 export function UkChildBenefitCalculator() {
   const [numChildren, setNumChildren] = useState(2);
@@ -31,9 +32,13 @@ export function UkChildBenefitCalculator() {
   const netBenefit = Math.max(0, grossBenefit - annualClawback);
   const monthlyNet = netBenefit / 12;
 
+  const resultsSummary = `Children: ${numChildren} | Income: ${formatGBP(householdIncome)} | Net benefit: ${formatGBP(Math.round(netBenefit))}/yr`;
+
   return (
-    <CalculatorShell
-      header={
+    <>
+      <CalculatorActions calculatorName="UK Child Benefit Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-accent/10 border border-primary/20 p-6">
           <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
@@ -176,5 +181,6 @@ export function UkChildBenefitCalculator() {
         </>
       }
     />
+    </>
   );
 }

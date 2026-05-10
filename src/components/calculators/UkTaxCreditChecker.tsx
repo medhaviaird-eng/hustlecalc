@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { WORKING_TAX_CREDIT, CHILD_TAX_CREDIT } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const CHILDREN_OPTIONS = [
   { value: "0", label: "No children" },
@@ -386,8 +387,12 @@ export function UkTaxCreditChecker() {
     </>
   );
 
+  const resultsSummary = `Income: ${formatGBP(inputs.annualIncome)} | Children: ${inputs.numberOfChildren} | Hours: ${inputs.hoursPerWeek}/week | Tax credits: ${totalTaxCredits > 0 ? formatGBP(Math.round(totalTaxCredits)) : "£0"}`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="Tax Credit Checker" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={header}
       left={left}
       right={right}
@@ -397,5 +402,6 @@ export function UkTaxCreditChecker() {
       rightStartDelay={0}
       rightDelayStep={50}
     />
+    </>
   );
 }

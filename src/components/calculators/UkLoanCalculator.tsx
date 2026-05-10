@@ -6,6 +6,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 function formatGBP2(n: number): string {
   return new Intl.NumberFormat('en-GB', {
@@ -82,7 +83,11 @@ export function UkLoanCalculator() {
 
   const early = computeEarlyRepayment(extraMonthly);
 
+  const resultsSummary = `Loan: ${formatGBP(loanAmount)}, Rate: ${annualRate}%, Term: ${termYears} years, Monthly payment: ${formatGBP2(monthlyPayment)}, Total interest: ${formatGBP(Math.round(totalInterest))}`;
+
   return (
+    <>
+      <CalculatorActions calculatorName="Loan Calculator" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
@@ -253,5 +258,6 @@ export function UkLoanCalculator() {
         </>
       }
     />
+    </>
   );
 }

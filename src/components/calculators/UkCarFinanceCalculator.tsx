@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 function formatGBP2(n: number): string {
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -60,9 +61,13 @@ export function UkCarFinanceCalculator() {
   const hpEarlySettlementCost = hpRemainingBalance + hpSettlementFee;
   const hpSavedBySettling = Math.max(0, hpTotal - (deposit + hpMonthly * monthsIntoContract + hpEarlySettlementCost));
 
+  const resultsSummary = `Price: ${formatGBP(price)} | Deposit: ${formatGBP(deposit)} | Cheapest: ${formatGBP2(Math.min(hpTotal, pcpTotalHandback, leaseTotal))}`;
+
   return (
-    <CalculatorShell
-      header={
+    <>
+      <CalculatorActions calculatorName="UK Car Finance Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/20 rounded-full blur-3xl" />
           <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/15 rounded-full blur-2xl" />
@@ -304,5 +309,6 @@ export function UkCarFinanceCalculator() {
         </>
       }
     />
+    </>
   );
 }

@@ -9,6 +9,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { ISA_LIMITS, SAVINGS_ACCOUNT_TYPES } from "@/lib/uk-tax-data";
 import { validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import {
   BarChart,
   Bar,
@@ -225,8 +226,11 @@ export function UkIsaCalculator() {
     return { years: yr, value: isaType === "lifetime" ? baseVal + lisaBonusFV : baseVal };
   });
 
+  const resultsSummary = `ISA type: ${isaConfig.label}, Lump sum: ${formatGBP(lumpSum)}, Monthly: ${formatGBP(monthly)}, Rate: ${typicalRate}%, Period: ${years} years, Projected value: ${formatGBP(Math.round(isaType === "lifetime" ? totalWithBonus : totalFuture))}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="ISA Growth" resultsSummary={resultsSummary} />
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
         <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
         <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />

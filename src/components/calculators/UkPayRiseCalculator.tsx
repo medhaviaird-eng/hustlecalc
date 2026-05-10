@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -9,27 +9,88 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { validateCurrency } from "@/lib/validation";
+
+type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
 
 export function UkPayRiseCalculator() {
   const [grossAnnual, setGrossAnnual] = useState(38000);
   const [riseAmount, setRiseAmount] = useState(3000);
   const [country, setCountry] = useState<Country>("england");
+  const [currentApiResult, setCurrentApiResult] = useState<UkTaxApiResult | null>(null);
+  const [newApiResult, setNewApiResult] = useState<UkTaxApiResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const currentResult = computeFullUkTaxBreakdown({
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const newGross = grossAnnual + riseAmount;
+
+    const payload = {
+      grossAnnual,
+      country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: 0,
+      salarySacrificeAnnual: 0,
+      giftAidAnnual: 0,
+    };
+
+    const newPayload = {
+      grossAnnual: newGross,
+      country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: 0,
+      salarySacrificeAnnual: 0,
+      giftAidAnnual: 0,
+    };
+
+    const clientCurrent = computeFullUkTaxBreakdown(payload);
+    const clientNew = computeFullUkTaxBreakdown(newPayload);
+    setCurrentApiResult(clientCurrent);
+    setNewApiResult(clientNew);
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setCurrentApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newPayload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setNewApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) {} });
+
+    return () => controller.abort();
+  }, [grossAnnual, riseAmount, country]);
+
+  const newGross = grossAnnual + riseAmount;
+
+  const currentResult = currentApiResult ?? computeFullUkTaxBreakdown({
     grossAnnual,
     country,
-    studentLoanPlan: "none",
+    studentLoanPlan: "none" as const,
     pensionContributionAnnual: 0,
     salarySacrificeAnnual: 0,
     giftAidAnnual: 0,
   });
 
-  const newGross = grossAnnual + riseAmount;
-  const newResult = computeFullUkTaxBreakdown({
+  const newResult = newApiResult ?? computeFullUkTaxBreakdown({
     grossAnnual: newGross,
     country,
-    studentLoanPlan: "none",
+    studentLoanPlan: "none" as const,
     pensionContributionAnnual: 0,
     salarySacrificeAnnual: 0,
     giftAidAnnual: 0,
@@ -45,8 +106,12 @@ export function UkPayRiseCalculator() {
   const crossedAdditional = grossAnnual < 125141 && newGross >= 125141;
   const lostPA = grossAnnual < 100000 && newGross >= 100000;
 
+  const resultsSummary = `Salary: £${grossAnnual.toLocaleString()} | Rise: +£${riseAmount.toLocaleString()} | Net now: ${formatGBP2(currentResult.netMonthly)}/mo | Net after: ${formatGBP2(newResult.netMonthly)}/mo`;
+
   return (
-    <CalculatorShell
+    <>
+      <CalculatorActions calculatorName="UK Pay Rise Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
           <div className="absolute -top-6 -right-6 w-28 h-28 bg-primary/10 rounded-full blur-3xl" />
@@ -219,5 +284,6 @@ export function UkPayRiseCalculator() {
         </>
       }
     />
+    </>
   );
 }

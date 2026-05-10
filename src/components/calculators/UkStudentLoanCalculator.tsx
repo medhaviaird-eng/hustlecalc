@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { STUDENT_LOAN_THRESHOLDS, STUDENT_LOAN_REPAYMENT_RATE } from "@/lib/uk-tax-data";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const PLAN_OPTIONS: { value: string; label: string }[] = [
   { value: "none", label: "No student loan" },
@@ -134,6 +135,8 @@ export function UkStudentLoanCalculator() {
   const current = calculateRepayment(currentScenario);
   const compare = showComparison ? calculateRepayment(compareScenario) : null;
 
+  const resultsSummary = `Plan: ${plan}, Salary: ${formatGBP(grossAnnual)}, Loan: ${formatGBP(loanAmount)}, Monthly repayment: ${formatGBP(Math.round(current.monthlyRepayment))}, Total paid: ${formatGBP(Math.round(current.totalPaid))}, Years to repay: ${current.yearsToRepay}`;
+
   const header = (
     <div className="relative flex items-center gap-4">
       <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center shadow-lg border border-primary/15">
@@ -241,6 +244,8 @@ export function UkStudentLoanCalculator() {
   const timelineData = current.yearlyData.filter((_, i) => i % 5 === 0 || i === current.yearlyData.length - 1);
 
   return (
+    <>
+      <CalculatorActions calculatorName="Student Loan" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={header}
       left={
@@ -371,5 +376,6 @@ export function UkStudentLoanCalculator() {
         </>
       }
     />
+    </>
   );
 }

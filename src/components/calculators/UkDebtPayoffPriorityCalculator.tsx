@@ -6,6 +6,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface Debt {
   name: string;
@@ -177,8 +178,11 @@ export function UkDebtPayoffPriorityCalculator() {
     ...(consolidation ? [{ key: "Consolidation", result: consolidation }] : []),
   ];
 
+  const resultsSummary = `Total debt: ${formatGBP(totalDebt)} | Extra monthly: ${formatGBP(extraMonthly)} | Best strategy: ${bestByInterest.strategy} | Total interest: ${formatGBP(bestByInterest.totalInterest)}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="Debt Payoff Priority" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
           <div className="flex items-center gap-4">
