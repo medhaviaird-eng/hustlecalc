@@ -81,6 +81,9 @@ export async function POST(req: NextRequest) {
 
 // GET /api/uk-tax — health
 export async function GET(req: NextRequest) {
+  const preflight = handleCors(req);
+  if (preflight) return preflight;
+
   return NextResponse.json(
     { status: "ok", service: "uk-tax-api", taxYear: "2024-25" },
     { headers: { "Cache-Control": "public, max-age=60", ...corsHeaders(req), ...securityHeaders() } }

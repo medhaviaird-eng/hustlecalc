@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -9,6 +9,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { TaxBandsChart, TaxBandEntry } from "@/components/ui/TaxBandsChart";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type Country = 'england' | 'scotland' | 'wales' | 'northern_ireland';
 
@@ -81,7 +82,31 @@ export function UkIncomeTaxCalculator() {
   const [pensionAnnual, setPensionAnnual] = useState(0);
   const [showHistoricalComparison, setShowHistoricalComparison] = useState(false);
 
-  const { incomeTax, taxBands, taxableIncome } = computeTax(grossAnnual, country, pensionAnnual);
+  const [incomeTaxApi, setIncomeTaxApi] = useState<number | null>(null);
+  const [bandsApi, setBandsApi] = useState<TaxBandEntry[] | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (grossAnnual === 0) return;
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    fetch(`/api/uk-tax/income-tax?grossAnnual=${grossAnnual}&country=${country}&pensionAnnual=${pensionAnnual}`, {
+      signal: controller.signal,
+    })
+      .then((res) => res.ok ? res.json() : Promise.reject(res))
+      .then((data) => {
+        setIncomeTaxApi(data.incomeTax);
+        setBandsApi(data.taxBands || null);
+      })
+      .catch(() => {});
+  }, [grossAnnual, country, pensionAnnual]);
+
+  const clientResult = computeTax(grossAnnual, country, pensionAnnual);
+  const incomeTax = incomeTaxApi ?? clientResult.incomeTax;
+  const taxBands = bandsApi ?? clientResult.taxBands;
+  const taxableIncome = clientResult.taxableIncome;
   const monthlyTax = incomeTax / 12;
   const personalAllowance = grossAnnual > 100000 ? Math.max(0, 12570 - (grossAnnual - 100000) / 2) : 12570;
   const taxableAfterPA = Math.max(0, grossAnnual - personalAllowance);
@@ -90,7 +115,11 @@ export function UkIncomeTaxCalculator() {
   const { tax: prevYearTax, personalAllowance: prevYearPersonalAllowance } = computePrevYearTax(grossAnnual);
   const taxDifference = incomeTax - prevYearTax;
 
+  const resultsSummary = `Gross income: ${formatGBP(grossAnnual)}, Country: ${country}, Pension: ${formatGBP(pensionAnnual)}, Annual tax: ${formatGBP(Math.round(incomeTax))}, Monthly: ${formatGBP(Math.round(monthlyTax))}`;
+
   return (
+    <>
+      <CalculatorActions calculatorName="Income Tax" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
         <div className="flex items-center gap-3">
@@ -261,5 +290,6 @@ export function UkIncomeTaxCalculator() {
         </>
       }
     />
+    </>
   );
 }

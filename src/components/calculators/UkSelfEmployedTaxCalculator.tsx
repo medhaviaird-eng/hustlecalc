@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeIncomeTax } from "@/lib/uk-tax-engine";
 import { TRADING_ALLOWANCE, CLASS4_NI_BANDS, STATE_PENSION } from "@/lib/uk-tax-data";
@@ -59,7 +60,7 @@ interface ScenarioResult {
   result: SelfEmployedTaxResult;
 }
 
-function computeSelfEmployedTax(turnover: number, expenses: number): SelfEmployedTaxResult {
+function computeSelfEmployedTax(turnover: number, expenses: number, incomeTaxOverride?: number): SelfEmployedTaxResult {
   // Guard against non-finite values
   if (!Number.isFinite(turnover) || !Number.isFinite(expenses)) {
     return {
@@ -100,7 +101,7 @@ function computeSelfEmployedTax(turnover: number, expenses: number): SelfEmploye
   const class4Total = class4FirstBand * CLASS4_NI_BANDS.mainRate + class4SecondBand * CLASS4_NI_BANDS.additionalRate;
 
   // Income tax on net profit
-  const incomeTax = isZeroProfit ? 0 : computeIncomeTax(netProfit, "england");
+  const incomeTax = isZeroProfit ? 0 : (incomeTaxOverride ?? computeIncomeTax(netProfit, "england"));
   const totalTax = class2Annual + class4Total + incomeTax;
   const netAfterTax = netProfit - totalTax;
   const quarterly = totalTax / 4;
@@ -140,6 +141,32 @@ export function UkSelfEmployedTaxCalculator() {
   const [viewMode, setViewMode] = useState<ViewMode>("single");
   const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([]);
   const [scenarioName, setScenarioName] = useState("");
+  const [incomeTaxApi, setIncomeTaxApi] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // Compute net profit for API call
+  const netProfit = Math.max(0, Math.max(0, turnover - expenses) - 1000);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const tradingProfit = Math.max(0, turnover - expenses);
+    const taxable = Math.max(0, tradingProfit - TRADING_ALLOWANCE);
+
+    fetch("/api/uk-tax/income-tax", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ taxableIncome: taxable, country: "england" }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (typeof data.incomeTax === "number") setIncomeTaxApi(data.incomeTax); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+
+    return () => controller.abort();
+  }, [turnover, expenses]);
 
   // Load saved scenarios from localStorage with validation
   useEffect(() => {
@@ -180,7 +207,7 @@ export function UkSelfEmployedTaxCalculator() {
     }
   }, []);
 
-  const result = useMemo(() => computeSelfEmployedTax(turnover, expenses), [turnover, expenses]);
+  const result = useMemo(() => computeSelfEmployedTax(turnover, expenses, incomeTaxApi ?? undefined), [turnover, expenses, incomeTaxApi]);
 
   // Save current scenario
   const handleSaveScenario = useCallback(() => {
@@ -422,6 +449,7 @@ export function UkSelfEmployedTaxCalculator() {
 
   return (
     <>
+      <CalculatorActions calculatorName="UK Self-Employed Tax Calculator" resultsSummary={`Turnover: £${turnover.toLocaleString()} | Expenses: £${expenses.toLocaleString()} | Net: ${formatGBP2(result.netAfterTax / 12)}/mo | Tax: ${formatGBP(Math.round(result.totalTax))}/yr`} />
       <CalculatorShell
         header={header}
         left={left}

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { copyToClipboard } from "@/lib/sharing";
 import { validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface AmortizationEntry {
   year: number;
@@ -242,8 +243,11 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
     { label: "Total Mortgage Cost", normal: formatGBP(Math.round(noOverpayment.totalCost)), overpay: formatGBP(Math.round(withOverpayment.totalCost)), highlight: true, saved: costDifference },
   ];
 
+  const resultsSummary = `Principal: ${formatGBP(mortgageAmount)} | Rate: ${interestRate}% | Years: ${remainingYears} | Monthly payment: ${formatGBP2(standardMonthlyPayment)} | Interest saved: ${formatGBP(Math.round(interestSaved))}`;
+
   return (
     <>
+      <CalculatorActions calculatorName="Mortgage Overpayment" resultsSummary={resultsSummary} />
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
         <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
         <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />

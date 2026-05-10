@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -9,6 +9,7 @@ import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP, formatGBP2, getMarginalRate, computeEmployeeNI } from "@/lib/uk-tax-engine";
 import { STUDENT_LOAN_THRESHOLDS, STUDENT_LOAN_REPAYMENT_RATE } from "@/lib/uk-tax-data";
 import { validateCurrency, clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 type StudentLoanPlan = "none" | "plan1" | "plan2" | "plan4" | "postgraduate";
 type TaxBand = "basic" | "higher" | "additional";
@@ -47,8 +48,27 @@ export function UkSalarySacrificeOptimizer() {
   // Yearly projection
   const [projectionYears, setProjectionYears] = useState(5);
 
-  // Calculate marginal rate
-  const marginalRate = getMarginalRate(grossAnnual - pensionContribution, "england");
+  // API state for marginal rate
+  const [marginalRateApi, setMarginalRateApi] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    fetch(`/api/uk-tax/marginal-rate?income=${grossAnnual - pensionContribution}&country=england`, {
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.marginalRate) setMarginalRateApi(data.marginalRate); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+
+    return () => controller.abort();
+  }, [grossAnnual, pensionContribution]);
+
+  // Calculate marginal rate (prefer API result, fallback to client computation)
+  const marginalRate = marginalRateApi ?? getMarginalRate(grossAnnual - pensionContribution, "england");
 
   // ===== PENSION CALCULATIONS =====
   const pensionTaxSaving = pensionContribution * marginalRate;
@@ -403,6 +423,8 @@ export function UkSalarySacrificeOptimizer() {
     </div>
   ) : null;
 
+  const resultsSummary = `Gross: £${grossAnnual.toLocaleString()} | Benefit: ${formatGBP(Math.round(totalTaxNISaving))}/yr | Marginal: ${marginalRate}%`;
+
   // ===== HEADER =====
   const header = (
     <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-primary/10 p-6">
@@ -425,10 +447,12 @@ export function UkSalarySacrificeOptimizer() {
   );
 
   return (
-    <CalculatorShell
-      header={header}
-      left={[incomeSection, pensionSection, studentLoanSection, childcareSection]}
-      right={[
+    <>
+      <CalculatorActions calculatorName="UK Salary Sacrifice Optimizer" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={header}
+        left={[incomeSection, pensionSection, studentLoanSection, childcareSection]}
+        right={[
         <div key="result-cards" className="flex flex-col gap-4">
           <div className="hover:scale-[1.02] transition-transform duration-200">
             <ResultCard
@@ -452,5 +476,6 @@ export function UkSalarySacrificeOptimizer() {
         pensionProjectionCard,
       ].filter(Boolean)}
     />
+    </>
   );
 }

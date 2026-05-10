@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
 
 const MORTGAGE_TYPE_OPTIONS = [
   { value: "none", label: "No mortgage (cash purchase)" },
@@ -112,8 +113,9 @@ export function UkRentalYieldCalculator() {
     { label: "Management fee", value: -managementFeeAmount, color: "secondary" },
     { label: "Maintenance + insurance", value: -(annualMaintenance + annualInsurance), color: "secondary" },
     { label: "Other costs", value: -otherAnnualCosts, show: otherAnnualCosts > 0, color: "secondary" },
-    { label: "Mortgage payment", value: -annualMortgage, show: mortgageType !== "none", color: "blue" },
   ];
+
+  const resultsSummary = `Property: ${formatGBP(propertyValue)} | Rent: ${formatGBP(monthlyRent)}/mo | Net yield: ${netYieldNoMortgage.toFixed(2)}% | Cash flow: ${formatGBP(Math.round(annualCashFlow))}/yr`;
 
   const INVESTMENT_METRIC_ROWS = [
     { label: "Break-even occupancy", value: `${breakEvenOccupancy.toFixed(0)}%`, colorFn: (v: string) => parseFloat(v) <= 80 ? "emerald" : parseFloat(v) <= 95 ? "amber" : "red" },
@@ -131,7 +133,9 @@ export function UkRentalYieldCalculator() {
   ];
 
   return (
-    <div className="flex flex-col gap-10">
+    <>
+      <CalculatorActions calculatorName="UK Rental Yield Calculator" resultsSummary={resultsSummary} />
+      <div className="flex flex-col gap-10">
       <CalculatorShell
         header={
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
@@ -504,6 +508,7 @@ export function UkRentalYieldCalculator() {
           ))}
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

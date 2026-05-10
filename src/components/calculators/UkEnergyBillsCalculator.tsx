@@ -7,6 +7,8 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { ENERGY_PRICE_CAPS, TYPICAL_DOMESTIC_CONSUMPTION, ENERGY_PAYMENT_MULTIPLIERS } from "@/lib/uk-tax-data";
 import { clampNumber } from "@/lib/validation";
+import { CalculatorActions } from "@/components/CalculatorActions";
+import { formatGBP } from "@/lib/uk-tax-engine";
 
 const ENERGY_PERIODS = Object.keys(ENERGY_PRICE_CAPS);
 
@@ -72,9 +74,13 @@ export function UkEnergyBillsCalculator() {
   // Guard against zero or negative compare total to prevent Infinity/NaN percentChange
   const percentChange = compareCost.total > 0 ? ((costDifference / compareCost.total) * 100) : compareCost.total < 0 ? NaN : 0;
 
+  const resultsSummary = `Elec: ${formatGBP(Math.round(currentCost.electricity))}/yr | Gas: ${formatGBP(Math.round(currentCost.gas))}/yr | Total: ${formatGBP(Math.round(currentCost.total))}/yr`;
+
   return (
-    <CalculatorShell
-      header={
+    <>
+      <CalculatorActions calculatorName="UK Energy Bills Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-yellow-500/10 border border-primary/15 p-6">
           <div className="absolute -top-6 -right-6 w-32 h-32 bg-yellow-500/20 rounded-full blur-3xl" />
           <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/15 rounded-full blur-2xl" />
@@ -295,5 +301,6 @@ export function UkEnergyBillsCalculator() {
         </>
       }
     />
+    </>
   );
 }

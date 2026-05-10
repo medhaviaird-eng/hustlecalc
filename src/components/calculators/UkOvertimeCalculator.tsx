@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -9,6 +9,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { TaxBreakdownChart, type TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { clampNumber } from "@/lib/validation";
 
 const MAX_GROSS_ANNUAL = 10_000_000;
@@ -30,6 +31,8 @@ const OVERTIME_PRESETS: OvertimeConfig[] = [
 const UK_BANK_HOLIDAYS = 8;
 
 type ViewMode = "single" | "comparison" | "scenarios";
+
+type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
 
 // Helper to copy text to clipboard
 function copyToClipboard(text: string): void {
@@ -101,6 +104,72 @@ export function UkOvertimeCalculator() {
     bankHolidays: 4,
   });
   const [copied, setCopied] = useState(false);
+  const [baseApiResult, setBaseApiResult] = useState<UkTaxApiResult | null>(null);
+  const [withOTApiResult, setWithOTApiResult] = useState<UkTaxApiResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const nonBHWeeks = 52 - UK_BANK_HOLIDAYS;
+    const basicHourlyRate = grossAnnual / (normalHoursPerWeek * 52);
+    const standardOTRate = basicHourlyRate * overtimeMultiplier;
+    const doubleTimeRate = basicHourlyRate * 2;
+    const standardOTHoursPerYear = overtimeHoursPerWeek * nonBHWeeks;
+    const standardOTIncomeAnnual = standardOTHoursPerYear * standardOTRate;
+    const bhOTHoursPerYear = bankHolidaysWorked;
+    const bhOTIncomeAnnual = bhOTHoursPerYear * doubleTimeRate;
+    const totalGrossOT = standardOTIncomeAnnual + bhOTIncomeAnnual;
+    const withOTGross = grossAnnual + totalGrossOT;
+
+    const basePayload = {
+      grossAnnual,
+      country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: 0,
+      salarySacrificeAnnual: 0,
+      giftAidAnnual: 0,
+    };
+
+    const withOTPayload = {
+      grossAnnual: withOTGross,
+      country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: 0,
+      salarySacrificeAnnual: 0,
+      giftAidAnnual: 0,
+    };
+
+    const clientBase = computeFullUkTaxBreakdown(basePayload);
+    const clientWithOT = computeFullUkTaxBreakdown(withOTPayload);
+    setBaseApiResult(clientBase);
+    setWithOTApiResult(clientWithOT);
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(basePayload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setBaseApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(withOTPayload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setWithOTApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) {} });
+
+    return () => controller.abort();
+  }, [grossAnnual, normalHoursPerWeek, overtimeMultiplier, overtimeHoursPerWeek, bankHolidaysWorked, country]);
 
   // Basic hourly rate
   const weeksPerYear = 52;
@@ -131,20 +200,20 @@ export function UkOvertimeCalculator() {
   const totalOTHoursAnnual = standardOTHoursPerYear + bhOTHoursPerYear;
 
   // Tax impact: simulate adding OT to salary
-  const baseTax = computeFullUkTaxBreakdown({
+  const baseTax = baseApiResult ?? computeFullUkTaxBreakdown({
     grossAnnual,
     country,
-    studentLoanPlan: "none",
+    studentLoanPlan: "none" as const,
     pensionContributionAnnual: 0,
     salarySacrificeAnnual: 0,
     giftAidAnnual: 0,
   });
 
   const withOTGross = grossAnnual + totalGrossOT;
-  const withOTTax = computeFullUkTaxBreakdown({
+  const withOTTax = withOTApiResult ?? computeFullUkTaxBreakdown({
     grossAnnual: withOTGross,
     country,
-    studentLoanPlan: "none",
+    studentLoanPlan: "none" as const,
     pensionContributionAnnual: 0,
     salarySacrificeAnnual: 0,
     giftAidAnnual: 0,
@@ -516,8 +585,12 @@ export function UkOvertimeCalculator() {
     </>
   );
 
+  const hourlyRate = grossAnnual / (normalHoursPerWeek * 52);
+  const resultsSummary = `Hours: ${normalHoursPerWeek}/wk | Rate: ${formatGBP(hourlyRate)}/hr | OT mult: ${overtimeMultiplier}× | Annual OT gross: ${formatGBP(Math.round(totalGrossOT))}`;
+
   return (
     <div className="flex flex-col gap-10">
+      <CalculatorActions calculatorName="UK Overtime Calculator" resultsSummary={resultsSummary} />
       {/* Decorative header with gradient */}
       <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.03] to-amber-50/50 p-6">
         <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-amber-200/20 to-transparent rounded-full -translate-y-1/2 translate-x-1/4" />
