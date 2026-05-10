@@ -42,6 +42,8 @@ export function middleware(req: NextRequest) {
 
     // Validate embed domain: must look like a registered domain (not an IP, not bare hostname)
     // Reject IPs (digits-only or IPv6), require at least one dot with a valid TLD-like suffix
+    // Note: ASCII-only restriction prevents IDN homograph attacks (e.g. Cyrillic раурау.com)
+    // Lookalike ASCII typosquatting (e.g. g00gle.com) is not covered — add to allowlist to block
     function isSafeDomain(d: string): boolean {
       if (!d || d.length > 253) return false;
       // Reject IPs: bare digits with dots, or anything with colons (IPv6)
@@ -52,7 +54,7 @@ export function middleware(req: NextRequest) {
       if (!d.includes(".") || /^[.-]|[.-]$/.test(d)) return false;
       // No consecutive dots
       if (/\.\./.test(d)) return false;
-      // Alphanumeric, dots, hyphens only
+      // Alphanumeric, dots, hyphens only — ASCII-only blocks IDN homograph attacks
       if (!/^[a-zA-Z0-9.-]+$/.test(d)) return false;
       return true;
     }

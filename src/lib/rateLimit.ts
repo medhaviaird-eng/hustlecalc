@@ -12,13 +12,15 @@ interface RateLimitEntry {
 const store = new Map<string, RateLimitEntry>();
 
 // Clean up expired entries periodically
+// unref() ensures the interval doesn't prevent process exit in serverless
 const CLEANUP_INTERVAL_MS = 5 * 60_000;
-setInterval(() => {
+const cleanupTimer = setInterval(() => {
   const now = Date.now();
   for (const [key, val] of store.entries()) {
     if (now > val.resetAt) store.delete(key);
   }
 }, CLEANUP_INTERVAL_MS);
+cleanupTimer.unref();
 
 export interface RateLimitConfig {
   windowMs: number;
