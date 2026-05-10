@@ -3,9 +3,9 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
-import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeIncomeTax } from "@/lib/uk-tax-engine";
 import { TRADING_ALLOWANCE, CLASS4_NI_BANDS, STATE_PENSION } from "@/lib/uk-tax-data";
@@ -118,6 +118,22 @@ function computeSelfEmployedTax(turnover: number, expenses: number): SelfEmploye
   };
 }
 
+const VIEW_MODES = ["single", "comparison", "scenarios", "saved"] as const;
+type ViewModeKey = typeof VIEW_MODES[number];
+
+const profitLossItems = [
+  { label: "Turnover", valueKey: "turnover" as const, prefix: "" },
+  { label: "Expenses", valueKey: "expenses" as const, prefix: "-", isExpense: true },
+  { label: "Trading profit", valueKey: "tradingProfit" as const, prefix: "" },
+  { label: "Trading allowance", valueKey: "tradingAllowance" as const, prefix: "-", isAllowance: true },
+] as const;
+
+const taxBreakdownItems = [
+  { label: `Class 2 NIC (flat £${CLASS2_WEEKLY_RATE.toFixed(2)}/wk)`, valueKey: "class2Annual" as const },
+  { label: `Class 4 NIC (${CLASS4_NI_BANDS.mainRate * 100}% + ${CLASS4_NI_BANDS.additionalRate * 100}%)`, valueKey: "class4Total" as const },
+  { label: "Income tax", valueKey: "incomeTax" as const },
+] as const;
+
 export function UkSelfEmployedTaxCalculator() {
   const [turnover, setTurnover] = useState(60000);
   const [expenses, setExpenses] = useState(10000);
@@ -228,26 +244,193 @@ export function UkSelfEmployedTaxCalculator() {
     };
   }, [turnover, expenses]);
 
-  return (
-    <div className="flex flex-col gap-10">
-      {/* Decorative header */}
-      <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-            <path d="M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1z"/>
-            <path d="M1 10h22"/>
-            <path d="M12 3v4M8 5l2 2M16 5l-2 2"/>
+  const header = (
+    <>
+      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+          <path d="M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1z"/>
+          <path d="M1 10h22"/>
+          <path d="M12 3v4M8 5l2 2M16 5l-2 2"/>
+        </svg>
+      </div>
+      <div>
+        <h2 className="font-serif text-xl text-primary">Self-Employed Tax Calculator</h2>
+        <p className="text-xs text-secondary">Estimate your income tax and National Insurance as a sole trader</p>
+      </div>
+    </>
+  );
+
+  const left = (
+    <>
+      <InputField
+        label="Annual turnover"
+        prefix="£"
+        value={turnover.toString()}
+        onChange={(v) => {
+          const raw = v.replace(/[^0-9]/g, "");
+          setTurnover(Number(raw) || 0);
+        }}
+        helper="Total income before any deductions"
+      />
+      <InputField
+        label="Allowable expenses"
+        prefix="£"
+        value={expenses.toString()}
+        onChange={(v) => {
+          const raw = v.replace(/[^0-9]/g, "");
+          setExpenses(Number(raw) || 0);
+        }}
+        helper={`Equipment, travel, home office, professional costs. Or use £${TRADING_ALLOWANCE.toLocaleString()} trading allowance`}
+      />
+      <div className="bg-gradient-to-r from-primary/5 to-accent/5 border border-primary/20 rounded-card p-4 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200">
+        <div className="flex items-center gap-2 mb-1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4M12 16h.01"/>
           </svg>
+          <p className="text-xs text-primary font-medium">Trading Allowance</p>
         </div>
-        <div>
-          <h2 className="font-serif text-xl text-primary">Self-Employed Tax Calculator</h2>
-          <p className="text-xs text-secondary">Estimate your income tax and National Insurance as a sole trader</p>
+        <p className="text-xs text-secondary leading-relaxed">
+          The first £{TRADING_ALLOWANCE.toLocaleString()} of expenses is tax-free. Your taxable profit is {formatGBP(Math.round(result.netProfit))}.
+        </p>
+      </div>
+
+      {/* Save Scenario Section */}
+      <div className="bg-green-50 border border-green-200 rounded-card p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <svg className="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <p className="text-xs uppercase tracking-wider text-green-700 font-semibold">Save Scenario</p>
+        </div>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={scenarioName}
+            onChange={(e) => setScenarioName(e.target.value)}
+            placeholder="e.g., Year 1, Client A..."
+            className="flex-1 px-3 py-2 text-sm border border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          />
+          <button
+            onClick={handleSaveScenario}
+            disabled={!scenarioName.trim()}
+            className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            Save
+          </button>
+        </div>
+        <p className="text-xs text-green-600 mt-2">Save your current inputs to compare later</p>
+      </div>
+    </>
+  );
+
+  const profitLossValues = {
+    turnover,
+    expenses,
+    tradingProfit: result.tradingProfit,
+    tradingAllowance: TRADING_ALLOWANCE,
+  } as const;
+
+  const right = (
+    <>
+      <ResultCard
+        label="Monthly Take-Home"
+        value={result.isZeroProfit ? "£0" : formatGBP2(result.netAfterTax / 12)}
+        sublabel={result.isZeroProfit ? "No taxable profit" : `Quarterly payment: ${formatGBP2(result.quarterly)}`}
+        variant={result.isZeroProfit ? "neutral" : "primary"}
+      />
+
+      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200">
+        <div className="flex items-center gap-2">
+          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <p className="text-xs uppercase tracking-wider text-primary font-medium">Profit & Loss</p>
+        </div>
+        {profitLossItems.map((item) => (
+          <div key={item.label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
+            <span className="text-sm text-secondary">{item.label}</span>
+            <span className="text-sm font-semibold text-primary tabular-nums">
+              {item.prefix}{formatGBP(profitLossValues[item.valueKey as keyof typeof profitLossValues] as number)}
+            </span>
+          </div>
+        ))}
+        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
+          <span className="text-sm font-semibold text-primary">Taxable profit</span>
+          <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(result.netProfit))}</span>
         </div>
       </div>
 
+      <div className="rounded-card border border-accent/30 bg-accent/5 p-5 flex flex-col gap-3 hover:border-accent/50 hover:shadow-md hover:shadow-accent/5 transition-all duration-200">
+        <div className="flex items-center gap-2">
+          <svg className="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+          </svg>
+          <p className="text-xs uppercase tracking-wider text-accent font-medium">Tax Breakdown</p>
+        </div>
+        {taxBreakdownItems.map((item) => (
+          <div key={item.label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-accent/10 -mx-2 px-2 py-1.5 rounded">
+            <span className="text-sm text-secondary">{item.label}</span>
+            <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(result[item.valueKey as keyof SelfEmployedTaxResult] as number))}</span>
+          </div>
+        ))}
+        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-accent/10 -mx-2 px-2 py-1.5 rounded">
+          <span className="text-sm font-semibold text-primary">Total tax</span>
+          <span className="text-sm font-bold text-red-600 tabular-nums">{formatGBP(Math.round(result.totalTax))}</span>
+        </div>
+      </div>
+
+      {viewMode === "single" && (
+        <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200">
+          <TaxBreakdownChart
+            data={{
+              incomeTax: result.incomeTax,
+              nationalInsurance: result.class2Annual + result.class4Total,
+              studentLoan: 0,
+              pension: 0,
+              netAnnual: result.netAfterTax,
+            }}
+            grossAnnual={result.netProfit}
+          />
+        </div>
+      )}
+
+      <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/5 p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300">
+        <div className="flex items-center gap-2">
+          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <p className="text-xs uppercase tracking-wider text-primary font-medium">Quarterly Payments</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {QUARTERLY_DUE_DATES.map(({ q, due }) => (
+            <div key={q as string} className="flex items-center gap-2 bg-primary/5 px-3 py-2 rounded-lg hover:bg-primary/10 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 cursor-default">
+              <span className="text-xs font-bold text-primary bg-primary/20 px-1.5 py-0.5 rounded">{q}</span>
+              <span className="text-xs text-secondary">{due}</span>
+              <span className="ml-auto text-xs font-semibold text-primary tabular-nums">{formatGBP2(result.quarterly)}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-secondary text-center pt-2 border-t border-primary/10">
+          Pay via HMRC Self Assessment portal
+        </p>
+      </div>
+    </>
+  );
+
+  return (
+    <>
+      <CalculatorShell
+        header={header}
+        left={left}
+        right={right}
+      />
+
       {/* View Mode Selector */}
-      <div className="flex items-center gap-2 bg-surface border border-primary/20 rounded-lg p-1 animate-slide-up" style={{ animationDelay: '50ms' }}>
-        {(["single", "comparison", "scenarios", "saved"] as ViewMode[]).map((mode) => (
+      <div className="flex items-center gap-2 bg-surface border border-primary/20 rounded-lg p-1">
+        {VIEW_MODES.map((mode) => (
           <button
             key={mode}
             onClick={() => setViewMode(mode)}
@@ -262,180 +445,9 @@ export function UkSelfEmployedTaxCalculator() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
-            <InputField
-              label="Annual turnover"
-              prefix="£"
-              value={turnover.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setTurnover(Number(raw) || 0);
-              }}
-              helper="Total income before any deductions"
-            />
-          </div>
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-            <InputField
-              label="Allowable expenses"
-              prefix="£"
-              value={expenses.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setExpenses(Number(raw) || 0);
-              }}
-              helper={`Equipment, travel, home office, professional costs. Or use £${TRADING_ALLOWANCE.toLocaleString()} trading allowance`}
-            />
-          </div>
-          <div className="bg-gradient-to-r from-primary/5 to-accent/5 border border-primary/20 rounded-card p-4 animate-slide-up hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200" style={{ animationDelay: '150ms' }}>
-            <div className="flex items-center gap-2 mb-1">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 8v4M12 16h.01"/>
-              </svg>
-              <p className="text-xs text-primary font-medium">Trading Allowance</p>
-            </div>
-            <p className="text-xs text-secondary leading-relaxed">
-              The first £{TRADING_ALLOWANCE.toLocaleString()} of expenses is tax-free. Your taxable profit is {formatGBP(Math.round(result.netProfit))}.
-            </p>
-          </div>
-
-          {/* Save Scenario Section */}
-          <div className="bg-green-50 border border-green-200 rounded-card p-4 animate-slide-up" style={{ animationDelay: '200ms' }}>
-            <div className="flex items-center gap-2 mb-2">
-              <svg className="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
-                <polyline points="17 21 17 13 7 13 7 21"/>
-                <polyline points="7 3 7 8 15 8"/>
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-green-700 font-semibold">Save Scenario</p>
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={scenarioName}
-                onChange={(e) => setScenarioName(e.target.value)}
-                placeholder="e.g., Year 1, Client A..."
-                className="flex-1 px-3 py-2 text-sm border border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              />
-              <button
-                onClick={handleSaveScenario}
-                disabled={!scenarioName.trim()}
-                className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                Save
-              </button>
-            </div>
-            <p className="text-xs text-green-600 mt-2">Save your current inputs to compare later</p>
-          </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
-            <ResultCard
-              label="Monthly Take-Home"
-              value={result.isZeroProfit ? "£0" : formatGBP2(result.netAfterTax / 12)}
-              sublabel={result.isZeroProfit ? "No taxable profit" : `Quarterly payment: ${formatGBP2(result.quarterly)}`}
-              variant={result.isZeroProfit ? "neutral" : "primary"}
-            />
-          </div>
-
-          <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200" style={{ animationDelay: '100ms' }}>
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Profit & Loss</p>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Turnover</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(turnover)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Expenses</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">-{formatGBP(expenses)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Trading profit</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(result.tradingProfit)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Trading allowance</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">-{formatGBP(TRADING_ALLOWANCE)}</span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm font-semibold text-primary">Taxable profit</span>
-              <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(result.netProfit))}</span>
-            </div>
-          </div>
-
-          <div className="animate-slide-up rounded-card border border-accent/30 bg-accent/5 p-5 flex flex-col gap-3 hover:border-accent/50 hover:shadow-md hover:shadow-accent/5 transition-all duration-200" style={{ animationDelay: '200ms' }}>
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-accent font-medium">Tax Breakdown</p>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-accent/10 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Class 2 NIC (flat £{CLASS2_WEEKLY_RATE.toFixed(2)}/wk)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(result.class2Annual))}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-accent/10 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Class 4 NIC ({CLASS4_NI_BANDS.mainRate * 100}% + {CLASS4_NI_BANDS.additionalRate * 100}%)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(result.class4Total))}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-accent/10 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Income tax</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(result.incomeTax))}</span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-accent/10 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm font-semibold text-primary">Total tax</span>
-              <span className="text-sm font-bold text-red-600 tabular-nums">{formatGBP(Math.round(result.totalTax))}</span>
-            </div>
-          </div>
-
-          {viewMode === "single" && (
-            <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200" style={{ animationDelay: '250ms' }}>
-              <TaxBreakdownChart
-                data={{
-                  incomeTax: result.incomeTax,
-                  nationalInsurance: result.class2Annual + result.class4Total,
-                  studentLoan: 0,
-                  pension: 0,
-                  netAnnual: result.netAfterTax,
-                }}
-                grossAnnual={result.netProfit}
-              />
-            </div>
-          )}
-
-          <div className="animate-slide-up rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/5 p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300" style={{ animationDelay: '300ms' }}>
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Quarterly Payments</p>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {QUARTERLY_DUE_DATES.map(({ q, due }) => (
-                <div key={q} className="flex items-center gap-2 bg-primary/5 px-3 py-2 rounded-lg hover:bg-primary/10 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 cursor-default">
-                  <span className="text-xs font-bold text-primary bg-primary/20 px-1.5 py-0.5 rounded">{q}</span>
-                  <span className="text-xs text-secondary">{due}</span>
-                  <span className="ml-auto text-xs font-semibold text-primary tabular-nums">{formatGBP2(result.quarterly)}</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-secondary text-center pt-2 border-t border-primary/10">
-              Pay via HMRC Self Assessment portal
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Comparison View */}
       {viewMode === "comparison" && (
-        <div className="rounded-card border border-blue-300 bg-blue-50 p-6 animate-slide-up">
+        <div className="rounded-card border border-blue-300 bg-blue-50 p-6">
           <div className="flex items-center gap-2 mb-4">
             <svg className="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
@@ -502,7 +514,7 @@ export function UkSelfEmployedTaxCalculator() {
 
       {/* Scenarios View (Best/Worst/Expected) */}
       {viewMode === "scenarios" && (
-        <div className="rounded-card border border-purple-200 bg-purple-50 p-6 animate-slide-up">
+        <div className="rounded-card border border-purple-200 bg-purple-50 p-6">
           <div className="flex items-center gap-2 mb-4">
             <svg className="w-5 h-5 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
@@ -561,7 +573,7 @@ export function UkSelfEmployedTaxCalculator() {
 
       {/* Saved Scenarios View */}
       {viewMode === "saved" && (
-        <div className="rounded-card border border-amber-200 bg-amber-50 p-6 animate-slide-up">
+        <div className="rounded-card border border-amber-200 bg-amber-50 p-6">
           <div className="flex items-center gap-2 mb-4">
             <svg className="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
@@ -637,6 +649,6 @@ export function UkSelfEmployedTaxCalculator() {
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }
