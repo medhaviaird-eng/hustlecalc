@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -29,6 +29,30 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
   const [projectedGain, setProjectedGain] = useState(10000);
   const [cgtRate, setCgtRate] = useState(CGT_RATES.higherRate);
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    lossesUsedNow: number; remainingLossesAfterUse: number; gainAfterLosses: number;
+    taxableGain: number; cgtDue: number; netAfterTax: number; lossSavings: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/cgt-loss-carryforward", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ years, projectedGain, cgtRate }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [JSON.stringify(years), projectedGain, cgtRate]);
+
   const totalAccumulatedLosses = years.reduce((sum, y) => sum + y.losses, 0);
   const totalGains = years.reduce((sum, y) => sum + y.gains, 0);
 
@@ -47,17 +71,25 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
   const cgtWithoutLosses = Math.max(0, Math.max(0, projectedGain - ANNUAL_EXEMPTION) * cgtRate);
   const lossSavings = cgtWithoutLosses - cgtDue;
 
-  const resultsSummary = `Accumulated losses: ${formatGBP(totalAccumulatedLosses)} | Projected gain: ${formatGBP(projectedGain)} | CGT: ${formatGBP(Math.round(cgtDue))} | Net after tax: ${formatGBP(Math.round(netAfterTax))}`;
+  // Use API result when available, fall back to client computation
+  const displayLossesUsedNow = apiResult?.lossesUsedNow ?? lossesUsedNow;
+  const displayGainAfterLosses = apiResult?.gainAfterLosses ?? gainAfterLosses;
+  const displayTaxableGain = apiResult?.taxableGain ?? taxableGain;
+  const displayCgtDue = apiResult?.cgtDue ?? cgtDue;
+  const displayNetAfterTax = apiResult?.netAfterTax ?? netAfterTax;
+  const displayLossSavings = apiResult?.lossSavings ?? lossSavings;
+
+  const resultsSummary = `Accumulated losses: ${formatGBP(totalAccumulatedLosses)} | Projected gain: ${formatGBP(projectedGain)} | CGT: ${formatGBP(Math.round(displayCgtDue))} | Net after tax: ${formatGBP(Math.round(displayNetAfterTax))}`;
 
   const projectionRows = [
     { label: "Projected gain", value: formatGBP(projectedGain) },
-    ...(lossesUsedNow > 0 ? [
-      { label: "Less: losses used", value: `-${formatGBP(lossesUsedNow)}`, color: "text-green-600" },
-      { label: "Gain after losses", value: formatGBP(gainAfterLosses) },
+    ...(displayLossesUsedNow > 0 ? [
+      { label: "Less: losses used", value: `-${formatGBP(displayLossesUsedNow)}`, color: "text-green-600" },
+      { label: "Gain after losses", value: formatGBP(displayGainAfterLosses) },
     ] : []),
     { label: `Less: annual exemption (${formatGBP(ANNUAL_EXEMPTION)})`, value: `-${formatGBP(ANNUAL_EXEMPTION)}`, color: "text-secondary" },
-    { label: "Taxable gain", value: formatGBP(taxableGain), bold: true },
-    { label: `CGT at ${Math.round(cgtRate * 100)}%`, value: formatGBP(Math.round(cgtDue)), color: "text-red-600", bold: true },
+    { label: "Taxable gain", value: formatGBP(displayTaxableGain), bold: true },
+    { label: `CGT at ${Math.round(cgtRate * 100)}%`, value: formatGBP(Math.round(displayCgtDue)), color: "text-red-600", bold: true },
   ];
 
   return (
@@ -218,7 +250,7 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
             <div className="rounded-card border border-primary/10 bg-surface p-4">
               <p className="text-xs text-secondary mb-1">Without loss carryforward, CGT would be:</p>
               <p className="text-lg font-bold text-red-600 tabular-nums">{formatGBP(cgtWithoutLosses)}</p>
-              <p className="text-xs text-green-700 mt-1">Loss carryforward saves: {formatGBP(lossSavings)}</p>
+              <p className="text-xs text-green-700 mt-1">Loss carryforward saves: {formatGBP(displayLossSavings)}</p>
             </div>
           )}
         </>
