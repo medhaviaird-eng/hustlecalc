@@ -23,11 +23,13 @@ function build429(resetIn: number, remaining: number, req: NextRequest) {
   );
 }
 
-function rateLimitHeaders(remaining: number, resetIn: number) {
+function rateLimitHeaders(remaining: number, resetIn: number, req: NextRequest) {
   return {
     "X-RateLimit-Remaining": String(remaining),
     "X-RateLimit-Reset": String(resetIn),
     "Cache-Control": "no-store",
+    ...corsHeaders(req),
+    ...securityHeaders(),
   };
 }
 
@@ -44,7 +46,7 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400, headers: { ...corsHeaders(req), ...securityHeaders() } });
   }
 
   const grossAnnual = validateCurrency(body.grossAnnual ?? 0, 10_000_000);
@@ -75,7 +77,7 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json(
     { input, result },
-    { headers: { ...rateLimitHeaders(rl.remaining, rl.resetIn), ...corsHeaders(req), ...securityHeaders() } }
+    { headers: rateLimitHeaders(rl.remaining, rl.resetIn, req) }
   );
 }
 
