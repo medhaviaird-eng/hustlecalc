@@ -48,7 +48,13 @@ const nextConfig = {
         // Embed routes — allow framing from same origin only (partner sites use /widget/ for dynamic framing)
         source: '/embed/:slug*',
         headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-XSS-Protection', value: '1; mode=block' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
           {
             key: 'Content-Security-Policy',
             value: [
@@ -62,6 +68,19 @@ const nextConfig = {
               "base-uri 'self'",
               "form-action 'self'",
             ].join('; '),
+          },
+          {
+            key: 'Permissions-Policy',
+            value: [
+              "camera=()",
+              "microphone=()",
+              "geolocation=()",
+              "payment=()",
+              "usb=()",
+              "vr=()",
+              "xr=()",
+              "interest-cohort=()",
+            ].join(', '),
           },
         ],
       },
