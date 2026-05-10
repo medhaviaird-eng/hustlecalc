@@ -97,16 +97,22 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
       <CalculatorActions calculatorName="Loss Carryforward" resultsSummary={resultsSummary} />
       <CalculatorShell
       header={
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Capital Gains</p>
-            <h2 className="font-serif text-2xl text-primary">Loss Carryforward Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">Track losses across years to offset future capital gains</p>
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+          <div className="relative flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Capital Gains</p>
+              <h2 className="font-serif text-2xl text-primary mb-1">Loss Carryforward Calculator</h2>
+              <p className="text-sm text-secondary leading-relaxed">Track losses across years to offset future capital gains</p>
+            </div>
           </div>
         </div>
       }

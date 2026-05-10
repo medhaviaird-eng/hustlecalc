@@ -98,20 +98,22 @@ export function UkLifetimeIsaDecisionCalculator() {
       <CalculatorActions calculatorName="Lifetime ISA Decision" resultsSummary={resultsSummary} />
       <CalculatorShell
       header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-emerald-500/10 border border-primary/20 p-6">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-20 h-20 bg-emerald-500/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-emerald-500/30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
           <div className="relative flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                 <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
                 <polyline points="9 22 9 12 15 12 15 22"/>
               </svg>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Savings & Investments</p>
-              <h2 className="font-serif text-2xl text-primary">Lifetime ISA (LISA) Decision Calculator</h2>
-              <p className="text-sm text-secondary mt-0.5">Compare house purchase vs retirement savings, see the 25% government bonus and withdrawal penalties</p>
+              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Savings & Investments</p>
+              <h2 className="font-serif text-2xl text-primary mb-1">Lifetime ISA (LISA) Decision Calculator</h2>
+              <p className="text-sm text-secondary leading-relaxed">Compare house purchase vs retirement savings, see the 25% government bonus and withdrawal penalties</p>
             </div>
           </div>
         </div>

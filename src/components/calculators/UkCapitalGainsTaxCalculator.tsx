@@ -130,20 +130,22 @@ export function UkCapitalGainsTaxCalculator() {
       <CalculatorActions calculatorName="Capital Gains Tax" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-            <div className="absolute bottom-0 left-0 w-16 h-16 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-            <div className="relative flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+            <div className="relative flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
                   <polyline points="16 7 22 7 22 13"/>
                 </svg>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">UK Capital Gains Tax</p>
-                <h2 className="font-serif text-2xl text-primary">Capital Gains Tax Calculator</h2>
-                <p className="text-sm text-secondary mt-0.5">Calculate CGT on asset disposals with reliefs and exemptions</p>
+                <p className="text-xs uppercase tracking-widest text-secondary mb-1">UK Capital Gains Tax</p>
+                <h2 className="font-serif text-2xl text-primary mb-1">Capital Gains Tax Calculator</h2>
+                <p className="text-sm text-secondary leading-relaxed">Calculate CGT on asset disposals with reliefs and exemptions</p>
               </div>
             </div>
           </div>

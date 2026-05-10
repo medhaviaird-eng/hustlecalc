@@ -272,19 +272,26 @@ export function UkSelfEmployedTaxCalculator() {
   }, [turnover, expenses]);
 
   const header = (
-    <>
-      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-          <path d="M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1z"/>
-          <path d="M1 10h22"/>
-          <path d="M12 3v4M8 5l2 2M16 5l-2 2"/>
-        </svg>
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <path d="M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1z"/>
+            <path d="M1 10h22"/>
+            <path d="M12 3v4M8 5l2 2M16 5l-2 2"/>
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Self-Employment</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Self-Employed Tax Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Estimate your income tax and National Insurance as a sole trader</p>
+        </div>
       </div>
-      <div>
-        <h2 className="font-serif text-xl text-primary">Self-Employed Tax Calculator</h2>
-        <p className="text-xs text-secondary">Estimate your income tax and National Insurance as a sole trader</p>
-      </div>
-    </>
+    </div>
   );
 
   const left = (

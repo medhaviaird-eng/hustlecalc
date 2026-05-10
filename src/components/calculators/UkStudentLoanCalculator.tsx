@@ -165,19 +165,23 @@ export function UkStudentLoanCalculator() {
   const resultsSummary = `Plan: ${plan}, Salary: ${formatGBP(grossAnnual)}, Loan: ${formatGBP(loanAmount)}, Monthly repayment: ${formatGBP(Math.round(current.monthlyRepayment))}, Total paid: ${formatGBP(Math.round(current.totalPaid))}, Years to repay: ${current.yearsToRepay}`;
 
   const header = (
-    <div className="relative flex items-center gap-4">
-      <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center shadow-lg border border-primary/15">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-        </svg>
-      </div>
-      <div>
-        <div className="flex items-center gap-2 mb-1">
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-xs font-medium text-primary uppercase tracking-wider">Student Finance</span>
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
         </div>
-        <h2 className="font-serif text-2xl md:text-3xl text-primary">Student Loan Calculator</h2>
-        <p className="text-sm text-secondary mt-1">Estimate your repayments and total loan cost over time</p>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Student Finance</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Student Loan Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Estimate your repayments and total loan cost over time</p>
+        </div>
       </div>
     </div>
   );

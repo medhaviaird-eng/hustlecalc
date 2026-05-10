@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -60,6 +60,30 @@ export function UkRentalYieldCalculator() {
   const [annualCapitalGrowth, setAnnualCapitalGrowth] = useState(3);
   const [incomeTaxBand, setIncomeTaxBand] = useState<string>("basic");
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    taxableProfit: number; incomeTax: number; netCashFlow: number;
+    cashOnCashReturn: number; netYieldNoMortgage: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/rental-yield", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ propertyValue, monthlyRent, mortgageType, depositPercent, interestRate, mortgageTermYears, voidWeeks, annualMaintenance, annualInsurance, annualManagementFee, otherAnnualCosts, incomeTaxBand }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [propertyValue, monthlyRent, mortgageType, depositPercent, interestRate, mortgageTermYears, voidWeeks, annualMaintenance, annualInsurance, annualManagementFee, otherAnnualCosts, incomeTaxBand]);
+
   const depositPct = depositPercent / 100;
   const deposit = propertyValue * depositPct;
   const loanAmount = propertyValue - deposit;
@@ -101,10 +125,18 @@ export function UkRentalYieldCalculator() {
   const netGrossYield = (effectiveGrossRent / propertyValue) * 100;
   const netYieldNoMortgage = (netOperatingIncome / propertyValue) * 100;
   const cashOnCashReturn = totalCashInvested > 0 ? (netCashFlow / totalCashInvested) * 100 : 0;
+
+  // Use API result when available, fall back to client computation
+  const displayTaxableProfit = apiResult?.taxableProfit ?? taxableProfit;
+  const displayIncomeTax = apiResult?.incomeTax ?? incomeTax;
+  const displayNetCashFlow = apiResult?.netCashFlow ?? netCashFlow;
+  const displayCashOnCashReturn = apiResult?.cashOnCashReturn ?? cashOnCashReturn;
+  const displayNetYieldNoMortgage = apiResult?.netYieldNoMortgage ?? netYieldNoMortgage;
+
   const annualCapitalAppreciation = propertyValue * (annualCapitalGrowth / 100);
   const totalAnnualReturn = netCashFlow + annualCapitalAppreciation;
   const totalReturnPercent = totalCashInvested > 0 ? (totalAnnualReturn / totalCashInvested) * 100 : 0;
-  const breakEvenOccupancy = monthlyRent > 0 ? Math.min(100, ((annualMortgage + totalAnnualExpenses + incomeTax) / grossAnnualRent) * 100) : 100;
+  const breakEvenOccupancy = monthlyRent > 0 ? Math.min(100, ((annualMortgage + totalAnnualExpenses + displayIncomeTax) / grossAnnualRent) * 100) : 100;
   const ltv = propertyValue > 0 ? (loanAmount / propertyValue) * 100 : 0;
 
   const CASH_FLOW_ROWS = [
@@ -120,7 +152,7 @@ export function UkRentalYieldCalculator() {
   const INVESTMENT_METRIC_ROWS = [
     { label: "Break-even occupancy", value: `${breakEvenOccupancy.toFixed(0)}%`, colorFn: (v: string) => parseFloat(v) <= 80 ? "emerald" : parseFloat(v) <= 95 ? "amber" : "red" },
     { label: "NOI yield (no mortgage)", value: `${netYieldNoMortgage.toFixed(1)}%`, color: "primary" },
-    { label: "Income tax on profit", value: formatGBP(Math.round(incomeTax)), color: "primary" },
+    { label: "Income tax on profit", value: formatGBP(Math.round(displayIncomeTax)), color: "primary" },
     { label: "Mortgage equity", value: `${ltv.toFixed(0)}% LTV`, show: mortgageType !== "none", color: "primary" },
     { label: "Yield rating", value: getYieldRating(netYieldNoMortgage), colorFn: () => getYieldColor(netYieldNoMortgage) },
   ];

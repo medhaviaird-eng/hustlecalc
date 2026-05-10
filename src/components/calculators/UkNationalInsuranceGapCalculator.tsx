@@ -106,19 +106,21 @@ export function UkNationalInsuranceGapCalculator() {
   ];
 
   const header = (
-    <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-blue-500/10 p-6">
-      <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-      <div className="absolute bottom-0 left-0 w-20 h-20 bg-blue-500/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-blue-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-blue-500/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">State Pension</p>
-          <h2 className="font-serif text-2xl text-primary">National Insurance Gap Calculator</h2>
-          <p className="text-sm text-secondary mt-0.5">Fill gaps in your NI record to boost your State Pension</p>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">State Pension</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">National Insurance Gap Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Fill gaps in your NI record to boost your State Pension</p>
         </div>
       </div>
     </div>

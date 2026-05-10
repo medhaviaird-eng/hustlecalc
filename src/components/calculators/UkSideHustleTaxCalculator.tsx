@@ -150,22 +150,21 @@ export function UkSideHustleTaxCalculator() {
   ];
 
   const header = (
-    <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.03] to-green-50/50 p-6">
-      <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-green-200/25 to-transparent rounded-full -translate-y-1/2 translate-x-1/4" />
-      <div className="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-tr from-primary/10 to-transparent rounded-full translate-y-1/2 -translate-x-1/4" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 bg-green-100/20 rounded-full blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-green-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-green-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-green-500/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-green-500/20 to-green-500/5 flex items-center justify-center shadow-lg border border-green-500/15">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-600">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-green-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
           </svg>
         </div>
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-green-100 text-xs font-medium text-green-700 uppercase tracking-wider">Self Assessment</span>
-          </div>
-          <h2 className="font-serif text-2xl md:text-3xl text-primary">Side Hustle Tax Calculator</h2>
-          <p className="text-sm text-secondary mt-1">Calculate your Self Assessment tax on self-employed income</p>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Self Assessment</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Side Hustle Tax Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Calculate your Self Assessment tax on self-employed income</p>
         </div>
       </div>
     </div>
