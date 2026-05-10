@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -46,6 +46,14 @@ const CHILDCARE_AMOUNTS: Record<string, number> = {
 export function UkTaxCreditChecker() {
   const [inputs, setInputs] = useState(INITIAL);
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    wtcEntitlement: number; wtcAfterIncome: number;
+    ctcEntitlement: number; ctcAfterIncome: number;
+    totalTaxCredits: number; isAboveThreshold: boolean;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   const update = <K extends keyof typeof INITIAL>(
     key: K,
     value: (typeof INITIAL)[K]
@@ -53,6 +61,23 @@ export function UkTaxCreditChecker() {
 
   const numChildren = parseInt(inputs.numberOfChildren) || 0;
   const childcareAmount = CHILDCARE_AMOUNTS[inputs.childcareCosts] || 0;
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/tax-credits", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...inputs, childcareCosts: inputs.childcareCosts }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [JSON.stringify(inputs)]);
 
   // Working Tax Credit calculation
   let wtcEntitlement = WORKING_TAX_CREDIT.basicElement;
@@ -124,6 +149,11 @@ export function UkTaxCreditChecker() {
 
   // Combined income threshold check
   const isAboveThreshold = inputs.annualIncome > WORKING_TAX_CREDIT.secondThreshold;
+
+  // Use API result when available, fall back to client computation
+  const displayWtcAfterIncome = apiResult?.wtcAfterIncome ?? wtcAfterIncome;
+  const displayCtcAfterIncome = apiResult?.ctcAfterIncome ?? ctcAfterIncome;
+  const displayTotalTaxCredits = apiResult?.totalTaxCredits ?? totalTaxCredits;
 
   const header = (
     <div className="flex items-center gap-4">
@@ -234,17 +264,17 @@ export function UkTaxCreditChecker() {
       <div className="rounded-xl bg-gradient-to-br from-amber-500/10 via-primary/5 to-rose-500/10 border border-primary/20 p-5 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 transition-all duration-300 hover:scale-[1.01]">
         <ResultCard
           label="Estimated Tax Credits"
-          value={totalTaxCredits > 0 ? formatGBP(Math.round(totalTaxCredits)) : "£0"}
-          sublabel={`${formatGBP(Math.round(totalTaxCredits / 12))}/month`}
-          variant={totalTaxCredits > 0 ? "primary" : "neutral"}
+          value={displayTotalTaxCredits > 0 ? formatGBP(Math.round(displayTotalTaxCredits)) : "£0"}
+          sublabel={`${formatGBP(Math.round(displayTotalTaxCredits / 12))}/month`}
+          variant={displayTotalTaxCredits > 0 ? "primary" : "neutral"}
         />
       </div>
 
-      {totalTaxCredits > 0 && (
+      {displayTotalTaxCredits > 0 && (
         <div className="rounded-xl border border-primary/20 bg-surface p-4 hover:shadow-md hover:border-primary/30 transition-all duration-300">
           <ResultCard
             label="Tax Credits Breakdown"
-            value={`${formatGBP(Math.round(wtcAfterIncome))} WTC + ${formatGBP(Math.round(ctcAfterIncome))} CTC`}
+            value={`${formatGBP(Math.round(displayWtcAfterIncome))} WTC + ${formatGBP(Math.round(displayCtcAfterIncome))} CTC`}
             sublabel="Working Tax Credit + Child Tax Credit"
             variant="neutral"
           />
