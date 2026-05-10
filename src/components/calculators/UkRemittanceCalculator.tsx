@@ -1,14 +1,14 @@
 // src/components/calculators/UkRemittanceCalculator.tsx
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
-import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
+import { formatGBP2 } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
 
-// GBP to target currency mid-market base rates (approximate live rates as of 2024-25)
 const MID_RATES: Record<string, number> = {
   EUR: 1.17,
   USD: 1.27,
@@ -25,34 +25,31 @@ const MID_RATES: Record<string, number> = {
   PKR: 354,
 };
 
-// Maximum transfer amount to prevent abuse
 const MAX_TRANSFER_GBP = 100_000;
 
-type Provider = "bank" | "wise" | "revolut" | "western_union" | "remitly";
 type Speed = "standard" | "express" | "instant";
 type Currency = keyof typeof MID_RATES;
 
 interface TransferOption {
-  provider: Provider;
+  provider: string;
   label: string;
-  spreadPct: number;      // hidden margin added to mid-market rate
+  spreadPct: number;
   flatFeeGBP: number;
   speed: Speed;
-  speedLabel: string;
 }
 
 const PROVIDERS: TransferOption[] = [
-  { provider: "bank", label: "High Street Bank (Wire)", spreadPct: 0.75, flatFeeGBP: 20, speed: "standard", speedLabel: "1–3 days" },
-  { provider: "bank", label: "High Street Bank (Express)", spreadPct: 0.75, flatFeeGBP: 30, speed: "express", speedLabel: "Same day" },
-  { provider: "wise", label: "Wise", spreadPct: 0.0, flatFeeGBP: 2.5, speed: "standard", speedLabel: "1–2 days" },
-  { provider: "wise", label: "Wise (Instant)", spreadPct: 0.0, flatFeeGBP: 8, speed: "instant", speedLabel: "Minutes" },
-  { provider: "revolut", label: "Revolut (Free Tier ≤£500/mo)", spreadPct: 0, flatFeeGBP: 0, speed: "standard", speedLabel: "1–2 days" },
-  { provider: "revolut", label: "Revolut (Standard 0.5%)", spreadPct: 0.5, flatFeeGBP: 0, speed: "standard", speedLabel: "1–2 days" },
-  { provider: "revolut", label: "Revolut (Premium 1%)", spreadPct: 1.0, flatFeeGBP: 0, speed: "standard", speedLabel: "1–2 days" },
-  { provider: "remitly", label: "Remitly (Economy)", spreadPct: 0.5, flatFeeGBP: 3.99, speed: "standard", speedLabel: "2–5 days" },
-  { provider: "remitly", label: "Remitly (Express)", spreadPct: 0.5, flatFeeGBP: 7.99, speed: "express", speedLabel: "Minutes–hours" },
-  { provider: "western_union", label: "Western Union", spreadPct: 2.0, flatFeeGBP: 5, speed: "standard", speedLabel: "1–5 days" },
-  { provider: "western_union", label: "Western Union (Cash Pickup)", spreadPct: 3.0, flatFeeGBP: 8, speed: "instant", speedLabel: "Minutes" },
+  { provider: "bank", label: "High Street Bank (Wire)", spreadPct: 0.75, flatFeeGBP: 20, speed: "standard" },
+  { provider: "bank", label: "High Street Bank (Express)", spreadPct: 0.75, flatFeeGBP: 30, speed: "express" },
+  { provider: "wise", label: "Wise", spreadPct: 0.0, flatFeeGBP: 2.5, speed: "standard" },
+  { provider: "wise", label: "Wise (Instant)", spreadPct: 0.0, flatFeeGBP: 8, speed: "instant" },
+  { provider: "revolut", label: "Revolut (Free Tier ≤£500/mo)", spreadPct: 0, flatFeeGBP: 0, speed: "standard" },
+  { provider: "revolut", label: "Revolut (Standard 0.5%)", spreadPct: 0.5, flatFeeGBP: 0, speed: "standard" },
+  { provider: "revolut", label: "Revolut (Premium 1%)", spreadPct: 1.0, flatFeeGBP: 0, speed: "standard" },
+  { provider: "remitly", label: "Remitly (Economy)", spreadPct: 0.5, flatFeeGBP: 3.99, speed: "standard" },
+  { provider: "remitly", label: "Remitly (Express)", spreadPct: 0.5, flatFeeGBP: 7.99, speed: "express" },
+  { provider: "western_union", label: "Western Union", spreadPct: 2.0, flatFeeGBP: 5, speed: "standard" },
+  { provider: "western_union", label: "Western Union (Cash Pickup)", spreadPct: 3.0, flatFeeGBP: 8, speed: "instant" },
 ];
 
 const CURRENCIES: { value: Currency; label: string }[] = [
@@ -71,38 +68,20 @@ const CURRENCIES: { value: Currency; label: string }[] = [
 ];
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
-  EUR: "€",
-  USD: "$",
-  INR: "₹",
-  PHP: "₱",
-  AUD: "A$",
-  CAD: "C$",
-  JPY: "¥",
-  PLN: "zł",
-  ZAR: "R",
-  NGN: "₦",
-  BDT: "৳",
-  PKR: "₨",
+  EUR: "€", USD: "$", INR: "₹", PHP: "₱", AUD: "A$", CAD: "C$",
+  JPY: "¥", PLN: "zł", ZAR: "R", NGN: "₦", BDT: "৳", PKR: "₨",
 };
 
 function computeOption(opt: TransferOption, amountGBP: number, midRate: number) {
-  // Guard against invalid inputs
   const safeAmount = validateCurrency(amountGBP, MAX_TRANSFER_GBP);
   const safeRate = midRate > 0 && Number.isFinite(midRate) ? midRate : 0;
-
-  // Guard against division issues
   const clampedSpreadPct = clampNumber(opt.spreadPct, 0, 100);
-
-  // effective rate = midRate * (1 - spreadPct/100)
   const effectiveRate = safeRate * (1 - clampedSpreadPct / 100);
   const destinationAmount = safeAmount * effectiveRate;
   const flatFeeGBP = opt.flatFeeGBP;
-  // cost in GBP: fees + (amount * spread)
   const spreadCostGBP = safeAmount * (clampedSpreadPct / 100);
   const totalCostGBP = flatFeeGBP + spreadCostGBP;
-  // total GBP out including what you send
-  const totalGBPSent = safeAmount + flatFeeGBP;
-  return { effectiveRate, destinationAmount, flatFeeGBP, spreadCostGBP, totalCostGBP, totalGBPSent };
+  return { effectiveRate, destinationAmount, flatFeeGBP, spreadCostGBP, totalCostGBP };
 }
 
 export function UkRemittanceCalculator() {
@@ -113,96 +92,103 @@ export function UkRemittanceCalculator() {
   const midRate = MID_RATES[currency] ?? 1.17;
   const sym = CURRENCY_SYMBOLS[currency] ?? currency;
 
-  // Filter options by speed
   const options = PROVIDERS.filter((o) => o.speed === speed);
-
-  const results = options.map((opt) => ({
-    opt,
-    ...computeOption(opt, amountGBP, midRate),
-  }));
-
+  const results = options.map((opt) => ({ opt, ...computeOption(opt, amountGBP, midRate) }));
   const best = results.reduce((a, b) => (a.totalCostGBP < b.totalCostGBP ? a : b));
   const worst = results.reduce((a, b) => (a.totalCostGBP > b.totalCostGBP ? a : b));
   const savings = worst.totalCostGBP - best.totalCostGBP;
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <InputField
-            label="Amount to send (GBP)"
-            prefix="£"
-            value={amountGBP > 0 ? amountGBP.toString() : ""}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9]/g, "");
-              setAmountGBP(validateCurrency(Number(raw) || 0, MAX_TRANSFER_GBP));
-            }}
-          />
-
-          <SelectField
-            label="Send to currency"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value as Currency)}
-            options={CURRENCIES}
-          />
-
-          <SelectField
-            label="Transfer speed"
-            value={speed}
-            onChange={(e) => setSpeed(e.target.value as Speed)}
-            options={[
-              { value: "standard", label: "Standard (1–5 days)" },
-              { value: "express", label: "Express (same day / hours)" },
-              { value: "instant", label: "Instant (minutes)" },
-            ]}
-          />
-
-          <div className="bg-surface rounded-card border border-primary/20 p-4 text-xs text-secondary leading-relaxed space-y-1">
-            <p><strong>Mid-market rate</strong> is the interbank exchange rate — the true, unmanipulated rate without any provider markup. All providers add their margin on top.</p>
-            <p><strong>Spread cost</strong> is the hidden fee built into the exchange rate itself, not shown as a separate charge.</p>
+    <>
+      <CalculatorShell
+        header={
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-amber-500/10 border border-primary/20 p-6">
+            <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+            <div className="absolute bottom-0 left-0 w-20 h-20 bg-amber-500/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+            <div className="relative flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                  <path d="M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1z" />
+                  <path d="M1 10h22" />
+                  <path d="M12 2v8" />
+                  <circle cx="12" cy="15" r="2" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">International Transfers</p>
+                <h2 className="font-serif text-2xl text-primary">Remittance Calculator</h2>
+                <p className="text-sm text-secondary mt-0.5">Compare provider costs and exchange rates for international transfers</p>
+              </div>
+            </div>
           </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
+        }
+        left={
+          <>
+            <InputField
+              label="Amount to send (GBP)"
+              prefix="£"
+              value={amountGBP > 0 ? amountGBP.toString() : ""}
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9]/g, "");
+                setAmountGBP(validateCurrency(Number(raw) || 0, MAX_TRANSFER_GBP));
+              }}
+            />
+            <SelectField
+              label="Send to currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as Currency)}
+              options={CURRENCIES}
+            />
+            <SelectField
+              label="Transfer speed"
+              value={speed}
+              onChange={(e) => setSpeed(e.target.value as Speed)}
+              options={[
+                { value: "standard", label: "Standard (1–5 days)" },
+                { value: "express", label: "Express (same day / hours)" },
+                { value: "instant", label: "Instant (minutes)" },
+              ]}
+            />
+            <div className="bg-surface rounded-card border border-primary/20 p-4 text-xs text-secondary leading-relaxed">
+              <p><strong>Mid-market rate</strong> is the interbank exchange rate — the true, unmanipulated rate without any provider markup. All providers add their margin on top.</p>
+              <p className="mt-2"><strong>Spread cost</strong> is the hidden fee built into the exchange rate itself, not shown as a separate charge.</p>
+            </div>
+          </>
+        }
+        right={
+          <>
             <ResultCard
               label="Mid-market rate"
               value={`1 GBP = ${midRate.toFixed(4)} ${currency}`}
               sublabel="Interbank / true rate (no markup)"
               variant="neutral"
             />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
             <ResultCard
               label="Best total cost"
               value={formatGBP2(best.totalCostGBP)}
               sublabel={best.opt.label}
               variant="primary"
             />
-          </div>
-
-          {savings > 0.01 && (
-            <div className="animate-slide-up rounded-card border border-green-300 bg-green-50 p-5 flex flex-col gap-2 hover:bg-green-100/50 transition-colors duration-200" style={{ animationDelay: '200ms' }}>
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-green-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <p className="text-xs uppercase tracking-wider text-green-800 font-medium">Savings vs worst option</p>
+            {savings > 0.01 && (
+              <div className="rounded-card border border-green-300 bg-green-50 p-5 flex flex-col gap-2 hover:bg-green-100/50 transition-colors duration-200">
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-green-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <p className="text-xs uppercase tracking-wider text-green-800 font-medium">Savings vs worst option</p>
+                </div>
+                <p className="text-xl font-bold text-green-800 tabular-nums">{formatGBP2(savings)}</p>
+                <p className="text-xs text-green-700">
+                  {best.opt.label} saves {formatGBP2(savings)} compared to {worst.opt.label}
+                </p>
               </div>
-              <p className="text-xl font-bold text-green-800 tabular-nums">
-                {formatGBP2(savings)}
-              </p>
-              <p className="text-xs text-green-700">
-                {best.opt.label} saves {formatGBP2(savings)} compared to {worst.opt.label}
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
+            )}
+          </>
+        }
+      />
 
-      {/* Full comparison table */}
-      <div className="animate-slide-up overflow-x-auto rounded-card border border-primary/20 hover:shadow-card transition-shadow duration-200" style={{ animationDelay: '300ms' }}>
+      {/* Comparison table */}
+      <div className="overflow-x-auto rounded-card border border-primary/20 hover:shadow-card transition-shadow duration-200">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-primary/10 bg-surface">
           <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -225,25 +211,12 @@ export function UkRemittanceCalculator() {
               const isBest = r.opt.provider === best.opt.provider && r.opt.spreadPct === best.opt.spreadPct;
               return (
                 <tr key={i} className={`${isBest ? "bg-green-50" : "border-t border-primary/10"} hover:bg-primary/5 transition-colors duration-150`}>
-                  <td className="px-4 py-3 font-medium text-primary">
-                    {isBest && <span className="mr-1">★</span>}
-                    {r.opt.label}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-secondary">
-                    {r.effectiveRate.toFixed(4)}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-secondary">
-                    {r.flatFeeGBP > 0 ? formatGBP2(r.flatFeeGBP) : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-secondary">
-                    {r.spreadCostGBP > 0.01 ? formatGBP2(r.spreadCostGBP) : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-right font-semibold text-primary tabular-nums">
-                    {sym}{r.destinationAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </td>
-                  <td className={`px-4 py-3 text-right tabular-nums font-semibold ${isBest ? "text-green-700" : "text-red-600"}`}>
-                    {formatGBP2(r.totalCostGBP)}
-                  </td>
+                  <td className="px-4 py-3 font-medium text-primary">{isBest && <span className="mr-1">★</span>}{r.opt.label}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-secondary">{r.effectiveRate.toFixed(4)}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-secondary">{r.flatFeeGBP > 0 ? formatGBP2(r.flatFeeGBP) : "—"}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-secondary">{r.spreadCostGBP > 0.01 ? formatGBP2(r.spreadCostGBP) : "—"}</td>
+                  <td className="px-4 py-3 text-right font-semibold text-primary tabular-nums">{sym}{r.destinationAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  <td className={`px-4 py-3 text-right tabular-nums font-semibold ${isBest ? "text-green-700" : "text-red-600"}`}>{formatGBP2(r.totalCostGBP)}</td>
                 </tr>
               );
             })}
@@ -251,7 +224,7 @@ export function UkRemittanceCalculator() {
         </table>
       </div>
 
-      {/* Notes */}
+      {/* Info box */}
       <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
         <p className="text-xs text-amber-800 leading-relaxed">
           <strong>Wise:</strong> charges a transparent flat fee and uses the mid-market rate — no hidden spread. Usually the cheapest for most transfers. Wise is regulated by the FCA.
@@ -265,6 +238,6 @@ export function UkRemittanceCalculator() {
           <strong>HMRC gift rules:</strong> if you are gifting money overseas, be aware of overseas transfer rules. For regular remittances from the UK you may need to complete an FB92 customs declaration for amounts over £10,000.
         </p>
       </div>
-    </div>
+    </>
   );
 }
