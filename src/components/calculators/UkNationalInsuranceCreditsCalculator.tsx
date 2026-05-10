@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -22,6 +22,14 @@ export function UkNationalInsuranceCreditsCalculator() {
   const [currentQualifyingYears, setCurrentQualifyingYears] = useState(20);
   const [gapYears, setGapYears] = useState<string[]>(["2023-24"]);
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    projectedYears: number; weeklyPension: number; fullWeeklyPension: number;
+    pensionGap: number; weeklyIncreasePerGapYear: number;
+    costPerYear: number; totalCost: number; pensionIncreaseFromFill: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   const addGapYear = (year: string) => {
     if (!gapYears.includes(year)) {
       setGapYears([...gapYears, year]);
@@ -32,19 +40,43 @@ export function UkNationalInsuranceCreditsCalculator() {
     setGapYears(gapYears.filter((y) => y !== year));
   };
 
-  const projectedYears = currentQualifyingYears + gapYears.length;
-  const weeklyPension = Math.min(projectedYears, QUALIFYING_YEARS_FOR_FULL) / QUALIFYING_YEARS_FOR_FULL * FULL_STATE_PENSION_WEEKLY;
-  const fullWeeklyPension = FULL_STATE_PENSION_WEEKLY;
-  const pensionGap = fullWeeklyPension - weeklyPension;
-  const weeklyIncreasePerGapYear = fullWeeklyPension / QUALIFYING_YEARS_FOR_FULL;
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/ni-credits", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentQualifyingYears, gapYears }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [currentQualifyingYears, JSON.stringify(gapYears)]);
+
+  const clientProjectedYears = currentQualifyingYears + gapYears.length;
+  const clientWeeklyPension = Math.min(clientProjectedYears, QUALIFYING_YEARS_FOR_FULL) / QUALIFYING_YEARS_FOR_FULL * FULL_STATE_PENSION_WEEKLY;
+  const clientFullWeeklyPension = FULL_STATE_PENSION_WEEKLY;
+  const clientPensionGap = clientFullWeeklyPension - clientWeeklyPension;
+  const clientWeeklyIncreasePerGapYear = clientFullWeeklyPension / QUALIFYING_YEARS_FOR_FULL;
+
+  // Use API result when available, fall back to client computation
+  const displayProjectedYears = apiResult?.projectedYears ?? clientProjectedYears;
+  const displayWeeklyPension = apiResult?.weeklyPension ?? clientWeeklyPension;
+  const displayFullWeeklyPension = apiResult?.fullWeeklyPension ?? clientFullWeeklyPension;
+  const displayPensionGap = apiResult?.pensionGap ?? clientPensionGap;
+  const displayWeeklyIncreasePerGapYear = apiResult?.weeklyIncreasePerGapYear ?? clientWeeklyIncreasePerGapYear;
 
   const NI_RECORD_SUMMARY_ROWS = [
     { label: "Current qualifying years", value: `${currentQualifyingYears}` },
     { label: "Gap years to fill", value: `${gapYears.length}` },
-    { label: "Projected total", value: `${projectedYears}` },
+    { label: "Projected total", value: `${displayProjectedYears}` },
   ] as const;
 
-  const resultsSummary = `Current qualifying years: ${currentQualifyingYears} | Gap years: ${gapYears.length} | Projected total: ${projectedYears} | Weekly pension: ${formatGBP(weeklyPension)}`;
+  const resultsSummary = `Current qualifying years: ${currentQualifyingYears} | Gap years: ${gapYears.length} | Projected total: ${displayProjectedYears} | Weekly pension: ${formatGBP(displayWeeklyPension)}`;
 
   return (
     <>
@@ -128,15 +160,15 @@ export function UkNationalInsuranceCreditsCalculator() {
           <>
             <ResultCard
               label="Projected Qualifying Years"
-              value={projectedYears.toString()}
-              sublabel={`${QUALIFYING_YEARS_FOR_FULL - projectedYears > 0 ? `${QUALIFYING_YEARS_FOR_FULL - projectedYears} years short of full pension` : "Full pension entitlement"}`}
-              variant={projectedYears >= QUALIFYING_YEARS_FOR_FULL ? "primary" : "neutral"}
+              value={displayProjectedYears.toString()}
+              sublabel={`${QUALIFYING_YEARS_FOR_FULL - displayProjectedYears > 0 ? `${QUALIFYING_YEARS_FOR_FULL - displayProjectedYears} years short of full pension` : "Full pension entitlement"}`}
+              variant={displayProjectedYears >= QUALIFYING_YEARS_FOR_FULL ? "primary" : "neutral"}
             />
             <ResultCard
               label="Estimated Weekly State Pension"
-              value={formatGBP(weeklyPension)}
-              sublabel={weeklyPension < fullWeeklyPension ? `${formatGBP(pensionGap)}/week below full rate` : "Full State Pension"}
-              variant={weeklyPension >= fullWeeklyPension ? "primary" : "neutral"}
+              value={formatGBP(displayWeeklyPension)}
+              sublabel={displayWeeklyPension < displayFullWeeklyPension ? `${formatGBP(displayPensionGap)}/week below full rate` : "Full State Pension"}
+              variant={displayWeeklyPension >= displayFullWeeklyPension ? "primary" : "neutral"}
             />
             <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all duration-200">
               <p className="text-xs uppercase tracking-wider text-primary font-medium">NI Record Summary</p>
@@ -153,17 +185,17 @@ export function UkNationalInsuranceCreditsCalculator() {
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-sm text-amber-700">Per year (Class 3)</span>
                   <span className="text-sm font-semibold text-amber-900 tabular-nums">
-                    {formatGBP(CLASS3_NI_RATES[gapYears[0] as keyof typeof CLASS3_NI_RATES] * 52)}
+                    {formatGBP(apiResult?.costPerYear ?? CLASS3_NI_RATES[gapYears[0] as keyof typeof CLASS3_NI_RATES] * 52)}
                   </span>
                 </div>
                 <div className="flex items-start justify-between gap-3 mt-1">
                   <span className="text-sm text-amber-700">Total ({gapYears.length} year{gapYears.length > 1 ? "s" : ""})</span>
                   <span className="text-sm font-bold text-amber-900 tabular-nums">
-                    {formatGBP(gapYears.reduce((sum, year) => sum + CLASS3_NI_RATES[year as keyof typeof CLASS3_NI_RATES] * 52, 0))}
+                    {formatGBP(apiResult?.totalCost ?? gapYears.reduce((sum, year) => sum + CLASS3_NI_RATES[year as keyof typeof CLASS3_NI_RATES] * 52, 0))}
                   </span>
                 </div>
                 <p className="text-xs text-amber-700 mt-3 leading-relaxed">
-                  Filling {gapYears.length} gap year{gapYears.length > 1 ? "s" : ""} would add ~{formatGBP(gapYears.length * weeklyIncreasePerGapYear)}/week to your State Pension
+                  Filling {gapYears.length} gap year{gapYears.length > 1 ? "s" : ""} would add ~{formatGBP(apiResult?.pensionIncreaseFromFill ?? gapYears.length * displayWeeklyIncreasePerGapYear)}/week to your State Pension
                 </p>
               </div>
             )}
