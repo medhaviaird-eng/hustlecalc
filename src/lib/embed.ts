@@ -160,8 +160,8 @@ export const CALCULATOR_MAP = {
     name: "UK Emergency Fund Calculator",
     Component: UkEmergencyFundCalculator,
   },
-  "uk-pension-sacrifice": {
-    name: "UK Pension Sacrifice Calculator",
+  "uk-pension-salary-sacrifice": {
+    name: "UK Pension Salary Sacrifice Calculator",
     Component: UkPensionSacrificeCalculator,
   },
   "uk-capital-gains": {

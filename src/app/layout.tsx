@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Script from 'next/script'
 import './globals.css'
-import { PlausibleAnalytics } from '@/components/analytics'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { MobileNav } from '@/components/ui/MobileNav'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://grindstack.io'),
@@ -52,7 +52,12 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ThemeProvider>
-        <PlausibleAnalytics />
+        <Script
+          defer
+          data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? 'grindstack.io'}
+          src="https://plausible.io/js/script.tagged-events.js"
+          strategy="lazyOnload"
+        />
         <header
           className="sticky top-0 z-50 bg-surface border-b border-border"
           style={{ borderBottom: '1px solid var(--color-border)' }}
