@@ -82,3 +82,14 @@ export async function POST(req: NextRequest) {
     }
   );
 }
+
+// GET /api/uk-tax/compare — health
+export async function GET(req: NextRequest) {
+  const preflight = handleCors(req);
+  if (preflight) return preflight;
+
+  return NextResponse.json(
+    { status: "ok", endpoint: "compare", method: "POST required" },
+    { headers: { "Cache-Control": "public, max-age=3600", ...corsHeaders(req), ...securityHeaders() } }
+  );
+}

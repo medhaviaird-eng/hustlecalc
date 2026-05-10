@@ -42,3 +42,14 @@ export async function POST(req: NextRequest) {
     { headers: { "X-RateLimit-Remaining": String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
   );
 }
+
+// GET /api/uk-tax/national-insurance — health
+export async function GET(req: NextRequest) {
+  const preflight = handleCors(req);
+  if (preflight) return preflight;
+
+  return NextResponse.json(
+    { status: "ok", endpoint: "national-insurance", method: "POST required" },
+    { headers: { "Cache-Control": "public, max-age=3600", ...corsHeaders(req), ...securityHeaders() } }
+  );
+}

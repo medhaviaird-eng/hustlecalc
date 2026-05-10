@@ -1,5 +1,5 @@
 // src/lib/uk-tax-engine.ts
-import { UK_INCOME_TAX_BANDS, SCOTTISH_TAX_BANDS, NI_BANDS, STUDENT_LOAN_THRESHOLDS, EMPLOYER_NI_BANDS, STUDENT_LOAN_REPAYMENT_RATE, PENSION_ANNUAL_ALLOWANCE, PENSION_ALLOWANCE_TAPER_THRESHOLD, PENSION_ALLOWANCE_TAPER_MIN, MARRIAGE_ALLOWANCE, CGT_RATES } from './uk-tax-data';
+import { UK_INCOME_TAX_BANDS, SCOTTISH_TAX_BANDS, NI_BANDS, STUDENT_LOAN_THRESHOLDS, EMPLOYER_NI_BANDS, STUDENT_LOAN_REPAYMENT_RATE, PENSION_ANNUAL_ALLOWANCE, PENSION_ALLOWANCE_TAPER_THRESHOLD, PENSION_ALLOWANCE_TAPER_MIN, MARRIAGE_ALLOWANCE } from './uk-tax-data';
 
 export type Country = 'england' | 'scotland' | 'wales' | 'northern_ireland';
 export type StudentLoanPlan = 'none' | 'plan1' | 'plan2' | 'plan4' | 'postgraduate';
@@ -287,30 +287,6 @@ export function getNIBands(grossIncome: number): NIBandEntry[] {
   ];
 }
 
-export interface PeriodicBreakdown {
-  yearly: number;
-  monthly: number;
-  weekly: number;
-  daily: number;
-}
-
-/**
- * Returns yearly, monthly, weekly and daily breakdowns of any amount.
- * All values are derived from the yearly figure to ensure internal consistency.
- */
-export function getPeriodicBreakdown(amount: number): PeriodicBreakdown {
-  if (!Number.isFinite(amount)) {
-    return { yearly: 0, monthly: 0, weekly: 0, daily: 0 };
-  }
-  const yearly = Math.max(0, amount);
-  return {
-    yearly,
-    monthly: yearly / 12,
-    weekly: yearly / 52,
-    daily: yearly / 365,
-  };
-}
-
 /**
  * Calculates the tapered pension annual allowance for high earners.
  * For every £2 of income above the threshold, the allowance reduces by £1,
@@ -400,86 +376,5 @@ export function computeMarriageAllowance(
     lowerEarnerIncome: lower,
     higherEarnerIncome: higher,
     transferAmount: eligible ? transferAmount : 0,
-  };
-}
-
-// Capital Gains Tax calculation
-export interface CapitalGainsTaxResult {
-  grossGain: number;
-  taxableGain: number;
-  cgtDue: number;
-  netAfterTax: number;
-  effectiveRate: number;
-  isLoss: boolean;
-  remainingExemption: number;
-}
-
-/**
- * Compute Capital Gains Tax on disposal.
- * Edge cases handled:
- * - NaN/Infinity values return zero results
- * - Negative values treated as zero
- * - Loss situations (cost basis > proceeds) handled correctly
- * - Other gains already used this year accounted for
- */
-export function computeCapitalGainsTax(
-  disposalProceeds: number,
-  costBasis: number,
-  otherGainsThisYear: number = 0,
-  cgtRate: number = CGT_RATES.higherRate
-): CapitalGainsTaxResult {
-  // Guard against non-finite values
-  if (!Number.isFinite(disposalProceeds) || !Number.isFinite(costBasis) || !Number.isFinite(otherGainsThisYear)) {
-    return {
-      grossGain: 0,
-      taxableGain: 0,
-      cgtDue: 0,
-      netAfterTax: 0,
-      effectiveRate: 0,
-      isLoss: false,
-      remainingExemption: 0,
-    };
-  }
-
-  // Treat negative values as zero
-  const proceeds = Math.max(0, disposalProceeds);
-  const cost = Math.max(0, costBasis);
-  const otherGains = Math.max(0, otherGainsThisYear);
-
-  // Calculate gross gain (can be negative = loss)
-  const grossGain = proceeds - cost;
-  const isLoss = grossGain < 0;
-
-  // Calculate exemption usage
-  const annualExemption = CGT_RATES.annualExemption;
-  const remainingExemption = Math.max(0, annualExemption - otherGains);
-
-  // Losses can offset other gains but don't create a tax refund
-  // For simplicity, we only handle gains here
-  if (isLoss) {
-    return {
-      grossGain: 0,
-      taxableGain: 0,
-      cgtDue: 0,
-      netAfterTax: proceeds - cost, // Loss doesn't create tax, just reduced proceeds
-      effectiveRate: 0,
-      isLoss: true,
-      remainingExemption,
-    };
-  }
-
-  const taxableGain = Math.max(0, grossGain - remainingExemption);
-  const cgtDue = taxableGain * cgtRate;
-  const netAfterTax = proceeds - cost - cgtDue;
-  const effectiveRate = proceeds > 0 ? cgtDue / proceeds : 0;
-
-  return {
-    grossGain,
-    taxableGain,
-    cgtDue,
-    netAfterTax,
-    effectiveRate,
-    isLoss: false,
-    remainingExemption,
   };
 }
