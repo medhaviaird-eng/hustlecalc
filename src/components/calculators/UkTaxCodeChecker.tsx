@@ -1,12 +1,13 @@
 // src/components/calculators/UkTaxCodeChecker.tsx
 "use client";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
-import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeIncomeTax, getPersonalAllowance } from "@/lib/uk-tax-engine";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 // --- Types --------------------------------------------------------------------
@@ -123,7 +124,6 @@ function parseTaxCode(raw: string): { base: number; suffix: string; isEmergency:
   if (/^\d{3,4}$/.test(clean)) {
     return { base: parseInt(clean, 10) * 10, suffix: "", isEmergency: false };
   }
-  // Emergency code (K, W1, M1, X etc.)
   return { base: 0, suffix: "", isEmergency: true };
 }
 
@@ -131,7 +131,6 @@ function parseTaxCode(raw: string): { base: number; suffix: string; isEmergency:
 
 function estimateMonthlyTax(grossMonthly: number, personalAllowance: number): number {
   const taxable = Math.max(0, grossMonthly - personalAllowance / 12);
-  // Apply basic rate for estimate
   const basicBand = Math.min(taxable, 37700 / 12);
   const higherBand = Math.max(0, taxable - basicBand);
   return basicBand * 0.2 + higherBand * 0.4;
@@ -146,7 +145,6 @@ export function UkTaxCodeChecker() {
   const parsed = parseTaxCode(taxCodeInput);
   const suffixUpper = parsed.suffix.toUpperCase();
 
-  // Determine personal allowance from code
   let personalAllowance = 0;
   let codeDef: TaxCodeDef | null = null;
   let isEmergency = parsed.isEmergency;
@@ -162,7 +160,7 @@ export function UkTaxCodeChecker() {
     personalAllowance = codeDef!.personalAllowance;
   } else if (suffixUpper === "T") {
     codeDef = SPECIAL_CODES["T"];
-    personalAllowance = 0; // T code withholds full PA pending review
+    personalAllowance = 0;
   } else if (suffixUpper === "L") {
     codeDef = SPECIAL_CODES["L"];
     personalAllowance = parsed.base || STANDARD_PA;
@@ -173,7 +171,6 @@ export function UkTaxCodeChecker() {
     isEmergency = true;
   }
 
-  // UK tax engine PA taper logic
   const enginePA = getPersonalAllowance(grossAnnual);
   const usedPA = personalAllowance > 0 ? Math.min(personalAllowance, enginePA) : 0;
   const effectivePA = parsed.base > 0 ? parsed.base : usedPA;
@@ -189,181 +186,180 @@ export function UkTaxCodeChecker() {
 
   const resultsSummary = `Tax Code: ${taxCodeInput} | Gross Annual: £${grossAnnual.toLocaleString()} | Personal Allowance: ${formatGBP(effectivePA)} | Annual Tax: ${formatGBP(Math.round(annualTax))}`;
 
+  const leftContent: ReactNode = (
+    <>
+      <InputField
+        label="Your tax code"
+        value={taxCodeInput}
+        onChange={(v) => setTaxCodeInput(v.toUpperCase())}
+        placeholder='e.g. 1257L, BR, D0, 0T, NT, M'
+        helper="Found on your PAYE notice or payslip (P45, PAYE coding notice)"
+        maxLength={6}
+      />
+
+      <InputField
+        label="Gross annual salary"
+        prefix="£"
+        value={grossAnnual > 0 ? grossAnnual.toString() : ""}
+        onChange={(v) => {
+          const raw = v.replace(/[^0-9]/g, "");
+          setGrossAnnual(Number(raw) || 0);
+        }}
+        max={10000000}
+      />
+
+      {codeDef && (
+        <div className="bg-blue-50 border border-blue-300 rounded-card p-5">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="font-mono font-bold text-lg text-blue-800 bg-blue-100 px-2 py-1 rounded">
+              {codeDef.code}
+            </span>
+            <span className="text-sm font-semibold text-blue-800">{codeDef.label}</span>
+          </div>
+          <p className="text-xs text-blue-800 leading-relaxed">{codeDef.description}</p>
+        </div>
+      )}
+
+      {isEmergency && (
+        <div className="bg-red-50 border border-red-300 rounded-card p-4">
+          <p className="text-xs text-red-800 leading-relaxed">
+            <strong>Emergency / Non-cumulative code:</strong> This code does not use the standard personal allowance structure. Tax is deducted without full cumulative accounting — may result in over or underpayment. Check with HMRC if you see this code.
+          </p>
+        </div>
+      )}
+
+      {parsed.suffix === "" && parsed.base > 0 && (
+        <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
+          <p className="text-xs text-blue-800 leading-relaxed">
+            <strong>Standard numeric code ({parsed.base}):</strong> Your tax-free allowance is £{parsed.base.toLocaleString()} per year ({(parsed.base / 12).toFixed(0)}/month). Remaining income is taxed at 20%, 40%, and 45%.
+          </p>
+        </div>
+      )}
+    </>
+  );
+
+  const rightContent: ReactNode = (
+    <>
+      <ResultCard
+        label="Personal Allowance"
+        value={formatGBP(effectivePA)}
+        sublabel={
+          effectivePA === STANDARD_PA
+            ? "Full standard PA"
+            : effectivePA === 0
+            ? "No allowance at this code"
+            : `${(effectivePA / STANDARD_PA * 100).toFixed(0)}% of standard PA`
+        }
+        variant="primary"
+      />
+
+      {effectivePA < STANDARD_PA && grossAnnual <= 100000 && (
+        <div className="rounded-card border border-amber-300 bg-amber-50 p-4">
+          <p className="text-xs text-amber-800 leading-relaxed">
+            <strong>PA shortfall:</strong> Your code uses £{formatGBP(effectivePA)} PA but you could be entitled to £{formatGBP(STANDARD_PA)}. Check HMRC if this doesn&apos;t match your circumstances.
+          </p>
+        </div>
+      )}
+
+      {grossAnnual > 100000 && (
+        <div className="rounded-card border border-amber-300 bg-amber-50 p-4">
+          <p className="text-xs text-amber-800 leading-relaxed">
+            <strong>PA taper applies:</strong> Income over £100,000 reduces your personal allowance by £1 for every £2 over. Your engine-calculated PA is {formatGBP(enginePA)}, not the full {formatGBP(STANDARD_PA)}.
+          </p>
+        </div>
+      )}
+
+      <ResultCard
+        label="Annual Tax at This Code"
+        value={formatGBP(Math.round(annualTax))}
+        sublabel={`${(annualTax / Math.max(1, grossAnnual) * 100).toFixed(1)}% effective rate on £${(grossAnnual / 1000).toFixed(0)}k`}
+        variant="neutral"
+      />
+
+      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </div>
+          <p className="text-xs uppercase tracking-wider text-primary font-medium">Timing Breakdown</p>
+        </div>
+        <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+          <span className="text-sm text-secondary">Monthly tax</span>
+          <span className="text-sm font-semibold text-primary tabular-nums">
+            {formatGBP(Math.round(monthlyTax))}
+          </span>
+        </div>
+        <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+          <span className="text-sm text-secondary">Weekly tax</span>
+          <span className="text-sm font-semibold text-primary tabular-nums">
+            {formatGBP2(Math.round(weeklyTax * 100) / 100)}
+          </span>
+        </div>
+      </div>
+
+      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </div>
+          <p className="text-xs uppercase tracking-wider text-primary font-medium">Tax-Free Allowance Detail</p>
+        </div>
+        <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+          <span className="text-sm text-secondary">Your PA at this code</span>
+          <span className="text-sm font-semibold text-green-700 tabular-nums">{formatGBP(effectivePA)}</span>
+        </div>
+        <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+          <span className="text-sm text-secondary">PA taper reduction</span>
+          <span className="text-sm font-semibold text-red-600 tabular-nums">
+            {grossAnnual > 100000 ? `-${formatGBP(enginePA < effectivePA ? 0 : Math.max(0, effectivePA - enginePA))}` : "—"}
+          </span>
+        </div>
+        <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+          <span className="text-sm text-secondary">Taxable income</span>
+          <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(taxableIncome)}</span>
+        </div>
+      </div>
+    </>
+  );
+
+  const headerContent = (
+    <div className="flex items-center gap-3">
+      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <polyline points="10 9 9 9 8 9" />
+        </svg>
+      </div>
+      <div>
+        <h2 className="font-serif text-xl text-primary">Tax Code Checker</h2>
+        <p className="text-xs text-secondary">Understand what your UK tax code means and how it affects your pay</p>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-10">
+    <>
       <div className="flex justify-end print:hidden">
         <CalculatorActions
           calculatorName="UK Tax Code Checker"
           resultsSummary={resultsSummary}
         />
       </div>
-      {/* Decorative header */}
-      <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" y1="13" x2="8" y2="13" />
-            <line x1="16" y1="17" x2="8" y2="17" />
-            <polyline points="10 9 9 9 8 9" />
-          </svg>
-        </div>
-        <div>
-          <h2 className="font-serif text-xl text-primary">Tax Code Checker</h2>
-          <p className="text-xs text-secondary">Understand what your UK tax code means and how it affects your pay</p>
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* -- Input -- */}
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
-          <InputField
-            label="Your tax code"
-            value={taxCodeInput}
-            onChange={(v) => setTaxCodeInput(v.toUpperCase())}
-            placeholder='e.g. 1257L, BR, D0, 0T, NT, M'
-            helper="Found on your PAYE notice or payslip (P45, PAYE coding notice)"
-            maxLength={6}
-          />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-          <InputField
-            label="Gross annual salary"
-            prefix="£"
-            value={grossAnnual > 0 ? grossAnnual.toString() : ""}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9]/g, "");
-              setGrossAnnual(Number(raw) || 0);
-            }}
-            max={10000000}
-          />
-          </div>
-
-          {/* Code explanation card */}
-          {codeDef && (
-            <div className="bg-blue-50 border border-blue-300 rounded-card p-5 animate-slide-up" style={{ animationDelay: '150ms' }}>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="font-mono font-bold text-lg text-blue-800 bg-blue-100 px-2 py-1 rounded">
-                  {codeDef.code}
-                </span>
-                <span className="text-sm font-semibold text-blue-800">{codeDef.label}</span>
-              </div>
-              <p className="text-xs text-blue-800 leading-relaxed">{codeDef.description}</p>
-            </div>
-          )}
-
-          {isEmergency && (
-            <div className="bg-red-50 border border-red-300 rounded-card p-4 animate-slide-up" style={{ animationDelay: '150ms' }}>
-              <p className="text-xs text-red-800 leading-relaxed">
-                <strong>Emergency / Non-cumulative code:</strong> This code does not use the standard personal allowance structure. Tax is deducted without full cumulative accounting — may result in over or underpayment. Check with HMRC if you see this code.
-              </p>
-            </div>
-          )}
-
-          {parsed.suffix === "" && parsed.base > 0 && (
-            <div className="bg-blue-50 border border-blue-300 rounded-card p-4 animate-slide-up" style={{ animationDelay: '150ms' }}>
-              <p className="text-xs text-blue-800 leading-relaxed">
-                <strong>Standard numeric code ({parsed.base}):</strong> Your tax-free allowance is £{parsed.base.toLocaleString()} per year ({(parsed.base / 12).toFixed(0)}/month). Remaining income is taxed at 20%, 40%, and 45%.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* -- Results -- */}
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-          <ResultCard
-            label="Personal Allowance"
-            value={formatGBP(effectivePA)}
-            sublabel={
-              effectivePA === STANDARD_PA
-                ? "Full standard PA"
-                : effectivePA === 0
-                ? "No allowance at this code"
-                : `${(effectivePA / STANDARD_PA * 100).toFixed(0)}% of standard PA`
-            }
-            variant="primary"
-          />
-          </div>
-
-          {effectivePA < STANDARD_PA && grossAnnual <= 100000 && (
-            <div className="rounded-card border border-amber-300 bg-amber-50 p-4 animate-slide-up" style={{ animationDelay: '150ms' }}>
-              <p className="text-xs text-amber-800 leading-relaxed">
-                <strong>PA shortfall:</strong> Your code uses £{formatGBP(effectivePA)} PA but you could be entitled to £{formatGBP(STANDARD_PA)}. Check HMRC if this doesn&apos;t match your circumstances.
-              </p>
-            </div>
-          )}
-
-          {grossAnnual > 100000 && (
-            <div className="rounded-card border border-amber-300 bg-amber-50 p-4 animate-slide-up" style={{ animationDelay: '150ms' }}>
-              <p className="text-xs text-amber-800 leading-relaxed">
-                <strong>PA taper applies:</strong> Income over £100,000 reduces your personal allowance by £1 for every £2 over. Your engine-calculated PA is {formatGBP(enginePA)}, not the full {formatGBP(STANDARD_PA)}.
-              </p>
-            </div>
-          )}
-
-          <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-          <ResultCard
-            label="Annual Tax at This Code"
-            value={formatGBP(Math.round(annualTax))}
-            sublabel={`${(annualTax / Math.max(1, grossAnnual) * 100).toFixed(1)}% effective rate on £${(grossAnnual / 1000).toFixed(0)}k`}
-            variant="neutral"
-          />
-          </div>
-
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:border-primary/30 hover:shadow-md transition-all" style={{ animationDelay: '250ms' }}>
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-              </div>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Timing Breakdown</p>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Monthly tax</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(Math.round(monthlyTax))}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Weekly tax</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP2(Math.round(weeklyTax * 100) / 100)}
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:border-primary/30 hover:shadow-md transition-all" style={{ animationDelay: '300ms' }}>
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
-                  <polyline points="22 4 12 14.01 9 11.01" />
-                </svg>
-              </div>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Tax-Free Allowance Detail</p>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Your PA at this code</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">{formatGBP(effectivePA)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">PA taper reduction</span>
-              <span className="text-sm font-semibold text-red-600 tabular-nums">
-                {grossAnnual > 100000 ? `-${formatGBP(enginePA < effectivePA ? 0 : Math.max(0, effectivePA - enginePA))}` : "—"}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Taxable income</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(taxableIncome)}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <CalculatorShell
+        header={headerContent}
+        left={leftContent}
+        right={rightContent}
+      />
 
       {/* -- Plain English Explanation (full width, below grid) -- */}
       <div className="border-t border-primary/10 pt-8">
@@ -460,6 +456,6 @@ export function UkTaxCodeChecker() {
           Suffix indicates special circumstances. Use the code on your PAYE notice.
         </p>
       </div>
-    </div>
+    </>
   );
 }

@@ -5,6 +5,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 
@@ -290,398 +291,405 @@ export function UkUniversalCreditCalculator() {
     );
   }
 
-  return (
-    <div className="flex flex-col gap-10">
-      {/* Header */}
-      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.03] to-accent/5 p-6 animate-fade-in-up">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/8 to-transparent rounded-full -translate-y-1/2 translate-x-1/4" />
-        <div className="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-accent/8 to-transparent rounded-full translate-y-1/2 -translate-x-1/4" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-primary/3 rounded-full blur-3xl" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center shadow-lg border border-primary/15">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
+  const header = (
+      <div className="relative flex items-center gap-4">
+        <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center shadow-lg border border-primary/15">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-xs font-medium text-primary uppercase tracking-wider">Benefits</span>
           </div>
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-xs font-medium text-primary uppercase tracking-wider">Benefits</span>
-            </div>
-            <h2 className="font-serif text-2xl md:text-3xl text-primary">Universal Credit Calculator</h2>
-            <p className="text-sm text-secondary mt-1">Estimate your UK UC entitlement and see how income affects your payments</p>
-          </div>
+          <h2 className="font-serif text-2xl md:text-3xl text-primary">Universal Credit Calculator</h2>
+          <p className="text-sm text-secondary mt-1">Estimate your UK UC entitlement and see how income affects your payments</p>
         </div>
       </div>
+    );
 
-      {/* Taper explanation banner */}
-      {result.hasWorkAllowance && (
-        <div className="bg-blue-50 border border-blue-200/60 rounded-card p-4 animate-slide-up flex items-start gap-3">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600 mt-0.5 flex-shrink-0">
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-          <div className="text-sm text-blue-800">
-            <strong>How the UC taper works:</strong> You keep £1 of UC for every £1 you earn above your work allowance of{" "}
-            <strong>{formatGBP(result.workAllowance)}/month</strong>. After that, UC reduces by 55p per £1 earned. Other income reduces UC pound-for-pound.
+    const left = (
+      <>
+        <SelectField
+          label="Your household"
+          value={householdType}
+          onChange={(e) => setHouseholdType(e.target.value as HouseholdType)}
+          options={[
+            { value: "single-25-plus", label: "Single, 25 or over" },
+            { value: "single-18-24", label: "Single, 18–24" },
+            { value: "couple-25-plus", label: "Couple, 25 or over" },
+            { value: "couple-18-24", label: "Couple, 18–24" },
+          ]}
+        />
+
+        <SelectField
+          label="Housing situation"
+          value={children.length > 0 ? "rent" : "rent"}
+          onChange={() => {}}
+          options={HOUSING_OPTIONS}
+          disabled
+          helper="Housing element included automatically when rent is entered below"
+        />
+
+        <InputField
+          label="Monthly rent / housing costs"
+          prefix="£"
+          value={rent.toString()}
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9]/g, "");
+            setRent(validateCurrency(Number(raw) || 0, 10000));
+          }}
+          helper="Enter your monthly rent or mortgage payment"
+        />
+
+        <SliderInput
+          label="Monthly net earnings"
+          value={monthlyEarnings}
+          onChange={setMonthlyEarnings}
+          min={0}
+          max={4000}
+          step={50}
+          formatValue={(v) => `£${v.toLocaleString()}`}
+          helper="After tax, National Insurance, and pension deductions"
+        />
+
+        <SliderInput
+          label="Other monthly income"
+          value={otherIncome}
+          onChange={setOtherIncome}
+          min={0}
+          max={2000}
+          step={25}
+          formatValue={(v) => `£${v.toLocaleString()}`}
+          helper="Benefit income, maintenance, etc. — reduces UC pound-for-pound"
+        />
+
+        {/* Children section */}
+        <div className="border-t border-primary/20 pt-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-sans font-semibold text-base text-primary">Children</h3>
+            <button
+              onClick={() => setShowChildren((v) => !v)}
+              className="text-sm text-primary hover:underline"
+            >
+              {showChildren ? "Hide children" : "Add children"}
+            </button>
           </div>
-        </div>
-      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* Left: Inputs */}
-        <div className="flex flex-col gap-6">
-          <SelectField
-            label="Your household"
-            value={householdType}
-            onChange={(e) => setHouseholdType(e.target.value as HouseholdType)}
-            options={[
-              { value: "single-25-plus", label: "Single, 25 or over" },
-              { value: "single-18-24", label: "Single, 18–24" },
-              { value: "couple-25-plus", label: "Couple, 25 or over" },
-              { value: "couple-18-24", label: "Couple, 18–24" },
-            ]}
-          />
-
-          <SelectField
-            label="Housing situation"
-            value={children.length > 0 ? "rent" : "rent"}
-            onChange={() => {}}
-            options={HOUSING_OPTIONS}
-            disabled
-            helper="Housing element included automatically when rent is entered below"
-          />
-
-          <InputField
-            label="Monthly rent / housing costs"
-            prefix="£"
-            value={rent.toString()}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9]/g, "");
-              setRent(validateCurrency(Number(raw) || 0, 10000)); // Cap at £10,000/month (realistic max for UK rent)
-            }}
-            helper="Enter your monthly rent or mortgage payment"
-          />
-
-          <SliderInput
-            label="Monthly net earnings"
-            value={monthlyEarnings}
-            onChange={setMonthlyEarnings}
-            min={0}
-            max={4000}
-            step={50}
-            formatValue={(v) => `£${v.toLocaleString()}`}
-            helper="After tax, National Insurance, and pension deductions"
-          />
-
-          <SliderInput
-            label="Other monthly income"
-            value={otherIncome}
-            onChange={setOtherIncome}
-            min={0}
-            max={2000}
-            step={25}
-            formatValue={(v) => `£${v.toLocaleString()}`}
-            helper="Benefit income, maintenance, etc. — reduces UC pound-for-pound"
-          />
-
-          {/* Children section */}
-          <div className="border-t border-primary/20 pt-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-sans font-semibold text-base text-primary">Children</h3>
+          {showChildren && (
+            <div className="flex flex-col gap-4">
+              {children.length === 0 && (
+                <p className="text-sm text-secondary italic">No children added yet.</p>
+              )}
+              {children.map((child, i) => (
+                <div key={i} className="bg-surface border border-primary/20 rounded-card p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs uppercase tracking-wider text-primary font-medium">Child {i + 1}</p>
+                    <button
+                      onClick={() => removeChild(i)}
+                      className="text-xs text-red-600 hover:text-red-800 transition-colors"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <SelectField
+                    label="Date of birth"
+                    value={child.bornAfterApril2017 ? "april-2017-or-after" : "before-april-2017"}
+                    onChange={(e) => updateChild(i, "bornAfterApril2017", e.target.value === "april-2017-or-after")}
+                    options={CHILD_BIRTH_DATES}
+                  />
+                  <SelectField
+                    label="Disability"
+                    value={child.disabled}
+                    onChange={(e) => updateChild(i, "disabled", e.target.value as Child["disabled"])}
+                    options={[
+                      { value: "none", label: "No disability" },
+                      { value: "lower", label: "Disabled child (lower rate)" },
+                      { value: "middle", label: "Disabled child (middle/higher rate)" },
+                    ]}
+                  />
+                </div>
+              ))}
               <button
-                onClick={() => setShowChildren((v) => !v)}
-                className="text-sm text-primary hover:underline"
+                onClick={addChild}
+                className="self-start text-sm px-4 py-2 rounded-full border border-primary/30 text-primary hover:bg-primary hover:text-white transition-colors"
               >
-                {showChildren ? "Hide children" : "Add children"}
+                + Add child
               </button>
             </div>
-
-            {showChildren && (
-              <div className="flex flex-col gap-4 animate-slide-up">
-                {children.length === 0 && (
-                  <p className="text-sm text-secondary italic">No children added yet.</p>
-                )}
-                {children.map((child, i) => (
-                  <div key={i} className="bg-surface border border-primary/20 rounded-card p-4 flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs uppercase tracking-wider text-primary font-medium">Child {i + 1}</p>
-                      <button
-                        onClick={() => removeChild(i)}
-                        className="text-xs text-red-600 hover:text-red-800 transition-colors"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                    <SelectField
-                      label="Date of birth"
-                      value={child.bornAfterApril2017 ? "april-2017-or-after" : "before-april-2017"}
-                      onChange={(e) => updateChild(i, "bornAfterApril2017", e.target.value === "april-2017-or-after")}
-                      options={CHILD_BIRTH_DATES}
-                    />
-                    <SelectField
-                      label="Disability"
-                      value={child.disabled}
-                      onChange={(e) => updateChild(i, "disabled", e.target.value as Child["disabled"])}
-                      options={[
-                        { value: "none", label: "No disability" },
-                        { value: "lower", label: "Disabled child (lower rate)" },
-                        { value: "middle", label: "Disabled child (middle/higher rate)" },
-                      ]}
-                    />
-                  </div>
-                ))}
-                <button
-                  onClick={addChild}
-                  className="self-start text-sm px-4 py-2 rounded-full border border-primary/30 text-primary hover:bg-primary hover:text-white transition-colors"
-                >
-                  + Add child
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Health & care section */}
-          <div className="border-t border-primary/20 pt-6 flex flex-col gap-4">
-            <h3 className="font-sans font-semibold text-base text-primary">Health &amp; Care</h3>
-            <SelectField
-              label="Health condition or disability"
-              value={capacity}
-              onChange={(e) => setCapacity(e.target.value as CapacityType)}
-              options={CAPACITY_OPTIONS}
-            />
-            <SelectField
-              label="Carer"
-              value={isCarer ? "yes" : "no"}
-              onChange={(e) => setIsCarer(e.target.value === "yes")}
-              options={CARER_OPTIONS}
-            />
-          </div>
+          )}
         </div>
 
-        {/* Right: Results */}
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up">
-            <ResultCard
-              label="Monthly UC Entitlement"
-              value={formatGBP(Math.round(result.ucEntitlement))}
-              sublabel={
-                result.ucEntitlement > 0
-                  ? "After income tapers"
-                  : "Your income exceeds the UC threshold"
-              }
-              variant={result.ucEntitlement > 0 ? "primary" : "accent"}
-            />
-          </div>
+        {/* Health & care section */}
+        <div className="border-t border-primary/20 pt-6 flex flex-col gap-4">
+          <h3 className="font-sans font-semibold text-base text-primary">Health &amp; Care</h3>
+          <SelectField
+            label="Health condition or disability"
+            value={capacity}
+            onChange={(e) => setCapacity(e.target.value as CapacityType)}
+            options={CAPACITY_OPTIONS}
+          />
+          <SelectField
+            label="Carer"
+            value={isCarer ? "yes" : "no"}
+            onChange={(e) => setIsCarer(e.target.value === "yes")}
+            options={CARER_OPTIONS}
+          />
+        </div>
+      </>
+    );
 
-          {result.breakevenEarnings > 0 && (
-            <div className="animate-slide-up rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all">
-              <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Breakeven Point</p>
-              </div>
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-                <span className="text-sm text-secondary">UC ends when earnings reach</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  {formatGBP(Math.round(result.breakevenEarnings))}/mo
-                </span>
-              </div>
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-                <span className="text-sm text-secondary">Annual equivalent</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  {formatGBP(Math.round(result.breakevenEarnings * 12))}/yr
-                </span>
-              </div>
-              {result.hasWorkAllowance && (
-                <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-                  <span className="text-sm text-secondary">Work allowance</span>
-                  <span className="text-sm font-semibold text-primary tabular-nums">
-                    {formatGBP(result.workAllowance)}/mo ignored
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
+    const right = (
+      <>
+        <div>
+          <ResultCard
+            label="Monthly UC Entitlement"
+            value={formatGBP(Math.round(result.ucEntitlement))}
+            sublabel={
+              result.ucEntitlement > 0
+                ? "After income tapers"
+                : "Your income exceeds the UC threshold"
+            }
+            variant={result.ucEntitlement > 0 ? "primary" : "accent"}
+          />
+        </div>
 
-          <div className="animate-slide-up rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all" style={{ animationDelay: "100ms" }}>
+        {result.breakevenEarnings > 0 && (
+          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all">
             <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">UC Entitlement Breakdown</p>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Breakeven Point</p>
             </div>
             <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Standard allowance</span>
+              <span className="text-sm text-secondary">UC ends when earnings reach</span>
               <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(result.standardAllowance)}
+                {formatGBP(Math.round(result.breakevenEarnings))}/mo
               </span>
             </div>
-            {result.childElements > 0 && (
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-                <span className="text-sm text-secondary">Children element</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  {formatGBP(result.childElements)}
-                </span>
-              </div>
-            )}
-            {result.housingElement > 0 && (
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-                <span className="text-sm text-secondary">Housing element</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  {formatGBP(result.housingElement)}
-                </span>
-              </div>
-            )}
-            {result.carerElement > 0 && (
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-                <span className="text-sm text-secondary">Carer element</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  {formatGBP(result.carerElement)}
-                </span>
-              </div>
-            )}
-            {result.capacityElement > 0 && (
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-                <span className="text-sm text-secondary">Health element</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  {formatGBP(result.capacityElement)}
-                </span>
-              </div>
-            )}
-            <div className="border-t border-primary/10 pt-2 mt-1">
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-                <span className="text-sm font-semibold text-primary">Total before income</span>
-                <span className="text-sm font-bold text-primary tabular-nums">
-                  {formatGBP(result.totalBeforeIncome)}
-                </span>
-              </div>
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-secondary">Annual equivalent</span>
+              <span className="text-sm font-semibold text-primary tabular-nums">
+                {formatGBP(Math.round(result.breakevenEarnings * 12))}/yr
+              </span>
             </div>
+            {result.hasWorkAllowance && (
+              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
+                <span className="text-sm text-secondary">Work allowance</span>
+                <span className="text-sm font-semibold text-primary tabular-nums">
+                  {formatGBP(result.workAllowance)}/mo ignored
+                </span>
+              </div>
+            )}
           </div>
+        )}
 
-          {result.totalIncomeReduction > 0 && (
-            <div className="animate-slide-up rounded-card border border-blue-200/60 bg-blue-50/50 p-5 flex flex-col gap-2 hover:shadow-md transition-all" style={{ animationDelay: "150ms" }}>
-              <p className="text-xs uppercase tracking-wider text-blue-800 font-medium mb-1">Income Reduction Applied</p>
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-blue-700">Taper ({result.taperRate * 100}%)</span>
-                <span className="text-sm font-semibold text-blue-800 tabular-nums">
-                  -{formatGBP(Math.round(result.taperAmount))}
-                </span>
-              </div>
-              {result.earningsAfterWorkAllowance > 0 && (
-                <div className="flex items-start justify-between gap-3">
-                  <span className="text-xs text-blue-600">
-                    Earnings after work allowance: {formatGBP(Math.round(result.earningsAfterWorkAllowance))}
-                  </span>
-                </div>
-              )}
-              {otherIncome > 0 && (
-                <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-blue-700">Other income</span>
-                  <span className="text-sm font-semibold text-blue-800 tabular-nums">
-                    -{formatGBP(otherIncome)}
-                  </span>
-                </div>
-              )}
-              <div className="flex items-start justify-between gap-3 pt-1 border-t border-blue-200/40">
-                <span className="text-sm font-semibold text-blue-900">Total reduction</span>
-                <span className="text-sm font-bold text-blue-900 tabular-nums">
-                  -{formatGBP(Math.round(result.totalIncomeReduction))}
-                </span>
-              </div>
+        <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all">
+          <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+            </svg>
+            <p className="text-xs uppercase tracking-wider text-primary font-medium">UC Entitlement Breakdown</p>
+          </div>
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
+            <span className="text-sm text-secondary">Standard allowance</span>
+            <span className="text-sm font-semibold text-primary tabular-nums">
+              {formatGBP(result.standardAllowance)}
+            </span>
+          </div>
+          {result.childElements > 0 && (
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-secondary">Children element</span>
+              <span className="text-sm font-semibold text-primary tabular-nums">
+                {formatGBP(result.childElements)}
+              </span>
             </div>
           )}
+          {result.housingElement > 0 && (
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-secondary">Housing element</span>
+              <span className="text-sm font-semibold text-primary tabular-nums">
+                {formatGBP(result.housingElement)}
+              </span>
+            </div>
+          )}
+          {result.carerElement > 0 && (
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-secondary">Carer element</span>
+              <span className="text-sm font-semibold text-primary tabular-nums">
+                {formatGBP(result.carerElement)}
+              </span>
+            </div>
+          )}
+          {result.capacityElement > 0 && (
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-secondary">Health element</span>
+              <span className="text-sm font-semibold text-primary tabular-nums">
+                {formatGBP(result.capacityElement)}
+              </span>
+            </div>
+          )}
+          <div className="border-t border-primary/10 pt-2 mt-1">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm font-semibold text-primary">Total before income</span>
+              <span className="text-sm font-bold text-primary tabular-nums">
+                {formatGBP(result.totalBeforeIncome)}
+              </span>
+            </div>
+          </div>
+        </div>
 
-          {/* Monthly income profile chart */}
-          {result.breakevenEarnings > 0 && result.totalBeforeIncome > 0 && (
-            <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all" style={{ animationDelay: "200ms" }}>
-              <div className="flex items-center gap-2 mb-1">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                  <path d="M3 3v18h18" />
-                  <path d="M18 9l-5 5-4-4-3 3" />
-                </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">UC vs Earnings</p>
+        {result.totalIncomeReduction > 0 && (
+          <div className="rounded-card border border-blue-200/60 bg-blue-50/50 p-5 flex flex-col gap-2 hover:shadow-md transition-all">
+            <p className="text-xs uppercase tracking-wider text-blue-800 font-medium mb-1">Income Reduction Applied</p>
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-sm text-blue-700">Taper ({result.taperRate * 100}%)</span>
+              <span className="text-sm font-semibold text-blue-800 tabular-nums">
+                -{formatGBP(Math.round(result.taperAmount))}
+              </span>
+            </div>
+            {result.earningsAfterWorkAllowance > 0 && (
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs text-blue-600">
+                  Earnings after work allowance: {formatGBP(Math.round(result.earningsAfterWorkAllowance))}
+                </span>
               </div>
-              <div className="flex flex-col gap-2">
-                {profilePoints.map((point, i) => {
-                  const barWidth = result.breakevenEarnings > 0
-                    ? Math.min(100, (point.earnings / (result.breakevenEarnings * 1.2)) * 100)
-                    : 0;
-                  const ucBarWidth = result.totalBeforeIncome > 0
-                    ? (point.uc / result.totalBeforeIncome) * 100
-                    : 0;
-                  const isCurrentEarnings = point.label === "Your earnings";
+            )}
+            {otherIncome > 0 && (
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-sm text-blue-700">Other income</span>
+                <span className="text-sm font-semibold text-blue-800 tabular-nums">
+                  -{formatGBP(otherIncome)}
+                </span>
+              </div>
+            )}
+            <div className="flex items-start justify-between gap-3 pt-1 border-t border-blue-200/40">
+              <span className="text-sm font-semibold text-blue-900">Total reduction</span>
+              <span className="text-sm font-bold text-blue-900 tabular-nums">
+                -{formatGBP(Math.round(result.totalIncomeReduction))}
+              </span>
+            </div>
+          </div>
+        )}
 
-                  return (
-                    <div key={i} className={`flex items-center gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg ${isCurrentEarnings ? "bg-primary/10" : ""}`}>
-                      <span className="text-xs text-secondary tabular-nums w-24 flex-shrink-0 text-right" style={{ whiteSpace: "pre-line" }}>
-                        {point.label}
-                      </span>
-                      <div className="flex-1 flex flex-col gap-1">
-                        <div className="flex items-center gap-2">
-                          <div className="w-full bg-primary/10 rounded-full h-2 overflow-hidden">
-                            <div
-                              className={`h-2 rounded-full transition-all duration-500 ${isCurrentEarnings ? "bg-primary" : "bg-primary/50"}`}
-                              style={{ width: `${barWidth}%` }}
-                            />
-                          </div>
-                          <span className="text-xs text-secondary tabular-nums w-16 text-right flex-shrink-0">
-                            {formatGBP(Math.round(point.earnings))}
-                          </span>
+        {/* Monthly income profile chart */}
+        {result.breakevenEarnings > 0 && result.totalBeforeIncome > 0 && (
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all">
+            <div className="flex items-center gap-2 mb-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <path d="M3 3v18h18" />
+                <path d="M18 9l-5 5-4-4-3 3" />
+              </svg>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">UC vs Earnings</p>
+            </div>
+            <div className="flex flex-col gap-2">
+              {profilePoints.map((point, i) => {
+                const barWidth = result.breakevenEarnings > 0
+                  ? Math.min(100, (point.earnings / (result.breakevenEarnings * 1.2)) * 100)
+                  : 0;
+                const ucBarWidth = result.totalBeforeIncome > 0
+                  ? (point.uc / result.totalBeforeIncome) * 100
+                  : 0;
+                const isCurrentEarnings = point.label === "Your earnings";
+
+                return (
+                  <div key={i} className={`flex items-center gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg ${isCurrentEarnings ? "bg-primary/10" : ""}`}>
+                    <span className="text-xs text-secondary tabular-nums w-24 flex-shrink-0 text-right" style={{ whiteSpace: "pre-line" }}>
+                      {point.label}
+                    </span>
+                    <div className="flex-1 flex flex-col gap-1">
+                      <div className="flex items-center gap-2">
+                        <div className="w-full bg-primary/10 rounded-full h-2 overflow-hidden">
+                          <div
+                            className={`h-2 rounded-full transition-all duration-500 ${isCurrentEarnings ? "bg-primary" : "bg-primary/50"}`}
+                            style={{ width: `${barWidth}%` }}
+                          />
                         </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-full bg-accent/10 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className="bg-accent h-1.5 rounded-full transition-all duration-500"
-                              style={{ width: `${ucBarWidth}%` }}
-                            />
-                          </div>
-                          <span className={`text-xs tabular-nums w-16 text-right flex-shrink-0 ${point.uc > 0 ? "text-accent" : "text-secondary"}`}>
-                            {formatGBP(Math.round(point.uc))}
-                          </span>
+                        <span className="text-xs text-secondary tabular-nums w-16 text-right flex-shrink-0">
+                          {formatGBP(Math.round(point.earnings))}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-full bg-accent/10 rounded-full h-1.5 overflow-hidden">
+                          <div
+                            className="bg-accent h-1.5 rounded-full transition-all duration-500"
+                            style={{ width: `${ucBarWidth}%` }}
+                          />
                         </div>
+                        <span className={`text-xs tabular-nums w-16 text-right flex-shrink-0 ${point.uc > 0 ? "text-accent" : "text-secondary"}`}>
+                          {formatGBP(Math.round(point.uc))}
+                        </span>
                       </div>
                     </div>
-                  );
-                })}
-                <div className="flex items-center gap-2 mt-1 pt-2 border-t border-primary/10">
-                  <span className="text-xs text-secondary w-24 flex-shrink-0" />
-                  <div className="flex items-center gap-4 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-3 h-2 bg-primary rounded-full" />
-                      <span className="text-xs text-secondary">Earnings</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-3 h-1.5 bg-accent rounded-full" />
-                      <span className="text-xs text-secondary">UC entitlement</span>
-                    </div>
+                  </div>
+                );
+              })}
+              <div className="flex items-center gap-2 mt-1 pt-2 border-t border-primary/10">
+                <span className="text-xs text-secondary w-24 flex-shrink-0" />
+                <div className="flex items-center gap-4 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-2 bg-primary rounded-full" />
+                    <span className="text-xs text-secondary">Earnings</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-1.5 bg-accent rounded-full" />
+                    <span className="text-xs text-secondary">UC entitlement</span>
                   </div>
                 </div>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {result.ucEntitlement === 0 && result.totalBeforeIncome > 0 && (
-            <div className="animate-slide-up rounded-card border border-green-200/60 bg-green-50/50 p-5 flex flex-col gap-2" style={{ animationDelay: "250ms" }}>
-              <p className="text-xs uppercase tracking-wider text-green-800 font-medium">Not Eligible for UC</p>
-              <p className="text-xs text-green-700 leading-relaxed">
-                Your income is above the UC threshold. You may still be eligible for other benefits such as Working Tax Credit, Child Tax Credit, or Housing Benefit — use our other calculators to check.
-              </p>
-            </div>
-          )}
+        {result.ucEntitlement === 0 && result.totalBeforeIncome > 0 && (
+          <div className="rounded-card border border-green-200/60 bg-green-50/50 p-5 flex flex-col gap-2">
+            <p className="text-xs uppercase tracking-wider text-green-800 font-medium">Not Eligible for UC</p>
+            <p className="text-xs text-green-700 leading-relaxed">
+              Your income is above the UC threshold. You may still be eligible for other benefits such as Working Tax Credit, Child Tax Credit, or Housing Benefit — use our other calculators to check.
+            </p>
+          </div>
+        )}
 
-          {result.totalBeforeIncome === 0 && (
-            <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 text-center" style={{ animationDelay: "250ms" }}>
-              <p className="text-sm text-secondary">Enter your household details to see your UC estimate.</p>
+        {result.totalBeforeIncome === 0 && (
+          <div className="rounded-card border border-primary/20 bg-surface p-5 text-center">
+            <p className="text-sm text-secondary">Enter your household details to see your UC estimate.</p>
+          </div>
+        )}
+      </>
+    );
+
+    return (
+      <>
+        {/* Taper explanation banner — outside the shell */}
+        {result.hasWorkAllowance && (
+          <div className="bg-blue-50 border border-blue-200/60 rounded-card p-4 flex items-start gap-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600 mt-0.5 flex-shrink-0">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <div className="text-sm text-blue-800">
+              <strong>How the UC taper works:</strong> You keep £1 of UC for every £1 you earn above your work allowance of{" "}
+              <strong>{formatGBP(result.workAllowance)}/month</strong>. After that, UC reduces by 55p per £1 earned. Other income reduces UC pound-for-pound.
             </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+          </div>
+        )}
+
+        <CalculatorShell
+          header={header}
+          left={left}
+          right={right}
+          headerDelay={0}
+          leftStartDelay={0}
+          leftDelayStep={50}
+          rightStartDelay={0}
+          rightDelayStep={50}
+        />
+      </>
+    );
 }
