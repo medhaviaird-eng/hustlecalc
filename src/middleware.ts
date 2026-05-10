@@ -57,6 +57,7 @@ export function middleware(req: NextRequest) {
 
   // Apply global security headers to all other routes
   // (embed pages get 'self' frame-ancestors via next.config.mjs)
+  // (/widget/ handled above)
   if (!pathname.startsWith("/embed/")) {
     const response = NextResponse.next();
     response.headers.set(
