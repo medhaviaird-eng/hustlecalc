@@ -5,6 +5,7 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
+import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { formatGBP, formatGBP2, getMarginalRate, computeEmployeeNI, computeEmployerNI, getTaperedPensionAllowance } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { validateCurrency, validatePositiveNumber } from "@/lib/validation";
@@ -586,6 +587,19 @@ export function UkPensionSacrificeCalculator() {
                   <span className="text-sm font-semibold text-primary">Monthly difference</span>
                   <span className="text-sm font-bold text-primary tabular-nums">-{formatGBP2(takeHomeReduction / 12)}/mo</span>
                 </div>
+              </div>
+
+              <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up shadow-sm hover:shadow-lg hover:border-primary/30 hover:bg-gradient-to-br from-primary/5 to-primary/0 transition-all duration-300" style={{ animationDelay: '250ms' }}>
+                <TaxBreakdownChart
+                  data={{
+                    incomeTax: pensionResult.incomeTax,
+                    nationalInsurance: pensionResult.nationalInsurance,
+                    studentLoan: pensionResult.studentLoanRepayment,
+                    pension: contributionAnnual,
+                    netAnnual: pensionResult.netAnnual,
+                  }}
+                  grossAnnual={postSacrificeIncome}
+                />
               </div>
 
               <div className="rounded-card border border-accent/30 bg-gradient-to-br from-accent/5 to-accent/0 p-5 text-center animate-slide-up shadow-sm hover:shadow-lg hover:border-accent/40 hover:from-accent/10 hover:to-accent/5 transition-all duration-300" style={{ animationDelay: '300ms' }}>
