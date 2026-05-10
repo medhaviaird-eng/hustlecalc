@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -31,6 +31,16 @@ export function UkNationalInsuranceGapCalculator() {
   const [taxBand, setTaxBand] = useState<"basic" | "higher" | "additional">("basic");
   const [contributionType, setContributionType] = useState<"class3" | "class2">("class3");
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    gapYears: number; yearsCanFill: number; costPerYear: number;
+    netCostPerYear: number; totalNetCostAll: number;
+    pensionIncreaseFromFill: number; currentProjectedPension: number;
+    projectedPensionAfterFill: number; breakEvenYears: number | null;
+    lifetimeValue10yr: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   const yearsRemaining = Math.min(yearsToRetirement, missingYears);
   const projectedYears = Math.min(currentQualifyingYears + yearsRemaining, QUALIFYING_YEARS_FOR_FULL);
   const gapYears = Math.max(0, QUALIFYING_YEARS_FOR_FULL - currentQualifyingYears);
@@ -48,23 +58,51 @@ export function UkNationalInsuranceGapCalculator() {
   const totalNetCostAll = yearsCanFill * netCostPerYear;
   const breakEvenYears = pensionIncreaseFromFill > 0 ? totalNetCostAll / pensionIncreaseFromFill : Infinity;
 
+  // Use API result when available, fall back to client computation
+  const displayGapYears = apiResult?.gapYears ?? gapYears;
+  const displayYearsCanFill = apiResult?.yearsCanFill ?? yearsCanFill;
+  const displayCostPerYear = apiResult?.costPerYear ?? costPerYear;
+  const displayNetCostPerYear = apiResult?.netCostPerYear ?? netCostPerYear;
+  const displayTotalNetCostAll = apiResult?.totalNetCostAll ?? totalNetCostAll;
+  const displayPensionIncreaseFromFill = apiResult?.pensionIncreaseFromFill ?? pensionIncreaseFromFill;
+  const displayCurrentProjectedPension = apiResult?.currentProjectedPension ?? currentProjectedPension;
+  const displayProjectedPensionAfterFill = apiResult?.projectedPensionAfterFill ?? projectedPensionAfterFill;
+  const displayBreakEvenYears = apiResult?.breakEvenYears ?? breakEvenYears;
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/ni-gap", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentQualifyingYears, missingYears, taxBand, contributionType }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [currentQualifyingYears, missingYears, taxBand, contributionType]);
+
   const niRecordRows = [
     { label: "Current qualifying years", value: `${currentQualifyingYears}` },
     { label: "Years needed for full pension", value: `${QUALIFYING_YEARS_FOR_FULL}` },
-    { label: "Gap to fill", value: `${gapYears}` },
-    { label: "Projected years after filling", value: `${Math.min(currentQualifyingYears + yearsCanFill, QUALIFYING_YEARS_FOR_FULL)}` },
+    { label: "Gap to fill", value: `${displayGapYears}` },
+    { label: "Projected years after filling", value: `${Math.min(currentQualifyingYears + displayYearsCanFill, QUALIFYING_YEARS_FOR_FULL)}` },
     { label: "Full State Pension (2024/25)", value: formatGBP(FULL_STATE_PENSION_ANNUAL) },
-    { label: `Current projected (${Math.min(currentQualifyingYears, QUALIFYING_YEARS_FOR_FULL)}/35)`, value: formatGBP(Math.round(currentProjectedPension)) },
-    { label: `After filling (${Math.min(currentQualifyingYears + yearsCanFill, QUALIFYING_YEARS_FOR_FULL)}/35)`, value: formatGBP(Math.round(projectedPensionAfterFill)) },
+    { label: `Current projected (${Math.min(currentQualifyingYears, QUALIFYING_YEARS_FOR_FULL)}/35)`, value: formatGBP(Math.round(displayCurrentProjectedPension)) },
+    { label: `After filling (${Math.min(currentQualifyingYears + displayYearsCanFill, QUALIFYING_YEARS_FOR_FULL)}/35)`, value: formatGBP(Math.round(displayProjectedPensionAfterFill)) },
   ];
 
   const costRows = [
-    { label: `Cost per year (${contributionType === "class3" ? "Class 3" : "Class 2"})`, value: formatGBP(Math.round(costPerYear)) },
-    { label: `Tax relief at ${taxReliefRate[taxBand] * 100}%`, value: `-${formatGBP(Math.round(taxReliefPerYear))}` },
-    { label: "Net cost per year", value: formatGBP(Math.round(netCostPerYear)) },
-    { label: `Total net cost (${yearsCanFill} years)`, value: formatGBP(Math.round(totalNetCostAll)) },
-    { label: "Annual pension increase", value: `+${formatGBP(Math.round(pensionIncreaseFromFill))}` },
-    { label: "Lifetime value (10yr retirement)", value: `+${formatGBP(Math.round(pensionIncreaseFromFill * 10))}` },
+    { label: `Cost per year (${contributionType === "class3" ? "Class 3" : "Class 2"})`, value: formatGBP(Math.round(displayCostPerYear)) },
+    { label: `Tax relief at ${taxReliefRate[taxBand] * 100}%`, value: `-${formatGBP(Math.round(displayCostPerYear - displayNetCostPerYear))}` },
+    { label: "Net cost per year", value: formatGBP(Math.round(displayNetCostPerYear)) },
+    { label: `Total net cost (${displayYearsCanFill} years)`, value: formatGBP(Math.round(displayTotalNetCostAll)) },
+    { label: "Annual pension increase", value: `+${formatGBP(Math.round(displayPensionIncreaseFromFill))}` },
+    { label: "Lifetime value (10yr retirement)", value: `+${formatGBP(Math.round(displayPensionIncreaseFromFill * 10))}` },
   ];
 
   const header = (
@@ -137,7 +175,7 @@ export function UkNationalInsuranceGapCalculator() {
           max={20}
           step={1}
           formatValue={(v) => `${v} year${v !== 1 ? "s" : ""}`}
-          helper={`${gapYears} years still needed for full pension`}
+          helper={`${displayGapYears} years still needed for full pension`}
         />
 
         <SelectField
@@ -208,42 +246,42 @@ export function UkNationalInsuranceGapCalculator() {
     <div className="flex flex-col gap-4">
       <ResultCard
         label="Current Projected Pension"
-        value={formatGBP(Math.round(currentProjectedPension))}
+        value={formatGBP(Math.round(displayCurrentProjectedPension))}
         sublabel={`${currentQualifyingYears}/${QUALIFYING_YEARS_FOR_FULL} qualifying years`}
         variant="neutral"
       />
 
-      {yearsCanFill > 0 && (
+      {displayYearsCanFill > 0 && (
         <>
           <ResultCard
             label="After Filling Gaps"
-            value={formatGBP(Math.round(projectedPensionAfterFill))}
-            sublabel={`+${formatGBP(Math.round(pensionIncreaseFromFill))}/year increase`}
+            value={formatGBP(Math.round(displayProjectedPensionAfterFill))}
+            sublabel={`+${formatGBP(Math.round(displayPensionIncreaseFromFill))}/year increase`}
             variant="primary"
           />
 
           <ResultCard
             label="Total Cost (Net)"
-            value={formatGBP(Math.round(totalNetCostAll))}
+            value={formatGBP(Math.round(displayTotalNetCostAll))}
             sublabel={`after ${taxReliefRate[taxBand] * 100}% tax relief`}
             variant="accent"
           />
         </>
       )}
 
-      {yearsCanFill > 0 && Number.isFinite(breakEvenYears) && breakEvenYears < 30 && (
+      {displayYearsCanFill > 0 && displayBreakEvenYears !== null && Number.isFinite(displayBreakEvenYears) && displayBreakEvenYears < 30 && (
         <ResultCard
           label="Break-Even Period"
-          value={`${breakEvenYears.toFixed(1)} years`}
+          value={`${displayBreakEvenYears.toFixed(1)} years`}
           sublabel="Time for increased pension to cover the cost"
           variant="accent"
         />
       )}
 
-      {yearsCanFill > 0 && Number.isFinite(breakEvenYears) && breakEvenYears >= 30 && (
+      {displayYearsCanFill > 0 && displayBreakEvenYears !== null && Number.isFinite(displayBreakEvenYears) && displayBreakEvenYears >= 30 && (
         <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4">
           <p className="text-xs text-amber-800 leading-relaxed">
-            <strong>Note:</strong> The break-even period ({breakEvenYears.toFixed(1)} years) is longer than typical retirement. However, filling gaps also protects your qualifying years record.
+            <strong>Note:</strong> The break-even period ({displayBreakEvenYears.toFixed(1)} years) is longer than typical retirement. However, filling gaps also protects your qualifying years record.
           </p>
         </div>
       )}
@@ -266,13 +304,13 @@ export function UkNationalInsuranceGapCalculator() {
         ))}
       </div>
 
-      {yearsCanFill > 0 && (
+      {displayYearsCanFill > 0 && (
         <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
             </svg>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Cost to Fill {yearsCanFill} Year{yearsCanFill > 1 ? "s" : ""}</p>
+            <p className="text-xs uppercase tracking-wider text-primary font-medium">Cost to Fill {displayYearsCanFill} Year{displayYearsCanFill > 1 ? "s" : ""}</p>
           </div>
           {costRows.map(({ label, value }) => (
             <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
@@ -283,7 +321,7 @@ export function UkNationalInsuranceGapCalculator() {
           <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
             <span className="text-sm font-semibold text-primary">Net lifetime gain</span>
             <span className="text-sm font-bold text-green-700 tabular-nums">
-              {formatGBP(Math.round(pensionIncreaseFromFill * 10 - totalNetCostAll))}
+              {formatGBP(Math.round(displayPensionIncreaseFromFill * 10 - displayTotalNetCostAll))}
             </span>
           </div>
         </div>
