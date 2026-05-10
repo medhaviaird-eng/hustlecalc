@@ -5,6 +5,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
+import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeIncomeTax } from "@/lib/uk-tax-engine";
 import { TRADING_ALLOWANCE, CLASS4_NI_BANDS, STATE_PENSION } from "@/lib/uk-tax-data";
@@ -393,6 +394,21 @@ export function UkSelfEmployedTaxCalculator() {
               <span className="text-sm font-bold text-red-600 tabular-nums">{formatGBP(Math.round(result.totalTax))}</span>
             </div>
           </div>
+
+          {viewMode === "single" && (
+            <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200" style={{ animationDelay: '250ms' }}>
+              <TaxBreakdownChart
+                data={{
+                  incomeTax: result.incomeTax,
+                  nationalInsurance: result.class2Annual + result.class4Total,
+                  studentLoan: 0,
+                  pension: 0,
+                  netAnnual: result.netAfterTax,
+                }}
+                grossAnnual={result.netProfit}
+              />
+            </div>
+          )}
 
           <div className="animate-slide-up rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/5 p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300" style={{ animationDelay: '300ms' }}>
             <div className="flex items-center gap-2">
