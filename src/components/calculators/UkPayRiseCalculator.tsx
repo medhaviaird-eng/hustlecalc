@@ -7,6 +7,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
+import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { validateCurrency } from "@/lib/validation";
 
 export function UkPayRiseCalculator() {
@@ -200,6 +201,19 @@ export function UkPayRiseCalculator() {
               value={`${netRisePercent.toFixed(1)}%`}
               sublabel={`of your £${riseAmount.toLocaleString()} raise`}
               variant="neutral"
+            />
+          </div>
+
+          <div className="rounded-2xl border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '225ms' }}>
+            <TaxBreakdownChart
+              data={{
+                incomeTax: newResult.incomeTax,
+                nationalInsurance: newResult.nationalInsurance,
+                studentLoan: newResult.studentLoanRepayment,
+                pension: 0,
+                netAnnual: newResult.netAnnual,
+              }}
+              grossAnnual={newResult.grossAnnual}
             />
           </div>
 

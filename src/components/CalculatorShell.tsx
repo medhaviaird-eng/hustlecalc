@@ -1,0 +1,75 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+interface CalculatorShellProps {
+  /** Full decorative header — icon, title, description */
+  header: ReactNode;
+  /** Left column: input fields */
+  left: ReactNode;
+  /** Right column: result cards and breakdowns */
+  right: ReactNode;
+  /** Gap between left inputs. Default 6 (gap-6). */
+  leftGap?: 4 | 5 | 6;
+  /** Animation delay for header. Default 0. */
+  headerDelay?: number;
+  /** Animation delay for first left item. Default 50. */
+  leftStartDelay?: number;
+  /** Step between left item delays in ms. Default 50. */
+  leftDelayStep?: number;
+  /** Animation delay for first right item. Default 100. */
+  rightStartDelay?: number;
+  /** Step between right item delays in ms. Default 50. */
+  rightDelayStep?: number;
+}
+
+/**
+ * Shared two-column layout shell for UK calculators.
+ * Provides consistent grid structure, sticky results column, and animation delays.
+ */
+export function CalculatorShell({
+  header,
+  left,
+  right,
+  leftGap = 6,
+  headerDelay = 0,
+  leftStartDelay = 50,
+  leftDelayStep = 50,
+  rightStartDelay = 100,
+  rightDelayStep = 50,
+}: CalculatorShellProps) {
+  return (
+    <div className="flex flex-col gap-10">
+      {/* Decorative header */}
+      <div
+        className="flex items-center gap-3 animate-slide-up"
+        style={{ animationDelay: `${headerDelay}ms` }}
+      >
+        {header}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
+        {/* Left: Inputs */}
+        <div className={`flex flex-col gap-${leftGap}`}>{left}</div>
+
+        {/* Right: Results — sticky on desktop */}
+        <div className="lg:sticky lg:top-8 flex flex-col gap-4">{right}</div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Helper to generate animation delay inline style for a given index.
+ * Use this when the shell's automatic delays don't match your layout.
+ *
+ * @example
+ * <div style={animationDelay(3, 50, 50)} className="animate-slide-up">
+ */
+export function animationDelay(
+  index: number,
+  startDelay: number,
+  step: number
+): React.CSSProperties {
+  return { animationDelay: `${startDelay + index * step}ms` };
+}
