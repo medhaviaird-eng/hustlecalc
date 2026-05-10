@@ -70,7 +70,35 @@ function getFieldError(fieldName: keyof typeof VALIDATION, value: number): strin
 export function UkSalaryHourlyCalculator() {
   const [inputs, setInputs] = useState(INITIAL);
   const [apiResult, setApiResult] = useState<UkTaxApiResult | null>(null);
+  const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const abortRef = useRef<AbortController | null>(null);
+
+  // Compute validation errors for each field
+  function computeErrors() {
+    return {
+      grossAnnual: getFieldError("grossAnnual", inputs.grossAnnual),
+      hoursPerWeek: getFieldError("hoursPerWeek", inputs.hoursPerWeek),
+      weeksPerYear: getFieldError("weeksPerYear", inputs.weeksPerYear),
+    };
+  }
+
+  const handleFieldChange = (fieldName: string, rawValue: string) => {
+    const sanitized = rawValue.replace(/[^0-9.]/g, "");
+    const numValue = Number(sanitized) || 0;
+    const clamped = clampField(fieldName as keyof typeof VALIDATION, numValue);
+    setInputs((prev) => ({ ...prev, [fieldName]: clamped }));
+  };
+
+  const handleFieldBlur = (fieldName: string) => {
+    setTouchedFields((prev) => new Set([...prev, fieldName]));
+  };
+
+  const getFieldErrorMsg = (fieldName: string): string | undefined => {
+    if (!touchedFields.has(fieldName)) return undefined;
+    const errors = computeErrors();
+    const key = fieldName as keyof ReturnType<typeof computeErrors>;
+    return errors[key] ?? undefined;
+  };
 
   useEffect(() => {
     abortRef.current?.abort();
@@ -159,25 +187,29 @@ export function UkSalaryHourlyCalculator() {
             label="Gross annual salary"
             prefix="£"
             value={inputs.grossAnnual > 0 ? inputs.grossAnnual.toString() : ""}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9]/g, "");
-              update("grossAnnual", Number(raw) || 0);
-            }}
+            onChange={(v) => handleFieldChange("grossAnnual", v)}
+            onBlur={() => handleFieldBlur("grossAnnual")}
+            error={getFieldErrorMsg("grossAnnual")}
             helper="Total annual salary before any deductions"
           />
           <SliderInput
             label="Hours per week"
             value={inputs.hoursPerWeek}
             onChange={(v) => update("hoursPerWeek", v)}
+            onBlur={() => handleFieldBlur("hoursPerWeek")}
+            error={getFieldErrorMsg("hoursPerWeek")}
             min={5}
             max={60}
             step={0.5}
             formatValue={(v) => `${v} hrs/week`}
+            helper={getFieldErrorMsg("hoursPerWeek") || `${inputs.hoursPerWeek} hours/week = ${(inputs.hoursPerWeek * inputs.weeksPerYear).toFixed(0)} hours/year`}
           />
           <SliderInput
             label="Weeks worked per year"
             value={inputs.weeksPerYear}
             onChange={(v) => update("weeksPerYear", v)}
+            onBlur={() => handleFieldBlur("weeksPerYear")}
+            error={getFieldErrorMsg("weeksPerYear")}
             min={1}
             max={52}
             step={1}
