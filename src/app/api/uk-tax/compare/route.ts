@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { computeFullUkTaxBreakdown, type UkTaxInput, type Country } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
-import { corsHeaders, handleCors } from "@/lib/cors";
+import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 50 };
 
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   if (!rl.allowed) {
     return new NextResponse(
       JSON.stringify({ error: "Too many requests" }),
-      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)) } }
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
     );
   }
 
@@ -77,6 +77,7 @@ export async function POST(req: NextRequest) {
         "X-RateLimit-Remaining": String(rl.remaining),
         "Cache-Control": "no-store",
         ...corsHeaders(req),
+        ...securityHeaders(),
       },
     }
   );

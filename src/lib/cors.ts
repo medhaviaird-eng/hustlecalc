@@ -43,3 +43,14 @@ export function handleCors(req: NextRequest): NextResponse | null {
   }
   return null;
 }
+
+/**
+ * Standard security headers for API responses.
+ */
+export function securityHeaders(): Record<string, string> {
+  return {
+    "X-Content-Type-Options": "nosniff",
+    "X-XSS-Protection": "1; mode=block",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+  };
+}

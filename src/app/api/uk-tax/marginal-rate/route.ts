@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getMarginalRate } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
-import { corsHeaders, handleCors } from "@/lib/cors";
+import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 200 };
 
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   if (!rl.allowed) {
     return new NextResponse(
       JSON.stringify({ error: "Too many requests" }),
-      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)) } }
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
     );
   }
 
@@ -42,6 +42,7 @@ export async function GET(req: NextRequest) {
         "X-RateLimit-Remaining": String(rl.remaining),
         "Cache-Control": "public, max-age=300",
         ...corsHeaders(req),
+        ...securityHeaders(),
       },
     }
   );

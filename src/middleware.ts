@@ -21,6 +21,17 @@ const CSP_BASE = [
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  const addSecurityHeaders = (response: NextResponse) => {
+    response.headers.set("X-Content-Type-Options", "nosniff");
+    response.headers.set("X-XSS-Protection", "1; mode=block");
+    response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    response.headers.set(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), vr=()"
+    );
+    return response;
+  };
+
   // Handle /widget/[slug] — allow framing from the domain specified in ?embed= query param
   if (pathname.startsWith("/widget/")) {
     const embedDomain = req.nextUrl.searchParams.get("embed") ?? "";
@@ -38,7 +49,7 @@ export function middleware(req: NextRequest) {
       [CSP_BASE, `frame-ancestors ${frameAncestors}`].join("; ")
     );
     response.headers.set("X-Frame-Options", safeDomain ? "SAMEORIGIN" : "DENY");
-    return response;
+    return addSecurityHeaders(response);
   }
 
   // Apply global security headers to all other routes
@@ -50,7 +61,7 @@ export function middleware(req: NextRequest) {
       [CSP_BASE, "frame-ancestors 'none'"].join("; ")
     );
     response.headers.set("X-Frame-Options", "DENY");
-    return response;
+    return addSecurityHeaders(response);
   }
 
   return NextResponse.next();

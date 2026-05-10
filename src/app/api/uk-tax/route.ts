@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { computeFullUkTaxBreakdown, type UkTaxInput } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
-import { corsHeaders, handleCors } from "@/lib/cors";
+import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 
 const STANDARD_CONFIG = { windowMs: 60_000, maxRequests: 100 };
 
-function build429(resetIn: number, remaining: number) {
+function build429(resetIn: number, remaining: number, req: NextRequest) {
   return new NextResponse(
     JSON.stringify({ error: "Too many requests. Please wait and retry." }),
     {
@@ -16,6 +16,8 @@ function build429(resetIn: number, remaining: number) {
         "Retry-After": String(Math.ceil(resetIn / 1000)),
         "X-RateLimit-Remaining": "0",
         "X-RateLimit-Reset": String(resetIn),
+        ...corsHeaders(req),
+        ...securityHeaders(),
       },
     }
   );
@@ -36,7 +38,7 @@ export async function POST(req: NextRequest) {
 
   const key = getRateLimitKey(req);
   const rl = checkRateLimit(key, STANDARD_CONFIG);
-  if (!rl.allowed) return build429(rl.resetIn, rl.remaining);
+  if (!rl.allowed) return build429(rl.resetIn, rl.remaining, req);
 
   let body: Partial<UkTaxInput>;
   try {
@@ -73,7 +75,7 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json(
     { input, result },
-    { headers: { ...rateLimitHeaders(rl.remaining, rl.resetIn), ...corsHeaders(req) } }
+    { headers: { ...rateLimitHeaders(rl.remaining, rl.resetIn), ...corsHeaders(req), ...securityHeaders() } }
   );
 }
 
@@ -81,6 +83,6 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   return NextResponse.json(
     { status: "ok", service: "uk-tax-api", taxYear: "2024-25" },
-    { headers: { "Cache-Control": "public, max-age=60", ...corsHeaders(req) } }
+    { headers: { "Cache-Control": "public, max-age=60", ...corsHeaders(req), ...securityHeaders() } }
   );
 }
