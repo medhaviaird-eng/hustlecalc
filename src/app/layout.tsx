@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Script from 'next/script'
+import { DM_Sans, DM_Serif_Display } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -8,6 +9,21 @@ import { PlausibleProvider } from '@/components/PlausibleProvider'
 import { ToastProvider } from '@/components/ToastProvider'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import Link from 'next/link'
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+})
+
+const dmSerifDisplay = DM_Serif_Display({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--font-dm-serif',
+  display: 'swap',
+})
 
 export const dynamic = 'force-dynamic';
 
@@ -46,16 +62,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <head>
-        {/* Google Fonts */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${dmSans.variable} ${dmSerifDisplay.variable}`}>
+      <head />
       <body className="antialiased">
         <ThemeProvider>
         <PlausibleProvider>
@@ -108,7 +116,7 @@ export default function RootLayout({
                       fontWeight: 500,
                       color: 'var(--color-text-secondary)',
                       textDecoration: 'none',
-                      fontFamily: "'DM Sans', system-ui, sans-serif",
+                      fontFamily: 'var(--font-dm-sans), system-ui, sans-serif',
                     }}
                   >
                     {label}

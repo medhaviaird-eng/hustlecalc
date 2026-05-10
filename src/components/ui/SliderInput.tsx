@@ -12,6 +12,8 @@ export interface SliderInputProps {
   step?: number;
   formatValue?: (value: number) => string;
   helper?: string;
+  error?: string;
+  onBlur?: () => void;
   className?: string;
 }
 
@@ -24,6 +26,8 @@ export function SliderInput({
   step = 1,
   formatValue = String,
   helper,
+  error,
+  onBlur,
   className,
 }: SliderInputProps) {
   const rangeRef = useRef<HTMLInputElement>(null);
@@ -64,9 +68,15 @@ export function SliderInput({
       {/* Dual-track slider: invisible range input on top, visual track below */}
       <div className="relative h-6 flex items-center">
         {/* Visual track — always rendered beneath */}
-        <div className="relative w-full h-1.5 bg-primary/20 rounded-full overflow-hidden">
+        <div className={cn(
+          "relative w-full h-1.5 rounded-full overflow-hidden",
+          error ? "bg-error/20" : "bg-primary/20"
+        )}>
           <div
-            className="absolute top-0 left-0 h-full bg-primary rounded-full transition-all duration-75"
+            className={cn(
+              "absolute top-0 left-0 h-full rounded-full transition-all duration-75",
+              error ? "bg-error" : "bg-primary"
+            )}
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -80,6 +90,7 @@ export function SliderInput({
           step={step}
           value={safeValue}
           onChange={handleChange}
+          onBlur={onBlur}
           aria-label={label}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
           style={{ margin: 0 }}
@@ -87,7 +98,10 @@ export function SliderInput({
 
         {/* Hit area thumb — visible drag affordance */}
         <div
-          className="absolute w-4 h-4 bg-primary rounded-full shadow-md pointer-events-none z-20 border-2 border-surface"
+          className={cn(
+            "absolute w-4 h-4 rounded-full shadow-md pointer-events-none z-20 border-2 border-surface",
+            error ? "bg-error" : "bg-primary"
+          )}
           style={{
             left: `calc(${percent}% - 8px)`,
             top: "50%",
@@ -104,9 +118,11 @@ export function SliderInput({
       </div>
 
       {/* Optional helper text */}
-      {helper && (
+      {error ? (
+        <span className="text-xs text-error" role="alert">{error}</span>
+      ) : helper ? (
         <span className="text-xs text-secondary">{helper}</span>
-      )}
+      ) : null}
     </div>
   );
 }

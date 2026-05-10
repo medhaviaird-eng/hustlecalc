@@ -63,7 +63,7 @@ export function ResultCard({
       </p>
 
       {/* Value */}
-      <p className="font-serif text-3xl md:text-4xl text-primary animate-count-up leading-tight mb-3">
+      <p className="font-serif text-2xl sm:text-3xl lg:text-4xl text-primary animate-count-up leading-tight mb-3">
         {value}
       </p>
 

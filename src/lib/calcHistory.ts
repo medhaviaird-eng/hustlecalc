@@ -1,0 +1,77 @@
+/**
+ * Calculation history store.
+ * In-memory Map for single-instance deployments.
+ * Replace with Redis/DB-backed implementation for multi-instance production.
+ */
+
+export interface CalculationRecord {
+  id: string;
+  calculatorSlug: string;
+  inputs: Record<string, string | number>;
+  results: Record<string, string | number>;
+  createdAt: number;
+}
+
+const CALC_HISTORY_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+
+const store = new Map<string, CalculationRecord[]>();
+
+// Cleanup expired entries periodically
+const CLEANUP_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
+const cleanupTimer = setInterval(() => {
+  const cutoff = Date.now() - CALC_HISTORY_TTL_MS;
+  for (const [key, records] of store.entries()) {
+    const filtered = records.filter(r => r.createdAt > cutoff);
+    if (filtered.length === 0) {
+      store.delete(key);
+    } else if (filtered.length !== records.length) {
+      store.set(key, filtered);
+    }
+  }
+}, CLEANUP_INTERVAL_MS);
+cleanupTimer.unref();
+
+export function generateId(): string {
+  return `calc_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function saveCalculation(
+  userKey: string,
+  record: Omit<CalculationRecord, 'id' | 'createdAt'>
+): CalculationRecord {
+  const existing = store.get(userKey) ?? [];
+  const newRecord: CalculationRecord = {
+    ...record,
+    id: generateId(),
+    createdAt: Date.now(),
+  };
+  // Keep last 50 calculations per user
+  const updated = [newRecord, ...existing].slice(0, 50);
+  store.set(userKey, updated);
+  return newRecord;
+}
+
+export function getCalculations(userKey: string, limit = 20): CalculationRecord[] {
+  const records = store.get(userKey) ?? [];
+  return records.slice(0, limit);
+}
+
+export function getCalculationById(
+  userKey: string,
+  id: string
+): CalculationRecord | null {
+  const records = store.get(userKey) ?? [];
+  return records.find(r => r.id === id) ?? null;
+}
+
+export function deleteCalculation(
+  userKey: string,
+  id: string
+): boolean {
+  const records = store.get(userKey) ?? [];
+  const idx = records.findIndex(r => r.id === id);
+  if (idx === -1) return false;
+  records.splice(idx, 1);
+  store.set(userKey, records);
+  return true;
+}
