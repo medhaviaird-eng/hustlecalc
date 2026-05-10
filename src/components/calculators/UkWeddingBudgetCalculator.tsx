@@ -5,6 +5,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
 
@@ -235,24 +236,23 @@ export function UkWeddingBudgetCalculator() {
   const safeGuestCount = clampNumber(inputs.guestCount, 2, 500);
   const safeCustomBudget = clampNumber(inputs.customBudget, 1000, 500000);
 
-  return (
-    <div className="flex flex-col gap-10">
-      {/* Decorative header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-yellow-500/10 border border-primary/15 p-6 animate-fade-in-up">
-        <div className="absolute -top-6 -right-6 w-28 h-28 bg-yellow-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/10 rounded-full blur-2xl" />
-        <div className="relative">
-          <p className="text-xs uppercase tracking-widest text-secondary mb-2">Wedding Planning</p>
-          <h2 className="font-serif text-2xl text-primary mb-2">UK Wedding Budget Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">
-            Estimate your wedding costs based on region and guest count, with a detailed breakdown by category. See how your budget compares to UK averages.
-          </p>
-        </div>
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-yellow-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-6 -right-6 w-28 h-28 bg-yellow-500/10 rounded-full blur-3xl" />
+      <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/10 rounded-full blur-2xl" />
+      <div className="relative">
+        <p className="text-xs uppercase tracking-widest text-secondary mb-2">Wedding Planning</p>
+        <h2 className="font-serif text-2xl text-primary mb-2">UK Wedding Budget Calculator</h2>
+        <p className="text-sm text-secondary leading-relaxed">
+          Estimate your wedding costs based on region and guest count, with a detailed breakdown by category. See how your budget compares to UK averages.
+        </p>
       </div>
+    </div>
+  );
 
-      {/* Input Section */}
+  const left = (
+    <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Region */}
         <SelectField
           label="Wedding Region"
           value={inputs.region}
@@ -261,7 +261,6 @@ export function UkWeddingBudgetCalculator() {
           helper={REGION_DESCRIPTIONS[inputs.region]}
         />
 
-        {/* Guest Tier */}
         <SelectField
           label="Wedding Size"
           value={inputs.guestTier}
@@ -270,7 +269,6 @@ export function UkWeddingBudgetCalculator() {
           helper="Select the tier that matches your expected guest count"
         />
 
-        {/* Guest Count Slider */}
         <SliderInput
           label="Number of Guests"
           value={safeGuestCount}
@@ -281,7 +279,6 @@ export function UkWeddingBudgetCalculator() {
           formatValue={(v) => `${v} guests`}
         />
 
-        {/* Inflation Years */}
         <SliderInput
           label="Years Until Wedding"
           value={inputs.inflationYears}
@@ -294,7 +291,6 @@ export function UkWeddingBudgetCalculator() {
         />
       </div>
 
-      {/* Budget Mode Toggle */}
       <div className="flex flex-col gap-3">
         <div className="flex gap-4">
           <button
@@ -336,50 +332,41 @@ export function UkWeddingBudgetCalculator() {
           />
         )}
       </div>
+    </div>
+  );
 
-      {/* Results Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="animate-slide-up rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-5 shadow-lg shadow-primary/15 hover:shadow-xl hover:shadow-primary/20 hover:scale-[1.02] transition-all duration-300" style={{ animationDelay: '50ms' }}>
-          <ResultCard
-            label="Total Budget"
-            value={formatGBP(totalBudget)}
-            sublabel="estimated total cost"
-            variant="primary"
-          />
-        </div>
-        <div className="animate-slide-up rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-5 shadow-lg shadow-primary/15 hover:shadow-xl hover:shadow-primary/20 hover:scale-[1.02] transition-all duration-300" style={{ animationDelay: '100ms' }}>
-          <ResultCard
-            label="Per Guest"
-            value={formatGBP(perGuestCost)}
-            sublabel={`${safeGuestCount} guests`}
-            variant="primary"
-          />
-        </div>
-        <div className="animate-slide-up rounded-2xl bg-gradient-to-br from-accent via-amber-600/90 to-amber-500/90 p-5 shadow-lg shadow-accent/15 hover:shadow-xl hover:shadow-accent/20 hover:scale-[1.02] transition-all duration-300" style={{ animationDelay: '150ms' }}>
-          <ResultCard
-            label="Monthly Savings"
-            value={formatGBP(monthlySavingsNeeded)}
-            sublabel="over 24 months"
-            variant="accent"
-          />
-        </div>
-        <div className="animate-slide-up rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/20 p-5 hover:border-primary/30 hover:shadow-lg hover:scale-[1.02] transition-all duration-300" style={{ animationDelay: '200ms' }}>
-          <ResultCard
-            label="vs UK Average"
-            value={budgetVsUkAverage >= 0 ? `+${formatGBP2(budgetVsUkAverage)}` : formatGBP2(budgetVsUkAverage)}
-            sublabel={budgetVsUkAverage >= 0 ? `${percentageVsUkAverage.toFixed(0)}% above average` : `${Math.abs(percentageVsUkAverage).toFixed(0)}% below average`}
-            variant="neutral"
-          />
-        </div>
-      </div>
+  const right = (
+    <div className="flex flex-col gap-4">
+      <ResultCard
+        label="Total Budget"
+        value={formatGBP(totalBudget)}
+        sublabel="estimated total cost"
+        variant="primary"
+      />
 
-      {/* Cost Breakdown */}
+      <ResultCard
+        label="Per Guest"
+        value={formatGBP(perGuestCost)}
+        sublabel={`${safeGuestCount} guests`}
+        variant="primary"
+      />
+
+      <ResultCard
+        label="Monthly Savings"
+        value={formatGBP(monthlySavingsNeeded)}
+        sublabel="over 24 months"
+        variant="accent"
+      />
+
+      <ResultCard
+        label="vs UK Average"
+        value={budgetVsUkAverage >= 0 ? `+${formatGBP2(budgetVsUkAverage)}` : formatGBP2(budgetVsUkAverage)}
+        sublabel={budgetVsUkAverage >= 0 ? `${percentageVsUkAverage.toFixed(0)}% above average` : `${Math.abs(percentageVsUkAverage).toFixed(0)}% below average`}
+        variant="neutral"
+      />
+
       <div className="flex flex-col gap-4">
-        <h3 className="font-serif text-xl text-primary">Cost Breakdown by Category</h3>
-        <p className="text-sm text-secondary -mt-2">
-          Estimated allocation based on UK average spending patterns — adjust the total budget to see how categories scale.
-        </p>
-
+        <h3 className="font-serif text-xl text-primary">Cost Breakdown</h3>
         <div className="flex flex-col gap-3">
           {categoryBreakdown.map(({ key, label, amount, percentage }) => {
             const barWidth = percentage;
@@ -403,6 +390,12 @@ export function UkWeddingBudgetCalculator() {
           })}
         </div>
       </div>
+    </div>
+  );
+
+  return (
+    <>
+      <CalculatorShell header={header} left={left} right={right} />
 
       {/* Key Insights */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -505,6 +498,6 @@ export function UkWeddingBudgetCalculator() {
       <p className="text-xs text-secondary/70 text-center">
         Estimates based on UK wedding survey data 2024-25. Actual costs vary significantly by supplier, seasonality, and personal choices. Always obtain multiple quotes before committing.
       </p>
-    </div>
+    </>
   );
 }
