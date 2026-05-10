@@ -103,7 +103,7 @@ const SPECIAL_CODES: Record<string, TaxCodeDef> = {
     personalAllowance: 12570,
     rate: "20%/40%/45%",
     description:
-      "Standard 1257L code: £12,570 tax-free. You pay 20% tax on the next £37,700, 40% up to £125,140, then 45% above that.",
+      `Standard 1257L code: £12,570 tax-free. You pay 20% tax on the next £39,450, 40% up to £125,570, then 45% above that (2026-27 rates).`,
   },
 };
 
