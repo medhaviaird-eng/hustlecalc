@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -255,10 +256,270 @@ export function UkOvertimeCalculator() {
     setTimeout(() => setCopied(false), 2000);
   }, [grossAnnual, normalHoursPerWeek, overtimeMultiplier, overtimeHoursPerWeek, bankHolidaysWorked, totalGrossOT, netOTIncome, effectiveNetHourlyOTRate, country]);
 
+  // Rate summary rows for .map()
+  const rateSummaryRows = [
+    { label: "Basic hourly rate", value: formatGBP2(basicHourlyRate) },
+    { label: `Overtime (${overtimeMultiplier}×)`, value: `${formatGBP2(standardOTRate)}/hr` },
+    { label: "Bank holiday rate (2×)", value: `${formatGBP2(doubleTimeRate)}/hr` },
+    { label: "Normal weeks/year", value: `${nonBHWeeks} wks` },
+  ];
+
+  // Overtime breakdown rows for .map()
+  const otBreakdownRows = [
+    { label: "Standard OT income", value: `${formatGBP(Math.round(standardOTIncomeAnnual))}/yr` },
+    { label: "Bank holiday OT", value: `${formatGBP(Math.round(bhOTIncomeAnnual))}/yr` },
+  ];
+
+  // After tax rows for .map()
+  const afterTaxRows = [
+    { label: "Net overtime (annual)", value: formatGBP(Math.round(netOTIncome)) },
+    { label: "Monthly net", value: formatGBP2(netOTIncome / 12) },
+    { label: "Effective OT hourly rate (net)", value: `${formatGBP2(effectiveNetHourlyOTRate)}/hr` },
+  ];
+
+  // Employer cost rows for .map()
+  const employerCostRows = [
+    { label: "Gross overtime", value: formatGBP(Math.round(totalGrossOT)) },
+    { label: "Additional employer NI", value: `+${formatGBP2(additionalEmployerNI)}` },
+  ];
+
+  // Left inputs for single view
+  const leftInputs = (
+    <>
+      <InputField
+        label="Annual salary"
+        prefix="£"
+        value={grossAnnual.toString()}
+        max={500000}
+        onChange={(v) => {
+          const raw = v.replace(/[^0-9]/g, "");
+          const parsed = Number(raw);
+          setGrossAnnual(clampNumber(Number.isFinite(parsed) && parsed >= 0 ? parsed : 0, 0, MAX_GROSS_ANNUAL));
+        }}
+        helper="Your total annual gross salary before any deductions"
+      />
+
+      <SliderInput
+        label="Normal working hours per week"
+        value={normalHoursPerWeek}
+        onChange={setNormalHoursPerWeek}
+        min={20}
+        max={48}
+        step={0.5}
+        formatValue={(v) => `${v} hrs`}
+      />
+
+      <SelectField
+        label="Overtime rate"
+        value={overtimeMultiplier.toString()}
+        onChange={(e) => setOvertimeMultiplier(Number(e.target.value))}
+        options={OVERTIME_PRESETS.map((p) => ({
+          value: p.multiplier.toString(),
+          label: `${p.label} (${p.multiplier}×)`,
+        }))}
+        helper="Time-and-a-half (1.5×) is the most common UK overtime rate"
+      />
+
+      <SliderInput
+        label="Overtime hours per week"
+        value={overtimeHoursPerWeek}
+        onChange={setOvertimeHoursPerWeek}
+        min={0}
+        max={20}
+        step={0.5}
+        formatValue={(v) => `${v} hrs/wk`}
+      />
+
+      <SliderInput
+        label="Bank holidays worked (per year)"
+        value={bankHolidaysWorked}
+        onChange={setBankHolidaysWorked}
+        min={0}
+        max={UK_BANK_HOLIDAYS}
+        step={1}
+        formatValue={(v) => `${v} of ${UK_BANK_HOLIDAYS} days`}
+        helper={`England & Wales have ${UK_BANK_HOLIDAYS} bank holidays per year`}
+      />
+
+      <SelectField
+        label="Country"
+        value={country}
+        onChange={(e) => {
+          const val = e.target.value as Country;
+          setCountry(VALID_COUNTRIES.includes(val) ? val : "england");
+        }}
+        options={[
+          { value: "england", label: "England" },
+          { value: "wales", label: "Wales" },
+          { value: "scotland", label: "Scotland" },
+          { value: "northern_ireland", label: "Northern Ireland" },
+        ]}
+      />
+
+      {/* Rate summary box */}
+      <div className="bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-card p-4 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200">
+        <div className="flex items-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M16 8l-4 4-4-4" />
+            <path d="M8 16l4-4 4 4" />
+          </svg>
+          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+            Calculated Rates
+          </p>
+        </div>
+        {rateSummaryRows.map(({ label, value }) => (
+          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
+            <span className="text-sm text-secondary">{label}</span>
+            <span className="text-sm font-semibold text-primary tabular-nums">
+              {value}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Copy to Clipboard Button */}
+      <button
+        onClick={handleCopy}
+        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors"
+      >
+        {copied ? (
+          <>
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Copied!
+          </>
+        ) : (
+          <>
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+            </svg>
+            Copy Results to Clipboard
+          </>
+        )}
+      </button>
+    </>
+  );
+
+  // Right results for single view
+  const rightResults = (
+    <>
+      <ResultCard
+        label="Annual Overtime Income"
+        value={totalGrossOT === 0 ? "£0" : formatGBP(Math.round(totalGrossOT))}
+        sublabel={totalGrossOT === 0 ? "No overtime entered" : `£${(totalGrossOT / 52).toFixed(0)}/wk gross before tax`}
+        variant={totalGrossOT === 0 ? "neutral" : "primary"}
+      />
+
+      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
+        <TaxBreakdownChart
+          data={{
+            incomeTax: withOTTax.incomeTax,
+            nationalInsurance: withOTTax.nationalInsurance,
+            studentLoan: 0,
+            pension: 0,
+            netAnnual: withOTTax.netAnnual,
+          }}
+          grossAnnual={withOTTax.grossAnnual}
+        />
+      </div>
+
+      {/* Overtime Breakdown */}
+      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.02] to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
+        <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
+          </svg>
+          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+            Overtime Breakdown
+          </p>
+        </div>
+        {otBreakdownRows.map(({ label, value }) => (
+          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
+            <span className="text-sm text-secondary">{label}</span>
+            <span className="text-sm font-semibold text-primary tabular-nums">
+              {value}
+            </span>
+          </div>
+        ))}
+        <div className="border-t border-primary/10 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
+          <span className="text-sm font-semibold text-primary">Total gross OT</span>
+          <span className="text-sm font-bold text-primary tabular-nums">
+            {formatGBP(Math.round(totalGrossOT))}
+          </span>
+        </div>
+      </div>
+
+      {/* After Tax & NI */}
+      <div className="rounded-xl border border-green-200/60 bg-gradient-to-br from-green-50/50 to-green-100/30 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-green-300/60 hover:scale-[1.01] transition-all duration-300">
+        <div className="flex items-center gap-2 pb-2 border-b border-green-200/40">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+          </svg>
+          <p className="text-xs uppercase tracking-wider text-green-700 font-medium">
+            After Tax & NI
+          </p>
+        </div>
+        {afterTaxRows.map(({ label, value }) => (
+          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-green-100/50 -mx-2 px-2 py-1.5 rounded-lg">
+            <span className="text-sm text-secondary">{label}</span>
+            <span className="text-sm font-semibold text-green-700 tabular-nums">
+              {value}
+            </span>
+          </div>
+        ))}
+        <div className="border-t border-green-200/40 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-green-100/50 -mx-2 px-2 py-1.5 rounded-lg">
+          <span className="text-sm font-semibold text-green-700">You keep</span>
+          <span className="text-sm font-bold text-green-700 tabular-nums">
+            {totalGrossOT > 0 ? ((netOTIncome / totalGrossOT) * 100).toFixed(0) : 0}%
+          </span>
+        </div>
+      </div>
+
+      {/* Employer Cost */}
+      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.02] to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
+        <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+          </svg>
+          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+            Employer Cost
+          </p>
+        </div>
+        {employerCostRows.map(({ label, value }) => (
+          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
+            <span className="text-sm text-secondary">{label}</span>
+            <span className="text-sm font-semibold text-primary tabular-nums">
+              {value}
+            </span>
+          </div>
+        ))}
+        <div className="border-t border-primary/10 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
+          <span className="text-sm font-semibold text-primary">Total employer cost</span>
+          <span className="text-sm font-bold text-primary tabular-nums">
+            {formatGBP(Math.round(totalEmployerOTCost))}
+          </span>
+        </div>
+      </div>
+
+      {/* UK Context */}
+      <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-card p-4 flex flex-col gap-2 hover:border-amber-300 hover:shadow-md hover:shadow-amber-100 transition-all duration-200">
+        <p className="text-xs text-amber-800 leading-relaxed">
+          <strong>UK context:</strong> 8 bank holidays in England & Wales annually. Overtime is typically voluntary and paid at 1.5× for most workers. Always check your employment contract for guaranteed OT provisions.
+        </p>
+      </div>
+    </>
+  );
+
   return (
     <div className="flex flex-col gap-10">
       {/* Decorative header with gradient */}
-      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.03] to-amber-50/50 p-6 animate-fade-in-up" style={{ animationDelay: '0ms' }}>
+      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.03] to-amber-50/50 p-6">
         <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-amber-200/20 to-transparent rounded-full -translate-y-1/2 translate-x-1/4" />
         <div className="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-tr from-primary/10 to-transparent rounded-full translate-y-1/2 -translate-x-1/4" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 bg-amber-100/20 rounded-full blur-3xl" />
@@ -280,8 +541,8 @@ export function UkOvertimeCalculator() {
       </div>
 
       {/* View Mode Selector */}
-      <div className="flex items-center gap-2 bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-xl p-1 animate-fade-in-up" style={{ animationDelay: '50ms' }}>
-        {(["single", "comparison", "scenarios"] as ViewMode[]).map((mode, index) => (
+      <div className="flex items-center gap-2 bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-xl p-1">
+        {(["single", "comparison", "scenarios"] as ViewMode[]).map((mode) => (
           <button
             key={mode}
             onClick={() => setViewMode(mode)}
@@ -296,412 +557,161 @@ export function UkOvertimeCalculator() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* Left: Inputs */}
-        <div className="flex flex-col gap-5">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
-          <InputField
-            label="Annual salary"
-            prefix="£"
-            value={grossAnnual.toString()}
-            max={500000}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9]/g, "");
-              const parsed = Number(raw);
-              setGrossAnnual(clampNumber(Number.isFinite(parsed) && parsed >= 0 ? parsed : 0, 0, MAX_GROSS_ANNUAL));
-            }}
-            helper="Your total annual gross salary before any deductions"
-          />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-          <SliderInput
-            label="Normal working hours per week"
-            value={normalHoursPerWeek}
-            onChange={setNormalHoursPerWeek}
-            min={20}
-            max={48}
-            step={0.5}
-            formatValue={(v) => `${v} hrs`}
-          />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
-          <SelectField
-            label="Overtime rate"
-            value={overtimeMultiplier.toString()}
-            onChange={(e) => setOvertimeMultiplier(Number(e.target.value))}
-            options={OVERTIME_PRESETS.map((p) => ({
-              value: p.multiplier.toString(),
-              label: `${p.label} (${p.multiplier}×)`,
-            }))}
-            helper="Time-and-a-half (1.5×) is the most common UK overtime rate"
-          />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-          <SliderInput
-            label="Overtime hours per week"
-            value={overtimeHoursPerWeek}
-            onChange={setOvertimeHoursPerWeek}
-            min={0}
-            max={20}
-            step={0.5}
-            formatValue={(v) => `${v} hrs/wk`}
-          />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '250ms' }}>
-          <SliderInput
-            label="Bank holidays worked (per year)"
-            value={bankHolidaysWorked}
-            onChange={setBankHolidaysWorked}
-            min={0}
-            max={UK_BANK_HOLIDAYS}
-            step={1}
-            formatValue={(v) => `${v} of ${UK_BANK_HOLIDAYS} days`}
-            helper={`England & Wales have ${UK_BANK_HOLIDAYS} bank holidays per year`}
-          />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '300ms' }}>
-          <SelectField
-            label="Country"
-            value={country}
-            onChange={(e) => {
-              const val = e.target.value as Country;
-              setCountry(VALID_COUNTRIES.includes(val) ? val : "england");
-            }}
-            options={[
-              { value: "england", label: "England" },
-              { value: "wales", label: "Wales" },
-              { value: "scotland", label: "Scotland" },
-              { value: "northern_ireland", label: "Northern Ireland" },
-            ]}
-          />
-          </div>
-
-          {/* Rate summary box */}
-          <div className="bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-card p-4 flex flex-col gap-3 animate-slide-up hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200" style={{ animationDelay: '350ms' }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M16 8l-4 4-4-4" />
-                <path d="M8 16l4-4 4 4" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">
-                Calculated Rates
-              </p>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Basic hourly rate</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP2(basicHourlyRate)}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">
-                Overtime ({overtimeMultiplier}×)
-              </span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP2(standardOTRate)}/hr
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Bank holiday rate (2×)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP2(doubleTimeRate)}/hr
-              </span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-              <span className="text-sm text-secondary">Normal weeks/year</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {nonBHWeeks} wks
-              </span>
-            </div>
-          </div>
-
-          {/* Copy to Clipboard Button */}
-          <div className="animate-slide-up" style={{ animationDelay: '400ms' }}>
-            <button
-              onClick={handleCopy}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors"
-            >
-              {copied ? (
-                <>
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  Copied!
-                </>
-              ) : (
-                <>
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
-                  </svg>
-                  Copy Results to Clipboard
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Comparison Scenario Inputs - shown in comparison mode */}
-          {viewMode === "comparison" && (
-            <div className="bg-blue-50 border border-blue-200 rounded-card p-4 flex flex-col gap-4 animate-slide-up" style={{ animationDelay: '450ms' }}>
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
+      {/* Single View - use CalculatorShell */}
+      {viewMode === "single" && (
+        <CalculatorShell
+          header={
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-600">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-blue-700 font-semibold">Compare Scenario</p>
               </div>
-              <SliderInput
-                label="Compare: OT Hours/Week"
-                value={compareScenario.hoursPerWeek}
-                onChange={(v) => setCompareScenario((s) => ({ ...s, hoursPerWeek: v }))}
-                min={0}
-                max={20}
-                step={0.5}
-                formatValue={(v) => `${v} hrs/wk`}
-              />
-              <SelectField
-                label="Compare: OT Rate"
-                value={compareScenario.multiplier.toString()}
-                onChange={(e) => setCompareScenario((s) => ({ ...s, multiplier: Number(e.target.value) }))}
-                options={OVERTIME_PRESETS.map((p) => ({
-                  value: p.multiplier.toString(),
-                  label: `${p.label} (${p.multiplier}×)`,
-                }))}
-              />
-              <SliderInput
-                label="Compare: Bank Holidays"
-                value={compareScenario.bankHolidays}
-                onChange={(v) => setCompareScenario((s) => ({ ...s, bankHolidays: v }))}
-                min={0}
-                max={UK_BANK_HOLIDAYS}
-                step={1}
-                formatValue={(v) => `${v} days`}
-              />
+              <div>
+                <h2 className="font-serif text-xl text-primary">Overtime Calculator</h2>
+                <p className="text-xs text-secondary">Calculate your overtime pay including bank holidays</p>
+              </div>
             </div>
-          )}
-        </div>
+          }
+          left={leftInputs}
+          right={rightResults}
+          leftGap={5}
+          leftStartDelay={50}
+          leftDelayStep={50}
+          rightStartDelay={100}
+          rightDelayStep={50}
+        />
+      )}
 
-        {/* Right: Results */}
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-          <ResultCard
-            label="Annual Overtime Income"
-            value={totalGrossOT === 0 ? "£0" : formatGBP(Math.round(totalGrossOT))}
-            sublabel={totalGrossOT === 0 ? "No overtime entered" : `£${(totalGrossOT / 52).toFixed(0)}/wk gross before tax`}
-            variant={totalGrossOT === 0 ? "neutral" : "primary"}
-          />
-          </div>
-
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '125ms' }}>
-            <TaxBreakdownChart
-              data={{
-                incomeTax: withOTTax.incomeTax,
-                nationalInsurance: withOTTax.nationalInsurance,
-                studentLoan: 0,
-                pension: 0,
-                netAnnual: withOTTax.netAnnual,
-              }}
-              grossAnnual={withOTTax.grossAnnual}
+      {/* Comparison View - keep independent layout */}
+      {viewMode === "comparison" && (
+        <div className="flex flex-col gap-5">
+          {/* Comparison scenario inputs */}
+          <div className="bg-blue-50 border border-blue-200 rounded-card p-4 flex flex-col gap-4">
+            <div className="flex items-center gap-2">
+              <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
+              </svg>
+              <p className="text-xs uppercase tracking-wider text-blue-700 font-semibold">Compare Scenario</p>
+            </div>
+            <SliderInput
+              label="Compare: OT Hours/Week"
+              value={compareScenario.hoursPerWeek}
+              onChange={(v) => setCompareScenario((s) => ({ ...s, hoursPerWeek: v }))}
+              min={0}
+              max={20}
+              step={0.5}
+              formatValue={(v) => `${v} hrs/wk`}
+            />
+            <SelectField
+              label="Compare: OT Rate"
+              value={compareScenario.multiplier.toString()}
+              onChange={(e) => setCompareScenario((s) => ({ ...s, multiplier: Number(e.target.value) }))}
+              options={OVERTIME_PRESETS.map((p) => ({
+                value: p.multiplier.toString(),
+                label: `${p.label} (${p.multiplier}×)`,
+              }))}
+            />
+            <SliderInput
+              label="Compare: Bank Holidays"
+              value={compareScenario.bankHolidays}
+              onChange={(v) => setCompareScenario((s) => ({ ...s, bankHolidays: v }))}
+              min={0}
+              max={UK_BANK_HOLIDAYS}
+              step={1}
+              formatValue={(v) => `${v} days`}
             />
           </div>
 
-          <div className="animate-fade-in-up rounded-xl border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.02] to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '150ms' }}>
-            <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-                <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
+          {/* Side-by-Side Comparison */}
+          <div className="rounded-card border border-blue-300 bg-gradient-to-br from-blue-50 to-indigo-50 p-5 flex flex-col gap-3 hover:border-blue-400 hover:shadow-md hover:shadow-blue-100 transition-all duration-200">
+            <div className="flex items-center gap-2">
+              <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">
-                Overtime Breakdown
-              </p>
+              <p className="text-xs uppercase tracking-wider text-blue-700 font-semibold">Side-by-Side Comparison</p>
             </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Standard OT income</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(Math.round(standardOTIncomeAnnual))}/yr
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Bank holiday OT</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(Math.round(bhOTIncomeAnnual))}/yr
-              </span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm font-semibold text-primary">Total gross OT</span>
-              <span className="text-sm font-bold text-primary tabular-nums">
-                {formatGBP(Math.round(totalGrossOT))}
-              </span>
-            </div>
-          </div>
-
-          <div className="animate-fade-in-up rounded-xl border border-green-200/60 bg-gradient-to-br from-green-50/50 to-green-100/30 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-green-300/60 hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '200ms' }}>
-            <div className="flex items-center gap-2 pb-2 border-b border-green-200/40">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-green-700 font-medium">
-                After Tax & NI
-              </p>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-green-100/50 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Net overtime (annual)</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">
-                {formatGBP(Math.round(netOTIncome))}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-green-100/50 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Monthly net</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">
-                {formatGBP2(netOTIncome / 12)}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-green-100/50 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Effective OT hourly rate (net)</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">
-                {formatGBP2(effectiveNetHourlyOTRate)}/hr
-              </span>
-            </div>
-            <div className="border-t border-green-200/40 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-green-100/50 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm font-semibold text-green-700">You keep</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">
-                {totalGrossOT > 0 ? ((netOTIncome / totalGrossOT) * 100).toFixed(0) : 0}%
-              </span>
-            </div>
-          </div>
-
-          <div className="animate-fade-in-up rounded-xl border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.02] to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '250ms' }}>
-            <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">
-                Employer Cost
-              </p>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Gross overtime</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatGBP(Math.round(totalGrossOT))}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Additional employer NI</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                +{formatGBP2(additionalEmployerNI)}
-              </span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm font-semibold text-primary">Total employer cost</span>
-              <span className="text-sm font-bold text-primary tabular-nums">
-                {formatGBP(Math.round(totalEmployerOTCost))}
-              </span>
-            </div>
-          </div>
-
-          {/* Comparison View */}
-          {viewMode === "comparison" && (
-            <div className="rounded-card border border-blue-300 bg-gradient-to-br from-blue-50 to-indigo-50 p-5 flex flex-col gap-3 animate-slide-up hover:border-blue-400 hover:shadow-md hover:shadow-blue-100 transition-all duration-200" style={{ animationDelay: '300ms' }}>
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
-                </svg>
-                <p className="text-xs uppercase tracking-wider text-blue-700 font-semibold">Side-by-Side Comparison</p>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {scenarioResults.map((s, i) => (
-                  <div key={s.label} className={`p-3 rounded-lg transition-all duration-150 hover:scale-[1.02] ${i === 0 ? 'bg-white hover:shadow-sm' : 'bg-blue-100 hover:shadow-sm'}`}>
-                    <p className="text-xs font-semibold text-primary mb-2">{s.label}</p>
-                    <div className="space-y-1">
-                      <div className="flex justify-between">
-                        <span className="text-xs text-secondary">Gross OT</span>
-                        <span className="text-xs font-semibold text-primary">{formatGBP(Math.round(s.grossOT))}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-xs text-secondary">Net OT</span>
-                        <span className="text-xs font-semibold text-green-700">{formatGBP(Math.round(s.netOT))}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-xs text-secondary">Hours/yr</span>
-                        <span className="text-xs font-semibold text-primary">{Math.round(s.totalHours)}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-xs text-secondary">Net Rate</span>
-                        <span className="text-xs font-semibold text-primary">{formatGBP2(s.effectiveRate)}/hr</span>
-                      </div>
+            <div className="grid grid-cols-2 gap-3">
+              {scenarioResults.map((s, i) => (
+                <div key={s.label} className={`p-3 rounded-lg transition-all duration-150 hover:scale-[1.02] ${i === 0 ? 'bg-white hover:shadow-sm' : 'bg-blue-100 hover:shadow-sm'}`}>
+                  <p className="text-xs font-semibold text-primary mb-2">{s.label}</p>
+                  <div className="space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-xs text-secondary">Gross OT</span>
+                      <span className="text-xs font-semibold text-primary">{formatGBP(Math.round(s.grossOT))}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-secondary">Net OT</span>
+                      <span className="text-xs font-semibold text-green-700">{formatGBP(Math.round(s.netOT))}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-secondary">Hours/yr</span>
+                      <span className="text-xs font-semibold text-primary">{Math.round(s.totalHours)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-secondary">Net Rate</span>
+                      <span className="text-xs font-semibold text-primary">{formatGBP2(s.effectiveRate)}/hr</span>
                     </div>
                   </div>
-                ))}
-              </div>
-              <div className="border-t border-blue-200 pt-3 flex items-start justify-between gap-3">
-                <span className="text-xs font-semibold text-blue-700">Difference</span>
-                <span className={`text-xs font-bold tabular-nums ${compareNetOT > netOTIncome ? 'text-green-700' : 'text-red-600'}`}>
-                  {compareNetOT > netOTIncome ? '+' : ''}{formatGBP(Math.round(compareNetOT - netOTIncome))}/yr net
-                </span>
-              </div>
+                </div>
+              ))}
             </div>
-          )}
-
-          {/* Scenarios View (Best/Worst/Expected) */}
-          {viewMode === "scenarios" && (
-            <div className="rounded-card border border-purple-200 bg-gradient-to-br from-purple-50 to-fuchsia-50 p-5 flex flex-col gap-3 animate-slide-up hover:border-purple-300 hover:shadow-md hover:shadow-purple-100 transition-all duration-200" style={{ animationDelay: '300ms' }}>
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-                <p className="text-xs uppercase tracking-wider text-purple-700 font-semibold">Scenario Analysis</p>
-              </div>
-              <p className="text-xs text-secondary">Shows impact of varying overtime hours and rates within reasonable bounds</p>
-              <div className="space-y-2">
-                {scenarioAnalysis.map((s, i) => {
-                  const variant = s.label === "Worst Case" ? "red" : s.label === "Best Case" ? "green" : "blue";
-                  const bgClass = s.label === "Worst Case" ? "bg-red-50 border-red-200 hover:border-red-300" : s.label === "Best Case" ? "bg-green-50 border-green-200 hover:border-green-300" : "bg-blue-50 border-blue-200 hover:border-blue-300";
-                  const textClass = s.label === "Worst Case" ? "text-red-700" : s.label === "Best Case" ? "text-green-700" : "text-blue-700";
-                  return (
-                    <div key={s.label} className={`p-3 rounded-lg border ${bgClass} transition-all duration-150 hover:scale-[1.01] hover:shadow-sm`}>
-                      <div className="flex items-center justify-between mb-2">
-                        <p className={`text-xs font-bold ${textClass}`}>{s.label}</p>
-                        <p className="text-xs text-secondary">{s.hours}hrs/wk × {s.mult}×</p>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="flex justify-between">
-                          <span className="text-xs text-secondary">Gross OT</span>
-                          <span className="text-xs font-semibold text-primary">{formatGBP(Math.round(s.grossOT))}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-xs text-secondary">Net OT</span>
-                          <span className={`text-xs font-semibold ${s.label === "Worst Case" ? "text-red-600" : s.label === "Best Case" ? "text-green-700" : "text-primary"}`}>
-                            {formatGBP(Math.round(s.netOT))}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="border-t border-purple-200 pt-3 flex items-start justify-between gap-3">
-                <span className="text-xs font-semibold text-purple-700">Range</span>
-                <span className="text-xs font-bold text-primary tabular-nums">
-                  {formatGBP(Math.round(scenarioAnalysis[0].netOT))} — {formatGBP(Math.round(scenarioAnalysis[2].netOT))}
-                </span>
-              </div>
+            <div className="border-t border-blue-200 pt-3 flex items-start justify-between gap-3">
+              <span className="text-xs font-semibold text-blue-700">Difference</span>
+              <span className={`text-xs font-bold tabular-nums ${compareNetOT > netOTIncome ? 'text-green-700' : 'text-red-600'}`}>
+                {compareNetOT > netOTIncome ? '+' : ''}{formatGBP(Math.round(compareNetOT - netOTIncome))}/yr net
+              </span>
             </div>
-          )}
-
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-card p-4 flex flex-col gap-2 hover:border-amber-300 hover:shadow-md hover:shadow-amber-100 transition-all duration-200">
-            <p className="text-xs text-amber-800 leading-relaxed">
-              <strong>UK context:</strong> 8 bank holidays in England & Wales annually. Overtime is typically voluntary and paid at 1.5× for most workers. Always check your employment contract for guaranteed OT provisions.
-            </p>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Scenarios View (Best/Worst/Expected) - keep independent layout */}
+      {viewMode === "scenarios" && (
+        <div className="rounded-card border border-purple-200 bg-gradient-to-br from-purple-50 to-fuchsia-50 p-5 flex flex-col gap-3 hover:border-purple-300 hover:shadow-md hover:shadow-purple-100 transition-all duration-200">
+          <div className="flex items-center gap-2">
+            <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <p className="text-xs uppercase tracking-wider text-purple-700 font-semibold">Scenario Analysis</p>
+          </div>
+          <p className="text-xs text-secondary">Shows impact of varying overtime hours and rates within reasonable bounds</p>
+          <div className="space-y-2">
+            {scenarioAnalysis.map((s) => {
+              const variant = s.label === "Worst Case" ? "red" : s.label === "Best Case" ? "green" : "blue";
+              const bgClass = s.label === "Worst Case" ? "bg-red-50 border-red-200 hover:border-red-300" : s.label === "Best Case" ? "bg-green-50 border-green-200 hover:border-green-300" : "bg-blue-50 border-blue-200 hover:border-blue-300";
+              const textClass = s.label === "Worst Case" ? "text-red-700" : s.label === "Best Case" ? "text-green-700" : "text-blue-700";
+              return (
+                <div key={s.label} className={`p-3 rounded-lg border ${bgClass} transition-all duration-150 hover:scale-[1.01] hover:shadow-sm`}>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className={`text-xs font-bold ${textClass}`}>{s.label}</p>
+                    <p className="text-xs text-secondary">{s.hours}hrs/wk × {s.mult}×</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="flex justify-between">
+                      <span className="text-xs text-secondary">Gross OT</span>
+                      <span className="text-xs font-semibold text-primary">{formatGBP(Math.round(s.grossOT))}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-secondary">Net OT</span>
+                      <span className={`text-xs font-semibold ${s.label === "Worst Case" ? "text-red-600" : s.label === "Best Case" ? "text-green-700" : "text-primary"}`}>
+                        {formatGBP(Math.round(s.netOT))}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="border-t border-purple-200 pt-3 flex items-start justify-between gap-3">
+            <span className="text-xs font-semibold text-purple-700">Range</span>
+            <span className="text-xs font-bold text-primary tabular-nums">
+              {formatGBP(Math.round(scenarioAnalysis[0].netOT))} — {formatGBP(Math.round(scenarioAnalysis[2].netOT))}
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
