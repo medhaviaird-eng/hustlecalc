@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
 import Stripe from 'stripe'
+import { securityHeaders } from '@/lib/cors'
 
 export async function POST(request: NextRequest) {
   if (!stripe) {
@@ -96,5 +97,5 @@ export async function POST(request: NextRequest) {
       console.log(`[Stripe Webhook] Unhandled event: ${event.type}`)
   }
 
-  return NextResponse.json({ received: true })
+  return NextResponse.json({ received: true }, { headers: securityHeaders() })
 }

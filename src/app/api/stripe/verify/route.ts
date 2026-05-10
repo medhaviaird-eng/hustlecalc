@@ -1,18 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
+import { checkRateLimit, getRateLimitKey } from '@/lib/rateLimit'
+import { securityHeaders } from '@/lib/cors'
+
+const CONFIG = { windowMs: 60_000, maxRequests: 50 }
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: NextRequest) {
+  const key = getRateLimitKey(request)
+  const rl = checkRateLimit(key, CONFIG)
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { verified: false, error: 'Too many requests' },
+      { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.resetIn / 1000)), ...securityHeaders() } }
+    )
+  }
+
   try {
     const { sessionId } = await request.json()
 
     if (!sessionId) {
-      return NextResponse.json({ error: 'Session ID required' }, { status: 400 })
+      return NextResponse.json({ verified: false, error: 'Session ID required' }, { status: 400, headers: securityHeaders() })
     }
 
     if (!stripe) {
-      return NextResponse.json({ verified: false, error: 'Stripe not configured' }, { status: 500 })
+      return NextResponse.json({ verified: false, error: 'Stripe not configured' }, { status: 500, headers: securityHeaders() })
     }
 
     const session = await stripe.checkout.sessions.retrieve(sessionId)
@@ -22,12 +35,12 @@ export async function POST(request: NextRequest) {
         verified: true,
         customerId: session.customer,
         email: session.customer_details?.email,
-      })
+      }, { headers: securityHeaders() })
     }
 
-    return NextResponse.json({ verified: false, reason: 'Payment not completed' }, { status: 403 })
+    return NextResponse.json({ verified: false, reason: 'Payment not completed' }, { status: 403, headers: securityHeaders() })
   } catch (error) {
     console.error('Session verification error:', error)
-    return NextResponse.json({ verified: false, error: 'Verification failed' }, { status: 500 })
+    return NextResponse.json({ verified: false, error: 'Verification failed' }, { status: 500, headers: securityHeaders() })
   }
 }

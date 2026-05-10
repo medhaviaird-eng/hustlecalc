@@ -1,5 +1,9 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
+import { checkRateLimit, getRateLimitKey } from '@/lib/rateLimit'
+import { corsHeaders, securityHeaders } from '@/lib/cors'
+
+const CONFIG = { windowMs: 60_000, maxRequests: 20 }
 
 const PRICE_ID = process.env.STRIPE_PRICE_ID
 const CANCEL_URL = process.env.NEXT_PUBLIC_BASE_URL
@@ -9,19 +13,28 @@ const SUCCESS_URL = process.env.NEXT_PUBLIC_BASE_URL
   ? `${process.env.NEXT_PUBLIC_BASE_URL}/stripe/success`
   : 'http://localhost:3000/stripe/success'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const key = getRateLimitKey(request)
+  const rl = checkRateLimit(key, CONFIG)
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests' },
+      { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(request), ...securityHeaders() } }
+    )
+  }
+
   try {
     if (!stripe) {
       return NextResponse.json(
         { error: 'Stripe not configured' },
-        { status: 500 }
+        { status: 500, headers: securityHeaders() }
       )
     }
 
     if (!PRICE_ID) {
       return NextResponse.json(
         { error: 'Stripe price not configured' },
-        { status: 500 }
+        { status: 500, headers: securityHeaders() }
       )
     }
 
@@ -46,7 +59,7 @@ export async function GET() {
     if (!session.url) {
       return NextResponse.json(
         { error: 'Failed to create checkout session' },
-        { status: 500 }
+        { status: 500, headers: securityHeaders() }
       )
     }
 
@@ -55,7 +68,7 @@ export async function GET() {
     console.error('Stripe checkout error:', error)
     return NextResponse.json(
       { error: 'Failed to create checkout session' },
-      { status: 500 }
+      { status: 500, headers: securityHeaders() }
     )
   }
 }
