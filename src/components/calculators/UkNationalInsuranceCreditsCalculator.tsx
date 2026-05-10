@@ -118,7 +118,7 @@ export function UkNationalInsuranceCreditsCalculator() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <p className="text-xs text-blue-800 leading-relaxed">
-                  <strong>How NI credits work:</strong> You need 35 qualifying years to get the full new State Pension ({formatGBP(FULL_STATE_PENSION_WEEKLY)}/week in 2024-25). Each year of NI contributions or credits counts as one qualifying year. Gap years can be filled by making Class 3 voluntary contributions ({formatGBP(CLASS3_NI_RATES["2024-25"] * 52)}/year for 2024-25).
+                  <strong>How NI credits work:</strong> You need 35 qualifying years to get the full new State Pension ({formatGBP(FULL_STATE_PENSION_WEEKLY)}/week in 2026-27). Each year of NI contributions or credits counts as one qualifying year. Gap years can be filled by making Class 3 voluntary contributions ({formatGBP(CLASS3_NI_RATES["2024-25"] * 52)}/year — 2024-25 rate, updated annually).
                 </p>
               </div>
             </div>

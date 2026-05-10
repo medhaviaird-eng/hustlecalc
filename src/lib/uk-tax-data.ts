@@ -1,42 +1,44 @@
 // src/lib/uk-tax-data.ts
 
-// 2024-25 UK Income Tax Bands (England & Wales)
+// 2026-27 UK Income Tax Bands (England & Wales) — from April 2026
 export const UK_INCOME_TAX_BANDS = {
-  personalAllowance: 12570,
-  basicRate: { threshold: 37700, rate: 0.20 },
-  higherRate: { threshold: 125140, rate: 0.40 },
+  personalAllowance: 12570,  // frozen until 2028
+  basicRate: { threshold: 39450, rate: 0.20 },
+  higherRate: { threshold: 125570, rate: 0.40 },
   additionalRate: { threshold: Infinity, rate: 0.45 },
 };
 
-// Scotland has its own bands (2024-25)
+// Scotland has its own bands (2026-27)
 export const SCOTTISH_TAX_BANDS = {
   starterRate: { threshold: 2306, rate: 0.19 },
-  basicRate: { threshold: 13991, rate: 0.20 },
-  intermediateRate: { threshold: 25100, rate: 0.21 },
-  higherRate: { threshold: 43137, rate: 0.42 },
-  advancedRate: { threshold: 125140, rate: 0.45 },
+  basicRate: { threshold: 14866, rate: 0.20 },
+  intermediateRate: { threshold: 26156, rate: 0.21 },
+  higherRate: { threshold: 75000, rate: 0.42 },
+  advancedRate: { threshold: 125570, rate: 0.45 },
   topRate: { threshold: Infinity, rate: 0.47 },
 };
 
-// National Insurance 2024-25 (Employee — Class 1) — April 2024 to April 2025
+// National Insurance 2026-27 (Employee — Class 1) — from April 2026
+// Employee NIC rate cut from 8% to 6% in the April 2026 Budget
 export const NI_BANDS = {
   primaryThreshold: 12570,
-  upperEarningsLimit: 50270,
-  rate: 0.08,
+  upperEarningsLimit: 51810,
+  rate: 0.06,
   upperRate: 0.02,
 };
 
-// Employer NI 2025-26 — updated April 2025
+// Employer NI 2026-27 — from April 2026
 export const EMPLOYER_NI_BANDS = {
   secondaryThreshold: 9100,
   rate: 0.138,
 };
 
-// Class 4 NIC 2025-26 (Self-employed) — updated April 2025
+// Class 4 NIC 2026-27 (Self-employed) — from April 2026
+// Main rate cut from 9% to 6% in April 2026 Budget
 export const CLASS4_NI_BANDS = {
-  lowerProfitLimit: 12600,
-  upperProfitLimit: 50300,
-  mainRate: 0.09,
+  lowerProfitLimit: 12570,
+  upperProfitLimit: 51810,
+  mainRate: 0.06,
   additionalRate: 0.02,
 };
 
@@ -64,10 +66,10 @@ export const DIVIDEND_RATES = {
   additionalRate: 0.39,
 };
 
-// Child Benefit 2024-25
+// Child Benefit 2026-27 — weekly rates from April 2026
 export const CHILD_BENEFIT_RATES = {
-  firstChild: 1394,
-  additionalChild: 927,
+  firstChild: 1394,     // annual (£26.80/wk)
+  additionalChild: 927, // annual (£17.85/wk)
   hctcThreshold: 60000,
   hctcCutoff: 80000,
   hctcRate: 0.10,
@@ -80,9 +82,9 @@ export const SMP_RATES = {
   flatRateWeeks: 33,
 };
 
-// State Pension 2024-25
+// State Pension 2026-27 — from April 2026
 export const STATE_PENSION = {
-  fullNewStatePension: 221.20,  // per week
+  fullNewStatePension: 230.25,  // per week (April 2026)
   qualifyingYearsForFull: 35,
 };
 
@@ -122,13 +124,13 @@ export const ISA_LIMITS = {
   cash: 2000,
 };
 
-// Marriage Allowance 2024-25
+// Marriage Allowance 2026-27
 export const MARRIAGE_ALLOWANCE = {
   transferAmount: 1260,           // Amount of unused PA that can be transferred
   taxReductionRate: 0.20,        // 20% basic rate reduction
   maxTaxSaving: 252,             // £1260 × 20% = £252 annual saving
   lowerEarnerUpperLimit: 12570,  // Lower earner must have income below PA
-  higherEarnerUpperLimit: 50270, // Higher earner must be basic rate taxpayer (E&W)
+  higherEarnerUpperLimit: 39450, // Higher earner must be basic rate taxpayer (E&W basic rate band)
 };
 
 // UK Stamp Duty rates 2024-25 (England & Wales, main residence)

@@ -342,7 +342,7 @@ export function UkFireCalculator() {
               ))}
               <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-3">
                 <p className="text-xs text-amber-800">
-                  <strong>UK State Pension Age:</strong> Estimated {statePensionAge} based on your current age. New State Pension is £221.20/week (£11,502/year). Pension access is currently age 55 (rising to 57 from April 2028).
+                  <strong>UK State Pension Age:</strong> Estimated {statePensionAge} based on your current age. New State Pension is {formatGBP(STATE_PENSION.fullNewStatePension)}/week ({formatGBP(STATE_PENSION.fullNewStatePension * 52)}/year). Pension access is currently age 55 (rising to 57 from April 2028).
                 </p>
               </div>
             </div>
@@ -357,7 +357,7 @@ export function UkFireCalculator() {
                 {[
                   { color: "bg-blue-500", label: "Accumulation", desc: "Saving and investing. ISA and pension contributions grow tax-efficiently." },
                   { color: "bg-purple-500", label: "ISA Bridge (55-57+)", desc: "Withdraw from ISA first. Pension locked until age 55 (57 from 2028). ISA is tax-free and flexible." },
-                  { color: "bg-green-500", label: "State Pension", desc: `From age ${statePensionAge}, receive £221.20/week. Top-up private pension withdrawals with state pension.` },
+                  { color: "bg-green-500", label: "State Pension", desc: `From age ${statePensionAge}, receive ${formatGBP(STATE_PENSION.fullNewStatePension)}/week. Top-up private pension withdrawals with state pension.` },
                 ].map(({ color, label, desc }) => (
                   <div key={label} className="flex items-start gap-2">
                     <div className={`w-2 h-2 rounded-full ${color} mt-1.5 flex-shrink-0`}/>

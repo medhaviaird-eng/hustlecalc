@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "rm -rf src/app/company && next build",
+    "build:deploy": "DEPLOY=true npm run build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"

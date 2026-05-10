@@ -8,6 +8,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeIncomeTax } from "@/lib/uk-tax-engine";
+import { NI_BANDS } from "@/lib/uk-tax-data";
 import { clampNumber } from "@/lib/validation";
 
 export function UkSoleTraderVsLimitedCalculator() {
@@ -41,8 +42,8 @@ export function UkSoleTraderVsLimitedCalculator() {
 
   const soleIncomeTax = incomeTaxApi ?? computeIncomeTax(soleNetProfit, "england");
   const class2Annual = soleNetProfit >= 12570 ? 3.45 * 52 : 0;
-  const class4First = Math.min(Math.max(0, soleNetProfit - 12570), 50270 - 12570) * 0.06;
-  const class4Second = Math.max(0, soleNetProfit - 50270) * 0.02;
+  const class4First = Math.min(Math.max(0, soleNetProfit - 12570), NI_BANDS.upperEarningsLimit - 12570) * 0.06;
+  const class4Second = Math.max(0, soleNetProfit - NI_BANDS.upperEarningsLimit) * 0.02;
   const soleClass4 = class4First + class4Second;
   const soleTotalTax = soleIncomeTax + class2Annual + soleClass4;
   const soleTakeHome = soleNetProfit - soleTotalTax;

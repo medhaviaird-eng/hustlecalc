@@ -10,7 +10,7 @@ import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
-import { STATE_PENSION, SCOTTISH_TAX_BANDS } from "@/lib/uk-tax-data";
+import { STATE_PENSION, SCOTTISH_TAX_BANDS, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
 import {
   LineChart,
   Line,
@@ -144,8 +144,8 @@ function computeDrawdownTax(
   }
 
   // England/Wales/Northern Ireland income tax bands
-  const basicThreshold = personalAllowance + 37700;
-  const higherThreshold = personalAllowance + 37700 + 125140;
+  const basicThreshold = personalAllowance + UK_INCOME_TAX_BANDS.basicRate.threshold;
+  const higherThreshold = UK_INCOME_TAX_BANDS.higherRate.threshold;
 
   let tax = 0;
   let remaining = incomeAbovePA;

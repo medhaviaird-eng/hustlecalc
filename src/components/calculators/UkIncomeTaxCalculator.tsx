@@ -20,24 +20,24 @@ const COUNTRY_OPTIONS: { value: Country; label: string }[] = [
   { value: "northern_ireland", label: "Northern Ireland" },
 ];
 
-const CURRENT_TAX_YEAR = "2024/25";
-const PREV_TAX_YEAR = "2023/24";
+const CURRENT_TAX_YEAR = "2026/27";
+const PREV_TAX_YEAR = "2025/26";
 
 const ENGLAND_BANDS = [
   { threshold: 0, rate: 0, name: "Personal Allowance", maxThreshold: 12570 },
-  { threshold: 12570, rate: 20, name: "Basic Rate", maxThreshold: 50270 },
-  { threshold: 50270, rate: 40, name: "Higher Rate", maxThreshold: 125140 },
-  { threshold: 125140, rate: 45, name: "Additional Rate", maxThreshold: Infinity },
+  { threshold: 12570, rate: 20, name: "Basic Rate", maxThreshold: 52020 },
+  { threshold: 52020, rate: 40, name: "Higher Rate", maxThreshold: 125570 },
+  { threshold: 125570, rate: 45, name: "Additional Rate", maxThreshold: Infinity },
 ];
 
 const SCOTLAND_BANDS = [
   { threshold: 0, rate: 0, name: "Personal Allowance", maxThreshold: 12570 },
-  { threshold: 12570, rate: 19, name: "Starter Rate", maxThreshold: 14762 },
-  { threshold: 14762, rate: 20, name: "Basic Rate", maxThreshold: 25688 },
-  { threshold: 25688, rate: 21, name: "Intermediate Rate", maxThreshold: 43662 },
-  { threshold: 43662, rate: 42, name: "Higher Rate", maxThreshold: 125140 },
-  { threshold: 125140, rate: 45, name: "Advanced Rate", maxThreshold: Infinity },
-  { threshold: Infinity, rate: 47, name: "Top Rate", maxThreshold: Infinity },
+  { threshold: 12570, rate: 19, name: "Starter Rate", maxThreshold: 14876 },
+  { threshold: 14876, rate: 20, name: "Basic Rate", maxThreshold: 26582 },
+  { threshold: 26582, rate: 21, name: "Intermediate Rate", maxThreshold: 43662 },
+  { threshold: 43662, rate: 42, name: "Higher Rate", maxThreshold: 75000 },
+  { threshold: 75000, rate: 45, name: "Advanced Rate", maxThreshold: 125570 },
+  { threshold: 125570, rate: 47, name: "Top Rate", maxThreshold: Infinity },
 ];
 
 function computeTax(income: number, country: Country, pensionAnnual: number): { incomeTax: number; taxBands: TaxBandEntry[]; taxableIncome: number } {

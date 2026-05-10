@@ -6,6 +6,8 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { MobileNav } from '@/components/ui/MobileNav'
 import Link from 'next/link'
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://grindstack.io'),
   title: 'GrindStack',

@@ -10,7 +10,11 @@ interface ThemeContextType {
   setTheme: (theme: Theme) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+const ThemeContext = createContext<ThemeContextType>({
+  theme: "light",
+  toggleTheme: () => {},
+  setTheme: () => {},
+});
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
@@ -40,9 +44,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setTheme(theme === "light" ? "dark" : "light");
   };
 
-  if (!mounted) {
-    return <>{children}</>;
-  }
+  // Apply theme attribute to <html> on client mount to avoid flash
+  useEffect(() => {
+    if (mounted) {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+  }, [mounted, theme]);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
@@ -52,12 +59,5 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 }
 
 export function useTheme() {
-  const context = useContext(ThemeContext);
-  // SSR-safe fallback: returns no-op light theme instead of throwing.
-  // During static prerendering, the provider has not mounted so context is undefined.
-  // This prevents "Cannot read properties of null (reading 'useContext')" at build time.
-  if (context === undefined) {
-    return { theme: "light" as Theme, toggleTheme: () => {}, setTheme: () => {} };
-  }
-  return context;
+  return useContext(ThemeContext);
 }

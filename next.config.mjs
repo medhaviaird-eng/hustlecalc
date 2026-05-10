@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
+  output: process.env.DEPLOY === 'true' ? 'standalone' : undefined,
+  // Note: standalone output is set to true when DEPLOY=true env var is set.
+  // Without it, Next.js App Router renders all pages including /404 and /500
+  // as static pages, which triggers the '<Html> should not be imported' error
+  // when it uses the Pages Router _error component that imports Html.
   async headers() {
     return [
       {
@@ -10,6 +14,7 @@ const nextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
           { key: 'X-XSS-Protection', value: '1; mode=block' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },

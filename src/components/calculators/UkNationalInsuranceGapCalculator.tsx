@@ -7,14 +7,14 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { STATE_PENSION } from "@/lib/uk-tax-data";
 import { clampNumber } from "@/lib/validation";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 // UK State Pension qualification: 35 qualifying years needed for full pension
-// State Pension 2024/25: £221.20/week = £11,502.40/year
-const FULL_STATE_PENSION_WEEKLY = 221.20;
+const FULL_STATE_PENSION_WEEKLY = STATE_PENSION.fullNewStatePension;
 const FULL_STATE_PENSION_ANNUAL = FULL_STATE_PENSION_WEEKLY * 52;
-const QUALIFYING_YEARS_FOR_FULL = 35;
+const QUALIFYING_YEARS_FOR_FULL = STATE_PENSION.qualifyingYearsForFull;
 const MAX_GAP_YEARS = 35;
 
 // Class 3 NIC voluntary rates (2024-25): £15.85 per week = £824.20 per year

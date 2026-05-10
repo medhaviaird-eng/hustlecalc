@@ -7,6 +7,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeIncomeTax, getPersonalAllowance } from "@/lib/uk-tax-engine";
+import { UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
 import { TaxBandsChart } from "@/components/ui/TaxBandsChart";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
@@ -132,7 +133,7 @@ function parseTaxCode(raw: string): { base: number; suffix: string; isEmergency:
 
 function estimateMonthlyTax(grossMonthly: number, personalAllowance: number): number {
   const taxable = Math.max(0, grossMonthly - personalAllowance / 12);
-  const basicBand = Math.min(taxable, 37700 / 12);
+  const basicBand = Math.min(taxable, UK_INCOME_TAX_BANDS.basicRate.threshold / 12);
   const higherBand = Math.max(0, taxable - basicBand);
   return basicBand * 0.2 + higherBand * 0.4;
 }
