@@ -1,13 +1,15 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useState, useMemo } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
-import { PENSION_ANNUAL_ALLOWANCE, STATE_PENSION, SCOTTISH_TAX_BANDS } from "@/lib/uk-tax-data";
+import { STATE_PENSION, SCOTTISH_TAX_BANDS } from "@/lib/uk-tax-data";
 import {
   LineChart,
   Line,
@@ -229,6 +231,73 @@ function projectAnnuity(pensionPurchase: number, annuityRate: number, years: num
   return data;
 }
 
+// --- Sub-section card wrappers ---
+
+function SectionCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-4 hover:border-primary/30 hover:shadow-md transition-all duration-300 ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+function SectionLabel({ children, icon }: { children: ReactNode; icon: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2">
+      {icon}
+      <p className="text-xs uppercase tracking-wider text-primary font-medium">{children}</p>
+    </div>
+  );
+}
+
+type RowVariant = "default" | "highlight" | "red" | "green";
+
+interface ComparisonRowDef {
+  label: string;
+  value: string;
+  variant?: RowVariant;
+}
+
+function ComparisonRow({ label, value, variant = "default" }: ComparisonRowDef) {
+  const valueColor = {
+    default: "text-primary",
+    highlight: "text-primary",
+    red: "text-red-600",
+    green: "text-green-700",
+  }[variant] ?? "text-primary";
+
+  return (
+    <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all duration-200">
+      <span className="text-sm text-secondary">{label}</span>
+      <span className={`text-sm font-semibold tabular-nums ${valueColor}`}>{value}</span>
+    </div>
+  );
+}
+
+function ComparisonSection({
+  label,
+  icon,
+  rows,
+  accent = false,
+}: {
+  label: string;
+  icon: ReactNode;
+  rows: ComparisonRowDef[];
+  accent?: boolean;
+}) {
+  const borderClass = accent ? "border-accent/30 from-accent/5" : "border-primary/20";
+  return (
+    <div className={`rounded-2xl border ${borderClass} bg-gradient-to-br ${accent ? "from-accent/5" : "from-surface"} to-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all duration-300`}>
+      <SectionLabel icon={icon}>{label}</SectionLabel>
+      {rows.map((row, i) => (
+        <ComparisonRow key={i} {...row} />
+      ))}
+    </div>
+  );
+}
+
+// --- Main component ---
+
 export function UkPensionWithdrawalCalculator() {
   // Core inputs
   const [pensionFund, setPensionFund] = useState(300000);
@@ -245,7 +314,7 @@ export function UkPensionWithdrawalCalculator() {
   const remainingAfterUFPLS = pensionFund - taxFreeLumpSum;
 
   // Annuity rate based on retirement age
-  const annuityRate = ANNUITY_RATES[retirementAge];
+  const annuityRate = ANNUITY_RATES[retirementAge as keyof typeof ANNUITY_RATES];
   const annuityAnnualIncome = remainingAfterUFPLS * annuityRate;
   const annuityTax = computeDrawdownTax(annuityAnnualIncome, STATE_PENSION_ANNUAL, country);
   const annuityNetAnnual = annuityAnnualIncome - annuityTax;
@@ -292,7 +361,7 @@ export function UkPensionWithdrawalCalculator() {
 
   const marginalRate = getMarginalRate(
     annualWithdrawal + STATE_PENSION_ANNUAL,
-    country
+    country as keyof typeof getMarginalRate
   );
 
   // Country labels
@@ -303,305 +372,263 @@ export function UkPensionWithdrawalCalculator() {
     wales: "Wales",
   };
 
+  // --- Left column ---
+  const left = (
+    <>
+      {/* Fund Section */}
+      <SectionCard>
+        <SectionLabel icon={<FundIcon />}>Pension Fund</SectionLabel>
+        <InputField
+          label="Total pension fund value"
+          prefix="£"
+          value={pensionFund.toString()}
+          onChange={(v) => {
+            const raw = v.replace(/[^0-9]/g, "");
+            setPensionFund(validateCurrency(Number(raw) || 0));
+          }}
+        />
+        <div className="flex items-center gap-3">
+          <input
+            type="checkbox"
+            id="lumpSum"
+            checked={lumpSumTaken}
+            onChange={(e) => setLumpSumTaken(e.target.checked)}
+            className="w-4 h-4 rounded border-primary/30 text-primary focus:ring-primary"
+          />
+          <label htmlFor="lumpSum" className="text-sm text-primary font-medium">
+            Take 25% tax-free lump sum ({formatGBP(Math.round(pensionFund * 0.25))})
+          </label>
+        </div>
+        <div className="bg-primary/5 rounded-lg p-3">
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-xs text-secondary">Remaining after lump sum</span>
+            <span className="text-xs font-semibold text-primary tabular-nums">
+              {formatGBP(remainingAfterUFPLS)}
+            </span>
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* Retirement Section */}
+      <SectionCard>
+        <SectionLabel icon={<ClockIcon />}>Retirement Timing</SectionLabel>
+        <SelectField
+          label="Retirement age"
+          value={retirementAge}
+          onChange={(e) => setRetirementAge(Number(e.target.value) as RetirementAge)}
+          options={[
+            { value: "55", label: "55 (current minimum)" },
+            { value: "57", label: "57 (from 2028)" },
+            { value: "60", label: "60" },
+            { value: "65", label: "65" },
+          ]}
+        />
+        <SliderInput
+          label="Retirement duration"
+          value={retirementDuration}
+          onChange={(v) => setRetirementDuration(clampNumber(v, 5, 50))}
+          min={5}
+          max={50}
+          step={1}
+          formatValue={(v) => `${v} years`}
+        />
+        <SelectField
+          label="Tax region"
+          value={country}
+          onChange={(e) => setCountry(e.target.value as Country)}
+          options={[
+            { value: "england", label: "England & Wales" },
+            { value: "scotland", label: "Scotland" },
+            { value: "wales", label: "Wales" },
+            { value: "northern_ireland", label: "Northern Ireland" },
+          ]}
+        />
+      </SectionCard>
+
+      {/* Drawdown Section */}
+      <SectionCard>
+        <SectionLabel icon={<ChartIcon />}>Flexible Drawdown Settings</SectionLabel>
+        <SliderInput
+          label="Annual withdrawal target"
+          value={annualWithdrawal}
+          onChange={(v) => setAnnualWithdrawal(clampNumber(v, 0, Math.min(pensionFund, 200000)))}
+          min={0}
+          max={Math.min(pensionFund, 200000)}
+          step={500}
+          formatValue={(v) => `£${v.toLocaleString()}/yr`}
+        />
+        <SliderInput
+          label="Expected fund growth rate"
+          value={growthRate}
+          onChange={(v) => setGrowthRate(clampNumber(v, 0, 12))}
+          min={0}
+          max={12}
+          step={0.5}
+          formatValue={(v) => `${v}%`}
+        />
+        <SliderInput
+          label="Inflation rate"
+          value={inflationRate}
+          onChange={(v) => setInflationRate(clampNumber(v, 0, 10))}
+          min={0}
+          max={10}
+          step={0.5}
+          formatValue={(v) => `${v}%`}
+        />
+        <div className="bg-primary/5 rounded-lg p-3 flex items-start justify-between gap-3">
+          <span className="text-xs text-secondary">Marginal tax rate on withdrawals</span>
+          <span className="text-xs font-semibold text-primary tabular-nums">
+            {(marginalRate * 100).toFixed(0)}%
+          </span>
+        </div>
+      </SectionCard>
+
+      {/* Info box */}
+      <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-2xl p-4 hover:shadow-md transition-all duration-300">
+        <div className="flex items-start gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v4M12 16h.01" />
+          </svg>
+          <p className="text-xs text-amber-800 leading-relaxed">
+            <strong>2024/25 UK Rules:</strong> You can access your pension from age 55 (rising to 57 from 6 April 2028). The first 25% is tax-free; the remainder is taxed as income. State Pension ({formatGBP(STATE_PENSION_ANNUAL)}/yr) is included in income calculations for tax purposes.
+          </p>
+        </div>
+      </div>
+
+      {drawdownFinalFund <= 0 && retirementDuration > 0 && (
+        <div className="bg-red-50 border border-red-300 rounded-card p-4 hover:bg-red-100/50 transition-colors">
+          <div className="flex items-start gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="15" y1="9" x2="9" y2="15" />
+              <line x1="9" y1="9" x2="15" y2="15" />
+            </svg>
+            <p className="text-xs text-red-800 leading-relaxed">
+              <strong>Fund depleted:</strong> At your current withdrawal rate, the pension fund runs out before the end of retirement. Consider reducing annual withdrawals or increasing growth assumptions.
+            </p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  // --- Right column ---
+  const right = (
+    <>
+      {/* Drawdown Result */}
+      <ResultCard
+        label="Flexible Drawdown — Total Net Income"
+        value={formatGBP(Math.round(drawdownTotalNet))}
+        sublabel={`Over ${retirementDuration} years after tax`}
+        variant="primary"
+      />
+
+      {/* Annuity Result */}
+      <ResultCard
+        label="Annuity Purchase — Total Gross Income"
+        value={formatGBP(Math.round(annuityTotalNet))}
+        sublabel={`Over ${retirementDuration} years (before tax)`}
+        variant="accent"
+      />
+
+      {/* Withdrawal Strategy Comparison */}
+      <ComparisonSection
+        label="Withdrawal Strategy Comparison"
+        icon={<GridIcon />}
+        rows={[
+          { label: "Annual drawdown (gross)", value: formatGBP(annualWithdrawal) },
+          {
+            label: "Tax on drawdown/yr",
+            value: `-${formatGBP(Math.round(computeDrawdownTax(annualWithdrawal, STATE_PENSION_ANNUAL, country)))}`,
+            variant: "red",
+          },
+          {
+            label: "Net drawdown/yr",
+            value: formatGBP(Math.round(annualWithdrawal - computeDrawdownTax(annualWithdrawal, STATE_PENSION_ANNUAL, country))),
+            variant: "green",
+          },
+          {
+            label: "Tax-free lump sum",
+            value: formatGBP(Math.round(taxFreeLumpSum)),
+            variant: "highlight",
+          },
+          {
+            label: "Fund remaining (end)",
+            value: drawdownFinalFund > 0 ? formatGBP(drawdownFinalFund) : "Depleted",
+          },
+          {
+            label: "Total net income (drawdown)",
+            value: formatGBP(Math.round(drawdownTotalNet)),
+            variant: "highlight",
+          },
+        ]}
+      />
+
+      {/* Annuity Card */}
+      <ComparisonSection
+        label={`Annuity Purchase (${retirementAge}y)`}
+        icon={<ShieldIcon />}
+        rows={[
+          { label: "Annuity rate", value: `${(annuityRate * 100).toFixed(1)}%` },
+          { label: "Annual annuity income", value: formatGBP(Math.round(annuityAnnualIncome)) },
+          { label: "Tax on annuity/yr", value: `-${formatGBP(Math.round(annuityTax))}`, variant: "red" },
+          { label: "Net annuity/yr", value: formatGBP(Math.round(annuityNetAnnual)), variant: "green" },
+          {
+            label: "Total gross income (annuity)",
+            value: formatGBP(Math.round(annuityTotalNet)),
+            variant: "highlight",
+          },
+        ]}
+      />
+
+      {/* State Pension Card */}
+      <SectionCard>
+        <SectionLabel icon={<HomeIcon />}>State Pension (2024/25)</SectionLabel>
+        <ComparisonRow label="Annual State Pension" value={formatGBP(STATE_PENSION_ANNUAL)} />
+        <ComparisonRow label="Weekly" value={formatGBP2(STATE_PENSION_ANNUAL / 52)} />
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <p className="text-xs text-blue-800">
+            <strong>Note:</strong> State Pension is included in your total income for tax calculations. Your pension withdrawals stack on top for tax purposes.
+          </p>
+        </div>
+      </SectionCard>
+    </>
+  );
+
+  // --- Header ---
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-primary/10 p-6">
+      <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-accent/10 to-primary/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-2xl" />
+      <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-accent/10 to-primary/5 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl" />
+      <div className="absolute top-4 right-12 w-3 h-3 bg-accent/40 rounded-full animate-pulse" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20 border border-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+            <polyline points="3.29 7 12 12 20.71 7" />
+            <line x1="12" y1="22" x2="12" y2="12" />
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-wider text-accent font-semibold mb-0.5">Retirement Planning</p>
+          <h2 className="font-serif text-2xl text-primary">Pension Withdrawal Calculator</h2>
+          <p className="text-sm text-secondary mt-0.5">Compare drawdown vs annuity tax implications for your UK pension</p>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-10">
-      {/* Header */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-primary/10 p-6 animate-fade-in-up">
-        <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-accent/10 to-primary/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-2xl" />
-        <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-accent/10 to-primary/5 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl" />
-        <div className="absolute top-4 right-12 w-3 h-3 bg-accent/40 rounded-full animate-pulse" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20 border border-primary/20">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
-              <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
-              <polyline points="3.29 7 12 12 20.71 7" />
-              <line x1="12" y1="22" x2="12" y2="12" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wider text-accent font-semibold mb-0.5">Retirement Planning</p>
-            <h2 className="font-serif text-2xl text-primary">Pension Withdrawal Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">Compare drawdown vs annuity tax implications for your UK pension</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* LEFT: Inputs */}
-        <div className="flex flex-col gap-6">
-          {/* Fund Section */}
-          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-4 animate-fade-in-up hover:border-primary/30 hover:shadow-md transition-all duration-300">
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-                <path d="M12 9v6M9 12h6" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Pension Fund</p>
-            </div>
-            <InputField
-              label="Total pension fund value"
-              prefix="£"
-              value={pensionFund.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setPensionFund(validateCurrency(Number(raw) || 0));
-              }}
-            />
-            <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                id="lumpSum"
-                checked={lumpSumTaken}
-                onChange={(e) => setLumpSumTaken(e.target.checked)}
-                className="w-4 h-4 rounded border-primary/30 text-primary focus:ring-primary"
-              />
-              <label htmlFor="lumpSum" className="text-sm text-primary font-medium">
-                Take 25% tax-free lump sum ({formatGBP(Math.round(pensionFund * 0.25))})
-              </label>
-            </div>
-            <div className="bg-primary/5 rounded-lg p-3">
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-xs text-secondary">Remaining after lump sum</span>
-                <span className="text-xs font-semibold text-primary tabular-nums">
-                  {formatGBP(remainingAfterUFPLS)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Retirement Section */}
-          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-4 animate-fade-in-up hover:border-primary/30 hover:shadow-md transition-all duration-300" style={{ animationDelay: "50ms" }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Retirement Timing</p>
-            </div>
-            <SelectField
-              label="Retirement age"
-              value={retirementAge}
-              onChange={(e) => setRetirementAge(Number(e.target.value) as RetirementAge)}
-              options={[
-                { value: "55", label: "55 (current minimum)" },
-                { value: "57", label: "57 (from 2028)" },
-                { value: "60", label: "60" },
-                { value: "65", label: "65" },
-              ]}
-            />
-            <SliderInput
-              label="Retirement duration"
-              value={retirementDuration}
-              onChange={(v) => setRetirementDuration(clampNumber(v, 5, 50))}
-              min={5}
-              max={50}
-              step={1}
-              formatValue={(v) => `${v} years`}
-            />
-            <SelectField
-              label="Tax region"
-              value={country}
-              onChange={(e) => setCountry(e.target.value as Country)}
-              options={[
-                { value: "england", label: "England & Wales" },
-                { value: "scotland", label: "Scotland" },
-                { value: "wales", label: "Wales" },
-                { value: "northern_ireland", label: "Northern Ireland" },
-              ]}
-            />
-          </div>
-
-          {/* Drawdown Section */}
-          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-4 animate-fade-in-up hover:border-primary/30 hover:shadow-md transition-all duration-300" style={{ animationDelay: "100ms" }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-                <polyline points="16 7 22 7 22 13" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Flexible Drawdown Settings</p>
-            </div>
-            <SliderInput
-              label="Annual withdrawal target"
-              value={annualWithdrawal}
-              onChange={(v) => setAnnualWithdrawal(clampNumber(v, 0, Math.min(pensionFund, 200000)))}
-              min={0}
-              max={Math.min(pensionFund, 200000)}
-              step={500}
-              formatValue={(v) => `£${v.toLocaleString()}/yr`}
-            />
-            <SliderInput
-              label="Expected fund growth rate"
-              value={growthRate}
-              onChange={(v) => setGrowthRate(clampNumber(v, 0, 12))}
-              min={0}
-              max={12}
-              step={0.5}
-              formatValue={(v) => `${v}%`}
-            />
-            <SliderInput
-              label="Inflation rate"
-              value={inflationRate}
-              onChange={(v) => setInflationRate(clampNumber(v, 0, 10))}
-              min={0}
-              max={10}
-              step={0.5}
-              formatValue={(v) => `${v}%`}
-            />
-            <div className="bg-primary/5 rounded-lg p-3 flex items-start justify-between gap-3">
-              <span className="text-xs text-secondary">Marginal tax rate on withdrawals</span>
-              <span className="text-xs font-semibold text-primary tabular-nums">
-                {(marginalRate * 100).toFixed(0)}%
-              </span>
-            </div>
-          </div>
-
-          {/* Info box */}
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-2xl p-4 animate-fade-in-up hover:shadow-md transition-all duration-300" style={{ animationDelay: "150ms" }}>
-            <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 8v4M12 16h.01" />
-              </svg>
-              <p className="text-xs text-amber-800 leading-relaxed">
-                <strong>2024/25 UK Rules:</strong> You can access your pension from age 55 (rising to 57 from 6 April 2028). The first 25% is tax-free; the remainder is taxed as income. State Pension ({formatGBP(STATE_PENSION_ANNUAL)}/yr) is included in income calculations for tax purposes.
-              </p>
-            </div>
-          </div>
-
-          {drawdownFinalFund <= 0 && retirementDuration > 0 && (
-            <div className="bg-red-50 border border-red-300 rounded-card p-4 animate-slide-up hover:bg-red-100/50 transition-colors">
-              <div className="flex items-start gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="15" y1="9" x2="9" y2="15" />
-                  <line x1="9" y1="9" x2="15" y2="15" />
-                </svg>
-                <p className="text-xs text-red-800 leading-relaxed">
-                  <strong>Fund depleted:</strong> At your current withdrawal rate, the pension fund runs out before the end of retirement. Consider reducing annual withdrawals or increasing growth assumptions.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* RIGHT: Results */}
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          {/* Drawdown Result */}
-          <ResultCard
-            label="Flexible Drawdown — Total Net Income"
-            value={formatGBP(Math.round(drawdownTotalNet))}
-            sublabel={`Over ${retirementDuration} years after tax`}
-            variant="primary"
-          />
-
-          {/* Annuity Result */}
-          <ResultCard
-            label="Annuity Purchase — Total Gross Income"
-            value={formatGBP(Math.round(annuityTotalNet))}
-            sublabel={`Over ${retirementDuration} years (before tax)`}
-            variant="accent"
-          />
-
-          {/* Comparison Card */}
-          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-fade-in-up hover:border-primary/30 hover:shadow-md transition-all duration-300" style={{ animationDelay: "100ms" }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <path d="M9 7h6M9 11h6M9 15h4" />
-                <rect x="3" y="3" width="18" height="18" rx="2" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Withdrawal Strategy Comparison</p>
-            </div>
-            {/* Drawdown row */}
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all duration-200">
-              <span className="text-sm text-secondary">Annual drawdown (gross)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(annualWithdrawal)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all duration-200">
-              <span className="text-sm text-secondary">Tax on drawdown/yr</span>
-              <span className="text-sm font-semibold text-red-600 tabular-nums">
-                -{formatGBP(Math.round(computeDrawdownTax(annualWithdrawal, STATE_PENSION_ANNUAL, country)))}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all duration-200">
-              <span className="text-sm text-secondary">Net drawdown/yr</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">
-                {formatGBP(Math.round(annualWithdrawal - computeDrawdownTax(annualWithdrawal, STATE_PENSION_ANNUAL, country)))}
-              </span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Tax-free lump sum</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(taxFreeLumpSum))}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Fund remaining (end)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {drawdownFinalFund > 0 ? formatGBP(drawdownFinalFund) : "Depleted"}
-              </span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Total net income (drawdown)</span>
-              <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(drawdownTotalNet))}</span>
-            </div>
-          </div>
-
-          {/* Annuity Card */}
-          <div className="rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/5 to-surface p-5 flex flex-col gap-3 animate-fade-in-up hover:border-accent/50 hover:shadow-md transition-all duration-300" style={{ animationDelay: "150ms" }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-accent font-medium">Annuity Purchase ({retirementAge}y)</p>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all duration-200">
-              <span className="text-sm text-secondary">Annuity rate</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{(annuityRate * 100).toFixed(1)}%</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all duration-200">
-              <span className="text-sm text-secondary">Annual annuity income</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(annuityAnnualIncome))}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all duration-200">
-              <span className="text-sm text-secondary">Tax on annuity/yr</span>
-              <span className="text-sm font-semibold text-red-600 tabular-nums">-{formatGBP(Math.round(annuityTax))}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all duration-200">
-              <span className="text-sm text-secondary">Net annuity/yr</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">{formatGBP(Math.round(annuityNetAnnual))}</span>
-            </div>
-            <div className="border-t border-accent/20 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Total gross income (annuity)</span>
-              <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(annuityTotalNet))}</span>
-            </div>
-          </div>
-
-          {/* State Pension Card */}
-          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-fade-in-up hover:border-primary/30 hover:shadow-md transition-all duration-300" style={{ animationDelay: "200ms" }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">State Pension (2024/25)</p>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Annual State Pension</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(STATE_PENSION_ANNUAL)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Weekly</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(STATE_PENSION_ANNUAL / 52)}</span>
-            </div>
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-xs text-blue-800">
-                <strong>Note:</strong> State Pension is included in your total income for tax calculations. Your pension withdrawals stack on top for tax purposes.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <CalculatorShell
+        header={header}
+        left={left}
+        right={right}
+      />
 
       {/* Fund Projection Chart */}
-      <div className="animate-fade-in-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 flex flex-col gap-4 hover:border-primary/30 hover:shadow-md transition-all" style={{ animationDelay: "250ms" }}>
+      <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 flex flex-col gap-4 hover:border-primary/30 hover:shadow-md transition-all">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-sm">
@@ -675,7 +702,7 @@ export function UkPensionWithdrawalCalculator() {
       </div>
 
       {/* Key Differences */}
-      <div className="animate-fade-in-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all" style={{ animationDelay: "300ms" }}>
+      <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-sm">
             <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -685,32 +712,86 @@ export function UkPensionWithdrawalCalculator() {
           <p className="text-xs uppercase tracking-wider text-primary font-medium">Drawdown vs Annuity — Key Differences</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl p-3 hover:from-primary/10 hover:to-primary/15 hover:shadow-md transition-all duration-200 cursor-default">
-            <p className="text-xs font-semibold text-primary mb-1">Flexible Drawdown</p>
-            <p className="text-xs text-secondary leading-relaxed">
-              Keep your fund invested and withdraw as needed. 25% tax-free lump sum. Funds can run out if withdrawals exceed growth. More flexibility but requires investment management.
-            </p>
-          </div>
-          <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl p-3 hover:from-primary/10 hover:to-primary/15 hover:shadow-md transition-all duration-200 cursor-default">
-            <p className="text-xs font-semibold text-primary mb-1">Annuity Purchase</p>
-            <p className="text-xs text-secondary leading-relaxed">
-              Use your pension fund to buy a guaranteed income for life. No investment risk. 25% tax-free lump sum available. Once purchased, the income cannot be changed.
-            </p>
-          </div>
-          <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl p-3 hover:from-primary/10 hover:to-primary/15 hover:shadow-md transition-all duration-200 cursor-default">
-            <p className="text-xs font-semibold text-primary mb-1">UFPLS Option</p>
-            <p className="text-xs text-secondary leading-relaxed">
-              Take up to 25% of your pension as a tax-free sum each time you make a withdrawal. The remaining 75% is taxed as income. Useful for irregular needs.
-            </p>
-          </div>
-          <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl p-3 hover:from-primary/10 hover:to-primary/15 hover:shadow-md transition-all duration-200 cursor-default">
-            <p className="text-xs font-semibold text-primary mb-1">State Pension Integration</p>
-            <p className="text-xs text-secondary leading-relaxed">
-              Your State Pension ({formatGBP(STATE_PENSION_ANNUAL)}/yr) counts as income and pushes into higher tax bands if your private pension withdrawals are large.
-            </p>
-          </div>
+          {([
+            {
+              title: "Flexible Drawdown",
+              body: "Keep your fund invested and withdraw as needed. 25% tax-free lump sum. Funds can run out if withdrawals exceed growth. More flexibility but requires investment management.",
+            },
+            {
+              title: "Annuity Purchase",
+              body: "Use your pension fund to buy a guaranteed income for life. No investment risk. 25% tax-free lump sum available. Once purchased, the income cannot be changed.",
+            },
+            {
+              title: "UFPLS Option",
+              body: "Take up to 25% of your pension as a tax-free sum each time you make a withdrawal. The remaining 75% is taxed as income. Useful for irregular needs.",
+            },
+            {
+              title: "State Pension Integration",
+              body: `Your State Pension (${formatGBP(STATE_PENSION_ANNUAL)}/yr) counts as income and pushes into higher tax bands if your private pension withdrawals are large.`,
+            },
+          ] as { title: string; body: string }[]).map((item, i) => (
+            <div key={i} className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl p-3 hover:from-primary/10 hover:to-primary/15 hover:shadow-md transition-all duration-200 cursor-default">
+              <p className="text-xs font-semibold text-primary mb-1">{item.title}</p>
+              <p className="text-xs text-secondary leading-relaxed">{item.body}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>
+  );
+}
+
+// --- Inline SVG icons ---
+
+function FundIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="M12 9v6M9 12h6" />
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+}
+
+function ChartIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+      <polyline points="16 7 22 7 22 13" />
+    </svg>
+  );
+}
+
+function GridIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+      <path d="M9 7h6M9 11h6M9 15h4" />
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+    </svg>
+  );
+}
+
+function ShieldIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    </svg>
+  );
+}
+
+function HomeIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+      <polyline points="9 22 9 12 15 12 15 22" />
+    </svg>
   );
 }
