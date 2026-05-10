@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -31,7 +32,6 @@ function generateId() {
   return Math.random().toString(36).substring(2, 9);
 }
 
-// Validate and clamp numeric input to prevent NaN/Infinity and extreme values
 function validateBudgetInput(value: number, max: number = 1_000_000): number {
   if (!Number.isFinite(value) || Number.isNaN(value)) return 0;
   return Math.max(0, Math.min(value, max));
@@ -46,8 +46,6 @@ export function UkBudgetCalculator() {
   const [subscriptions, setSubscriptions] = useState(80);
   const [discretionary, setDiscretionary] = useState(300);
   const [savings, setSavings] = useState(300);
-
-  // Goal tracker state
   const [goals, setGoals] = useState<Goal[]>([
     { id: generateId(), name: "Emergency Fund", targetAmount: 3000, currentAmount: 1200 },
     { id: generateId(), name: "Holiday Fund", targetAmount: 1500, currentAmount: 400 },
@@ -56,19 +54,13 @@ export function UkBudgetCalculator() {
   const [newGoalTarget, setNewGoalTarget] = useState(1000);
   const [newGoalCurrent, setNewGoalCurrent] = useState(0);
   const [showGoalForm, setShowGoalForm] = useState(false);
-
-  // What-if mode state
   const [whatIfMode, setWhatIfMode] = useState(false);
   const [whatIfScenarios, setWhatIfScenarios] = useState<WhatIfScenario[]>([
     { id: generateId(), name: "Current Plan", rent, bills, food, transport, subscriptions, discretionary, savings },
     { id: generateId(), name: "Cut Discretionary 20%", rent, bills, food, transport, subscriptions, discretionary: discretionary * 0.8, savings: savings + discretionary * 0.2 },
   ]);
   const [selectedScenarioIndex, setSelectedScenarioIndex] = useState(0);
-
-  // Copy to clipboard state
   const [copied, setCopied] = useState(false);
-
-  // Actual vs Budget tracking state
   const [showActual, setShowActual] = useState(false);
   const [actualRent, setActualRent] = useState(0);
   const [actualBills, setActualBills] = useState(0);
@@ -78,11 +70,9 @@ export function UkBudgetCalculator() {
   const [actualDiscretionary, setActualDiscretionary] = useState(0);
   const [actualSavings, setActualSavings] = useState(0);
 
-  // Goal tracker functions
-  // Sanitize goal name to prevent XSS - strip HTML tags and escape entities
   function sanitizeGoalName(name: string): string {
     return name
-      .replace(/<[^>]*>/g, "") // Strip HTML tags
+      .replace(/<[^>]*>/g, "")
       .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
   }
 
@@ -110,7 +100,6 @@ export function UkBudgetCalculator() {
     setGoals(goals.map(g => g.id === id ? { ...g, currentAmount } : g));
   }
 
-  // What-if functions
   function updateScenarioAmount(scenarioIndex: number, field: keyof WhatIfScenario, value: number) {
     const validated = validateBudgetInput(value);
     setWhatIfScenarios(scenarios => scenarios.map((s, i) =>
@@ -122,13 +111,7 @@ export function UkBudgetCalculator() {
     const newScenario: WhatIfScenario = {
       id: generateId(),
       name: `Scenario ${whatIfScenarios.length + 1}`,
-      rent,
-      bills,
-      food,
-      transport,
-      subscriptions,
-      discretionary,
-      savings,
+      rent, bills, food, transport, subscriptions, discretionary, savings,
     };
     setWhatIfScenarios([...whatIfScenarios, newScenario]);
     setSelectedScenarioIndex(whatIfScenarios.length);
@@ -141,7 +124,6 @@ export function UkBudgetCalculator() {
     setSelectedScenarioIndex(Math.min(selectedScenarioIndex, newScenarios.length - 1));
   }
 
-  // Copy to clipboard
   async function handleCopyResults() {
     const budgetData = `
 UK Budget Calculator Results
@@ -173,183 +155,182 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
   const wantsPercent = (wants / netMonthly) * 100;
   const overBudget = Math.max(0, total - netMonthly);
 
+  const BREAKDOWN_ITEMS = [
+    { label: "Needs", amount: needs, percent: needsPercent, target: 50, color: "#0F4C5C" },
+    { label: "Wants", amount: wants, percent: wantsPercent, target: 30, color: "#C9A84C" },
+    { label: "Savings", amount: savings, percent: savingsPercent, target: 20, color: "#4A7C59" },
+  ];
+
+  const FOCUS_ITEMS: string[] = [];
+  if (savingsPercent < 20) FOCUS_ITEMS.push("⚠ Savings below 20% — review discretionary spending first.");
+  if (needsPercent > 55) FOCUS_ITEMS.push("⚠ Needs above 55% — consider whether rent is affordable or if a move is needed.");
+  if (savingsPercent >= 20 && needsPercent <= 55) FOCUS_ITEMS.push("✓ Your budget is well-balanced.");
+
   return (
-    <div className="flex flex-col gap-10">
-      {/* Enhanced header with gradient and decorative elements */}
-      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/10 p-6 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-        <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
-        <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-              <path d="M21 12V7H5a2 2 0 010-4h14v4" />
-              <path d="M3 5v14a2 2 0 002 2h16v-5" />
-              <path d="M18 12a2 2 0 100 4 2 2 0 000-4z" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Personal Finance</p>
-            <h2 className="font-serif text-2xl text-primary">Budget Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">Plan your monthly budget with the 50/30/20 rule</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-5">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
-          <InputField
-            label="Monthly net income"
-            prefix="£"
-            value={netMonthly.toString()}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9]/g, "");
-              setNetMonthly(Number(raw) || 0);
-            }}
-          />
-          </div>
-
-          <div className="p-4 bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-card flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '100ms' }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
-              <p className="text-sm font-semibold text-primary">Needs (50% target)</p>
-            </div>
-            <SliderInput label="Rent / mortgage" value={rent} onChange={setRent} min={0} max={netMonthly} step={25} formatValue={(v) => `£${v}`} />
-            <SliderInput label="Bills (utilities, insurance, phone)" value={bills} onChange={setBills} min={0} max={netMonthly} step={10} formatValue={(v) => `£${v}`} />
-            <SliderInput label="Food & groceries" value={food} onChange={setFood} min={0} max={netMonthly} step={10} formatValue={(v) => `£${v}`} />
-            <SliderInput label="Transport" value={transport} onChange={setTransport} min={0} max={netMonthly} step={10} formatValue={(v) => `£${v}`} />
-          </div>
-
-          <div className="p-4 bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-card flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '150ms' }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-                <line x1="9" y1="9" x2="9.01" y2="9" />
-                <line x1="15" y1="9" x2="15.01" y2="9" />
-              </svg>
-              <p className="text-sm font-semibold text-primary">Wants (30% target)</p>
-            </div>
-            <SliderInput label="Subscriptions (Netflix, gym, etc.)" value={subscriptions} onChange={setSubscriptions} min={0} max={netMonthly} step={5} formatValue={(v) => `£${v}`} />
-            <SliderInput label="Discretionary (dining, shopping, entertainment)" value={discretionary} onChange={setDiscretionary} min={0} max={netMonthly} step={10} formatValue={(v) => `£${v}`} />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-          <SliderInput
-            label="Savings / debt repayment"
-            value={savings}
-            onChange={setSavings}
-            min={0}
-            max={netMonthly}
-            step={25}
-            formatValue={(v) => `£${v}`}
-          />
-          </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          {overBudget > 0 ? (
-            <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-            <ResultCard
-              label="Over Budget By"
-              value={formatGBP(Math.round(overBudget))}
-              sublabel="You're spending more than you earn"
-              variant="primary"
-            />
-            </div>
-          ) : (
-            <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-            <ResultCard
-              label="Monthly Surplus"
-              value={formatGBP(Math.round(netMonthly - total))}
-              sublabel="You're on track"
-              variant="primary"
-            />
-            </div>
-          )}
-
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '150ms' }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <line x1="18" y1="20" x2="18" y2="10" />
-                <line x1="12" y1="20" x2="12" y2="4" />
-                <line x1="6" y1="20" x2="6" y2="14" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">50/30/20 Breakdown</p>
-            </div>
-            {[
-              { label: "Needs", amount: needs, percent: needsPercent, target: 50, color: "#0F4C5C" },
-              { label: "Wants", amount: wants, percent: wantsPercent, target: 30, color: "#C9A84C" },
-              { label: "Savings", amount: savings, percent: savingsPercent, target: 20, color: "#4A7C59" },
-            ].map(({ label, amount, percent, target, color }) => {
-              const onTrack = Math.abs(percent - target) <= 10;
-              return (
-                <div key={label}>
-                  <div className="flex items-center justify-between gap-3 mb-1 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                    <span className="text-sm text-secondary">{label} ({target}%)</span>
-                    <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(amount)} ({percent.toFixed(0)}%)</span>
-                  </div>
-                  <div className="w-full bg-primary/10 rounded-full h-2 mb-2">
-                    <div className="h-2 rounded-full transition-all" style={{ width: `${Math.min(100, percent)}%`, backgroundColor: color }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '200ms' }}>
-            <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">What to Focus On</p>
-            </div>
-            {savingsPercent < 20 && (
-              <p className="text-xs text-amber-800">⚠ Savings below 20% — review discretionary spending first.</p>
-            )}
-            {needsPercent > 55 && (
-              <p className="text-xs text-amber-800">⚠ Needs above 55% — consider whether rent is affordable or if a move is needed.</p>
-            )}
-            {savingsPercent >= 20 && needsPercent <= 55 && (
-              <p className="text-xs text-green-700">✓ Your budget is well-balanced.</p>
-            )}
-          </div>
-
-          {/* Copy Results Button */}
-          <Button
-            onClick={handleCopyResults}
-            variant={copied ? "accent" : "secondary"}
-            size="sm"
-            className="w-full"
-          >
-            {copied ? (
-              <>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <>
+      <CalculatorShell
+        header={
+          <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/10 p-6">
+            <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+            <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+            <div className="relative flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                  <path d="M21 12V7H5a2 2 0 010-4h14v4" />
+                  <path d="M3 5v14a2 2 0 002 2h16v-5" />
+                  <path d="M18 12a2 2 0 100 4 2 2 0 000-4z" />
                 </svg>
-                Copied!
-              </>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Personal Finance</p>
+                <h2 className="font-serif text-2xl text-primary">Budget Calculator</h2>
+                <p className="text-sm text-secondary mt-0.5">Plan your monthly budget with the 50/30/20 rule</p>
+              </div>
+            </div>
+          </div>
+        }
+        left={
+          <>
+            <InputField
+              label="Monthly net income"
+              prefix="£"
+              value={netMonthly.toString()}
+              onChange={(v) => {
+                const raw = v.replace(/[^0-9]/g, "");
+                setNetMonthly(Number(raw) || 0);
+              }}
+            />
+
+            <div className="p-4 bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-card flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
+              <div className="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+                <p className="text-sm font-semibold text-primary">Needs (50% target)</p>
+              </div>
+              <SliderInput label="Rent / mortgage" value={rent} onChange={setRent} min={0} max={netMonthly} step={25} formatValue={(v) => `£${v}`} />
+              <SliderInput label="Bills (utilities, insurance, phone)" value={bills} onChange={setBills} min={0} max={netMonthly} step={10} formatValue={(v) => `£${v}`} />
+              <SliderInput label="Food & groceries" value={food} onChange={setFood} min={0} max={netMonthly} step={10} formatValue={(v) => `£${v}`} />
+              <SliderInput label="Transport" value={transport} onChange={setTransport} min={0} max={netMonthly} step={10} formatValue={(v) => `£${v}`} />
+            </div>
+
+            <div className="p-4 bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-card flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
+              <div className="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                  <line x1="9" y1="9" x2="9.01" y2="9" />
+                  <line x1="15" y1="9" x2="15.01" y2="9" />
+                </svg>
+                <p className="text-sm font-semibold text-primary">Wants (30% target)</p>
+              </div>
+              <SliderInput label="Subscriptions (Netflix, gym, etc.)" value={subscriptions} onChange={setSubscriptions} min={0} max={netMonthly} step={5} formatValue={(v) => `£${v}`} />
+              <SliderInput label="Discretionary (dining, shopping, entertainment)" value={discretionary} onChange={setDiscretionary} min={0} max={netMonthly} step={10} formatValue={(v) => `£${v}`} />
+            </div>
+
+            <SliderInput
+              label="Savings / debt repayment"
+              value={savings}
+              onChange={setSavings}
+              min={0}
+              max={netMonthly}
+              step={25}
+              formatValue={(v) => `£${v}`}
+            />
+          </>
+        }
+        right={
+          <>
+            {overBudget > 0 ? (
+              <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+                <ResultCard
+                  label="Over Budget By"
+                  value={formatGBP(Math.round(overBudget))}
+                  sublabel="You're spending more than you earn"
+                  variant="primary"
+                />
+              </div>
             ) : (
-              <>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.25" />
-                  <path d="M4 4V2.5A1.5 1.5 0 012.5 1H10.5A1.5 1.5 0 0112 2.5V10.5A1.5 1.5 0 0110.5 12H9" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
-                </svg>
-                Copy Results
-              </>
+              <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+                <ResultCard
+                  label="Monthly Surplus"
+                  value={formatGBP(Math.round(netMonthly - total))}
+                  sublabel="You're on track"
+                  variant="primary"
+                />
+              </div>
             )}
-          </Button>
-        </div>
-      </div>
 
-      {/* -- Goal Tracker Section ------------------------------------------------ */}
+            <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
+              <div className="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+                <p className="text-xs uppercase tracking-wider text-primary font-medium">50/30/20 Breakdown</p>
+              </div>
+              {BREAKDOWN_ITEMS.map(({ label, amount, percent, target, color }) => {
+                const onTrack = Math.abs(percent - target) <= 10;
+                return (
+                  <div key={label}>
+                    <div className="flex items-center justify-between gap-3 mb-1 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                      <span className="text-sm text-secondary">{label} ({target}%)</span>
+                      <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(amount)} ({percent.toFixed(0)}%)</span>
+                    </div>
+                    <div className="w-full bg-primary/10 rounded-full h-2 mb-2">
+                      <div className="h-2 rounded-full transition-all" style={{ width: `${Math.min(100, percent)}%`, backgroundColor: color }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
+              <div className="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <p className="text-xs uppercase tracking-wider text-primary font-medium">What to Focus On</p>
+              </div>
+              {FOCUS_ITEMS.map((msg) => (
+                <p key={msg} className="text-xs text-amber-800">{msg}</p>
+              ))}
+            </div>
+
+            <Button
+              onClick={handleCopyResults}
+              variant={copied ? "accent" : "secondary"}
+              size="sm"
+              className="w-full"
+            >
+              {copied ? (
+                <>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.25" />
+                    <path d="M4 4V2.5A1.5 1.5 0 012.5 1H10.5A1.5 1.5 0 0112 2.5V10.5A1.5 1.5 0 0110.5 12H9" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+                  </svg>
+                  Copy Results
+                </>
+              )}
+            </Button>
+          </>
+        }
+      />
+
+      {/* Goal Tracker Section */}
       <div className="border-t border-primary/10 pt-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
@@ -363,16 +344,11 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
               <p className="text-xs text-secondary">Set and track progress toward your financial goals</p>
             </div>
           </div>
-          <Button
-            onClick={() => setShowGoalForm(!showGoalForm)}
-            variant="ghost"
-            size="sm"
-          >
+          <Button onClick={() => setShowGoalForm(!showGoalForm)} variant="ghost" size="sm">
             {showGoalForm ? "Cancel" : "+ Add Goal"}
           </Button>
         </div>
 
-        {/* Add Goal Form */}
         {showGoalForm && (
           <div className="bg-surface border border-primary/20 rounded-card p-4 mb-4 flex flex-col gap-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -407,7 +383,6 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
           </div>
         )}
 
-        {/* Goals List */}
         <div className="flex flex-col gap-3">
           {goals.map((goal) => {
             const progress = Math.min(100, (goal.currentAmount / goal.targetAmount) * 100);
@@ -468,7 +443,7 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
         </div>
       </div>
 
-      {/* -- What-If Analysis Mode ------------------------------------------------ */}
+      {/* What-If Analysis Mode */}
       <div className="border-t border-primary/10 pt-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
@@ -493,7 +468,6 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
 
         {whatIfMode && (
           <>
-            {/* Scenario Tabs */}
             <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-2">
               {whatIfScenarios.map((scenario, index) => (
                 <div
@@ -508,10 +482,7 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                   <span>{scenario.name}</span>
                   {whatIfScenarios.length > 1 && (
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeScenario(scenario.id);
-                      }}
+                      onClick={(e) => { e.stopPropagation(); removeScenario(scenario.id); }}
                       className="hover:text-red-400 transition-colors"
                       aria-label="Remove scenario"
                     >
@@ -533,7 +504,6 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
               </button>
             </div>
 
-            {/* Selected Scenario Editor */}
             {whatIfScenarios[selectedScenarioIndex] && (() => {
               const scenario = whatIfScenarios[selectedScenarioIndex];
               const scenarioNeeds = scenario.rent + scenario.bills + scenario.food + scenario.transport;
@@ -556,63 +526,26 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div>
-                      <label className="text-xs text-secondary block mb-1">Rent</label>
-                      <input
-                        type="number"
-                        value={scenario.rent}
-                        onChange={(e) => updateScenarioAmount(selectedScenarioIndex, 'rent', Number(e.target.value) || 0)}
-                        className="w-full px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs text-secondary block mb-1">Bills</label>
-                      <input
-                        type="number"
-                        value={scenario.bills}
-                        onChange={(e) => updateScenarioAmount(selectedScenarioIndex, 'bills', Number(e.target.value) || 0)}
-                        className="w-full px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs text-secondary block mb-1">Food</label>
-                      <input
-                        type="number"
-                        value={scenario.food}
-                        onChange={(e) => updateScenarioAmount(selectedScenarioIndex, 'food', Number(e.target.value) || 0)}
-                        className="w-full px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs text-secondary block mb-1">Transport</label>
-                      <input
-                        type="number"
-                        value={scenario.transport}
-                        onChange={(e) => updateScenarioAmount(selectedScenarioIndex, 'transport', Number(e.target.value) || 0)}
-                        className="w-full px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs text-secondary block mb-1">Subscriptions</label>
-                      <input
-                        type="number"
-                        value={scenario.subscriptions}
-                        onChange={(e) => updateScenarioAmount(selectedScenarioIndex, 'subscriptions', Number(e.target.value) || 0)}
-                        className="w-full px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs text-secondary block mb-1">Discretionary</label>
-                      <input
-                        type="number"
-                        value={scenario.discretionary}
-                        onChange={(e) => updateScenarioAmount(selectedScenarioIndex, 'discretionary', Number(e.target.value) || 0)}
-                        className="w-full px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                      />
-                    </div>
+                    {[
+                      { field: 'rent' as const, label: 'Rent', value: scenario.rent },
+                      { field: 'bills' as const, label: 'Bills', value: scenario.bills },
+                      { field: 'food' as const, label: 'Food', value: scenario.food },
+                      { field: 'transport' as const, label: 'Transport', value: scenario.transport },
+                      { field: 'subscriptions' as const, label: 'Subscriptions', value: scenario.subscriptions },
+                      { field: 'discretionary' as const, label: 'Discretionary', value: scenario.discretionary },
+                    ].map(({ field, label, value }) => (
+                      <div key={field}>
+                        <label className="text-xs text-secondary block mb-1">{label}</label>
+                        <input
+                          type="number"
+                          value={value}
+                          onChange={(e) => updateScenarioAmount(selectedScenarioIndex, field, Number(e.target.value) || 0)}
+                          className="w-full px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
+                        />
+                      </div>
+                    ))}
                   </div>
 
-                  {/* Scenario Comparison Summary */}
                   <div className="mt-4 pt-4 border-t border-primary/10">
                     <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Scenario Breakdown</p>
                     <div className="grid grid-cols-3 gap-4 text-center">
@@ -634,7 +567,6 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
               );
             })()}
 
-            {/* Scenario Comparison Table */}
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -660,19 +592,10 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                         const sSavings = scenario.savings;
                         const sTotal = sNeeds + sWants + sSavings;
                         const surplus = netMonthly - sTotal;
-                        const values: Record<string, number> = {
-                          needs: sNeeds,
-                          wants: sWants,
-                          savings: sSavings,
-                          surplus,
-                        };
+                        const values: Record<string, number> = { needs: sNeeds, wants: sWants, savings: sSavings, surplus };
                         return (
                           <td key={scenario.id} className={`py-2.5 px-3 text-right font-semibold tabular-nums ${color}`}>
-                            {key === 'surplus' ? (
-                              surplus >= 0 ? `+${formatGBP(surplus)}` : `-${formatGBP(Math.abs(surplus))}`
-                            ) : (
-                              formatGBP(values[key])
-                            )}
+                            {key === 'surplus' ? (surplus >= 0 ? `+${formatGBP(surplus)}` : `-${formatGBP(Math.abs(surplus))}`) : formatGBP(values[key])}
                           </td>
                         );
                       })}
@@ -685,7 +608,7 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
         )}
       </div>
 
-      {/* -- Actual vs Budget Tracking ------------------------------------------- */}
+      {/* Actual vs Budget Tracking */}
       <div className="border-t border-primary/10 pt-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
@@ -714,141 +637,52 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
             <p className="text-sm text-secondary">Enter your actual spending to see how you performed against your budget plan.</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {/* Actual Rent */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-secondary">Actual Rent / Mortgage</label>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-secondary">£</span>
-                  <input
-                    type="number"
-                    value={actualRent || ""}
-                    onChange={(e) => setActualRent(Number(e.target.value) || 0)}
-                    className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                    placeholder="0"
-                  />
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualRent <= rent ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {actualRent <= rent ? '✓' : '↑'}
-                  </span>
+              {[
+                { label: "Actual Rent / Mortgage", actual: actualRent, budget: rent, setter: setActualRent },
+                { label: "Actual Bills", actual: actualBills, budget: bills, setter: setActualBills },
+                { label: "Actual Food & Groceries", actual: actualFood, budget: food, setter: setActualFood },
+                { label: "Actual Transport", actual: actualTransport, budget: transport, setter: setActualTransport },
+                { label: "Actual Subscriptions", actual: actualSubscriptions, budget: subscriptions, setter: setActualSubscriptions },
+                { label: "Actual Discretionary", actual: actualDiscretionary, budget: discretionary, setter: setActualDiscretionary },
+              ].map(({ label, actual, budget, setter }) => (
+                <div key={label} className="flex flex-col gap-1.5">
+                  <label className="text-xs text-secondary">{label}</label>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-secondary">£</span>
+                    <input
+                      type="number"
+                      value={actual || ""}
+                      onChange={(e) => setter(Number(e.target.value) || 0)}
+                      className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
+                      placeholder="0"
+                    />
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded ${actual <= budget ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                      {actual <= budget ? '✓' : '↑'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-secondary">Budget: {formatGBP(budget)}</p>
                 </div>
-                <p className="text-xs text-secondary">Budget: {formatGBP(rent)}</p>
-              </div>
+              ))}
 
-              {/* Actual Bills */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-secondary">Actual Bills</label>
+              <div className="flex flex-col gap-1.5 max-w-xs">
+                <label className="text-xs text-secondary">Actual Savings</label>
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-secondary">£</span>
                   <input
                     type="number"
-                    value={actualBills || ""}
-                    onChange={(e) => setActualBills(Number(e.target.value) || 0)}
+                    value={actualSavings || ""}
+                    onChange={(e) => setActualSavings(Number(e.target.value) || 0)}
                     className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
                     placeholder="0"
                   />
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualBills <= bills ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {actualBills <= bills ? '✓' : '↑'}
+                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualSavings >= savings ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                    {actualSavings >= savings ? '✓' : '↓'}
                   </span>
                 </div>
-                <p className="text-xs text-secondary">Budget: {formatGBP(bills)}</p>
-              </div>
-
-              {/* Actual Food */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-secondary">Actual Food & Groceries</label>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-secondary">£</span>
-                  <input
-                    type="number"
-                    value={actualFood || ""}
-                    onChange={(e) => setActualFood(Number(e.target.value) || 0)}
-                    className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                    placeholder="0"
-                  />
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualFood <= food ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {actualFood <= food ? '✓' : '↑'}
-                  </span>
-                </div>
-                <p className="text-xs text-secondary">Budget: {formatGBP(food)}</p>
-              </div>
-
-              {/* Actual Transport */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-secondary">Actual Transport</label>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-secondary">£</span>
-                  <input
-                    type="number"
-                    value={actualTransport || ""}
-                    onChange={(e) => setActualTransport(Number(e.target.value) || 0)}
-                    className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                    placeholder="0"
-                  />
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualTransport <= transport ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {actualTransport <= transport ? '✓' : '↑'}
-                  </span>
-                </div>
-                <p className="text-xs text-secondary">Budget: {formatGBP(transport)}</p>
-              </div>
-
-              {/* Actual Subscriptions */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-secondary">Actual Subscriptions</label>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-secondary">£</span>
-                  <input
-                    type="number"
-                    value={actualSubscriptions || ""}
-                    onChange={(e) => setActualSubscriptions(Number(e.target.value) || 0)}
-                    className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                    placeholder="0"
-                  />
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualSubscriptions <= subscriptions ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {actualSubscriptions <= subscriptions ? '✓' : '↑'}
-                  </span>
-                </div>
-                <p className="text-xs text-secondary">Budget: {formatGBP(subscriptions)}</p>
-              </div>
-
-              {/* Actual Discretionary */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-secondary">Actual Discretionary</label>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-secondary">£</span>
-                  <input
-                    type="number"
-                    value={actualDiscretionary || ""}
-                    onChange={(e) => setActualDiscretionary(Number(e.target.value) || 0)}
-                    className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                    placeholder="0"
-                  />
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualDiscretionary <= discretionary ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {actualDiscretionary <= discretionary ? '✓' : '↑'}
-                  </span>
-                </div>
-                <p className="text-xs text-secondary">Budget: {formatGBP(discretionary)}</p>
+                <p className="text-xs text-secondary">Budget: {formatGBP(savings)}</p>
               </div>
             </div>
 
-            {/* Actual Savings */}
-            <div className="flex flex-col gap-1.5 max-w-xs">
-              <label className="text-xs text-secondary">Actual Savings</label>
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-secondary">£</span>
-                <input
-                  type="number"
-                  value={actualSavings || ""}
-                  onChange={(e) => setActualSavings(Number(e.target.value) || 0)}
-                  className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
-                  placeholder="0"
-                />
-                <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualSavings >= savings ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                  {actualSavings >= savings ? '✓' : '↓'}
-                </span>
-              </div>
-              <p className="text-xs text-secondary">Budget: {formatGBP(savings)}</p>
-            </div>
-
-            {/* Comparison Summary */}
             {actualRent > 0 || actualBills > 0 || actualFood > 0 || actualTransport > 0 || actualSubscriptions > 0 || actualDiscretionary > 0 || actualSavings > 0 ? (() => {
               const actualNeeds = actualRent + actualBills + actualFood + actualTransport;
               const actualWants = actualSubscriptions + actualDiscretionary;
@@ -862,34 +696,20 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                 <div className="border-t border-primary/10 pt-4">
                   <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Variance Analysis</p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    <div className="bg-primary/5 rounded-lg p-3 text-center">
-                      <p className="text-xs text-secondary mb-1">Needs Variance</p>
-                      <p className={`text-sm font-semibold ${varianceNeeds <= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {varianceNeeds >= 0 ? '+' : ''}{formatGBP(varianceNeeds)}
-                      </p>
-                      <p className="text-xs text-secondary">Actual: {formatGBP(actualNeeds)}</p>
-                    </div>
-                    <div className="bg-amber-50 rounded-lg p-3 text-center">
-                      <p className="text-xs text-secondary mb-1">Wants Variance</p>
-                      <p className={`text-sm font-semibold ${varianceWants <= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {varianceWants >= 0 ? '+' : ''}{formatGBP(varianceWants)}
-                      </p>
-                      <p className="text-xs text-secondary">Actual: {formatGBP(actualWants)}</p>
-                    </div>
-                    <div className="bg-green-50 rounded-lg p-3 text-center">
-                      <p className="text-xs text-secondary mb-1">Savings Variance</p>
-                      <p className={`text-sm font-semibold ${varianceSavings >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {varianceSavings >= 0 ? '+' : ''}{formatGBP(varianceSavings)}
-                      </p>
-                      <p className="text-xs text-secondary">Actual: {formatGBP(actualSavings)}</p>
-                    </div>
-                    <div className={`rounded-lg p-3 text-center ${varianceTotal <= 0 ? 'bg-green-50' : 'bg-red-50'}`}>
-                      <p className="text-xs text-secondary mb-1">Total Variance</p>
-                      <p className={`text-sm font-semibold ${varianceTotal <= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {varianceTotal >= 0 ? '+' : ''}{formatGBP(varianceTotal)}
-                      </p>
-                      <p className="text-xs text-secondary">Actual: {formatGBP(actualTotal)}</p>
-                    </div>
+                    {[
+                      { label: "Needs Variance", value: varianceNeeds, actual: actualNeeds },
+                      { label: "Wants Variance", value: varianceWants, actual: actualWants },
+                      { label: "Savings Variance", value: varianceSavings, actual: actualSavings },
+                      { label: "Total Variance", value: varianceTotal, actual: actualTotal },
+                    ].map(({ label, value, actual }) => (
+                      <div key={label} className={`rounded-lg p-3 text-center ${label === "Total Variance" ? (value <= 0 ? 'bg-green-50' : 'bg-red-50') : 'bg-primary/5'}`}>
+                        <p className="text-xs text-secondary mb-1">{label}</p>
+                        <p className={`text-sm font-semibold ${(label === "Savings Variance" ? value >= 0 : value <= 0) ? 'text-green-600' : 'text-red-600'}`}>
+                          {value >= 0 ? '+' : ''}{formatGBP(value)}
+                        </p>
+                        <p className="text-xs text-secondary">Actual: {formatGBP(actual)}</p>
+                      </div>
+                    ))}
                   </div>
                 </div>
               );
@@ -897,6 +717,6 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 }
