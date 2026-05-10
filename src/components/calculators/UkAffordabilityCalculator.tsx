@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -89,29 +90,28 @@ export function UkAffordabilityCalculator() {
   const maxSafeRent = netMonthlyIncome * 0.35;
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Decorative gradient header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6 animate-fade-in-up">
-        <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
-            <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="M9 12l2 2 4-4" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-widest text-secondary mb-1">Loan & Rent</p>
-            <h2 className="font-serif text-2xl text-primary mb-1">Affordability Calculator</h2>
-            <p className="text-sm text-secondary leading-relaxed">Calculate how much you can safely borrow or afford in rent based on your income</p>
+    <CalculatorShell
+      header={
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
+          <div className="relative flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Loan & Rent</p>
+              <h2 className="font-serif text-2xl text-primary mb-1">Affordability Calculator</h2>
+              <p className="text-sm text-secondary leading-relaxed">Calculate how much you can safely borrow or afford in rent based on your income</p>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+      }
+      left={
+        <>
           <InputField
             label="Annual gross income"
             prefix="£"
@@ -121,8 +121,6 @@ export function UkAffordabilityCalculator() {
               setAnnualIncome(Number(raw) || 0);
             }}
           />
-          </div>
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
           <InputField
             label="Monthly outgoings (debts, bills, etc.)"
             prefix="£"
@@ -133,8 +131,6 @@ export function UkAffordabilityCalculator() {
             }}
             helper="Existing monthly debt repayments, bills, etc."
           />
-          </div>
-          <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
           <InputField
             label="Expected interest rate"
             suffix="%"
@@ -144,8 +140,6 @@ export function UkAffordabilityCalculator() {
               setRate(Number(raw) || 0);
             }}
           />
-          </div>
-          <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
           <InputField
             label="Loan term (years)"
             value={term.toString()}
@@ -154,18 +148,11 @@ export function UkAffordabilityCalculator() {
               setTerm(Number(raw) || 0);
             }}
           />
-          </div>
-        </div>
-
-        {/* Visual divider */}
-        <div className="hidden lg:flex items-center gap-4 animate-fade-in-up" style={{ animationDelay: '280ms' }}>
-          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-          <span className="text-xs text-secondary/60 uppercase tracking-widest font-medium">Results</span>
-          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300" style={{ animationDelay: '100ms' }}>
+        </>
+      }
+      right={
+        <>
+          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Safe Monthly Payment"
               value={formatGBP2(netMonthly * 0.35)}
@@ -174,7 +161,7 @@ export function UkAffordabilityCalculator() {
             />
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/15 p-5 animate-slide-up hover:border-primary/25 hover:shadow-lg hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '150ms' }}>
+          <div className="rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2 mb-3">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
@@ -204,7 +191,7 @@ export function UkAffordabilityCalculator() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '175ms' }}>
+          <div className="rounded-2xl border border-primary/20 bg-surface p-5 hover:bg-primary/5 transition-colors">
             <TaxBreakdownChart
               data={{
                 incomeTax: taxBreakdown.incomeTax,
@@ -217,7 +204,7 @@ export function UkAffordabilityCalculator() {
             />
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/15 p-5 flex flex-col gap-3 animate-slide-up hover:border-primary/25 hover:shadow-lg hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '200ms' }}>
+          <div className="rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -225,18 +212,18 @@ export function UkAffordabilityCalculator() {
               </svg>
               <p className="text-xs uppercase tracking-wider text-primary font-medium">Your Numbers</p>
             </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Monthly income</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(netMonthlyIncome)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Safe rent/loan payment</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(maxSafeRent)}</span>
-            </div>
+            {[
+              { label: "Monthly income", value: formatGBP2(netMonthlyIncome) },
+              { label: "Safe rent/loan payment", value: formatGBP2(maxSafeRent) },
+            ].map(({ label, value }) => (
+              <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                <span className="text-sm text-secondary">{label}</span>
+                <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+              </div>
+            ))}
           </div>
 
-          {/* Mortgage Overpayment Scenarios */}
-          <div className="rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/5 to-accent/10 p-5 flex flex-col gap-4 animate-slide-up hover:border-accent/40 hover:shadow-lg hover:shadow-accent/10 hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '250ms' }}>
+          <div className="rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/5 to-accent/10 p-5 flex flex-col gap-4 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/10 hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent">
                 <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
@@ -253,7 +240,6 @@ export function UkAffordabilityCalculator() {
               formatValue={(v) => `${formatGBP(v)}/mo`}
             />
             {(() => {
-              // Calculate scenarios for each multiplier
               const scenarios = multipliers.map(({ label, mult }) => {
                 const amount = annualIncome * mult;
                 const normalMonthly = calcMonthlyPayment(amount, rate, term);
@@ -263,7 +249,7 @@ export function UkAffordabilityCalculator() {
 
               return (
                 <div className="flex flex-col gap-3">
-                  {scenarios.map(({ label, amount, normalMonthly, interestSaved, timeSaved, newMonthlyPayment }) => {
+                  {scenarios.map(({ label, amount, interestSaved, timeSaved, newMonthlyPayment }) => {
                     const overpaymentAffordable = newMonthlyPayment <= netMonthly * 0.35;
                     return (
                       <div key={label} className={`p-3 rounded-card transition-colors ${overpaymentAffordable ? "bg-green-50/50 border border-green-200" : "bg-amber-50/50 border border-amber-200"}`}>
@@ -295,8 +281,8 @@ export function UkAffordabilityCalculator() {
               Overpayments reduce interest and shorten term. Most UK mortgages allow 10% overpayment/year without penalty.
             </p>
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
