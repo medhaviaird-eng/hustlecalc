@@ -1,145 +1,112 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
-import { TaxBandsChart } from "@/components/ui/TaxBandsChart";
+import { TaxBandsChart, TaxBandEntry } from "@/components/ui/TaxBandsChart";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
-import { computeIncomeTax, getPersonalAllowance, getIncomeTaxBands, type Country } from "@/lib/uk-tax-engine";
-import { UK_INCOME_TAX_BANDS, SCOTTISH_TAX_BANDS } from "@/lib/uk-tax-data";
 
-const COUNTRY_OPTIONS = [
+type Country = 'england' | 'scotland' | 'wales' | 'northern_ireland';
+
+const COUNTRY_OPTIONS: { value: Country; label: string }[] = [
   { value: "england", label: "England & Wales" },
-  { value: "scotland", label: "Scotland (different bands)" },
+  { value: "scotland", label: "Scotland" },
+  { value: "wales", label: "Wales" },
   { value: "northern_ireland", label: "Northern Ireland" },
 ];
 
-// Previous tax year bands (2023/24) for comparison
-const PREV_TAX_YEAR = "2023/24";
 const CURRENT_TAX_YEAR = "2024/25";
+const PREV_TAX_YEAR = "2023/24";
 
-function getPreviousYearPersonalAllowance(taxableIncome: number): number {
-  // 2023/24 personal allowance was £12,570, tapered at £100k
-  const PA = 12570;
-  if (taxableIncome > 100000) {
-    return Math.max(0, PA - Math.floor((taxableIncome - 100000) / 2));
+const ENGLAND_BANDS = [
+  { threshold: 0, rate: 0, name: "Personal Allowance", maxThreshold: 12570 },
+  { threshold: 12570, rate: 20, name: "Basic Rate", maxThreshold: 50270 },
+  { threshold: 50270, rate: 40, name: "Higher Rate", maxThreshold: 125140 },
+  { threshold: 125140, rate: 45, name: "Additional Rate", maxThreshold: Infinity },
+];
+
+const SCOTLAND_BANDS = [
+  { threshold: 0, rate: 0, name: "Personal Allowance", maxThreshold: 12570 },
+  { threshold: 12570, rate: 19, name: "Starter Rate", maxThreshold: 14762 },
+  { threshold: 14762, rate: 20, name: "Basic Rate", maxThreshold: 25688 },
+  { threshold: 25688, rate: 21, name: "Intermediate Rate", maxThreshold: 43662 },
+  { threshold: 43662, rate: 42, name: "Higher Rate", maxThreshold: 125140 },
+  { threshold: 125140, rate: 45, name: "Advanced Rate", maxThreshold: Infinity },
+  { threshold: Infinity, rate: 47, name: "Top Rate", maxThreshold: Infinity },
+];
+
+function computeTax(income: number, country: Country, pensionAnnual: number): { incomeTax: number; taxBands: TaxBandEntry[]; taxableIncome: number } {
+  const personalAllowance = income > 100000 ? Math.max(0, 12570 - (income - 100000) / 2) : 12570;
+  const taxableBeforePA = Math.max(0, income - personalAllowance);
+  const pensionDeduction = Math.min(pensionAnnual, income);
+  const taxableIncome = Math.max(0, taxableBeforePA - pensionDeduction);
+
+  const bands = country === "scotland" ? SCOTLAND_BANDS : ENGLAND_BANDS;
+  let remaining = taxableIncome;
+  let totalTax = 0;
+  const taxBands: TaxBandEntry[] = [];
+  let cumulativeTax = 0;
+
+  for (const band of bands) {
+    if (remaining <= 0 || band.threshold >= taxableIncome) break;
+    const bandSize = Math.min(remaining, band.maxThreshold - band.threshold);
+    if (bandSize > 0) {
+      const bandTax = bandSize * (band.rate / 100);
+      cumulativeTax += bandTax;
+      totalTax += bandTax;
+      taxBands.push({ band: band.name, rate: band.rate, taxableInBand: bandSize, taxInBand: bandTax, cumulativeTax });
+      remaining -= bandSize;
+    }
   }
-  return PA;
+
+  return { incomeTax: totalTax, taxBands, taxableIncome };
 }
 
-function computePreviousYearTax(taxableIncome: number, country: Country): number {
-  const personalAllowance = getPreviousYearPersonalAllowance(taxableIncome);
-  const taxableAfterPA = Math.max(0, taxableIncome - personalAllowance);
-
-  if (country === "scotland") {
-    // Scottish 2023/24 bands (actual thresholds)
-    const starterRate = 0.19;
-    const basicRate = 0.20;
-    const intermediateRate = 0.21;
-    const higherRate = 0.42;
-    const advancedRate = 0.45;
-
-    let tax = 0;
-    if (taxableAfterPA <= 0) return 0;
-
-    // Correct Scottish 2023/24 thresholds:
-    // Starter Rate: 19% on first £2,306
-    // Basic Rate: 20% on £2,307 - £13,991
-    // Intermediate Rate: 21% on £13,992 - £25,100
-    // Higher Rate: 42% on £25,101 - £43,137
-    // Advanced Rate: 45% on £43,138 - £125,140
-    // Top Rate: 47% above £125,140
-    const starterThreshold = 2306;
-    const basicThreshold = 13991;
-    const intermediateThreshold = 25100;
-    const higherThreshold = 43137;
-
-    if (taxableAfterPA <= starterThreshold) {
-      tax = taxableAfterPA * starterRate;
-    } else if (taxableAfterPA <= basicThreshold) {
-      tax = starterThreshold * starterRate + (taxableAfterPA - starterThreshold) * basicRate;
-    } else if (taxableAfterPA <= intermediateThreshold) {
-      tax = starterThreshold * starterRate + (basicThreshold - starterThreshold) * basicRate + (taxableAfterPA - basicThreshold) * intermediateRate;
-    } else if (taxableAfterPA <= higherThreshold) {
-      tax = starterThreshold * starterRate + (basicThreshold - starterThreshold) * basicRate + (intermediateThreshold - basicThreshold) * intermediateRate + (taxableAfterPA - intermediateThreshold) * higherRate;
-    } else if (taxableAfterPA <= 125140) {
-      tax = starterThreshold * starterRate + (basicThreshold - starterThreshold) * basicRate + (intermediateThreshold - basicThreshold) * intermediateRate + (higherThreshold - intermediateThreshold) * higherRate + (taxableAfterPA - higherThreshold) * advancedRate;
-    } else {
-      tax = starterThreshold * starterRate + (basicThreshold - starterThreshold) * basicRate + (intermediateThreshold - basicThreshold) * intermediateRate + (higherThreshold - intermediateThreshold) * higherRate + (125140 - higherThreshold) * advancedRate + (taxableAfterPA - 125140) * 0.47;
-    }
-    return tax;
-  } else {
-    // UK 2023/24 bands (basic rate 20%, higher 40%, additional 45%)
-    const basicRate = 0.20;
-    const higherRate = 0.40;
-    const additionalRate = 0.45;
-
-    let tax = 0;
-    if (taxableAfterPA <= 0) return 0;
-
-    const basicThreshold = 37700;
-    const higherThreshold = 125140;
-
-    if (taxableAfterPA <= basicThreshold) {
-      tax = taxableAfterPA * basicRate;
-    } else if (taxableAfterPA <= higherThreshold) {
-      tax = basicThreshold * basicRate + (taxableAfterPA - basicThreshold) * higherRate;
-    } else {
-      tax = basicThreshold * basicRate + (higherThreshold - basicThreshold) * higherRate + (taxableAfterPA - higherThreshold) * additionalRate;
-    }
-    return tax;
-  }
+function computePrevYearTax(income: number): { tax: number; personalAllowance: number } {
+  const pa = income > 100000 ? Math.max(0, 12570 - (income - 100000) / 2) : 12570;
+  const taxable = Math.max(0, income - pa);
+  const basicRateLimit = 37700;
+  const basic = Math.min(taxable, basicRateLimit - 12570) * 0.20;
+  const higher = Math.max(0, taxable - basicRateLimit) * 0.40;
+  return { tax: basic + higher, personalAllowance: pa };
 }
 
 export function UkIncomeTaxCalculator() {
-  const [grossAnnual, setGrossAnnual] = useState(35000);
+  const [grossAnnual, setGrossAnnual] = useState(45000);
   const [country, setCountry] = useState<Country>("england");
   const [pensionAnnual, setPensionAnnual] = useState(0);
   const [showHistoricalComparison, setShowHistoricalComparison] = useState(false);
 
-  const taxableIncome = Math.max(0, grossAnnual - pensionAnnual);
-  const personalAllowance = getPersonalAllowance(taxableIncome);
-  const incomeTax = computeIncomeTax(taxableIncome, country);
+  const { incomeTax, taxBands, taxableIncome } = computeTax(grossAnnual, country, pensionAnnual);
   const monthlyTax = incomeTax / 12;
+  const personalAllowance = grossAnnual > 100000 ? Math.max(0, 12570 - (grossAnnual - 100000) / 2) : 12570;
+  const taxableAfterPA = Math.max(0, grossAnnual - personalAllowance);
+  const taxableAfterPension = Math.max(0, taxableAfterPA - pensionAnnual);
 
-  // Previous year calculations
-  const prevYearPersonalAllowance = getPreviousYearPersonalAllowance(taxableIncome);
-  const prevYearTax = computePreviousYearTax(taxableIncome, country);
+  const { tax: prevYearTax, personalAllowance: prevYearPersonalAllowance } = computePrevYearTax(grossAnnual);
   const taxDifference = incomeTax - prevYearTax;
 
-  // Band breakdown using getIncomeTaxBands
-  const taxableAfterPA = Math.max(0, taxableIncome - personalAllowance);
-  const taxBands = getIncomeTaxBands(taxableIncome, country);
-
-  // Get band thresholds for display
-  const basicThreshold = country === "scotland"
-    ? SCOTTISH_TAX_BANDS.basicRate.threshold
-    : UK_INCOME_TAX_BANDS.basicRate.threshold;
-  const higherThreshold = country === "scotland"
-    ? SCOTTISH_TAX_BANDS.intermediateRate.threshold
-    : UK_INCOME_TAX_BANDS.higherRate.threshold;
-
   return (
-    <div className="flex flex-col gap-10">
-      {/* Decorative header */}
-      <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
-          </svg>
+    <CalculatorShell
+      header={
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+            </svg>
+          </div>
+          <div>
+            <h2 className="font-serif text-xl text-primary">Income Tax Calculator</h2>
+            <p className="text-xs text-secondary">Calculate UK income tax by country with pension relief</p>
+          </div>
         </div>
-        <div>
-          <h2 className="font-serif text-xl text-primary">Income Tax Calculator</h2>
-          <p className="text-xs text-secondary">Calculate UK income tax by country with pension relief</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+      }
+      left={
+        <>
           <InputField
             label="Gross annual salary"
             prefix="£"
@@ -149,18 +116,14 @@ export function UkIncomeTaxCalculator() {
               setGrossAnnual(validateCurrency(Number(raw) || 0));
             }}
           />
-          </div>
 
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
           <SelectField
             label="Country (for tax band)"
             value={country}
             onChange={(e) => setCountry(e.target.value as Country)}
             options={COUNTRY_OPTIONS}
           />
-          </div>
 
-          <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
           <SliderInput
             label="Pension contribution (annual)"
             value={pensionAnnual}
@@ -170,10 +133,9 @@ export function UkIncomeTaxCalculator() {
             step={500}
             formatValue={(v) => `£${v.toLocaleString()}`}
           />
-          </div>
 
           {country === "scotland" && (
-            <div className="bg-amber-50 border border-amber-300 rounded-card p-4 animate-slide-up" style={{ animationDelay: '200ms' }}>
+            <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
               <p className="text-xs text-amber-800 leading-relaxed">
                 <strong>Scotland:</strong> Starter 19% (first £2,306), Basic 20% (£2,307–£13,991), Intermediate 21% (£13,992–£25,100), Higher 42% (£25,101–£43,137), Advanced 45% (£43,138–£125,140), then 47%+. Different from England & Wales.
               </p>
@@ -181,15 +143,14 @@ export function UkIncomeTaxCalculator() {
           )}
 
           {taxableIncome > 100000 && (
-            <div className="bg-amber-50 border border-amber-300 rounded-card p-4 animate-slide-up" style={{ animationDelay: '225ms' }}>
+            <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
               <p className="text-xs text-amber-800 leading-relaxed">
                 <strong>PA taper:</strong> Income over £100,000 reduces personal allowance by £1 for every £2 over. Your PA is {formatGBP(personalAllowance)}, down from £12,570.
               </p>
             </div>
           )}
 
-          {/* Historical Comparison Section */}
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-4 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '250ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-4 hover:bg-primary/5 transition-colors">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
@@ -245,30 +206,31 @@ export function UkIncomeTaxCalculator() {
               </div>
             )}
           </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-          <ResultCard
-            label="Annual Income Tax"
-            value={formatGBP(Math.round(incomeTax))}
-            sublabel={`${(incomeTax / Math.max(1, taxableAfterPA) * 100).toFixed(1)}% effective rate`}
-            variant="primary"
-          />
+        </>
+      }
+      right={
+        <>
+          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+            <ResultCard
+              label="Annual Income Tax"
+              value={formatGBP(Math.round(incomeTax))}
+              sublabel={`${(incomeTax / Math.max(1, taxableAfterPA) * 100).toFixed(1)}% effective rate`}
+              variant="primary"
+            />
           </div>
 
           {taxBands.length > 0 && (
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '150ms' }}>
+            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
               <TaxBandsChart
                 bands={taxBands}
-                taxableIncome={taxableAfterPA}
+                taxableIncome={taxableAfterPension}
                 personalAllowance={personalAllowance}
                 country={country}
               />
             </div>
           )}
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '200ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
@@ -276,38 +238,28 @@ export function UkIncomeTaxCalculator() {
               </svg>
               <p className="text-xs uppercase tracking-wider text-primary font-medium">Allowances</p>
             </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Personal Allowance</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">
-                {formatGBP(personalAllowance)}
-              </span>
-            </div>
-            {pensionAnnual > 0 && (
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">Pension deduction</span>
-                <span className="text-sm font-semibold text-green-700 tabular-nums">
-                  -{formatGBP(pensionAnnual)}
-                </span>
+            {[
+              { label: "Personal Allowance", value: formatGBP(personalAllowance), color: "text-green-700" },
+              ...(pensionAnnual > 0 ? [{ label: "Pension deduction", value: `-${formatGBP(pensionAnnual)}`, color: "text-green-700" as const }] : []),
+              { label: "Taxable income", value: formatGBP(taxableAfterPension), bold: true },
+            ].map(({ label, value, color, bold }) => (
+              <div key={label} className={`flex items-start justify-between gap-3 ${bold ? 'border-t border-primary/10 pt-3' : ''}`}>
+                <span className="text-sm text-secondary">{label}</span>
+                <span className={`text-sm ${color || (bold ? 'font-bold text-primary' : 'font-semibold text-primary')} tabular-nums`}>{value}</span>
               </div>
-            )}
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Taxable income</span>
-              <span className="text-sm font-bold text-primary tabular-nums">
-                {formatGBP(taxableAfterPA)}
-              </span>
-            </div>
+            ))}
           </div>
 
-          <div className="animate-slide-up" style={{ animationDelay: '250ms' }}>
-          <ResultCard
-            label="Monthly Tax"
-            value={formatGBP(Math.round(monthlyTax))}
-            sublabel={`${formatGBP(Math.round(incomeTax / 52))}/week`}
-            variant="neutral"
-          />
+          <div className="rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/20 p-6 hover:shadow-lg hover:border-primary/30 transition-all duration-300">
+            <ResultCard
+              label="Monthly Tax"
+              value={formatGBP(Math.round(monthlyTax))}
+              sublabel={`${formatGBP(Math.round(incomeTax / 52))}/week`}
+              variant="neutral"
+            />
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
