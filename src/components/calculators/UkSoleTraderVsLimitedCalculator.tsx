@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -23,13 +24,11 @@ export function UkSoleTraderVsLimitedCalculator() {
   const soleTotalTax = soleIncomeTax + class2Annual + soleClass4;
   const soleTakeHome = soleNetProfit - soleTotalTax;
 
-  // Limited company - guard against zero/negative profit
+  // Limited company
   const corpTax = Math.max(0, profit) * (corpTaxRate / 100);
   const afterCorpTax = Math.max(0, profit) - corpTax;
-  // Draw salary of £12,570 (PA, tax-free, NI-free) - only meaningful if afterCorpTax > 0
   const salary = 12570;
   const remaining = afterCorpTax - salary;
-  // Dividend tax: allowance applied to total dividend first, then basic/higher rate split
   const basicRateBand = 25130;
   const afterDividendAllowance = Math.max(0, remaining - 500);
   const dividendInBasic = Math.min(afterDividendAllowance, basicRateBand);
@@ -42,7 +41,6 @@ export function UkSoleTraderVsLimitedCalculator() {
   const winner = ltdTakeHome > soleTakeHome ? "Limited Company" : "Sole Trader";
   const savings = Math.abs(ltdTakeHome - soleTakeHome);
 
-  // Guard against invalid calculations
   const safeWinner = Number.isFinite(ltdTakeHome) && Number.isFinite(soleTakeHome) ? winner : "N/A";
   const safeMonthly = Number.isFinite(ltdTakeHome) && Number.isFinite(soleTakeHome)
     ? Math.max(ltdTakeHome, soleTakeHome) / 12
@@ -50,25 +48,24 @@ export function UkSoleTraderVsLimitedCalculator() {
   const profitTooLowForLtd = profit < salary;
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Decorative header */}
-      <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-            <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-            <line x1="12" y1="22.08" x2="12" y2="12" />
-          </svg>
+    <CalculatorShell
+      header={
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+              <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg>
+          </div>
+          <div>
+            <h2 className="font-serif text-xl text-primary">Sole Trader vs Limited Company</h2>
+            <p className="text-xs text-secondary">Compare take-home pay between self-employed and limited company structures</p>
+          </div>
         </div>
-        <div>
-          <h2 className="font-serif text-xl text-primary">Sole Trader vs Limited Company</h2>
-          <p className="text-xs text-secondary">Compare take-home pay between self-employed and limited company structures</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+      }
+      left={
+        <>
           <InputField
             label="Business profit (annual)"
             prefix="£"
@@ -79,8 +76,6 @@ export function UkSoleTraderVsLimitedCalculator() {
             }}
             helper="Profit after allowable expenses but before tax"
           />
-          </div>
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
           <SliderInput
             label="Corporation tax rate"
             value={corpTaxRate}
@@ -91,33 +86,31 @@ export function UkSoleTraderVsLimitedCalculator() {
             formatValue={(v) => `${v}%`}
             helper="25% standard rate, 19% small profits rate (under £50k)"
           />
-          </div>
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4 animate-slide-up" style={{ animationDelay: '150ms' }}>
+          <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
             <p className="text-xs text-amber-800 leading-relaxed">
               <strong>Corp tax note:</strong> 25% on profits over £250k, 19% on profits under £50k, marginal relief in between. Simplified here — use 25% for most owner-directors.
             </p>
           </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
+        </>
+      }
+      right={
+        <>
           {profitTooLowForLtd && (
-            <div className="bg-amber-50 border border-amber-300 rounded-card p-4 animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
               <p className="text-xs text-amber-800 leading-relaxed">
                 <strong>Note:</strong> Profit of {formatGBP(profit)} is below the salary threshold ({formatGBP(salary)}). Ltd comparison requires profit above {formatGBP(salary)} to pay a salary. Showing sole trader scenario only.
               </p>
             </div>
           )}
-          <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
           <ResultCard
             label={`Better: ${safeWinner}`}
             value={formatGBP2(safeMonthly)}
             sublabel={`${safeWinner} saves £${Math.round(savings).toLocaleString()}/yr more`}
             variant="primary"
           />
-          </div>
 
           {/* Sole Trader */}
-          <div className={`rounded-card border p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors ${winner === "Sole Trader" ? "border-green-400 bg-green-50" : "border-primary/20 bg-surface"}`}>
+          <div className={`rounded-card border p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors ${winner === "Sole Trader" ? "border-green-400 bg-green-50" : "border-primary/20 bg-surface"}`}>
             <div className="flex items-center gap-2">
               {winner === "Sole Trader" && (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
@@ -147,7 +140,7 @@ export function UkSoleTraderVsLimitedCalculator() {
           </div>
 
           {/* Limited Company */}
-          <div className={`rounded-card border p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors ${winner === "Limited Company" ? "border-green-400 bg-green-50" : "border-primary/20 bg-surface"}`}>
+          <div className={`rounded-card border p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors ${winner === "Limited Company" ? "border-green-400 bg-green-50" : "border-primary/20 bg-surface"}`}>
             <div className="flex items-center gap-2">
               {winner === "Limited Company" && (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
@@ -176,13 +169,13 @@ export function UkSoleTraderVsLimitedCalculator() {
             </div>
           </div>
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 text-center animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '200ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5 text-center hover:bg-primary/5 transition-colors">
             <p className="text-xs text-secondary leading-relaxed">
               Ltd also gets: limited liability protection, pension contribution flexibility, director's loan rules. Sole trader: simpler accounts, no Companies House filing. Consult an accountant for your specific situation.
             </p>
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
