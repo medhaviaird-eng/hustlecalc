@@ -1,7 +1,6 @@
 // src/app/tools/uk/bonus-calculator/page.tsx
 import type { Metadata } from "next";
 import { UkBonusCalculator } from "@/components/calculators/UkBonusCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Bonus Tax Calculator — GrindStack",
@@ -48,7 +47,6 @@ export default function BonusCalculatorPage() {
           }),
         }}
       />
-      <CalculatorSchemaMarkup metadata={{ name: "UK Bonus Tax Calculator", description: "See exactly how much of your bonus lands in your pocket after income tax and National Insurance. Includes employer NI cost.", url: "/tools/uk/bonus-calculator", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom

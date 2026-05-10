@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkDebtPayoffPriorityCalculator } from "@/components/calculators/UkDebtPayoffPriorityCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Debt Payoff Priority Calculator — GrindStack",
@@ -32,6 +33,7 @@ export default function DebtPayoffPriorityCalculatorPage() {
 
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Debt Payoff Priority Calculator", description: "Determine the optimal order to pay off your UK debts to save the most interest and reach freedom faster.", url: "/tools/uk/debt-payoff-priority-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

@@ -12,7 +12,7 @@ const faqItems = [
   {
     question: "How is my State Pension amount calculated?",
     answer:
-      "The new State Pension is based on your National Insurance record. You need 35 qualifying years to get the full £221.20 per week (2024/25). Each year is roughly worth £6.32 per week. Years where you earned below the Lower Earnings Limit (roughly £6,396 per year) may not count as qualifying years.",
+      "The new State Pension is based on your National Insurance record. You need 35 qualifying years to get the full £230.25 per week (2026/27). Each year is roughly worth £6.58 per week. Years where you earned below the Lower Earnings Limit (roughly £6,396 per year) may not count as qualifying years.",
   },
   {
     question: "What counts as a qualifying National Insurance year?",

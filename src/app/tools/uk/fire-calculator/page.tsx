@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkFireCalculator } from "@/components/calculators/UkFireCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchema } from "@/components/CalculatorSchema";
 
 export const metadata: Metadata = {
   title: "UK FIRE Calculator — GrindStack",
@@ -12,7 +12,7 @@ const faqItems = [
   {
     question: "What is the UK State Pension age and how much is it?",
     answer:
-      "The State Pension age is 66 for those born between 1954 and 1960, rising to 67 for those born between 1960 and 1977, and 68 for those born after 1977. The full New State Pension is £221.20 per week (£11,502/year) in 2024-25. You need 35 qualifying years of National Insurance contributions to receive the full amount.",
+      "The State Pension age is 66 for those born between 1954 and 1960, rising to 67 for those born between 1960 and 1977, and 68 for those born after 1977. The full New State Pension is £230.25 per week (£11,973/year) in 2026-27. You need 35 qualifying years of National Insurance contributions to receive the full amount.",
   },
   {
     question: "When can I access my UK private pension?",
@@ -46,7 +46,12 @@ export default function FireCalculatorPage() {
 
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
-      <CalculatorSchemaMarkup metadata={{ name: "UK FIRE Calculator", description: "Plan your path to UK financial independence. Projects your FIRE number using UK state pension, ISA bridge strategies, and UK tax-efficient withdrawal sequencing.", url: "/tools/uk/fire-calculator", category: "UK Finance" }} />
+      <CalculatorSchema
+        name="UK FIRE Calculator"
+        description="Plan your path to UK financial independence. Projects your FIRE number using UK state pension, ISA bridge strategies, and UK tax-efficient withdrawal sequencing."
+        url={`${baseUrl}/tools/uk/fire-calculator`}
+        slug="fire-calculator"
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

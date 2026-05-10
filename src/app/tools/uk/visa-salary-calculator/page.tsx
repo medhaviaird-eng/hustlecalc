@@ -63,7 +63,7 @@ export default function VisaSalaryCalculatorPage() {
         }}
       />
 
-      <CalculatorSchemaMarkup metadata={{ name: "UK Skilled Worker Visa Salary Calculator", description: "Check if your job offer meets the 2024 UK Skilled Worker visa salary threshold. Enter your SOC code, annual salary, and location to see if you meet the £38,700 (or £33,000 London) requirement.", url: "/tools/uk/visa-salary-calculator", category: "UK Immigration" }} />
+      <CalculatorSchemaMarkup metadata={{ name: "UK Visa Salary Calculator", description: "Check if your salary meets the UK Skilled Worker Visa threshold including going rates for your occupation code.", url: "/tools/uk/visa-salary-calculator", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom

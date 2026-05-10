@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 import { UkTaxCreditChecker } from "@/components/calculators/UkTaxCreditChecker";
 
 export const metadata: Metadata = {
@@ -33,6 +34,7 @@ const faqItems = [
 export default function TaxCreditCheckerPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Tax Credit Checker", description: "Check your eligibility for UK Working Tax Credit and Child Tax Credit including income thresholds.", url: "/tools/uk/tax-credit-checker", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

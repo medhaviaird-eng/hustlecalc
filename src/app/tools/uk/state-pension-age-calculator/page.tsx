@@ -17,7 +17,7 @@ const faqItems = [
   {
     question: "How much is the full UK State Pension?",
     answer:
-      "The full new State Pension is £221.20 per week (2024/25 rate). This is the amount you receive if you have 35 complete National Insurance years. You receive less if you have fewer qualifying years and can get a small amount with as few as 10 years.",
+      "The full new State Pension is £230.25 per week (2026/27 rate). This is the amount you receive if you have 35 complete National Insurance years. You receive less if you have fewer qualifying years and can get a small amount with as few as 10 years.",
   },
   {
     question: "Can I check my National Insurance record?",

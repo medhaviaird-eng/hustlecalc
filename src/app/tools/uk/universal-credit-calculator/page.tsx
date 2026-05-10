@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 import { UkUniversalCreditCalculator } from "@/components/calculators/UkUniversalCreditCalculator";
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default function UniversalCreditPage() {
 
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Universal Credit Calculator", description: "Calculate your Universal Credit entitlement including the Standard Allowance, earnings taper, and work allowances.", url: "/tools/uk/universal-credit-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

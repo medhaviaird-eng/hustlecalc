@@ -34,7 +34,7 @@ export function UkSoleTraderVsLimitedCalculator() {
       body: JSON.stringify({ taxableIncome: soleNetProfit, country: "england" }),
       signal: controller.signal,
     })
-      .then(res => res.json())
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setIncomeTaxApi(data.incomeTax); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();

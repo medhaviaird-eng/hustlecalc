@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 import { UkSharedParentalLeaveCalculator } from "@/components/calculators/UkSharedParentalLeaveCalculator";
 
 export const metadata: Metadata = {
@@ -48,6 +49,7 @@ const faqItems = [
 export default function SharedParentalLeaveCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Shared Parental Leave Calculator", description: "Calculate Statutory Shared Parental Pay and plan shared parental leave arrangements with your partner.", url: "/tools/uk/shared-parental-leave-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

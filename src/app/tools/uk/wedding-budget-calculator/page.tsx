@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 import { UkWeddingBudgetCalculator } from "@/components/calculators/UkWeddingBudgetCalculator";
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ const faqItems = [
 export default function WeddingBudgetPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Wedding Budget Calculator", description: "Plan and budget your UK wedding costs including venue, catering, photography, and hidden costs.", url: "/tools/uk/wedding-budget-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

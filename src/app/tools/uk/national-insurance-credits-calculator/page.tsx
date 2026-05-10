@@ -26,7 +26,7 @@ const faqItems = [
   },
   {
     question: "Is it worth filling NI gaps?",
-    answer: "It depends on your circumstances. If you are close to State Pension age and only need a few more years to reach 35, filling gaps can be very worthwhile. Each additional qualifying year adds roughly £221/35 = £6.31 per week to your State Pension. Calculate whether the cost of filling gaps is recovered by the increased pension over your retirement.",
+    answer: "It depends on your circumstances. If you are close to State Pension age and only need a few more years to reach 35, filling gaps can be very worthwhile. Each additional qualifying year adds roughly £230.25/35 = £6.58 per week to your State Pension. Calculate whether the cost of filling gaps is recovered by the increased pension over your retirement.",
   },
 ];
 

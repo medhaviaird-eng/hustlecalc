@@ -89,7 +89,6 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/widget/:path*",
-    "/((?!api|_next/static|_next/image|favicon.ico).*)",
+    "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };

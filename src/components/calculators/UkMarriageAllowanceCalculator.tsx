@@ -29,7 +29,7 @@ export function UkMarriageAllowanceCalculator() {
       body: JSON.stringify({ lowerEarnerIncome: lowerEarner, higherEarnerIncome: higherEarner, country }),
       signal: controller.signal,
     })
-      .then(res => res.json())
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setMaApiResult(data); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();

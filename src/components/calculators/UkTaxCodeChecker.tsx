@@ -162,7 +162,7 @@ export function UkTaxCodeChecker() {
     fetch(`/api/uk-tax/personal-allowance?grossAnnual=${grossAnnual}&country=england`, {
       signal: controller.signal,
     })
-      .then(res => res.json())
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setEnginePAApi(data.personalAllowance); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
@@ -180,7 +180,7 @@ export function UkTaxCodeChecker() {
       body: JSON.stringify({ taxableIncome: taxable, country: "england" }),
       signal: controller.signal,
     })
-      .then(res => res.json())
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setAnnualTaxApi(data.incomeTax); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
@@ -197,7 +197,7 @@ export function UkTaxCodeChecker() {
       body: JSON.stringify({ taxableIncome: grossAnnual, country: "england" }),
       signal: controller.signal,
     })
-      .then(res => res.json())
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setEngineTaxApi(data.incomeTax); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
@@ -209,7 +209,7 @@ export function UkTaxCodeChecker() {
     const controller = new AbortController();
     bandsAbortRef.current = controller;
     fetch(`/api/uk-tax/bands?income=${grossAnnual}&country=england`, { signal: controller.signal })
-      .then(res => res.json())
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setBandsApi(data.bands); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();

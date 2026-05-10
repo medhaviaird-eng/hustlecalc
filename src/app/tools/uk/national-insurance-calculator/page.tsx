@@ -15,7 +15,7 @@ const faqItems = [
   },
   {
     question: "Does National Insurance affect my State Pension entitlement?",
-    answer: "Yes. You need 35 qualifying years of NI contributions to receive the full new State Pension (£221 per week in 2024-25). A year with no NI contributions is a 'gap year' that can be filled by making voluntary contributions, though the rules and rates for filling gaps have changed over time.",
+    answer: "Yes. You need 35 qualifying years of NI contributions to receive the full new State Pension (£230.25 per week in 2026-27). A year with no NI contributions is a 'gap year' that can be filled by making voluntary contributions, though the rules and rates for filling gaps have changed over time.",
   },
   {
     question: "Are employer pension contributions treated as NI-free?",

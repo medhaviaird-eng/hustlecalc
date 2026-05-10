@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { UkCouncilTaxCalculator } from "@/components/calculators/UkCouncilTaxCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Council Tax Calculator — GrindStack",
@@ -50,7 +49,6 @@ export default function CouncilTaxPage() {
           }),
         }}
       />
-      <CalculatorSchemaMarkup metadata={{ name: "UK Council Tax Calculator", description: "Estimate your council tax bill by band. Shows annual, monthly, and weekly costs with the 25% single person discount.", url: "/tools/uk/council-tax-calculator", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
       </div>

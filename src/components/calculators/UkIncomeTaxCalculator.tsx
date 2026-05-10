@@ -9,6 +9,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { TaxBandsChart, TaxBandEntry } from "@/components/ui/TaxBandsChart";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
+import { SCOTTISH_TAX_BANDS } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 type Country = 'england' | 'scotland' | 'wales' | 'northern_ireland';
@@ -32,9 +33,9 @@ const ENGLAND_BANDS = [
 
 const SCOTLAND_BANDS = [
   { threshold: 0, rate: 0, name: "Personal Allowance", maxThreshold: 12570 },
-  { threshold: 12570, rate: 19, name: "Starter Rate", maxThreshold: 14876 },
-  { threshold: 14876, rate: 20, name: "Basic Rate", maxThreshold: 26582 },
-  { threshold: 26582, rate: 21, name: "Intermediate Rate", maxThreshold: 43662 },
+  { threshold: 12570, rate: 19, name: "Starter Rate", maxThreshold: 14866 },
+  { threshold: 14866, rate: 20, name: "Basic Rate", maxThreshold: 26156 },
+  { threshold: 26156, rate: 21, name: "Intermediate Rate", maxThreshold: 43662 },
   { threshold: 43662, rate: 42, name: "Higher Rate", maxThreshold: 75000 },
   { threshold: 75000, rate: 45, name: "Advanced Rate", maxThreshold: 125570 },
   { threshold: 125570, rate: 47, name: "Top Rate", maxThreshold: Infinity },

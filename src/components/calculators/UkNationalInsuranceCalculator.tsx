@@ -90,7 +90,7 @@ export function UkNationalInsuranceCalculator() {
       body: JSON.stringify({ grossAnnual }),
       signal: controller.signal,
     })
-      .then(res => res.json())
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setNiApiResult(data); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
@@ -108,7 +108,7 @@ export function UkNationalInsuranceCalculator() {
       body: JSON.stringify({ grossAnnual: compareSalary }),
       signal: controller.signal,
     })
-      .then(res => res.json())
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setCompareNiApiResult(data); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();

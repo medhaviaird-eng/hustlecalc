@@ -10,7 +10,7 @@ const faqItems = [
   {
     question: "How do you qualify for the full UK State Pension?",
     answer:
-      "You need 35 qualifying years of National Insurance contributions (or credits) to receive the full State Pension of £221.20/week in 2024/25. Each year you work and pay Class 1 NICs (if employed) or Class 2/3 NICs (if self-employed or making voluntary contributions) adds to your record. You can have up to 35 years — any more don't increase your pension further.",
+      "You need 35 qualifying years of National Insurance contributions (or credits) to receive the full State Pension of £230.25/week in 2026/27. Each year you work and pay Class 1 NICs (if employed) or Class 2/3 NICs (if self-employed or making voluntary contributions) adds to your record. You can have up to 35 years — any more don't increase your pension further.",
   },
   {
     question: "What are National Insurance gaps and how do they happen?",
@@ -25,7 +25,7 @@ const faqItems = [
   {
     question: "Is it worth filling NI gaps?",
     answer:
-      "It depends on your break-even period. If filling gaps costs £659 net (after tax relief) and increases your pension by £221/year, you break even in 3 years. Given a typical retirement of 20+ years, filling gaps is usually worthwhile — especially as the State Pension increases each year with inflation. However, if you're already over 60 and have fewer than 10 years left to claim, the math is tighter.",
+      "It depends on your break-even period. If filling gaps costs £659 net (after tax relief) and increases your pension by £230/year, you break even in under 3 years. Given a typical retirement of 20+ years, filling gaps is usually worthwhile — especially as the State Pension increases each year with inflation. However, if you're already over 60 and have fewer than 10 years left to claim, the math is tighter.",
   },
   {
     question: "How far back can you make backdated NI contributions?",

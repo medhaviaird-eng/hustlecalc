@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 import { UkSideHustleTaxCalculator } from "@/components/calculators/UkSideHustleTaxCalculator";
 
 export const metadata: Metadata = {
@@ -43,6 +44,7 @@ const faqItems = [
 export default function SideHustleTaxCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Side Hustle Tax Calculator", description: "Calculate the UK tax implications of earning income from a side hustle including the Trading Allowance and Self Assessment.", url: "/tools/uk/side-hustle-tax-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

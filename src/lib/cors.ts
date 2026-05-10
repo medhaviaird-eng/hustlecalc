@@ -14,12 +14,11 @@ const ALLOWED_ORIGINS = (
  */
 export function corsHeaders(req: NextRequest): Record<string, string> {
   const origin = req.headers.get("origin") ?? "";
+  // Only allow origins explicitly in the allowlist — no fallback
   const allowed =
-    ALLOWED_ORIGINS.length === 0
+    ALLOWED_ORIGINS.length > 0 && ALLOWED_ORIGINS.includes(origin)
       ? origin
-      : ALLOWED_ORIGINS.includes(origin)
-      ? origin
-      : ALLOWED_ORIGINS[0] ?? "";
+      : "";
 
   return allowed
     ? {

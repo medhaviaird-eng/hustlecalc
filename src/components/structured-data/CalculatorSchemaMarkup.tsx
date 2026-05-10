@@ -9,6 +9,9 @@ export interface CalculatorMetadata {
   category: string
 }
 
+// Alias — many pages import CalculatorSchema
+export const CalculatorSchema = CalculatorSchemaMarkup
+
 export function CalculatorSchemaMarkup({ metadata }: { metadata: CalculatorMetadata }) {
   const schema = {
     '@context': 'https://schema.org',
@@ -28,36 +31,6 @@ export function CalculatorSchemaMarkup({ metadata }: { metadata: CalculatorMetad
       name: 'GrindStack',
       url: 'https://grindstack.io',
     },
-  }
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  )
-}
-
-// Alias export so income-tax-calculator can import CalculatorSchema from this module
-export const CalculatorSchema = CalculatorSchemaMarkup;
-
-export function HowToSchemaMarkup({
-  name,
-  steps,
-}: {
-  name: string
-  steps: Array<{ name: string; text: string }>
-}) {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'HowTo',
-    name,
-    step: steps.map((step, index) => ({
-      '@type': 'HowToStep',
-      position: index + 1,
-      name: step.name,
-      text: step.text,
-    })),
   }
 
   return (

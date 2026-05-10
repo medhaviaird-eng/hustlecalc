@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { UkCarFinanceCalculator } from "@/components/calculators/UkCarFinanceCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Car Finance Calculator — GrindStack",
@@ -50,7 +49,6 @@ export default function CarFinancePage() {
           }),
         }}
       />
-      <CalculatorSchemaMarkup metadata={{ name: "UK Car Finance Calculator", description: "Compare HP, PCP, and leasing for any car. See the true total cost, monthly payments, and what happens at the end of the term.", url: "/tools/uk/car-finance-calculator", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
       </div>
