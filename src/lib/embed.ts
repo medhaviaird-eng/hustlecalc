@@ -24,6 +24,11 @@ import { UkPayRiseCalculator } from "@/components/calculators/UkPayRiseCalculato
 import { UkSalaryHourlyCalculator } from "@/components/calculators/UkSalaryHourlyCalculator";
 import { UkStudentLoanCalculator } from "@/components/calculators/UkStudentLoanCalculator";
 import { UkSelfEmployedTaxCalculator } from "@/components/calculators/UkSelfEmployedTaxCalculator";
+import { UkBudgetCalculator } from "@/components/calculators/UkBudgetCalculator";
+import { UkSavingsInterestTaxCalculator } from "@/components/calculators/UkSavingsInterestTaxCalculator";
+import { UkChildcareCostCalculator } from "@/components/calculators/UkChildcareCostCalculator";
+import { UkEmergencyFundCalculator } from "@/components/calculators/UkEmergencyFundCalculator";
+import { UkPensionSacrificeCalculator } from "@/components/calculators/UkPensionSacrificeCalculator";
 
 export const CALCULATOR_MAP = {
   "real-hourly-rate": {
@@ -130,6 +135,26 @@ export const CALCULATOR_MAP = {
   "uk-self-employed-tax": {
     name: "UK Self-Employed Tax Calculator",
     Component: UkSelfEmployedTaxCalculator,
+  },
+  "uk-budget": {
+    name: "UK Budget Calculator",
+    Component: UkBudgetCalculator,
+  },
+  "uk-savings-interest-tax": {
+    name: "UK Savings Interest Tax Calculator",
+    Component: UkSavingsInterestTaxCalculator,
+  },
+  "uk-childcare-cost": {
+    name: "UK Childcare Cost Calculator",
+    Component: UkChildcareCostCalculator,
+  },
+  "uk-emergency-fund": {
+    name: "UK Emergency Fund Calculator",
+    Component: UkEmergencyFundCalculator,
+  },
+  "uk-pension-sacrifice": {
+    name: "UK Pension Sacrifice Calculator",
+    Component: UkPensionSacrificeCalculator,
   },
 } as const;
 
