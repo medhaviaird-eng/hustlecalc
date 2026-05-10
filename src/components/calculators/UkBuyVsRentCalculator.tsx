@@ -1,21 +1,13 @@
 // src/components/calculators/UkBuyVsRentCalculator.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { CalculatorActions } from "@/components/CalculatorActions";
-
-function computeStampDuty(price: number): number {
-  if (price <= 125000) return 0;
-  if (price <= 250000) return (price - 125000) * 0.02;
-  if (price <= 925000) return 2500 + (price - 250000) * 0.05;
-  if (price <= 1500000) return 37500 + (price - 925000) * 0.1;
-  return 93750 + (price - 1500000) * 0.12;
-}
 
 interface YearlyBreakdown {
   year: number;
@@ -46,10 +38,30 @@ export function UkBuyVsRentCalculator() {
   const [maintenancePct, setMaintenancePct] = useState(1.5);
   const [groundRent, setGroundRent] = useState(200);
   const [homeInsurance, setHomeInsurance] = useState(350);
+  const [apiStampDuty, setApiStampDuty] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    fetch("/api/uk-tax/stamp-duty", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ propertyPrice, isFirstTimeBuyer: false, isAdditionalProperty: false, country: "england" }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.stampDuty != null) setApiStampDuty(data.stampDuty); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+
+    return () => controller.abort();
+  }, [propertyPrice]);
 
   const depositAmt = propertyPrice * (depositPct / 100);
   const loanAmt = propertyPrice - depositAmt;
-  const stampDuty = computeStampDuty(propertyPrice);
+  const stampDuty = apiStampDuty ?? 0;
   const monthlyRate = mortgageRate / 100 / 12;
   const totalMonths = mortgageYears * 12;
 
