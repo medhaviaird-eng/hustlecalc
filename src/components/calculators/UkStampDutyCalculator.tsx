@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
-import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
@@ -146,76 +146,63 @@ export function UkStampDutyCalculator() {
   const monthlyMortgage = propertyPrice * 0.95 / 300; // Approx 95% LTV, 25yr term at 5%
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Header */}
-      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/10 p-6 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Property Purchase</p>
-            <h2 className="font-serif text-2xl text-primary">Stamp Duty Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">Calculate SDLT, LBTT, or WLT for UK property purchases</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          {/* Country */}
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
-            <SelectField
-              label="Country"
-              value={country}
-              onChange={(e) => setCountry(e.target.value as Country)}
-              options={COUNTRY_OPTIONS}
-            />
-          </div>
-
-          {/* Property price */}
-          <div className="animate-slide-up" style={{ animationDelay: '75ms' }}>
-            <SliderInput
-              label="Property purchase price"
-              value={propertyPrice}
-              onChange={(v) => setPropertyPrice(Math.max(0, v))}
-              min={50000}
-              max={3000000}
-              step={5000}
-              formatValue={(v) => formatGBP(v)}
-            />
-          </div>
-
-          {/* Toggle options */}
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-            <div className="flex items-center gap-4">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isFirstTimeBuyer}
-                  onChange={(e) => setIsFirstTimeBuyer(e.target.checked)}
-                  className="rounded border-primary/30 text-primary focus:ring-primary"
-                />
-                <span className="text-sm text-primary">First-time buyer</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isAdditionalProperty}
-                  onChange={(e) => setIsAdditionalProperty(e.target.checked)}
-                  className="rounded border-primary/30 text-primary focus:ring-primary"
-                />
-                <span className="text-sm text-primary">Additional property</span>
-              </label>
+    <CalculatorShell
+      header={
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-accent/10 border border-primary/20 p-6">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+          <div className="relative flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Property Purchase</p>
+              <h2 className="font-serif text-2xl text-primary">Stamp Duty Calculator</h2>
+              <p className="text-sm text-secondary mt-0.5">Calculate SDLT, LBTT, or WLT for UK property purchases</p>
             </div>
           </div>
-
-          {/* Rate summary */}
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 animate-slide-up hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300" style={{ animationDelay: '150ms' }}>
+        </div>
+      }
+      left={
+        <>
+          <SelectField
+            label="Country"
+            value={country}
+            onChange={(e) => setCountry(e.target.value as Country)}
+            options={COUNTRY_OPTIONS}
+          />
+          <SliderInput
+            label="Property purchase price"
+            value={propertyPrice}
+            onChange={(v) => setPropertyPrice(Math.max(0, v))}
+            min={50000}
+            max={3000000}
+            step={5000}
+            formatValue={(v) => formatGBP(v)}
+          />
+          <div className="flex items-center gap-4">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isFirstTimeBuyer}
+                onChange={(e) => setIsFirstTimeBuyer(e.target.checked)}
+                className="rounded border-primary/30 text-primary focus:ring-primary"
+              />
+              <span className="text-sm text-primary">First-time buyer</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isAdditionalProperty}
+                onChange={(e) => setIsAdditionalProperty(e.target.checked)}
+                className="rounded border-primary/30 text-primary focus:ring-primary"
+              />
+              <span className="text-sm text-primary">Additional property</span>
+            </label>
+          </div>
+          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
             <div className="flex items-start gap-2">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10" />
@@ -227,11 +214,11 @@ export function UkStampDutyCalculator() {
               </p>
             </div>
           </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          {/* Main result */}
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+        </>
+      }
+      right={
+        <>
+          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label={`Stamp Duty / ${country === "scotland" ? "LBTT" : country === "wales" ? "WLT" : "SDLT"}`}
               value={formatGBP(Math.round(stampDuty))}
@@ -240,7 +227,7 @@ export function UkStampDutyCalculator() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 animate-slide-up" style={{ animationDelay: '100ms' }}>
+          <div className="grid grid-cols-2 gap-3">
             <ResultCard
               label="Due on purchase"
               value={formatGBP(Math.round(stampDuty))}
@@ -249,15 +236,14 @@ export function UkStampDutyCalculator() {
             />
             <ResultCard
               label="Added to deposit"
-              value={formatGBP(Math.round(monthlyMortgage * 0))}
-              sublabel="N/A"
+              value="N/A"
+              sublabel="Not applicable"
               variant="neutral"
             />
           </div>
 
-          {/* Breakdown */}
           {breakdown.length > 0 && (
-            <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '150ms' }}>
+            <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
               <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                   <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -277,18 +263,16 @@ export function UkStampDutyCalculator() {
             </div>
           )}
 
-          {/* First-time buyer relief notice */}
           {isFirstTimeBuyer && propertyPrice > 625000 && country !== "scotland" && country !== "wales" && (
-            <div className="bg-amber-50 border border-amber-200 rounded-card p-4 animate-slide-up" style={{ animationDelay: '175ms' }}>
+            <div className="bg-amber-50 border border-amber-200 rounded-card p-4">
               <p className="text-xs text-amber-800">
                 <strong>First-time buyer relief:</strong> Not available above {formatGBP(625000)}. Standard rates apply from {formatGBP(625001)}.
               </p>
             </div>
           )}
 
-          {/* Country comparison */}
           {propertyPrice > 0 && (country === "england" || country === "wales" || country === "northern_ireland") && (
-            <div className="rounded-card border border-primary/10 bg-surface p-4 animate-slide-up" style={{ animationDelay: '200ms' }}>
+            <div className="rounded-card border border-primary/10 bg-surface p-4">
               <p className="text-xs uppercase tracking-wider text-secondary font-medium mb-2">Compare all nations at {formatGBP(propertyPrice)}</p>
               <div className="space-y-1.5">
                 {[
@@ -305,8 +289,8 @@ export function UkStampDutyCalculator() {
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
