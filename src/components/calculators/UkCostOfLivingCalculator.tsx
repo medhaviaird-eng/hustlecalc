@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
+import { Button } from "@/components/ui/Button";
 import { formatGBP2, computeFullUkTaxBreakdown } from "@/lib/uk-tax-engine";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
 import { copyToClipboard } from "@/lib/sharing";
-import { Button } from "@/components/ui/Button";
 
 const REGIONS = [
   { name: "London", rentIndex: 180, costIndex: 135 },
@@ -25,10 +26,9 @@ const REGIONS = [
   { name: "Northern Ireland", rentIndex: 65, costIndex: 80 },
 ];
 
-const BASE = 100; // UK average = 100
-const UK_AVERAGE_INFLATION = 2.5; // Bank of England target
+const BASE = 100;
+const UK_AVERAGE_INFLATION = 2.5;
 
-// City-level data for London vs other UK cities comparison
 const CITIES = [
   { name: "London", rent: 1800, groceries: 520, transport: 180, utilities: 200, dining: 150 },
   { name: "Birmingham", rent: 950, groceries: 320, transport: 100, utilities: 160, dining: 80 },
@@ -55,7 +55,6 @@ export function UkCostOfLivingCalculator() {
   const base = REGIONS.find(r => r.name === baseRegion) ?? REGIONS[0];
   const compare = REGIONS.find(r => r.name === compareRegion) ?? REGIONS[1];
 
-  // Use tax engine for accurate net income calculation
   const taxBreakdown = computeFullUkTaxBreakdown({
     grossAnnual: salary,
     country: 'england',
@@ -71,21 +70,43 @@ export function UkCostOfLivingCalculator() {
   const salaryInCompare = salary * (compare.costIndex / base.costIndex);
   const purchasingPower = (salary * (base.costIndex / compare.costIndex));
 
-  // Future purchasing power accounting for salary growth vs inflation differential
   const realSalaryGrowth = Math.max(0, salaryGrowth - UK_AVERAGE_INFLATION);
   const futureSalary = salary * Math.pow(1 + salaryGrowth / 100, years);
   const futurePurchasingPower = (futureSalary * (base.costIndex / compare.costIndex)) / Math.pow(1 + UK_AVERAGE_INFLATION / 100, years);
   const purchasingPowerChange = ((futurePurchasingPower - purchasingPower) / purchasingPower) * 100;
 
+  const baseCityData = CITIES.find(c => c.name === baseCity) ?? CITIES[0];
+  const compareCityData = CITIES.find(c => c.name === compareCity) ?? CITIES[1];
+  const costCategories = [
+    { label: "Rent", base: baseCityData.rent, compare: compareCityData.rent },
+    { label: "Groceries", base: baseCityData.groceries, compare: compareCityData.groceries },
+    { label: "Transport", base: baseCityData.transport, compare: compareCityData.transport },
+    { label: "Utilities", base: baseCityData.utilities, compare: compareCityData.utilities },
+    { label: "Dining", base: baseCityData.dining, compare: compareCityData.dining },
+  ];
+  const baseAnnual = (baseCityData.rent + baseCityData.groceries + baseCityData.transport + baseCityData.utilities + baseCityData.dining) * 12;
+  const compareAnnual = (compareCityData.rent + compareCityData.groceries + compareCityData.transport + compareCityData.utilities + compareCityData.dining) * 12;
+  const annualDiff = baseAnnual - compareAnnual;
+
+  const regionalRows = [
+    { label: `Salary in ${compareRegion}`, value: `${formatGBP2(salaryInCompare / 12)}/mo` },
+    { label: "Rent equivalent", value: `${formatGBP2(compareRent)}/mo` },
+    { label: `Cost vs ${baseRegion}`, value: `${compare.costIndex > base.costIndex ? "+" : ""}${compare.costIndex - base.costIndex}%` },
+    { label: "Net monthly (after tax)", value: formatGBP2(taxBreakdown.netMonthly) },
+    { label: "Take-home rate", value: `${(taxBreakdown.takeHomePercent * 100).toFixed(1)}%` },
+  ];
+
+  const projectionRows = [
+    { label: "Future salary", value: `${formatGBP2(futureSalary / 12)}/mo` },
+    { label: "Future purchasing power", value: `${formatGBP2(futurePurchasingPower / 12)}/mo` },
+    { label: "Real salary growth", value: `${realSalaryGrowth >= 0 ? "+" : ""}${realSalaryGrowth.toFixed(1)}%/yr`, color: realSalaryGrowth >= 0 ? "text-green-700" : "text-red-600" },
+    { label: "Purchasing power change", value: `${purchasingPowerChange >= 0 ? "+" : ""}${purchasingPowerChange.toFixed(1)}%`, color: purchasingPowerChange >= 0 ? "text-green-700" : "text-red-600" },
+  ];
+
   return (
-    <div className="flex flex-col gap-10">
-      {/* Enhanced header with gradient and decorative elements */}
-      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/10 p-6 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-        <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
-        <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
-        <div className="relative flex items-center gap-4">
+    <CalculatorShell
+      header={
+        <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
               <circle cx="12" cy="12" r="10" />
@@ -99,41 +120,35 @@ export function UkCostOfLivingCalculator() {
             <p className="text-sm text-secondary mt-0.5">Compare purchasing power across UK regions</p>
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+      }
+      left={
+        <>
           <InputField
             label="Your annual salary"
             prefix="£"
             value={salary.toString()}
             onChange={(v) => {
               const raw = v.replace(/[^0-9]/g, "");
-              // Cap at £10M to prevent abuse - realistic UK salary cap
               const parsed = Math.min(10_000_000, Number(raw) || 0);
               setSalary(parsed);
             }}
             max={10_000_000}
           />
-          </div>
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+
           <SelectField
             label="Compare from"
             value={baseRegion}
             onChange={(e) => setBaseRegion(e.target.value)}
             options={REGIONS.map(r => ({ value: r.name, label: r.name }))}
           />
-          </div>
-          <div className="animate-slide-up" style={{ animationDelay: '125ms' }}>
+
           <SelectField
             label="Compare to"
             value={compareRegion}
             onChange={(e) => setCompareRegion(e.target.value)}
             options={REGIONS.map(r => ({ value: r.name, label: r.name }))}
           />
-          </div>
-          <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
+
           <SliderInput
             label="Expected salary growth"
             value={salaryGrowth}
@@ -143,8 +158,7 @@ export function UkCostOfLivingCalculator() {
             step={0.5}
             formatValue={(v) => `${v.toFixed(1)}%/yr`}
           />
-          </div>
-          <div className="animate-slide-up" style={{ animationDelay: '175ms' }}>
+
           <SliderInput
             label="Time horizon"
             value={years}
@@ -154,25 +168,24 @@ export function UkCostOfLivingCalculator() {
             step={1}
             formatValue={(v) => `${v} ${v === 1 ? "year" : "years"}`}
           />
-          </div>
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 animate-slide-up hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300" style={{ animationDelay: '200ms' }}>
+
+          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
             <p className="text-xs text-amber-800 leading-relaxed">
               <strong>Cost indices:</strong> UK average = 100. London is 35% above average. North East is 18% below. Rent varies more than general cost of living. Inflation assumed at 2.5% (Bank of England target).
             </p>
           </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+        </>
+      }
+      right={
+        <>
           <ResultCard
             label="True Purchasing Power"
             value={formatGBP2(purchasingPower / 12)}
             sublabel={`£${Math.round(purchasingPower)}/yr in ${compareRegion}`}
             variant="primary"
           />
-          </div>
 
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '150ms' }}>
+          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
@@ -180,29 +193,15 @@ export function UkCostOfLivingCalculator() {
               </svg>
               <p className="text-xs uppercase tracking-wider text-primary font-medium">Regional Comparison</p>
             </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Salary in {compareRegion}</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(salaryInCompare / 12)}/mo</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Rent equivalent</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(compareRent)}/mo</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Cost vs {baseRegion}</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{compare.costIndex > base.costIndex ? "+" : ""}{compare.costIndex - base.costIndex}%</span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Net monthly (after tax)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(taxBreakdown.netMonthly)}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Take-home rate</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{(taxBreakdown.takeHomePercent * 100).toFixed(1)}%</span>
-            </div>
+            {regionalRows.map(({ label, value }) => (
+              <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                <span className="text-sm text-secondary">{label}</span>
+                <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+              </div>
+            ))}
           </div>
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '175ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
             <TaxBreakdownChart
               data={{
                 incomeTax: taxBreakdown.incomeTax,
@@ -215,7 +214,7 @@ export function UkCostOfLivingCalculator() {
             />
           </div>
 
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '200ms' }}>
+          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <path d="M3 3v18h18" />
@@ -223,25 +222,15 @@ export function UkCostOfLivingCalculator() {
               </svg>
               <p className="text-xs uppercase tracking-wider text-primary font-medium">Inflation-Adjusted Projection ({years}yr)</p>
             </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Future salary</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(futureSalary / 12)}/mo</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Future purchasing power</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(futurePurchasingPower / 12)}/mo</span>
-            </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">Real salary growth</span>
-              <span className={`text-sm font-semibold tabular-nums ${realSalaryGrowth >= 0 ? "text-green-700" : "text-red-600"}`}>{realSalaryGrowth >= 0 ? "+" : ""}{realSalaryGrowth.toFixed(1)}%/yr</span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Purchasing power change</span>
-              <span className={`text-sm font-semibold tabular-nums ${purchasingPowerChange >= 0 ? "text-green-700" : "text-red-600"}`}>{purchasingPowerChange >= 0 ? "+" : ""}{purchasingPowerChange.toFixed(1)}%</span>
-            </div>
+            {projectionRows.map(({ label, value, color }) => (
+              <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                <span className="text-sm text-secondary">{label}</span>
+                <span className={`text-sm font-semibold tabular-nums ${color || "text-primary"}`}>{value}</span>
+              </div>
+            ))}
           </div>
 
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '250ms' }}>
+          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5">
             <div className="flex items-center gap-2 mb-3">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
@@ -281,80 +270,49 @@ export function UkCostOfLivingCalculator() {
                 options={CITIES.map(c => ({ value: c.name, label: c.name }))}
               />
             </div>
-            {(() => {
-              const base = CITIES.find(c => c.name === baseCity) ?? CITIES[0];
-              const compare = CITIES.find(c => c.name === compareCity) ?? CITIES[1];
-              const costCategories = [
-                { label: "Rent", base: base.rent, compare: compare.rent, key: "rent" },
-                { label: "Groceries", base: base.groceries, compare: compare.groceries, key: "groceries" },
-                { label: "Transport", base: base.transport, compare: compare.transport, key: "transport" },
-                { label: "Utilities", base: base.utilities, compare: compare.utilities, key: "utilities" },
-                { label: "Dining", base: base.dining, compare: compare.dining, key: "dining" },
-              ];
-              const baseAnnual = (base.rent + base.groceries + base.transport + base.utilities + base.dining) * 12;
-              const compareAnnual = (compare.rent + compare.groceries + compare.transport + compare.utilities + compare.dining) * 12;
-              const annualDiff = baseAnnual - compareAnnual;
 
-              return (
-                <>
-                  <div className="flex flex-col gap-2 mb-4">
-                    {costCategories.map(({ label, base: baseVal, compare: compareVal }) => {
-                      const diff = compareVal - baseVal;
-                      const maxVal = Math.max(baseVal, compareVal);
-                      const baseWidth = (baseVal / maxVal) * 100;
-                      const compareWidth = (compareVal / maxVal) * 100;
-                      return (
-                        <div key={label} className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs text-secondary">{label}</span>
-                            <span className={`text-xs tabular-nums ${diff > 0 ? "text-red-500" : diff < 0 ? "text-green-600" : "text-secondary"}`}>
-                              {formatGBP2(baseVal)} vs {formatGBP2(compareVal)} ({diff > 0 ? "+" : ""}{formatGBP2(diff)})
-                            </span>
-                          </div>
-                          <div className="flex h-4 rounded overflow-hidden gap-0.5">
-                            <div
-                              className="bg-primary/40 h-full rounded-l"
-                              style={{ width: `${baseWidth}%` }}
-                              title={baseCity}
-                            />
-                            <div
-                              className="bg-accent h-full rounded-r"
-                              style={{ width: `${compareWidth}%` }}
-                              title={compareCity}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
+            <div className="flex flex-col gap-2 mb-4">
+              {costCategories.map(({ label, base: baseVal, compare: compareVal }) => {
+                const diff = compareVal - baseVal;
+                const maxVal = Math.max(baseVal, compareVal);
+                const baseWidth = (baseVal / maxVal) * 100;
+                const compareWidth = (compareVal / maxVal) * 100;
+                return (
+                  <div key={label} className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-secondary">{label}</span>
+                      <span className={`text-xs tabular-nums ${diff > 0 ? "text-red-500" : diff < 0 ? "text-green-600" : "text-secondary"}`}>
+                        {formatGBP2(baseVal)} vs {formatGBP2(compareVal)} ({diff > 0 ? "+" : ""}{formatGBP2(diff)})
+                      </span>
+                    </div>
+                    <div className="flex h-4 rounded overflow-hidden gap-0.5">
+                      <div className="bg-primary/40 h-full rounded-l" style={{ width: `${baseWidth}%` }} title={baseCity} />
+                      <div className="bg-accent h-full rounded-r" style={{ width: `${compareWidth}%` }} title={compareCity} />
+                    </div>
                   </div>
-                  <div className="border-t border-accent/20 pt-3 flex items-center justify-between">
-                    <span className="text-xs font-medium text-primary">Annual difference</span>
-                    <span className={`text-sm font-bold tabular-nums ${annualDiff > 0 ? "text-green-600" : "text-red-500"}`}>
-                      {annualDiff > 0 ? "Save" : "Spend"} {formatGBP2(Math.abs(annualDiff))}/yr in {compareCity}
-                    </span>
-                  </div>
-                </>
-              );
-            })()}
+                );
+              })}
+            </div>
+            <div className="border-t border-accent/20 pt-3 flex items-center justify-between">
+              <span className="text-xs font-medium text-primary">Annual difference</span>
+              <span className={`text-sm font-bold tabular-nums ${annualDiff > 0 ? "text-green-600" : "text-red-500"}`}>
+                {annualDiff > 0 ? "Save" : "Spend"} {formatGBP2(Math.abs(annualDiff))}/yr in {compareCity}
+              </span>
+            </div>
           </div>
 
           <Button
             variant="secondary"
             size="sm"
             onClick={async () => {
-              const base = CITIES.find(c => c.name === baseCity) ?? CITIES[0];
-              const compare = CITIES.find(c => c.name === compareCity) ?? CITIES[1];
-              const baseAnnual = (base.rent + base.groceries + base.transport + base.utilities + base.dining) * 12;
-              const compareAnnual = (compare.rent + compare.groceries + compare.transport + compare.utilities + compare.dining) * 12;
-              const annualDiff = baseAnnual - compareAnnual;
               const text = `Living in ${compareCity} vs ${baseCity}: Annual cost difference is ${formatGBP2(Math.abs(annualDiff))} (${compareCity} is ${annualDiff > 0 ? "cheaper" : "more expensive"}). via GrindStack`;
               await copyToClipboard(text);
             }}
           >
             Share Comparison
           </Button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
