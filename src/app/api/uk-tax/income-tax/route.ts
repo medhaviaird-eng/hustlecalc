@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json(
     { incomeTax, taxBands },
-    { headers: { "X-RateLimit-Remaining": String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
+    { headers: { "X-RateLimit-Remaining": String(rl.remaining), "Cache-Control": "public, max-age=60", ...corsHeaders(req), ...securityHeaders() } }
   );
 }
 
@@ -71,6 +71,6 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json(
     { incomeTax },
-    { headers: { "X-RateLimit-Remaining": String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
+    { headers: { "X-RateLimit-Remaining": String(rl.remaining), "Cache-Control": "no-store", ...corsHeaders(req), ...securityHeaders() } }
   );
 }
