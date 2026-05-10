@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkAirbnbCalculator } from "@/components/calculators/UkAirbnbCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "Airbnb Calculator (UK) — GrindStack",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 export default function AirbnbCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Airbnb Calculator", description: "Calculate whether short-letting your property via Airbnb makes financial sense. Compare gross and net yield against long-let rent.", url: "/tools/uk/airbnb-calculator", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom

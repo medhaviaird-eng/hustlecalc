@@ -1,6 +1,7 @@
 // src/app/tools/uk/salary-sacrifice-optimizer/page.tsx
 import type { Metadata } from "next";
 import { UkSalarySacrificeOptimizer } from "@/components/calculators/UkSalarySacrificeOptimizer";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Salary Sacrifice Optimizer — GrindStack",
@@ -39,6 +40,7 @@ const faqItems = [
 export default function SalarySacrificeOptimizerPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Salary Sacrifice Optimizer", description: "Compare pension contributions, student loan repayments, and childcare vouchers. See the true net benefit of salary sacrifice schemes and optimize your take-home pay.", url: "/tools/uk/salary-sacrifice-optimizer", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkCreditCardPayoffCalculator } from "@/components/calculators/UkCreditCardPayoffCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Credit Card Payoff Calculator — GrindStack",
@@ -28,6 +29,7 @@ export default function CreditCardPayoffPage() {
 
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Credit Card Payoff Calculator", description: "See the true cost of minimum payments vs fixed payments vs balance transfer. Shows how much interest you're really paying.", url: "/tools/uk/credit-card-payoff-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

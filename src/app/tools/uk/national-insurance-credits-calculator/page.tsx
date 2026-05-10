@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkNationalInsuranceCreditsCalculator } from "@/components/calculators/UkNationalInsuranceCreditsCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK National Insurance Credits Calculator — GrindStack",
@@ -33,6 +34,7 @@ const faqItems = [
 export default function NICreditsCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK National Insurance Credits Calculator", description: "Check your NI record for gaps and see how to fill them. Calculate the cost of voluntary NI contributions to protect your State Pension.", url: "/tools/uk/national-insurance-credits-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

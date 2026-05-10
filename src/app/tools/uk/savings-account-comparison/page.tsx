@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkSavingsAccountComparison } from "@/components/calculators/UkSavingsAccountComparison";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 const faqItems = [
   {
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
 export default function UkSavingsAccountComparisonPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-8">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Savings Account Comparison", description: "Compare easy access, notice, and fixed-rate savings accounts. See which UK savings account gives you the best returns on your deposit and monthly contributions.", url: "/tools/uk/savings-account-comparison", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

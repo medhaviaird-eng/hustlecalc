@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkChildcareVoucherComparison } from "@/components/calculators/UkChildcareVoucherComparison";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 const faqItems = [
   {
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
 export default function ChildcareVoucherComparisonPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Childcare Voucher Comparison", description: "Compare employer childcare vouchers vs. Tax-Free Childcare to find which saves you more. Includes combined scheme optimisation and multi-year projections.", url: "/tools/uk/childcare-voucher-comparison", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

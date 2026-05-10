@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkNationalInsuranceGapCalculator } from "@/components/calculators/UkNationalInsuranceGapCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK National Insurance Gap Calculator — GrindStack",
@@ -37,6 +38,7 @@ const faqItems = [
 export default function NationalInsuranceGapPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK National Insurance Gap Calculator", description: "Fill gaps in your UK National Insurance record to boost your State Pension. Calculate the cost of voluntary Class 2/3 contributions, tax relief, and your break-even period.", url: "/tools/uk/national-insurance-gap-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

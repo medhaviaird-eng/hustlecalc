@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkRentAffordabilityCalculator } from "@/components/calculators/UkRentAffordabilityCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Rent Affordability Calculator — GrindStack",
@@ -32,6 +33,7 @@ const faqItems = [
 export default function RentAffordabilityPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Rent Affordability Calculator", description: "See how much rent is safe at your salary level. Based on the 30-33% gross income rule with real UK take-home pay calculations.", url: "/tools/uk/rent-affordability-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

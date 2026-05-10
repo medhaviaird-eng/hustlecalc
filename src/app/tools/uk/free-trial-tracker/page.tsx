@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkFreeTrialTracker } from "@/components/calculators/UkFreeTrialTracker";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Free Trial Tracker — GrindStack",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 export default function FreeTrialTrackerPage() {
   return (
     <main className="max-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Free Trial Tracker", description: "Track your free trials and see how much you'll pay if you don't cancel in time. Includes UK presets like Netflix, Spotify, Disney+, Amazon Prime, and more.", url: "/tools/uk/free-trial-tracker", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom

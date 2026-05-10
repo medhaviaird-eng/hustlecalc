@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkChildcareCostCalculator } from "@/components/calculators/UkChildcareCostCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Childcare Cost Calculator — GrindStack",
@@ -43,6 +44,7 @@ const faqItems = [
 export default function ChildcareCostCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchemaMarkup metadata={{ name: "UK Childcare Cost Calculator", description: "Calculate real cost of UK childcare with 15/30 free hours, Tax-Free Childcare (20%), and employer vouchers. Compare nursery, childminder, and au pair costs.", url: "/tools/uk/childcare-cost-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
