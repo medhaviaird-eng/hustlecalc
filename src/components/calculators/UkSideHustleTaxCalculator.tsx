@@ -63,7 +63,7 @@ export function UkSideHustleTaxCalculator() {
     const clientResult = computeFullUkTaxBreakdown(payload);
     setMainEmploymentTaxResult(clientResult);
 
-    fetch("/api/uk-tax/", {
+    fetch("/api/uk-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

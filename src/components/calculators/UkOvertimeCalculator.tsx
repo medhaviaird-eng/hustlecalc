@@ -147,7 +147,7 @@ export function UkOvertimeCalculator() {
     setBaseApiResult(clientBase);
     setWithOTApiResult(clientWithOT);
 
-    fetch("/api/uk-tax/", {
+    fetch("/api/uk-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(basePayload),
@@ -157,7 +157,7 @@ export function UkOvertimeCalculator() {
       .then((data) => { if (data.result) setBaseApiResult(data.result); })
       .catch((err) => { if (err.name === "AbortError") return; });
 
-    fetch("/api/uk-tax/", {
+    fetch("/api/uk-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(withOTPayload),

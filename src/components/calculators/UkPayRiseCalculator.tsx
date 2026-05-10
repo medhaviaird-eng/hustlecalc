@@ -52,7 +52,7 @@ export function UkPayRiseCalculator() {
     setCurrentApiResult(clientCurrent);
     setNewApiResult(clientNew);
 
-    fetch("/api/uk-tax/", {
+    fetch("/api/uk-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -62,7 +62,7 @@ export function UkPayRiseCalculator() {
       .then((data) => { if (data.result) setCurrentApiResult(data.result); })
       .catch((err) => { if (err.name === "AbortError") return; });
 
-    fetch("/api/uk-tax/", {
+    fetch("/api/uk-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(newPayload),

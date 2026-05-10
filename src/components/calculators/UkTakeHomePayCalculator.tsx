@@ -220,7 +220,7 @@ export function UkTakeHomePayCalculator() {
     setApiResult(clientResult);
 
     // Call API in background for rate limiting / server-side validation
-    fetch("/api/uk-tax/", {
+    fetch("/api/uk-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

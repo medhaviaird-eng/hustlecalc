@@ -119,7 +119,7 @@ export function UkPensionSacrificeCalculator() {
     const clientResult = computeFullUkTaxBreakdown(payload);
     setPensionApiResult(clientResult);
 
-    fetch("/api/uk-tax/", {
+    fetch("/api/uk-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -150,7 +150,7 @@ export function UkPensionSacrificeCalculator() {
     const clientResult = computeFullUkTaxBreakdown(payload);
     if (!controller.signal.aborted) setScenarioBApiResult(clientResult);
 
-    fetch("/api/uk-tax/", {
+    fetch("/api/uk-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

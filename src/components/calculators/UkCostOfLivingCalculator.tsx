@@ -74,7 +74,7 @@ export function UkCostOfLivingCalculator() {
     const clientResult = computeFullUkTaxBreakdown(payload);
     setTaxApiResult(clientResult);
 
-    fetch("/api/uk-tax/", {
+    fetch("/api/uk-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
