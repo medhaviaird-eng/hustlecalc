@@ -1,6 +1,29 @@
 import type { Metadata } from "next";
 import { UkChildcareVoucherComparison } from "@/components/calculators/UkChildcareVoucherComparison";
 
+const faqItems = [
+  {
+    question: "What are employer childcare vouchers?",
+    answer:
+      "Your employer deducts vouchers from your gross salary before tax and National Insurance. Basic-rate taxpayers can receive up to £55/week (£2,860/year) tax-free. Higher and additional-rate taxpayers have lower exemptions (£28/week and £25/week respectively). Your employer also saves employer NI on the voucher amount.",
+  },
+  {
+    question: "What is Tax-Free Childcare?",
+    answer:
+      "The government adds 20% to whatever you pay for registered childcare, on costs up to £10,000 per child per year. For a child in full-time nursery at £12,000/year, you receive a £2,000 top-up. You must open a Tax-Free Childcare account and deposit childcare costs yourself — your employer does not administer it.",
+  },
+  {
+    question: "Can I use both schemes at the same time?",
+    answer:
+      "No — you cannot use both schemes for the same childcare costs in the same period. However, you can use vouchers for one child and Tax-Free Childcare for another, or use vouchers for part of the year and TFC for another part. The combined strategy: use vouchers to cover as much cost as possible within your exemption, then use TFC on whatever costs remain.",
+  },
+  {
+    question: "Which scheme saves me more?",
+    answer:
+      "For most basic-rate taxpayers with young children in full-time nursery, Tax-Free Childcare wins — a £2,000/year top-up beats the ~£572 annual tax saving on max vouchers. Higher-rate parents with part-time childcare needs may find vouchers competitive. The gap widens with childcare costs and shrinks with part-time hours.",
+  },
+];
+
 export const metadata: Metadata = {
   title: "UK Childcare Voucher Comparison — GrindStack",
   description:
@@ -10,6 +33,23 @@ export const metadata: Metadata = {
 export default function ChildcareVoucherComparisonPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqItems.map((item) => ({
+              "@type": "Question",
+              name: item.question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: item.answer,
+              },
+            })),
+          }),
+        }}
+      />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom
@@ -31,31 +71,14 @@ export default function ChildcareVoucherComparisonPage() {
 
       <section className="max-w-2xl mb-16">
         <h2 className="font-serif text-2xl text-primary mb-6">
-          How It Works
+          Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
-          {[
-            {
-              q: "Employer Childcare Vouchers",
-              a: "Your employer deducts vouchers from your gross salary before tax and National Insurance. Basic-rate taxpayers can receive up to £55/week (£2,860/year) tax-free. Higher and additional-rate taxpayers have lower exemptions (£28/week and £25/week respectively). Your employer also saves employer NI on the voucher amount.",
-            },
-            {
-              q: "Tax-Free Childcare",
-              a: "The government adds 20% to whatever you pay for registered childcare, on costs up to £10,000 per child per year. For a child in full-time nursery at £12,000/year, you receive a £2,000 top-up. You must open a Tax-Free Childcare account and deposit childcare costs yourself — your employer does not administer it.",
-            },
-            {
-              q: "Can I use both?",
-              a: "No — you cannot use both schemes for the same childcare costs in the same period. However, you can use vouchers for one child and Tax-Free Childcare for another, or use vouchers for part of the year and TFC for another part. The combined strategy: use vouchers to cover as much cost as possible within your exemption, then use TFC on whatever costs remain.",
-            },
-            {
-              q: "Which should I use?",
-              a: "For most basic-rate taxpayers with young children in full-time nursery, Tax-Free Childcare wins — a £2,000/year top-up beats the ~£572 annual tax saving on max vouchers. Higher-rate parents with part-time childcare needs may find vouchers competitive. The gap widens with childcare costs and shrinks with part-time hours.",
-            },
-          ].map((item, i) => (
+          {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.q}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.a}</p>
-              {i < 3 && <div className="border-t border-primary/10 mt-2" />}
+              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
+              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              {i < faqItems.length - 1 && <div className="border-t border-primary/10 mt-2" />}
             </div>
           ))}
         </div>

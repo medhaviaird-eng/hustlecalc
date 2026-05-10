@@ -1,6 +1,29 @@
 import type { Metadata } from "next";
 import { UkSavingsAccountComparison } from "@/components/calculators/UkSavingsAccountComparison";
 
+const faqItems = [
+  {
+    question: "What's the difference between easy access and fixed-rate accounts?",
+    answer:
+      "Easy access accounts let you withdraw money anytime with no penalties, typically earning 3–4% AER. Fixed-rate accounts lock your money for 1–5 years in exchange for slightly higher rates (4–5% AER). Fixed rates are best for savings you won't need during the term.",
+  },
+  {
+    question: "What is a notice account?",
+    answer:
+      "Notice accounts require you to give 30–90 days warning before withdrawing. They sit between easy access and fixed rate in both flexibility and return. The extra notice period means slightly better rates than easy access, but you still have access to your money (if you plan ahead).",
+  },
+  {
+    question: "Do savings rates include the effects of inflation?",
+    answer:
+      "No — savings rates are nominal. If inflation is 3% and your savings earn 4% AER, your real return is only 1%. At current inflation levels, many easy access accounts offer slightly positive real returns. Fixed rate accounts generally offer better real return protection.",
+  },
+  {
+    question: "How is savings interest taxed in the UK?",
+    answer:
+      "You earn a Personal Savings Allowance (PSA): £1,000 for basic-rate taxpayers, £500 for higher-rate, nothing for additional-rate. Interest above this threshold is taxed at your marginal rate. Most savings accounts are now non-taxable because banks automatically deduct 20% tax via the Savings Allowance.",
+  },
+];
+
 export const metadata: Metadata = {
   title: "UK Savings Account Comparison — Best Savings Rates — GrindStack",
   description:
@@ -10,6 +33,23 @@ export const metadata: Metadata = {
 export default function UkSavingsAccountComparisonPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqItems.map((item) => ({
+              "@type": "Question",
+              name: item.question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: item.answer,
+              },
+            })),
+          }),
+        }}
+      />
       <div className="mb-8">
         <p className="text-xs font-medium text-secondary uppercase tracking-widest mb-2">
           🇬🇧 United Kingdom
@@ -23,6 +63,21 @@ export default function UkSavingsAccountComparisonPage() {
       </div>
 
       <UkSavingsAccountComparison />
+
+      <section className="max-w-2xl mt-16 mb-16">
+        <h2 className="font-serif text-2xl text-primary mb-6">
+          Frequently Asked Questions
+        </h2>
+        <div className="flex flex-col gap-6">
+          {faqItems.map((item, i) => (
+            <div key={i} className="flex flex-col gap-2">
+              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
+              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              {i < faqItems.length - 1 && <div className="border-t border-primary/10 mt-2" />}
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Related UK calculators */}
       <div className="mt-12 pt-8 border-t border-primary/10">
