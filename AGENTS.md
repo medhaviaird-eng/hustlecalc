@@ -7,6 +7,10 @@
 - **UX Designer** — Future hire. Owns visual design, UX patterns, and design system.
 - **QA Engineer** — Future hire. Owns test quality, smoke tests, and regression coverage.
 
+## Code Review
+
+See `docs/CODE-REVIEW-GUIDELINES.md` for detailed review standards and PR templates.
+
 ## Task Creation Governance
 
 Per CEO governance decision on MED-15: agents must route idle-work task suggestions to CEO instead of creating team tasks directly.
