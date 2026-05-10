@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -13,6 +13,13 @@ import { CalculatorActions } from "@/components/CalculatorActions";
 export function UkChildBenefitCalculator() {
   const [numChildren, setNumChildren] = useState(2);
   const [householdIncome, setHouseholdIncome] = useState(65000);
+
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    grossBenefit: number; annualClawback: number; netBenefit: number;
+    monthlyNet: number; clawbackPercent: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const firstChildRate = CHILD_BENEFIT_RATES.firstChild;
   const additionalChildRate = CHILD_BENEFIT_RATES.additionalChild;
@@ -32,7 +39,31 @@ export function UkChildBenefitCalculator() {
   const netBenefit = Math.max(0, grossBenefit - annualClawback);
   const monthlyNet = netBenefit / 12;
 
-  const resultsSummary = `Children: ${numChildren} | Income: ${formatGBP(householdIncome)} | Net benefit: ${formatGBP(Math.round(netBenefit))}/yr`;
+  // Use API result when available, fall back to client computation
+  const displayGrossBenefit = apiResult?.grossBenefit ?? grossBenefit;
+  const displayAnnualClawback = apiResult?.annualClawback ?? annualClawback;
+  const displayNetBenefit = apiResult?.netBenefit ?? netBenefit;
+  const displayMonthlyNet = apiResult?.monthlyNet ?? monthlyNet;
+  const displayClawbackPercentPerHundred = apiResult ? (apiResult.annualClawback / Math.max(1, apiResult.grossBenefit)) * 100 : clawbackPercentPerHundred * 100;
+
+  const resultsSummary = `Children: ${numChildren} | Income: ${formatGBP(householdIncome)} | Net benefit: ${formatGBP(Math.round(displayNetBenefit))}/yr`;
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/child-benefit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ householdIncome, numChildren }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [householdIncome, numChildren]);
 
   return (
     <>
@@ -101,7 +132,7 @@ export function UkChildBenefitCalculator() {
                   <line x1="9" y1="9" x2="15" y2="15" />
                 </svg>
                 <p className="text-xs text-red-800 leading-relaxed">
-                  <strong>Full clawback:</strong> At {formatGBP(householdIncome)}/yr, HMRC will reclaim all {formatGBP(grossBenefit)}/yr of child benefit through your tax return. You're effectively paying the charge to HMRC.
+                  <strong>Full clawback:</strong> At {formatGBP(householdIncome)}/yr, HMRC will reclaim all {formatGBP(displayGrossBenefit)}/yr of child benefit through your tax return. You're effectively paying the charge to HMRC.
                 </p>
               </div>
             </div>
@@ -112,8 +143,8 @@ export function UkChildBenefitCalculator() {
         <>
           <ResultCard
             label="Monthly Child Benefit"
-            value={formatGBP(Math.round(monthlyNet))}
-            sublabel={netBenefit < grossBenefit ? `£${Math.round(grossBenefit - netBenefit)}/yr clawed back` : "Tax-free"}
+            value={formatGBP(Math.round(displayMonthlyNet))}
+            sublabel={displayNetBenefit < displayGrossBenefit ? `£${Math.round(displayGrossBenefit - displayNetBenefit)}/yr clawed back` : "Tax-free"}
             variant="primary"
           />
           <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
@@ -138,17 +169,17 @@ export function UkChildBenefitCalculator() {
             )}
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Gross annual benefit</span>
-              <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(grossBenefit)}</span>
+              <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(displayGrossBenefit)}</span>
             </div>
-            {annualClawback > 0 && (
+            {displayAnnualClawback > 0 && (
               <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">HCTC clawback ({Math.round(clawbackPercentPerHundred * 100)}%)</span>
-                <span className="text-sm font-semibold text-red-600 tabular-nums">-{formatGBP(Math.round(annualClawback))}</span>
+                <span className="text-sm text-secondary">HCTC clawback ({Math.round(displayClawbackPercentPerHundred)}%)</span>
+                <span className="text-sm font-semibold text-red-600 tabular-nums">-{formatGBP(Math.round(displayAnnualClawback))}</span>
               </div>
             )}
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Net annual benefit</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(netBenefit))}</span>
+              <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(displayNetBenefit))}</span>
             </div>
           </div>
           <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
