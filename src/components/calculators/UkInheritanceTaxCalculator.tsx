@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -39,6 +39,14 @@ export function UkInheritanceTaxCalculator() {
     value: (typeof INITIAL)[K]
   ) => setInputs((prev) => ({ ...prev, [key]: value }));
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    totalIHT: number; effectiveNilRateBand: number; totalNilRateBand: number;
+    taxableEstate: number; estateIHT: number; giftTax: number;
+    effectiveRate: number; ihtRate: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   // Calculate nil-rate band usage
   const nilRateBand = INHERITANCE_TAX.nilRateBand;
   const residenceNilRateBand = INHERITANCE_TAX.residenceNilRateBand;
@@ -76,7 +84,36 @@ export function UkInheritanceTaxCalculator() {
   // Effective IHT rate
   const effectiveRate = inputs.estateValue > 0 ? totalIHT / inputs.estateValue : 0;
 
-  const resultsSummary = `Estate value: ${formatGBP(inputs.estateValue)} | Nil-rate band: ${formatGBP(totalNilRateBand)} | Taxable estate: ${formatGBP(Math.max(0, estateAfterCharity - totalNilRateBand))} | IHT: ${totalIHT > 0 ? formatGBP(Math.round(totalIHT)) : "Nil"}`;
+  // Use API result when available, fall back to client computation
+  const displayTotalIHT = apiResult?.totalIHT ?? totalIHT;
+  const displayEffectiveRate = apiResult?.effectiveRate ?? effectiveRate;
+
+  const resultsSummary = `Estate value: ${formatGBP(inputs.estateValue)} | Nil-rate band: ${formatGBP(totalNilRateBand)} | Taxable estate: ${formatGBP(Math.max(0, estateAfterCharity - totalNilRateBand))} | IHT: ${displayTotalIHT > 0 ? formatGBP(Math.round(displayTotalIHT)) : "Nil"}`;
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/inheritance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        estateValue: inputs.estateValue,
+        giftsInLast7Years: inputs.giftsInLast7Years,
+        giftTiming: inputs.giftTiming,
+        annualGiftsFromIncome: inputs.annualGiftsFromIncome,
+        charityPercentage: inputs.charityPercentage,
+        spouseExemption: inputs.spouseExemption,
+        residenceNilRateBandUsed: inputs.residenceNilRateBandUsed,
+      }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [inputs.estateValue, inputs.giftsInLast7Years, inputs.giftTiming, inputs.annualGiftsFromIncome, inputs.charityPercentage, inputs.spouseExemption, inputs.residenceNilRateBandUsed]);
 
   return (
     <>
@@ -213,16 +250,16 @@ export function UkInheritanceTaxCalculator() {
           <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Inheritance Tax Due"
-              value={totalIHT > 0 ? formatGBP(Math.round(totalIHT)) : "Nil"}
-              sublabel={totalIHT > 0 ? `${(effectiveRate * 100).toFixed(1)}% effective rate` : "Below nil-rate band"}
-              variant={totalIHT > 0 ? "primary" : "accent"}
+              value={displayTotalIHT > 0 ? formatGBP(Math.round(displayTotalIHT)) : "Nil"}
+              sublabel={displayTotalIHT > 0 ? `${(displayEffectiveRate * 100).toFixed(1)}% effective rate` : "Below nil-rate band"}
+              variant={displayTotalIHT > 0 ? "primary" : "accent"}
             />
           </div>
 
-          {totalIHT > 0 && (
+          {displayTotalIHT > 0 && (
             <ResultCard
               label="Net Estate to Beneficiaries"
-              value={formatGBP(Math.round(inputs.estateValue - totalIHT))}
+              value={formatGBP(Math.round(inputs.estateValue - displayTotalIHT))}
               sublabel="After IHT and exemptions"
               variant="neutral"
             />
