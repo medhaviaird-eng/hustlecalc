@@ -164,17 +164,24 @@ export function UkEmergencyTaxCalculator() {
       <CalculatorActions calculatorName="UK Emergency Tax Calculator" resultsSummary={`Gross: £${Math.round(annualGross).toLocaleString()} | Emergency Tax: ${formatGBP(Math.round(emergencyTaxAmt))}/yr | Correct Tax: ${formatGBP(Math.round(correctTaxAmt))}/yr | Diff: ${formatGBP(Math.round(Math.abs(difference)))}`} />
       <CalculatorShell
         header={
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-100/60 to-amber-50/40 flex items-center justify-center shadow-sm border border-amber-200/50">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-600">
-                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-                <line x1="12" y1="9" x2="12" y2="13" />
-                <line x1="12" y1="17" x2="12.01" y2="17" />
-              </svg>
-            </div>
-            <div>
-              <h2 className="font-serif text-2xl text-primary">Emergency Tax Calculator</h2>
-              <p className="text-xs text-secondary">Check if your emergency tax code is over or under-deducting</p>
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+            <div className="relative flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-widest text-secondary mb-1">Payroll</p>
+                <h2 className="font-serif text-2xl text-primary mb-1">Emergency Tax Calculator</h2>
+                <p className="text-sm text-secondary leading-relaxed">Check if your emergency tax code is over or under-deducting</p>
+              </div>
             </div>
           </div>
         }

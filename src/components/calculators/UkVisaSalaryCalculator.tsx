@@ -89,17 +89,24 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
   const meetsThreshold = safeAnnualSalary >= effectiveThreshold;
 
   const header = (
-    <div className="flex items-center gap-4">
-      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 via-primary/15 to-emerald-500/10 flex items-center justify-center shadow-lg border border-primary/20">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="2" y1="12" x2="22" y2="12"/>
-          <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
-        </svg>
-      </div>
-      <div>
-        <h2 className="font-serif text-2xl text-primary">Skilled Worker Visa Salary Calculator</h2>
-        <p className="text-sm text-secondary">Check if your job offer meets the 2024 Home Office threshold</p>
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-blue-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-blue-500/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Immigration</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Skilled Worker Visa Salary Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Check if your job offer meets the 2024 Home Office threshold</p>
+        </div>
       </div>
     </div>
   );

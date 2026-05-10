@@ -72,17 +72,24 @@ export function UkSavingsInterestTaxCalculator() {
       <CalculatorActions calculatorName="Savings Interest Tax" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/20 to-green-500/5 flex items-center justify-center shadow-sm border border-green-500/10">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-600">
-              <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
-              <path d="M2 9v1c0 1.1.9 2 2 2h1"/>
-              <path d="M16 11h.01"/>
-            </svg>
-          </div>
-          <div>
-            <h2 className="font-serif text-2xl text-primary">Savings Interest Tax Calculator</h2>
-            <p className="text-xs text-secondary">Calculate how much tax you owe on your savings interest</p>
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-green-500/10 border border-primary/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-green-500/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-green-500/30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+          <div className="relative flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-green-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
+                <path d="M2 9v1c0 1.1.9 2 2 2h1"/>
+                <path d="M16 11h.01"/>
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Savings</p>
+              <h2 className="font-serif text-2xl text-primary mb-1">Savings Interest Tax Calculator</h2>
+              <p className="text-sm text-secondary leading-relaxed">Calculate how much tax you owe on your savings interest</p>
+            </div>
           </div>
         </div>
       }
