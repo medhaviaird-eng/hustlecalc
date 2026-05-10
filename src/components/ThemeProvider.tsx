@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useState, useEffect, useContext, ReactNode } from "react";
 
 type Theme = "light" | "dark";
 
@@ -53,8 +53,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 export function useTheme() {
   const context = useContext(ThemeContext);
-  // During SSR, the provider hasn't mounted yet — return a no-op theme
-  if (!context) {
+  // SSR-safe fallback: returns no-op light theme instead of throwing.
+  // During static prerendering, the provider has not mounted so context is undefined.
+  // This prevents "Cannot read properties of null (reading 'useContext')" at build time.
+  if (context === undefined) {
     return { theme: "light" as Theme, toggleTheme: () => {}, setTheme: () => {} };
   }
   return context;
