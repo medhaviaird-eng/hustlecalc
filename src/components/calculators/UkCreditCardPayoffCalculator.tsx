@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -146,28 +147,27 @@ export function UkCreditCardPayoffCalculator() {
   }, [balance, apr, minPaymentPercent, minPaymentFloor, showSnowballAvalanche, extraSnowballPayment]);
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Decorative gradient header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/5 border border-primary/15 p-6 animate-fade-in-up">
-        <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-accent/10 to-transparent rounded-bl-full opacity-60" />
-        <div className="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-primary/10 to-transparent rounded-tr-full opacity-40" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20 flex-shrink-0">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
-            </svg>
-          </div>
-          <div>
-            <h2 className="font-serif text-2xl md:text-3xl text-primary leading-tight">Credit Card Payoff Calculator</h2>
-            <p className="text-sm text-secondary mt-1">Compare payoff strategies and save on interest</p>
+    <CalculatorShell
+      header={
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/5 border border-primary/15 p-6">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-accent/10 to-transparent rounded-bl-full opacity-60" />
+          <div className="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-primary/10 to-transparent rounded-tr-full opacity-40" />
+          <div className="relative flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20 flex-shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="font-serif text-2xl md:text-3xl text-primary leading-tight">Credit Card Payoff Calculator</h2>
+              <p className="text-sm text-secondary mt-1">Compare payoff strategies and save on interest</p>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+      }
+      left={
+        <>
           <InputField
             label="Credit card balance"
             prefix="£"
@@ -175,13 +175,9 @@ export function UkCreditCardPayoffCalculator() {
             onChange={(v) => {
               const raw = v.replace(/[^0-9.]/g, "");
               const parsed = Number(raw) || 0;
-              // Validate using validateCurrency with max £1,000,000 to prevent overflow and DoS
               setBalance(validateCurrency(parsed, 1_000_000));
             }}
           />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
           <SliderInput
             label="Card APR"
             value={apr}
@@ -191,9 +187,6 @@ export function UkCreditCardPayoffCalculator() {
             step={0.5}
             formatValue={(v) => `${v}%`}
           />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
           <SliderInput
             label="Monthly payment"
             value={fixedPayment}
@@ -204,16 +197,13 @@ export function UkCreditCardPayoffCalculator() {
             formatValue={(v) => `£${v}/month`}
             helper={`Minimum payment: ${formatGBP2(minPayment)} (2% or £25 whichever is higher)`}
           />
-          </div>
-
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4 animate-slide-up hover:bg-amber-100/50 transition-colors" style={{ animationDelay: '200ms' }}>
+          <div className="bg-amber-50 border border-amber-300 rounded-card p-4 hover:bg-amber-100/50 transition-colors">
             <p className="text-xs text-amber-800">
               <strong>Balance transfer tip:</strong> A 0% balance transfer (3% fee = {formatGBP(Math.round(transferFee))}) vs {formatGBP(minimumResult.totalInterest)} interest with minimums means you could save {formatGBP(Math.round(transferSavings))}.
             </p>
           </div>
 
-          {/* What-if scenario analysis */}
-          <div className="rounded-card border border-primary/20 bg-surface p-5 animate-slide-up" style={{ animationDelay: '250ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs uppercase tracking-wider text-primary font-medium">What-if Analysis</p>
               <button
@@ -255,8 +245,7 @@ export function UkCreditCardPayoffCalculator() {
             )}
           </div>
 
-          {/* Snowball vs Avalanche Comparison Section */}
-          <div className="rounded-card border border-primary/20 bg-surface p-5 animate-slide-up" style={{ animationDelay: '300ms' }}>
+          <div className="rounded-card border border-primary/20 bg-surface p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
@@ -323,7 +312,6 @@ export function UkCreditCardPayoffCalculator() {
                   </div>
                 )}
 
-                {/* Visual bar chart */}
                 <div>
                   <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Balance Reduction Timeline (12 months)</p>
                   <div className="flex gap-4">
@@ -371,25 +359,25 @@ export function UkCreditCardPayoffCalculator() {
               </div>
             )}
           </div>
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-          <ResultCard
-            label="Time to Clear (fixed payment)"
-            value={`${fixedResult.months} months`}
-            sublabel={`${(fixedResult.months / 12).toFixed(1)} years`}
-            variant="primary"
-            className="hover:scale-[1.02] transition-transform duration-200"
-          />
+        </>
+      }
+      right={
+        <>
+          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+            <ResultCard
+              label="Time to Clear (fixed payment)"
+              value={`${fixedResult.months} months`}
+              sublabel={`${(fixedResult.months / 12).toFixed(1)} years`}
+              variant="primary"
+            />
           </div>
 
           {[
             { label: "Only minimums", result: minimumResult, note: `${formatGBP2(minPayment)}/mo`, recommended: false },
             { label: "Fixed payment", result: fixedResult, note: `${formatGBP2(fixedPayment)}/mo`, recommended: true },
             { label: "0% Transfer + fixed", result: transferResult, note: "No interest period", recommended: false },
-          ].map(({ label, result, note, recommended }, index) => (
-            <div key={label} className={`rounded-xl border p-5 flex flex-col gap-3 animate-fade-in-up hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/10 transition-all duration-200 ${recommended ? "border-primary bg-gradient-to-br from-primary/8 to-surface" : "border-primary/20 bg-surface"}`} style={{ animationDelay: `${150 + index * 50}ms` }}>
+          ].map(({ label, result, note, recommended }) => (
+            <div key={label} className={`rounded-xl border p-5 flex flex-col gap-3 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/10 transition-all duration-200 ${recommended ? "border-primary bg-gradient-to-br from-primary/8 to-surface" : "border-primary/20 bg-surface"}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-primary">{label}</p>
@@ -397,18 +385,19 @@ export function UkCreditCardPayoffCalculator() {
                 </div>
                 {recommended && <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full">Recommended</span>}
               </div>
-              <div className="flex items-start justify-between gap-3 p-2 -mx-2 rounded-lg hover:bg-primary/5 transition-colors">
-                <span className="text-sm text-secondary">Total interest</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(result.totalInterest)}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 p-2 -mx-2 rounded-lg hover:bg-primary/5 transition-colors">
-                <span className="text-sm text-secondary">Total cost</span>
-                <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(result.totalPaid)}</span>
-              </div>
+              {[
+                { label: "Total interest", value: formatGBP(result.totalInterest) },
+                { label: "Total cost", value: formatGBP(result.totalPaid) },
+              ].map(({ label, value }) => (
+                <div key={label} className="flex items-start justify-between gap-3 p-2 -mx-2 rounded-lg hover:bg-primary/5 transition-colors">
+                  <span className="text-sm text-secondary">{label}</span>
+                  <span className="text-sm font-bold text-primary tabular-nums">{value}</span>
+                </div>
+              ))}
             </div>
           ))}
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
