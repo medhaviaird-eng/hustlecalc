@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -95,6 +95,32 @@ export function UkStudentLoanCalculator() {
   const [comparePlan, setComparePlan] = useState<PlanValue>("plan1");
   const [compareSalaryGrowth, setCompareSalaryGrowth] = useState(3);
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    threshold: number; annualRepayment: number; monthlyRepayment: number;
+    yearsToRepay: number; totalPaid: number; forgiven: boolean; finalBalance: number;
+    yearlyData: { year: number; balance: number }[];
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // API call for server-side computation
+  useEffect(() => {
+    if (plan === "none") return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/student-loan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ grossAnnual, loanAmount, plan, salaryGrowth }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [grossAnnual, loanAmount, plan, salaryGrowth]);
+
   if (plan === "none") {
     return (
       <div className="flex flex-col gap-6 max-w-xl">
@@ -132,7 +158,8 @@ export function UkStudentLoanCalculator() {
     salaryGrowth: compareSalaryGrowth,
   };
 
-  const current = calculateRepayment(currentScenario);
+  const currentClient = calculateRepayment(currentScenario);
+  const current = apiResult ?? currentClient;
   const compare = showComparison ? calculateRepayment(compareScenario) : null;
 
   const resultsSummary = `Plan: ${plan}, Salary: ${formatGBP(grossAnnual)}, Loan: ${formatGBP(loanAmount)}, Monthly repayment: ${formatGBP(Math.round(current.monthlyRepayment))}, Total paid: ${formatGBP(Math.round(current.totalPaid))}, Years to repay: ${current.yearsToRepay}`;
