@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -49,6 +49,15 @@ export function UkCapitalGainsTaxCalculator() {
 
   const annualExemption = CGT_RATES.annualExemption;
 
+  // API result state
+  const [apiResult, setApiResult] = useState<{
+    grossGain: number; prrAmount: number; lettingRelief: number; adjustedGain: number;
+    totalGain: number; currentYearLosses: number; afterLosses: number;
+    previousYearLossUsed: number; afterPrevLosses: number; exemptionUsed: number;
+    taxableGain: number; cgtRate: number; cgt: number; netProceeds: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   // Calculate the gain
   const grossGain = Math.max(0, proceeds - cost);
   const prrAmount = residenceRelief === "full" ? grossGain : residenceRelief === "partial" ? Math.min(residenceReliefAmount, grossGain) : 0;
@@ -80,7 +89,41 @@ export function UkCapitalGainsTaxCalculator() {
 
   const remainingExemption = Math.max(0, annualExemption - annualGainUsed);
 
-  const resultsSummary = `Proceeds: ${formatGBP(proceeds)} | Cost: ${formatGBP(cost)} | Gain: ${formatGBP(Math.round(grossGain))} | CGT: ${formatGBP(Math.round(cgt))}`;
+  // Use API result when available, fall back to client computation
+  const displayCgt = apiResult?.cgt ?? cgt;
+  const displayTaxableGain = apiResult?.taxableGain ?? taxableGain;
+  const displayCgtRate = apiResult?.cgtRate ?? cgtRate;
+  const displayNetProceeds = apiResult?.netProceeds ?? netProceeds;
+  const displayGrossGain = apiResult?.grossGain ?? grossGain;
+  const displayPrrAmount = apiResult?.prrAmount ?? prrAmount;
+  const displayLettingRelief = apiResult?.lettingRelief ?? lettingRelief;
+  const displayExemptionUsed = apiResult?.exemptionUsed ?? exemptionUsed;
+  const displayCurrentYearLosses = apiResult?.currentYearLosses ?? currentYearLosses;
+  const displayPreviousYearLossUsed = apiResult?.previousYearLossUsed ?? previousYearLossUsed;
+
+  const resultsSummary = `Proceeds: ${formatGBP(proceeds)} | Cost: ${formatGBP(cost)} | Gain: ${formatGBP(Math.round(displayGrossGain))} | CGT: ${formatGBP(Math.round(displayCgt))}`;
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/capital-gains", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        proceeds, cost, assetType, incomeTaxBand, residenceRelief,
+        residenceReliefAmount, hasLetPropertyElection, isRightToBuy,
+        rightToBuyDiscount, claimsBADR, annualGainUsed, allowableLosses,
+        previousYearLosses,
+      }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [proceeds, cost, assetType, incomeTaxBand, residenceRelief, residenceReliefAmount, hasLetPropertyElection, isRightToBuy, rightToBuyDiscount, claimsBADR, annualGainUsed, allowableLosses, previousYearLosses]);
 
   return (
     <>
@@ -286,7 +329,7 @@ export function UkCapitalGainsTaxCalculator() {
               helper="Up to £5,000 of brought-forward losses can be used"
             />
 
-            {(prrAmount > 0 || lettingRelief > 0) && (
+            {(displayPrrAmount > 0 || displayLettingRelief > 0) && (
               <div className="bg-green-50 border border-green-300 rounded-card p-4">
                 <div className="flex items-start gap-2">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600 mt-0.5 flex-shrink-0">
@@ -294,8 +337,8 @@ export function UkCapitalGainsTaxCalculator() {
                     <polyline points="22 4 12 14.01 9 11.01"/>
                   </svg>
                   <div className="text-xs text-green-800 leading-relaxed">
-                    {prrAmount > 0 && <p><strong>Private Residence Relief:</strong> {formatGBP(prrAmount)} of your gain is sheltered from CGT.</p>}
-                    {lettingRelief > 0 && <p className="mt-1"><strong>Letting Relief:</strong> Additional {formatGBP(lettingRelief)} relief applied.</p>}
+                    {displayPrrAmount > 0 && <p><strong>Private Residence Relief:</strong> {formatGBP(displayPrrAmount)} of your gain is sheltered from CGT.</p>}
+                    {displayLettingRelief > 0 && <p className="mt-1"><strong>Letting Relief:</strong> Additional {formatGBP(displayLettingRelief)} relief applied.</p>}
                   </div>
                 </div>
               </div>
@@ -322,16 +365,16 @@ export function UkCapitalGainsTaxCalculator() {
             <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
               <ResultCard
                 label="Estimated CGT"
-                value={formatGBP(Math.round(cgt))}
-                sublabel={taxableGain > 0 ? `${(cgtRate * 100).toFixed(0)}% rate on ${formatGBP(Math.round(taxableGain))}` : "No CGT liability"}
-                variant={cgt > 0 ? "primary" : "accent"}
+                value={formatGBP(Math.round(displayCgt))}
+                sublabel={displayTaxableGain > 0 ? `${(displayCgtRate * 100).toFixed(0)}% rate on ${formatGBP(Math.round(displayTaxableGain))}` : "No CGT liability"}
+                variant={displayCgt > 0 ? "primary" : "accent"}
               />
             </div>
 
-            {cgt > 0 && (
+            {displayCgt > 0 && (
               <ResultCard
                 label="Net After Tax"
-                value={formatGBP(Math.round(netProceeds))}
+                value={formatGBP(Math.round(displayNetProceeds))}
                 sublabel="Sale proceeds minus CGT"
                 variant="neutral"
               />
@@ -348,13 +391,13 @@ export function UkCapitalGainsTaxCalculator() {
                 { label: "Sale proceeds", value: formatGBP(proceeds) },
                 { label: "Original cost", value: `-${formatGBP(cost)}`, color: "text-red-600" },
                 ...(isRightToBuy && rightToBuyDiscount > 0 ? [{ label: "Right-to-buy discount", value: `-${formatGBP(rightToBuyDiscount)}`, color: "text-blue-600" }] : []),
-                { label: "Gross gain", value: formatGBP(Math.round(grossGain)), bold: true },
-                ...(prrAmount > 0 ? [{ label: "Private Residence Relief", value: `-${formatGBP(prrAmount)}`, color: "text-green-600" }] : []),
-                ...(lettingRelief > 0 ? [{ label: "Letting Relief", value: `-${formatGBP(lettingRelief)}`, color: "text-green-600" }] : []),
-                { label: "Annual exemption used", value: `-${formatGBP(exemptionUsed)}`, color: "text-green-600" },
-                ...(currentYearLosses > 0 ? [{ label: "Current year losses", value: `-${formatGBP(currentYearLosses)}`, color: "text-red-600" }] : []),
-                ...(previousYearLossUsed > 0 ? [{ label: "Brought-forward losses", value: `-${formatGBP(previousYearLossUsed)}`, color: "text-red-600" }] : []),
-                { label: "Taxable gain", value: formatGBP(Math.round(taxableGain)), bold: true },
+                { label: "Gross gain", value: formatGBP(Math.round(displayGrossGain)), bold: true },
+                ...(displayPrrAmount > 0 ? [{ label: "Private Residence Relief", value: `-${formatGBP(displayPrrAmount)}`, color: "text-green-600" }] : []),
+                ...(displayLettingRelief > 0 ? [{ label: "Letting Relief", value: `-${formatGBP(displayLettingRelief)}`, color: "text-green-600" }] : []),
+                { label: "Annual exemption used", value: `-${formatGBP(displayExemptionUsed)}`, color: "text-green-600" },
+                ...(displayCurrentYearLosses > 0 ? [{ label: "Current year losses", value: `-${formatGBP(displayCurrentYearLosses)}`, color: "text-red-600" }] : []),
+                ...(displayPreviousYearLossUsed > 0 ? [{ label: "Brought-forward losses", value: `-${formatGBP(displayPreviousYearLossUsed)}`, color: "text-red-600" }] : []),
+                { label: "Taxable gain", value: formatGBP(Math.round(displayTaxableGain)), bold: true },
               ].map(({ label, value, color, bold }) => (
                 <div key={label} className={`flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200 ${bold ? 'border-t border-primary/10 pt-2 mt-1' : ''}`}>
                   <span className={`text-sm ${bold ? 'font-semibold text-primary' : 'text-secondary'}`}>{label}</span>
@@ -375,7 +418,7 @@ export function UkCapitalGainsTaxCalculator() {
               {[
                 { label: "Asset type", value: assetType === "business" && claimsBADR ? "Business (BADR)" : assetType === "property" ? "Residential property" : assetType === "shares" ? "Shares" : assetType === "crypto" ? "Crypto" : "Other" },
                 { label: "Income tax band", value: incomeTaxBand === "basic" ? "Basic" : incomeTaxBand === "higher" ? "Higher" : "Additional" },
-                { label: "Effective CGT rate", value: `${(cgtRate * 100).toFixed(0)}%`, bold: true },
+                { label: "Effective CGT rate", value: `${(displayCgtRate * 100).toFixed(0)}%`, bold: true },
               ].map(({ label, value, bold }) => (
                 <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
                   <span className="text-sm text-secondary">{label}</span>
