@@ -6,6 +6,8 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { Card } from "@/components/ui/Card";
 import { ResultCard } from "@/components/ui/ResultCard";
+import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatCurrency, formatPercent, formatYears, formatNumber } from "@/lib/numberFormat";
 import {
   classifyRiskProfile,
@@ -165,12 +167,32 @@ export function FireCalculator() {
   }
 
   // ── Render ──────────────────────────────────────────────────────────────────
-  return (
-    <div className="space-y-8">
-      {/* ── Input section ── */}
-      <Card className="space-y-6">
-        <h2 className="font-serif text-2xl text-primary">Your Numbers</h2>
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
+            <circle cx="12" cy="12" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">FIRE Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Calculate your Financial Independence, Retire Early number and savings trajectory</p>
+        </div>
+      </div>
+    </div>
+  );
 
+  const left = (
+    <>
+      <Card className="space-y-6">
+        <h2 className="font-serif text-xl text-primary">Your Numbers</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <InputField
             label="Current age"
@@ -214,8 +236,11 @@ export function FireCalculator() {
           />
         </div>
       </Card>
+    </>
+  );
 
-      {/* ── Results section ── */}
+  const right = (
+    <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <ResultCard
           label="FI Number"
@@ -243,7 +268,6 @@ export function FireCalculator() {
         />
       </div>
 
-      {/* ── Portfolio + Market signal ── */}
       <Card className="space-y-5">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
@@ -269,25 +293,14 @@ export function FireCalculator() {
             {shareCopied ? (
               <>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path
-                    d="M2 7l4 4 6-6"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                  <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 Copied!
               </>
             ) : (
               <>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path
-                    d="M9.333 4.667a2.917 2.917 0 1 1-5.833.001M9.333 4.667H12a1.167 1.167 0 0 1 1.167 1.166V12"
-                    stroke="currentColor"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                  />
+                  <path d="M9.333 4.667a2.917 2.917 0 1 1-5.833.001M9.333 4.667H12a1.167 1.167 0 0 1 1.167 1.166V12" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
                 </svg>
                 Share Results
               </>
@@ -295,45 +308,32 @@ export function FireCalculator() {
           </Button>
         </div>
 
-        {/* Allocation bars */}
         <div className="space-y-3">
           {[
             { label: "Stocks", value: portfolio.stocks, colour: "bg-primary" },
             { label: "Bonds", value: portfolio.bonds, colour: "bg-accent" },
             { label: "Cash", value: portfolio.cash, colour: "bg-secondary/30", secondary: true },
-          ].map(({ label, value, colour, secondary }) => (
+          ].map(({ label, value, colour }) => (
             <div key={label} className="flex items-center gap-3">
               <span className="text-xs font-medium text-primary w-12">{label}</span>
               <div className="flex-1 h-3 bg-primary/10 rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${colour}`}
-                  style={{ width: `${value}%` }}
-                />
+                <div className={`h-full rounded-full ${colour}`} style={{ width: `${value}%` }} />
               </div>
-              <span className="text-xs font-semibold text-primary w-10 text-right">
-                {value}%
-              </span>
+              <span className="text-xs font-semibold text-primary w-10 text-right">{value}%</span>
             </div>
           ))}
         </div>
 
-        {/* Funds list */}
         {fundsList.length > 0 && (
           <div>
-            <p className="text-xs font-medium text-secondary uppercase tracking-widest mb-2">
-              Suggested Funds
-            </p>
+            <p className="text-xs font-medium text-secondary uppercase tracking-widest mb-2">Suggested Funds</p>
             <div className="flex flex-wrap gap-2">
               {fundsList.map((fund) => (
-                <span
-                  key={fund}
-                  className="text-xs font-medium px-2.5 py-1.5 rounded-full bg-surface border border-primary/20 text-primary"
-                >
+                <span key={fund} className="text-xs font-medium px-2.5 py-1.5 rounded-full bg-surface border border-primary/20 text-primary">
                   {fund}
                 </span>
               ))}
             </div>
-            {/* Affiliate links */}
             <div className="mt-3 flex flex-wrap gap-2">
               {(["VTI", "Wealthfront", "Betterment", "M1 Finance"] as const)
                 .filter((p) => fundsList.some((f) => f.toLowerCase().includes(p.toLowerCase())) || fundsList.length > 0)
@@ -342,13 +342,7 @@ export function FireCalculator() {
                   const url = getAffiliateLink(platform);
                   if (!url) return null;
                   return (
-                    <a
-                      key={platform}
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer sponsored"
-                      className="text-xs text-accent hover:underline"
-                    >
+                    <a key={platform} href={url} target="_blank" rel="noopener noreferrer sponsored" className="text-xs text-accent hover:underline">
                       Open account: {platform}
                     </a>
                   );
@@ -357,7 +351,6 @@ export function FireCalculator() {
           </div>
         )}
 
-        {/* Rebalance + account priority */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-primary/10">
           <div>
             <p className="text-xs font-medium text-secondary mb-1">Rebalance Frequency</p>
@@ -366,7 +359,6 @@ export function FireCalculator() {
         </div>
       </Card>
 
-      {/* ── Comparison view ── */}
       <Card className="space-y-5">
         <div>
           <h3 className="font-serif text-xl text-primary mb-1">30-Year Portfolio Comparison</h3>
@@ -390,52 +382,20 @@ export function FireCalculator() {
             </thead>
             <tbody className="space-y-3">
               {[
-                {
-                  key: "conservative",
-                  label: "Conservative",
-                  desc: "40% stocks / 60% bonds",
-                  value: portfolio.stocks === 40 ? null : "40/60",
-                  arr: comparison.conservative,
-                  highlight: false,
-                },
-                {
-                  key: "recommended",
-                  label: "Recommended",
-                  desc: `${profileStocksLabel}% stocks / ${profileBondsLabel}% bonds`,
-                  value: null,
-                  arr: comparison.recommended,
-                  highlight: true,
-                },
-                {
-                  key: "aggressive",
-                  label: "Aggressive",
-                  desc: "85% stocks / 15% bonds",
-                  value: "85/15",
-                  arr: comparison.aggressive,
-                  highlight: false,
-                },
+                { key: "conservative", label: "Conservative", desc: "40% stocks / 60% bonds", arr: comparison.conservative, highlight: false },
+                { key: "recommended", label: "Recommended", desc: `${profileStocksLabel}% stocks / ${profileBondsLabel}% bonds`, arr: comparison.recommended, highlight: true },
+                { key: "aggressive", label: "Aggressive", desc: "85% stocks / 15% bonds", arr: comparison.aggressive, highlight: false },
               ].map(({ key, label, desc, arr, highlight }) => (
-                <tr
-                  key={key}
-                  className={`border-b border-primary/5 ${highlight ? "bg-primary/5 rounded-lg" : ""}`}
-                >
+                <tr key={key} className={`border-b border-primary/5 ${highlight ? "bg-primary/5 rounded-lg" : ""}`}>
                   <td className="py-3 pr-4">
                     <span className="font-semibold text-primary">{label}</span>
                     <br />
                     <span className="text-xs text-secondary">{desc}</span>
                   </td>
-                  <td className="text-right px-2 text-secondary font-medium tabular-nums">
-                    {desc}
-                  </td>
-                  <td className="text-right px-2 font-semibold text-primary tabular-nums">
-                    {projectionValue(arr, 10)}
-                  </td>
-                  <td className="text-right px-2 font-semibold text-primary tabular-nums">
-                    {projectionValue(arr, 20)}
-                  </td>
-                  <td className="text-right pl-2 font-semibold text-primary tabular-nums">
-                    {projectionValue(arr, 30)}
-                  </td>
+                  <td className="text-right px-2 text-secondary font-medium tabular-nums">{desc}</td>
+                  <td className="text-right px-2 font-semibold text-primary tabular-nums">{projectionValue(arr, 10)}</td>
+                  <td className="text-right px-2 font-semibold text-primary tabular-nums">{projectionValue(arr, 20)}</td>
+                  <td className="text-right pl-2 font-semibold text-primary tabular-nums">{projectionValue(arr, 30)}</td>
                 </tr>
               ))}
             </tbody>
@@ -443,16 +403,22 @@ export function FireCalculator() {
         </div>
       </Card>
 
-      {/* ── Market signal ── */}
       {marketSignal.signal && (
         <Card className="border-l-4 border-l-accent bg-accent/5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-1">
-            Current Market Note
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-1">Current Market Note</p>
           <p className="text-sm font-medium text-primary mb-1">{marketSignal.signal}</p>
           <p className="text-sm text-secondary">{marketSignal.advice}</p>
         </Card>
       )}
-    </div>
+    </>
+  );
+
+  const resultsSummary = `FI Number: ${formatCurrency(fiNumber)}, Years to FI: ${yearsToFI < 0 ? "100+" : formatYears(yearsToFI)}, Savings Rate: ${formatPercent(savingsRate)}`;
+
+  return (
+    <>
+      <CalculatorActions calculatorName="FIRE Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} />
+    </>
   );
 }
