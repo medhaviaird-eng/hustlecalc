@@ -2,11 +2,17 @@
 
 A financial calculator platform for Gen Z and hustle-culture users. Built with Next.js 14, TypeScript, and Tailwind CSS.
 
-## Getting Started
+## Quick Start
 
+### Option 1: Local (Node.js)
 ```bash
 npm install
 npm run dev
+```
+
+### Option 2: Docker
+```bash
+docker-compose up
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to start calculating.
