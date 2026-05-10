@@ -103,7 +103,7 @@ function generateCashFlow(inputs: PropertyInputs, years: number): CashFlowYear[]
   return data;
 }
 
-export function UkLandlordProfitCalculator() {
+export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?: string }) {
   const [viewMode, setViewMode] = useState<ViewMode>("single");
   const [projectionYears, setProjectionYears] = useState(5);
 
@@ -269,6 +269,7 @@ export function UkLandlordProfitCalculator() {
 
       {viewMode === "single" && (
         <CalculatorShell
+          calculatorSlug={calculatorSlug}
           header={
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">

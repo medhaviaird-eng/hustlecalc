@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { UkCryptoTaxCalculator } from "@/components/calculators/UkCryptoTaxCalculator";
+import { PremiumGate } from "@/components/PremiumGate";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Crypto Tax Calculator — GrindStack",
@@ -45,6 +47,7 @@ export default function CryptoTaxPage() {
           }),
         }}
       />
+      <CalculatorSchemaMarkup metadata={{ name: "UK Crypto Tax Calculator", description: "Calculate your UK CGT on crypto gains. Shows the £3,000 annual exemption, FIFO cost basis, and net proceeds after tax.", url: "/tools/uk/crypto-tax-calculator", category: "UK Tax" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
       </div>
@@ -52,7 +55,7 @@ export default function CryptoTaxPage() {
       <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
         Calculate the CGT on your crypto disposals. Shows the £3,000 annual exemption, cost basis methods, and your net proceeds after HMRC takes its share.
       </p>
-      <div className="mb-16"><UkCryptoTaxCalculator /></div>
+      <div className="mb-16"><PremiumGate title="UK Crypto Tax Calculator"><UkCryptoTaxCalculator /></PremiumGate></div>
 
       <section className="max-w-2xl mb-16">
         <h2 className="font-serif text-2xl text-primary mb-6">

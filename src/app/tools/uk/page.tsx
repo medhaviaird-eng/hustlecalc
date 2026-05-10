@@ -18,6 +18,7 @@ const categories = [
       { name: "National Insurance Calculator", slug: "national-insurance-calculator", desc: "Employee NI contributions explained" },
       { name: "Tax Code Checker", slug: "tax-code-checker", desc: "Understand what your tax code means and if it's correct" },
       { name: "Emergency Tax Calculator", slug: "emergency-tax-calculator", desc: "What you're taxed at if you've started a new job mid-year" },
+      { name: "Salary & Hourly Calculator", slug: "salary-hourly-calculator", desc: "Convert salary to hourly rate and see your exact take-home pay" },
     ],
   },
   {
@@ -28,6 +29,7 @@ const categories = [
       { name: "Loan Calculator", slug: "loan-calculator", desc: "Monthly payments and total interest on any UK loan" },
       { name: "Affordability Calculator", slug: "affordability-calculator", desc: "How much you can borrow based on your income" },
       { name: "Credit Card Payoff Calculator", slug: "credit-card-payoff-calculator", desc: "Snowball vs. avalanche — which saves you more?" },
+      { name: "Debt Payoff Calculator", slug: "debt-payoff-calculator", desc: "Calculate the fastest way to become debt-free with snowball or avalanche method" },
       { name: "Debt Calculator", slug: "debt-calculator", desc: "Multiple debts, priority order, and payoff timeline" },
     ],
   },
@@ -50,6 +52,8 @@ const categories = [
       { name: "Savings Interest Tax Calculator", slug: "savings-interest-tax-calculator", desc: "Check if your savings interest exceeds your PSA" },
       { name: "Emergency Fund Calculator", slug: "emergency-fund-calculator", desc: "How much to save based on your monthly burn rate" },
       { name: "National Insurance Credits Calculator", slug: "national-insurance-credits-calculator", desc: "Check your NI record for gaps and see how to fill them" },
+      { name: "State Pension Age Calculator", slug: "state-pension-age-calculator", desc: "Find out when you'll reach State Pension age" },
+      { name: "State Pension Forecast Calculator", slug: "state-pension-forecast-calculator", desc: "Estimate your future State Pension amount" },
     ],
   },
   {
@@ -68,6 +72,7 @@ const categories = [
       { name: "Buy vs. Rent Calculator", slug: "buy-vs-rent-calculator", desc: "Compare 10-year total cost of buying vs. renting" },
       { name: "Car Finance Calculator", slug: "car-finance-calculator", desc: "HP, PCP, and lease — true cost comparison" },
       { name: "Mortgage Overpayment Calculator", slug: "mortgage-overpayment-calculator", desc: "See interest savings from overpaying your mortgage" },
+      { name: "Stamp Duty Calculator", slug: "stamp-duty-calculator", desc: "Calculate SDLT on property purchases in England and Northern Ireland" },
     ],
   },
   {
@@ -79,6 +84,8 @@ const categories = [
       { name: "Dividend Tax Calculator", slug: "dividend-tax-calculator", desc: "Dividend tax with the £500 allowance and rates" },
       { name: "Side Hustle Tax Calculator", slug: "side-hustle-tax-calculator", desc: "Extra income from gig work — what do you owe?" },
       { name: "Capital Gains Tax Calculator", slug: "capital-gains-tax-calculator", desc: "CGT on assets, property, and the annual exemption" },
+      { name: "Capital Gains Loss Carryforward", slug: "capital-gains-loss-carryforward-calculator", desc: "Offset gains with carried-forward losses from previous years" },
+      { name: "VAT Calculator", slug: "vat-calculator", desc: "Add or remove VAT and see your VAT liability" },
     ],
   },
   {
@@ -94,6 +101,7 @@ const categories = [
     emoji: "👨‍👩‍👧",
     tools: [
       { name: "Child Benefit Tax Calculator", slug: "child-benefit-tax-calculator", desc: "HCTC taper — are you losing child benefit to tax?" },
+      { name: "Child Benefit Calculator", slug: "child-benefit-calculator", desc: "Calculate child benefit amounts and impact on your household income" },
       { name: "Tax Credit Checker", slug: "tax-credit-checker", desc: "Working Tax Credit and Child Tax Credit estimates" },
       { name: "Marriage Allowance Calculator", slug: "marriage-allowance-calculator", desc: "Transfer £1,260 of PA between spouses — who benefits?" },
       { name: "Maternity Pay Calculator", slug: "maternity-pay-calculator", desc: "SMP: 6 weeks at 90% + 33 weeks at £184.03/week" },
@@ -111,7 +119,8 @@ const categories = [
     name: "Everyday",
     emoji: "🧮",
     tools: [
-      { name: "Energy Bills Calculator", slug: "energy-calculator", desc: "UK energy price cap changes — track your bills from 2019 to now" },
+      { name: "Energy Bills Calculator", slug: "energy-bills-calculator", desc: "Track UK energy price cap changes from 2019 to now" },
+      { name: "Energy Calculator", slug: "energy-calculator", desc: "Compare energy tariffs and see potential savings" },
       { name: "Budget Calculator", slug: "budget-calculator", desc: "50/30/20 and zero-based budgeting tracker" },
       { name: "Cost of Living Calculator", slug: "cost-of-living-calculator", desc: "Compare purchasing power between UK regions" },
       { name: "Council Tax Calculator", slug: "council-tax-calculator", desc: "Estimate your council tax band and bills" },

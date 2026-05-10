@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 
 interface CalculatorShellProps {
   /** Full decorative header — icon, title, description */
@@ -9,6 +10,8 @@ interface CalculatorShellProps {
   left: ReactNode;
   /** Right column: result cards and breakdowns */
   right: ReactNode;
+  /** Slug used for analytics tracking. Auto-tracks on mount. */
+  calculatorSlug?: string;
   /** Gap between left inputs. Default 6 (gap-6). */
   leftGap?: 4 | 5 | 6;
   /** Animation delay for header. Default 0. */
@@ -26,11 +29,13 @@ interface CalculatorShellProps {
 /**
  * Shared two-column layout shell for UK calculators.
  * Provides consistent grid structure, sticky results column, and animation delays.
+ * Auto-tracks calculator usage via Plausible analytics.
  */
 export function CalculatorShell({
   header,
   left,
   right,
+  calculatorSlug,
   leftGap = 6,
   headerDelay = 0,
   leftStartDelay = 50,
@@ -38,6 +43,21 @@ export function CalculatorShell({
   rightStartDelay = 100,
   rightDelayStep = 50,
 }: CalculatorShellProps) {
+  useEffect(() => {
+    if (!calculatorSlug) return;
+
+    // Only track once per session
+    const key = `calc_used_${calculatorSlug}`;
+    if (sessionStorage.getItem(key)) return;
+
+    if (typeof window !== "undefined" && (window as Window & { plausible?: Function }).plausible) {
+      (window as Window & { plausible: (event: string, opts?: { props?: Record<string, string> }) => void }).plausible("Calculator Used", {
+        props: { slug: calculatorSlug },
+      });
+    }
+    sessionStorage.setItem(key, "true");
+  }, [calculatorSlug]);
+
   return (
     <div className="flex flex-col gap-10">
       {/* Decorative header */}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkSelfEmployedTaxCalculator } from "@/components/calculators/UkSelfEmployedTaxCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Self-Employed Tax Calculator — GrindStack",
@@ -49,6 +50,7 @@ export default function SelfEmployedTaxPage() {
           }),
         }}
       />
+      <CalculatorSchemaMarkup metadata={{ name: "UK Self-Employed Tax Calculator", description: "Estimate your Class 2 + Class 4 NIC and income tax as a UK self-employed person. See your quarterly payment schedule.", url: "/tools/uk/self-employed-tax-calculator", category: "UK Tax" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
       </div>

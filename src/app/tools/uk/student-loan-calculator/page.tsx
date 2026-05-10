@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkStudentLoanCalculator } from "@/components/calculators/UkStudentLoanCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Student Loan Calculator — GrindStack",
@@ -46,6 +47,7 @@ export default function StudentLoanPage() {
           }),
         }}
       />
+      <CalculatorSchemaMarkup metadata={{ name: "UK Student Loan Calculator", description: "Estimate your UK student loan repayments by plan. See how long until your loan is written off, how much you'll repay total, and what a salary rise does to your monthly repayment.", url: "/tools/uk/student-loan-calculator", category: "UK Tax" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom

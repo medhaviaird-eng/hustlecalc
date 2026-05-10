@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkSalaryHourlyCalculator } from "@/components/calculators/UkSalaryHourlyCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Salary Calculator — Real Hourly Rate — GrindStack",
@@ -50,6 +51,8 @@ export default function SalaryCalculatorPage() {
           }),
         }}
       />
+
+      <CalculatorSchemaMarkup metadata={{ name: "UK Salary Calculator", description: "Convert any UK annual salary into an hourly rate, monthly take-home, and weekly pay. Includes National Insurance and income tax deductions.", url: "/tools/uk/salary-calculator", category: "UK Tax" }} />
 
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">

@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { MobileNav } from '@/components/ui/MobileNav'
+import { PlausibleProvider } from '@/components/PlausibleProvider'
 import Link from 'next/link'
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +35,7 @@ const navLinks = [
   { href: '/tools/debt', label: 'Debt' },
   { href: '/tools/investments', label: 'Invest' },
   { href: '/guides', label: 'Guides' },
+  { href: '/pricing', label: 'Pro' },
 ]
 
 export default function RootLayout({
@@ -54,6 +56,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ThemeProvider>
+        <PlausibleProvider>
         <Script
           defer
           data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? 'grindstack.io'}
@@ -120,6 +123,7 @@ export default function RootLayout({
         </header>
 
         <main>{children}</main>
+        </PlausibleProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkCapitalGainsTaxCalculator } from "@/components/calculators/UkCapitalGainsTaxCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Capital Gains Tax Calculator — GrindStack",
@@ -49,6 +50,7 @@ export default function CapitalGainsPage() {
           }),
         }}
       />
+      <CalculatorSchemaMarkup metadata={{ name: "UK Capital Gains Tax Calculator", description: "Calculate your UK CGT on shares, property, or crypto. Shows the £3,000 annual exemption, rates by asset type, and net proceeds after tax.", url: "/tools/uk/capital-gains-tax-calculator", category: "UK Tax" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
       </div>

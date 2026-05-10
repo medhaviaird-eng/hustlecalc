@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkIncomeTaxCalculator } from "@/components/calculators/UkIncomeTaxCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Income Tax Calculator — GrindStack",
@@ -48,6 +49,14 @@ export default function IncomeTaxCalculatorPage() {
               },
             })),
           }),
+        }}
+      />
+      <CalculatorSchemaMarkup
+        metadata={{
+          name: "UK Income Tax Calculator",
+          description: "Calculate your UK income tax by band. See exactly what you pay in basic, higher, and additional rate tax.",
+          url: "/tools/uk/income-tax-calculator",
+          category: "UK Tax",
         }}
       />
       <div className="mb-4">

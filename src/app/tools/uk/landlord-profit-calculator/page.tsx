@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { UkLandlordProfitCalculator } from "@/components/calculators/UkLandlordProfitCalculator";
+import { PremiumGate } from "@/components/PremiumGate";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Landlord Profit Calculator — GrindStack",
@@ -45,6 +47,7 @@ export default function LandlordProfitPage() {
           }),
         }}
       />
+      <CalculatorSchemaMarkup metadata={{ name: "UK Landlord Profit Calculator", description: "Calculate your rental property profit after mortgage, maintenance, insurance, letting fees, and void periods. See your net yield.", url: "/tools/uk/landlord-profit-calculator", category: "UK Property" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
       </div>
@@ -52,7 +55,7 @@ export default function LandlordProfitPage() {
       <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
         Calculate your rental property's true profitability. Enter all costs — mortgage, maintenance, insurance, void periods — to see your net yield after tax.
       </p>
-      <div className="mb-16"><UkLandlordProfitCalculator /></div>
+      <div className="mb-16"><PremiumGate title="UK Landlord Profit Calculator"><UkLandlordProfitCalculator /></PremiumGate></div>
       <section className="max-w-2xl mb-16">
         <h2 className="font-serif text-2xl text-primary mb-6">Frequently Asked Questions</h2>
         <div className="flex flex-col gap-6">

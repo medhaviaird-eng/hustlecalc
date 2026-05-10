@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkFireCalculator } from "@/components/calculators/UkFireCalculator";
+import { CalculatorSchema } from "@/components/CalculatorSchema";
 
 export const metadata: Metadata = {
   title: "UK FIRE Calculator — GrindStack",
@@ -41,8 +42,16 @@ const faqItems = [
 ];
 
 export default function FireCalculatorPage() {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://grindstack.com';
+
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
+      <CalculatorSchema
+        name="UK FIRE Calculator"
+        description="Plan your path to UK financial independence. Projects your FIRE number using UK state pension, ISA bridge strategies, and UK tax-efficient withdrawal sequencing."
+        url={`${baseUrl}/tools/uk/fire-calculator`}
+        slug="fire-calculator"
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

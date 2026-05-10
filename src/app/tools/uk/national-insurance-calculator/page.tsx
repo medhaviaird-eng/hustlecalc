@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkNationalInsuranceCalculator } from "@/components/calculators/UkNationalInsuranceCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK National Insurance Calculator — GrindStack",
@@ -46,6 +47,7 @@ export default function NICalculatorPage() {
           }),
         }}
       />
+      <CalculatorSchemaMarkup metadata={{ name: "UK National Insurance Calculator", description: "Calculate your UK National Insurance contributions. See exactly how much NI you pay and what's included in the 8% and 2% bands.", url: "/tools/uk/national-insurance-calculator", category: "UK Tax" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom

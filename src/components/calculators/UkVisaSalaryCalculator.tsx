@@ -64,7 +64,7 @@ function determineThreshold(location: LocationType): number {
   return STANDARD_THRESHOLD;
 }
 
-export function UkVisaSalaryCalculator() {
+export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: string }) {
   const [annualSalary, setAnnualSalary] = useState(45000);
   const [location, setLocation] = useState<LocationType>("rest_of_uk");
   const [socCode, setSocCode] = useState("2135");
@@ -286,6 +286,7 @@ export function UkVisaSalaryCalculator() {
     <>
       <CalculatorActions calculatorName="Skilled Worker Visa Salary" resultsSummary={resultsSummary} />
       <CalculatorShell
+        calculatorSlug={calculatorSlug}
         header={header}
         left={left}
         right={right}

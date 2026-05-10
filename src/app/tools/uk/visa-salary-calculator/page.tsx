@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkVisaSalaryCalculator } from "@/components/calculators/UkVisaSalaryCalculator";
+import { PremiumGate } from "@/components/PremiumGate";
 
 export const metadata: Metadata = {
   title: "UK Skilled Worker Visa Salary Calculator — GrindStack",
@@ -75,7 +76,9 @@ export default function VisaSalaryCalculatorPage() {
       </p>
 
       <div className="mb-16">
-        <UkVisaSalaryCalculator />
+        <PremiumGate title="UK Skilled Worker Visa Salary Calculator">
+          <UkVisaSalaryCalculator />
+        </PremiumGate>
       </div>
 
       <section className="max-w-2xl mb-16">

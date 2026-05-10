@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkMortgageAffordabilityCalculator } from "@/components/calculators/UkMortgageAffordabilityCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Mortgage Affordability Calculator — GrindStack",
@@ -45,6 +46,7 @@ export default function MortgageAffordabilityPage() {
           }),
         }}
       />
+      <CalculatorSchemaMarkup metadata={{ name: "UK Mortgage Affordability Calculator", description: "See how much mortgage you can get based on UK income multiples. Shows max borrowing, monthly payment, and income spent percentage.", url: "/tools/uk/mortgage-affordability-calculator", category: "UK Property" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
       </div>

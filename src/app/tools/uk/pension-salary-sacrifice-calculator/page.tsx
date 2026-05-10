@@ -1,6 +1,7 @@
 // src/app/tools/uk/pension-salary-sacrifice-calculator/page.tsx
 import type { Metadata } from "next";
 import { UkPensionSacrificeCalculator } from "@/components/calculators/UkPensionSacrificeCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Pension Salary Sacrifice Calculator — GrindStack",
@@ -51,6 +52,7 @@ export default function PensionSacrificePage() {
           }),
         }}
       />
+      <CalculatorSchemaMarkup metadata={{ name: "UK Pension Salary Sacrifice Calculator", description: "Compare relief-at-source vs salary sacrifice pension contributions. See the real cost to you, what you save in tax and NI, and whether salary sacrifice beats relief at source.", url: "/tools/uk/pension-salary-sacrifice-calculator", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
           🇬🇧 United Kingdom

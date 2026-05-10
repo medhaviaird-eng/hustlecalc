@@ -19,7 +19,7 @@ interface TimelineEvent {
   cgt: number;
 }
 
-export function UkCryptoTaxCalculator() {
+export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: string }) {
   const [disposalProceeds, setDisposalProceeds] = useState(10000);
   const [costBasis, setCostBasis] = useState(4000);
   const [annualGainUsed, setAnnualGainUsed] = useState(0);
@@ -88,7 +88,8 @@ export function UkCryptoTaxCalculator() {
     <>
       <CalculatorActions calculatorName="Crypto Tax" resultsSummary={resultsSummary} />
       <CalculatorShell
-      header={
+        calculatorSlug={calculatorSlug}
+        header={
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">

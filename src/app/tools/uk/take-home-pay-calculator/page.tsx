@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UkTakeHomePayCalculator } from "@/components/calculators/UkTakeHomePayCalculator";
+import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
 
 export const metadata: Metadata = {
   title: "UK Take-Home Pay Calculator — GrindStack",
@@ -50,6 +51,8 @@ export default function TakeHomePayPage() {
           }),
         }}
       />
+
+      <CalculatorSchemaMarkup metadata={{ name: "UK Take-Home Pay Calculator", description: "Calculate your exact UK monthly take-home pay. Shows income tax, National Insurance, student loan repayments, and pension contributions in one place.", url: "/tools/uk/take-home-pay-calculator", category: "UK Tax" }} />
 
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">
