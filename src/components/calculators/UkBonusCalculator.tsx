@@ -136,6 +136,7 @@ export function UkBonusCalculator() {
   const [marginalRateApi, setMarginalRateApi] = useState<number | null>(null);
   const [compareMarginalRateApi, setCompareMarginalRateApi] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const compareAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     setScenarios(loadScenarios());
@@ -153,17 +154,21 @@ export function UkBonusCalculator() {
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then((data) => { if (data.marginalRate) setMarginalRateApi(data.marginalRate); })
       .catch((err) => { if (err.name === "AbortError") return; });
+
+    return () => controller.abort();
   }, [grossAnnual, bonusAmount, country]);
 
   useEffect(() => {
     if (viewMode !== "comparison") return;
+    compareAbortRef.current?.abort();
     const controller = new AbortController();
+    compareAbortRef.current = controller;
 
     const income = compareSalary + compareBonus;
     fetch(`/api/uk-tax/marginal-rate?income=${income}&country=${compareCountry}`, { signal: controller.signal })
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then((data) => { if (data.marginalRate) setCompareMarginalRateApi(data.marginalRate); })
-      .catch(() => { /* ignore */ });
+      .catch((err) => { if (err.name === "AbortError") return; });
 
     return () => controller.abort();
   }, [viewMode, compareSalary, compareBonus, compareCountry]);

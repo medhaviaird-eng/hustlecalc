@@ -24,6 +24,7 @@ export function UkSoleTraderVsLimitedCalculator() {
   // Sole trader income tax API call
   useEffect(() => {
     if (soleNetProfit <= 0) { setIncomeTaxApi(null); return; }
+    abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     fetch("/api/uk-tax/income-tax", {
@@ -34,7 +35,7 @@ export function UkSoleTraderVsLimitedCalculator() {
     })
       .then(res => res.json())
       .then(data => { if (!controller.signal.aborted) setIncomeTaxApi(data.incomeTax); })
-      .catch(() => {});
+      .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
   }, [soleNetProfit]);
 

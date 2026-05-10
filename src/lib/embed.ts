@@ -29,6 +29,14 @@ import { UkSavingsInterestTaxCalculator } from "@/components/calculators/UkSavin
 import { UkChildcareCostCalculator } from "@/components/calculators/UkChildcareCostCalculator";
 import { UkEmergencyFundCalculator } from "@/components/calculators/UkEmergencyFundCalculator";
 import { UkPensionSacrificeCalculator } from "@/components/calculators/UkPensionSacrificeCalculator";
+import { UkCapitalGainsCalculator } from "@/components/calculators/UkCapitalGainsCalculator";
+import { UkCapitalGainsLossCarryforwardCalculator } from "@/components/calculators/UkCapitalGainsLossCarryforwardCalculator";
+import { UkDebtPayoffCalculator } from "@/components/calculators/UkDebtPayoffCalculator";
+import { UkEnergyBillsCalculator } from "@/components/calculators/UkEnergyBillsCalculator";
+import { UkStatePensionAgeCalculator } from "@/components/calculators/UkStatePensionAgeCalculator";
+import { UkStatePensionForecastCalculator } from "@/components/calculators/UkStatePensionForecastCalculator";
+import { UkVatCalculator } from "@/components/calculators/UkVatCalculator";
+import { UkStampDutyCalculator } from "@/components/calculators/UkStampDutyCalculator";
 
 export const CALCULATOR_MAP = {
   "real-hourly-rate": {
@@ -155,6 +163,38 @@ export const CALCULATOR_MAP = {
   "uk-pension-sacrifice": {
     name: "UK Pension Sacrifice Calculator",
     Component: UkPensionSacrificeCalculator,
+  },
+  "uk-capital-gains": {
+    name: "UK Capital Gains Calculator",
+    Component: UkCapitalGainsCalculator,
+  },
+  "uk-capital-gains-loss-carryforward": {
+    name: "UK Capital Gains Loss Carryforward Calculator",
+    Component: UkCapitalGainsLossCarryforwardCalculator,
+  },
+  "uk-debt-payoff": {
+    name: "UK Debt Payoff Calculator",
+    Component: UkDebtPayoffCalculator,
+  },
+  "uk-energy-bills": {
+    name: "UK Energy Bills Calculator",
+    Component: UkEnergyBillsCalculator,
+  },
+  "uk-state-pension-age": {
+    name: "UK State Pension Age Calculator",
+    Component: UkStatePensionAgeCalculator,
+  },
+  "uk-state-pension-forecast": {
+    name: "UK State Pension Forecast Calculator",
+    Component: UkStatePensionForecastCalculator,
+  },
+  "uk-vat": {
+    name: "UK VAT Calculator",
+    Component: UkVatCalculator,
+  },
+  "uk-stamp-duty": {
+    name: "UK Stamp Duty Calculator",
+    Component: UkStampDutyCalculator,
   },
 } as const;
 

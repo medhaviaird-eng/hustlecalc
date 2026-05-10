@@ -39,8 +39,23 @@ export function middleware(req: NextRequest) {
   if (pathname.startsWith("/widget/")) {
     const embedDomain = req.nextUrl.searchParams.get("embed") ?? "";
 
-    // Validate embed domain (basic hostname check)
-    const safeDomain = /^[\w.-]+$/.test(embedDomain) ? embedDomain : "";
+    // Validate embed domain: must look like a registered domain (not an IP, not bare hostname)
+    // Reject IPs (digits-only or IPv6), require at least one dot with a valid TLD-like suffix
+    function isSafeDomain(d: string): boolean {
+      if (!d || d.length > 253) return false;
+      // Reject IPs: bare digits with dots, or anything with colons (IPv6)
+      if (/^[\d.]+$/.test(d) || d.includes(":")) return false;
+      // Must start with a letter or number
+      if (!/^[a-zA-Z0-9]/.test(d)) return false;
+      // Must have at least one dot, and not start or end with dot/hyphen
+      if (!d.includes(".") || /^[.-]|[.-]$/.test(d)) return false;
+      // No consecutive dots
+      if (/\.\./.test(d)) return false;
+      // Alphanumeric, dots, hyphens only
+      if (!/^[a-zA-Z0-9.-]+$/.test(d)) return false;
+      return true;
+    }
+    const safeDomain = isSafeDomain(embedDomain) ? embedDomain : "";
 
     const frameAncestors = safeDomain
       ? `'self' https://${safeDomain} https://*.${safeDomain}`

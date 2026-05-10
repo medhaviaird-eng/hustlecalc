@@ -155,6 +155,7 @@ export function UkTaxCodeChecker() {
 
   // Personal allowance API call
   useEffect(() => {
+    paAbortRef.current?.abort();
     const controller = new AbortController();
     paAbortRef.current = controller;
     fetch(`/api/uk-tax/personal-allowance?grossAnnual=${grossAnnual}&country=england`, {
@@ -168,6 +169,7 @@ export function UkTaxCodeChecker() {
 
   // Income tax API call for code scenario (depends on grossAnnual + taxCodeInput for PA derivation)
   useEffect(() => {
+    taxAbortRef.current?.abort();
     const taxable = Math.max(0, grossAnnual - effectivePA);
     const controller = new AbortController();
     taxAbortRef.current = controller;
@@ -185,6 +187,7 @@ export function UkTaxCodeChecker() {
 
   // Income tax API call for engine comparison
   useEffect(() => {
+    engineTaxAbortRef.current?.abort();
     const controller = new AbortController();
     engineTaxAbortRef.current = controller;
     fetch("/api/uk-tax/income-tax", {
@@ -201,6 +204,7 @@ export function UkTaxCodeChecker() {
 
   // Tax bands API call
   useEffect(() => {
+    bandsAbortRef.current?.abort();
     const controller = new AbortController();
     bandsAbortRef.current = controller;
     fetch(`/api/uk-tax/bands?income=${grossAnnual}&country=england`, { signal: controller.signal })

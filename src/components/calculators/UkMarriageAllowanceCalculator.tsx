@@ -20,6 +20,7 @@ export function UkMarriageAllowanceCalculator() {
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     fetch("/api/uk-tax/marriage-allowance", {
@@ -30,7 +31,7 @@ export function UkMarriageAllowanceCalculator() {
     })
       .then(res => res.json())
       .then(data => { if (!controller.signal.aborted) setMaApiResult(data); })
-      .catch(() => {});
+      .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
   }, [lowerEarner, higherEarner, country]);
 

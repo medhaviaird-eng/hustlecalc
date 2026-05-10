@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 
 const valueProps = [
@@ -74,6 +75,38 @@ const categories = [
 ]
 
 export default function HomePage() {
+  const [email, setEmail] = useState('')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [message, setMessage] = useState('')
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setStatus('loading')
+    setMessage('')
+
+    try {
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        setStatus('success')
+        setMessage('You are on the list!')
+        setEmail('')
+      } else {
+        setStatus('error')
+        setMessage(data.error || 'Something went wrong')
+      }
+    } catch {
+      setStatus('error')
+      setMessage('Failed to subscribe. Please try again.')
+    }
+  }
+
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────── */}
@@ -118,6 +151,92 @@ export default function HomePage() {
           <a href="/tools/fire" className="btn-secondary">
             Start with FIRE Calculator
           </a>
+        </div>
+
+        {/* ── Waitlist Form ────────────────────────────────── */}
+        <div
+          style={{
+            marginTop: '48px',
+            padding: '32px 24px',
+            backgroundColor: 'var(--color-surface)',
+            borderRadius: '16px',
+            border: '1px solid var(--color-border)',
+            maxWidth: '480px',
+            margin: '48px auto 0',
+          }}
+        >
+          <p
+            style={{
+              fontSize: '14px',
+              color: 'var(--color-primary)',
+              fontWeight: 600,
+              marginBottom: '8px',
+            }}
+          >
+            Free FIRE Calculator PDF
+          </p>
+          <h2
+            style={{
+              fontSize: '22px',
+              fontWeight: 600,
+              color: 'var(--color-text-primary)',
+              marginBottom: '12px',
+              fontFamily: "'DM Sans', system-ui, sans-serif",
+            }}
+          >
+            Get early access + free FIRE calculator PDF
+          </h2>
+
+          {status === 'success' ? (
+            <div
+              style={{
+                padding: '16px 20px',
+                backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                borderRadius: '8px',
+                color: '#27AE60',
+                fontSize: '15px',
+                fontWeight: 500,
+              }}
+            >
+              You are on the list! Check your inbox for the PDF.
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                style={{
+                  padding: '14px 16px',
+                  fontSize: '15px',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--color-background)',
+                  color: 'var(--color-text-primary)',
+                  outline: 'none',
+                }}
+              />
+              <button
+                type="submit"
+                disabled={status === 'loading'}
+                className="btn-primary"
+                style={{
+                  width: '100%',
+                  opacity: status === 'loading' ? 0.7 : 1,
+                }}
+              >
+                {status === 'loading' ? 'Joining...' : 'Join the Waitlist'}
+              </button>
+              {status === 'error' && message && (
+                <p style={{ color: '#C0392B', fontSize: '13px' }}>{message}</p>
+              )}
+            </form>
+          )}
+          <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '12px' }}>
+            No spam, ever. Unsubscribe anytime.
+          </p>
         </div>
       </section>
 

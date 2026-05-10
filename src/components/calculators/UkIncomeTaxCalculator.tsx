@@ -88,7 +88,7 @@ export function UkIncomeTaxCalculator() {
 
   useEffect(() => {
     if (grossAnnual === 0) return;
-    if (abortRef.current) abortRef.current.abort();
+    abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -100,7 +100,9 @@ export function UkIncomeTaxCalculator() {
         setIncomeTaxApi(data.incomeTax);
         setBandsApi(data.taxBands || null);
       })
-      .catch(() => {});
+      .catch((err) => { if (err.name === "AbortError") return; });
+
+    return () => controller.abort();
   }, [grossAnnual, country, pensionAnnual]);
 
   const clientResult = computeTax(grossAnnual, country, pensionAnnual);

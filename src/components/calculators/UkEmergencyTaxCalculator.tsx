@@ -93,6 +93,7 @@ export function UkEmergencyTaxCalculator() {
   // API call for 1257L correct tax path
   useEffect(() => {
     if (taxCodeUsed !== "1257L" || annualGross === 0) { setCorrectTaxApi(null); return; }
+    abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     fetch("/api/uk-tax/income-tax", {
@@ -103,7 +104,7 @@ export function UkEmergencyTaxCalculator() {
     })
       .then(res => res.json())
       .then(data => { if (!controller.signal.aborted) setCorrectTaxApi(data.incomeTax); })
-      .catch(() => {});
+      .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
   }, [annualGross, taxCodeUsed]);
 

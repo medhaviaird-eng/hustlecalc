@@ -81,6 +81,7 @@ export function UkNationalInsuranceCalculator() {
   // Primary NI API call
   useEffect(() => {
     if (grossAnnual === 0) { setNiApiResult(null); return; }
+    abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     fetch("/api/uk-tax/national-insurance", {
@@ -91,13 +92,14 @@ export function UkNationalInsuranceCalculator() {
     })
       .then(res => res.json())
       .then(data => { if (!controller.signal.aborted) setNiApiResult(data); })
-      .catch(() => {});
+      .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
   }, [grossAnnual]);
 
   // Comparison NI API call
   useEffect(() => {
     if (viewMode !== "comparison") { setCompareNiApiResult(null); return; }
+    compareAbortRef.current?.abort();
     const controller = new AbortController();
     compareAbortRef.current = controller;
     fetch("/api/uk-tax/national-insurance", {
@@ -108,7 +110,7 @@ export function UkNationalInsuranceCalculator() {
     })
       .then(res => res.json())
       .then(data => { if (!controller.signal.aborted) setCompareNiApiResult(data); })
-      .catch(() => {});
+      .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
   }, [compareSalary, viewMode]);
 
