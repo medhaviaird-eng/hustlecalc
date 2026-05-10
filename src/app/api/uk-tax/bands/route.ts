@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
       personalAllowance,
       taxableIncome,
       bands,
-      taxYear: "2024-25",
+      taxYear: "2026-27",
     },
     {
       headers: {

@@ -85,7 +85,7 @@ export async function GET(req: NextRequest) {
   if (preflight) return preflight;
 
   return NextResponse.json(
-    { status: "ok", service: "uk-tax-api", taxYear: "2024-25" },
+    { status: "ok", service: "uk-tax-api", taxYear: "2026-27" },
     { headers: { "Cache-Control": "public, max-age=60", ...corsHeaders(req), ...securityHeaders() } }
   );
 }

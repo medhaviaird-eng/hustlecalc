@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       scenarioA: { input: scenarioAInput, result: resultA },
       scenarioB: { input: scenarioBInput, result: resultB },
       diff,
-      taxYear: "2024-25",
+      taxYear: "2026-27",
     },
     {
       headers: {

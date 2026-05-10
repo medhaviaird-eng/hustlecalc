@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -10,18 +10,28 @@ import { validateCurrency } from "@/lib/validation";
 import { DIVIDEND_RATES, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
+type TaxBand = "basic" | "higher" | "additional";
+
 export function UkDividendTaxCalculator() {
   const [dividendAmount, setDividendAmount] = useState(20000);
-  const [incomeTaxBand, setIncomeTaxBand] = useState<string>("basic");
+  const [incomeTaxBand, setIncomeTaxBand] = useState<TaxBand>("basic");
   const [showPrintView, setShowPrintView] = useState(false);
 
+  // API result for dividend tax
+  const [apiResult, setApiResult] = useState<{
+    tax: number; net: number; effectiveRate: number;
+    allowance: number; afterAllowance: number;
+    basicRatePortion: number; higherRatePortion: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
   const allowance = DIVIDEND_RATES.allowance;
-  const rates: Record<string, number> = {
+  const rates: Record<TaxBand, number> = {
     basic: DIVIDEND_RATES.basicRate,
     higher: DIVIDEND_RATES.higherRate,
     additional: DIVIDEND_RATES.additionalRate,
   };
-  const rateLabels: Record<string, string> = {
+  const rateLabels: Record<TaxBand, string> = {
     basic: "Basic 8%",
     higher: "Higher 33%",
     additional: "Additional 39%",
@@ -32,12 +42,38 @@ export function UkDividendTaxCalculator() {
   const basicRateBand = UK_INCOME_TAX_BANDS.basicRate.threshold;
   const basicRatePortion = Math.min(afterAllowance, basicRateBand);
   const higherRatePortion = Math.max(0, afterAllowance - basicRateBand);
-  const tax = basicRatePortion * rates.basic + higherRatePortion * rate;
-  const net = dividendAmount - tax;
-  const effectiveRate = dividendAmount > 0 && Number.isFinite(tax / dividendAmount) ? tax / dividendAmount : 0;
+  const clientTax = basicRatePortion * rates.basic + higherRatePortion * rate;
+  const clientNet = dividendAmount - clientTax;
+  const clientEffectiveRate = dividendAmount > 0 && Number.isFinite(clientTax / dividendAmount) ? clientTax / dividendAmount : 0;
+
+  // Use API result when available, fall back to client computation
+  const tax = apiResult?.tax ?? clientTax;
+  const net = apiResult?.net ?? clientNet;
+  const effectiveRate = apiResult?.effectiveRate ?? clientEffectiveRate;
+  const afterAllowanceVal = apiResult?.afterAllowance ?? afterAllowance;
+  const basicRatePortionVal = apiResult?.basicRatePortion ?? basicRatePortion;
+  const higherRatePortionVal = apiResult?.higherRatePortion ?? higherRatePortion;
 
   const allowanceUsed = Math.min(dividendAmount, allowance);
   const taxablePortion = Math.max(0, dividendAmount - allowance);
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    if (dividendAmount === 0) { setApiResult(null); return; }
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/dividend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dividendAmount, incomeTaxBand }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [dividendAmount, incomeTaxBand]);
 
   const resultsSummary = `Dividend income: ${formatGBP(dividendAmount)}, Tax band: ${incomeTaxBand}, Tax: ${formatGBP(Math.round(tax))}, Net dividend: ${formatGBP(Math.round(net))}, Effective rate: ${(effectiveRate * 100).toFixed(2)}%`;
 
@@ -104,7 +140,7 @@ export function UkDividendTaxCalculator() {
           <SelectField
             label="Your income tax band"
             value={incomeTaxBand}
-            onChange={(e) => setIncomeTaxBand(e.target.value)}
+            onChange={(e) => setIncomeTaxBand(e.target.value as TaxBand)}
             options={[
               { value: "basic", label: "Basic rate (20%)" },
               { value: "higher", label: "Higher rate (40%)" },
@@ -201,7 +237,7 @@ export function UkDividendTaxCalculator() {
             {[
               { label: "Gross dividend", value: formatGBP(dividendAmount), color: "text-primary" },
               { label: "Dividend allowance", value: `-${formatGBP(allowance)}`, color: "text-green-700" },
-              { label: "Taxable amount", value: formatGBP(Math.round(afterAllowance)), color: "text-primary" },
+              { label: "Taxable amount", value: formatGBP(Math.round(afterAllowanceVal)), color: "text-primary" },
               { label: `Dividend tax (${rateLabels[incomeTaxBand]})`, value: `-${formatGBP(Math.round(tax))}`, color: "text-red-600" },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/10 p-2 -mx-2 rounded-lg transition-all duration-200">
