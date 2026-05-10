@@ -179,7 +179,7 @@ export function UkVatCalculator() {
   return (
     <div className="flex flex-col gap-10">
       {/* Decorative gradient header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6 animate-fade-in-up" style={{ animationDelay: '0ms' }}>
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
         <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
         <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
         <div className="absolute top-0 right-0 w-2 h-2 bg-amber-500/30 rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -211,7 +211,7 @@ export function UkVatCalculator() {
       </div>
 
       {/* Mode toggle: Add or Remove VAT */}
-      <div className="flex items-center gap-4 p-4 bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-2xl hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300 animate-slide-up" style={{ animationDelay: '50ms' }}>
+      <div className="flex items-center gap-4 p-4 bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-2xl hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300">
         <div className="flex bg-primary/10 rounded-lg p-1 gap-1">
           {([["add", "Add VAT"], ["remove", "Remove VAT"]] as [VatMode, string][]).map(([m, label]) => (
             <button
@@ -231,16 +231,17 @@ export function UkVatCalculator() {
       </div>
 
       {/* Section divider */}
-      <div className="flex items-center gap-4 animate-slide-up" style={{ animationDelay: '75ms' }}>
+      <div className="flex items-center gap-4">
         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
         <span className="text-xs text-secondary/60 uppercase tracking-widest font-medium">Calculator</span>
         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
       </div>
 
       {viewMode === "single" && (
-        <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-          <div className="flex flex-col gap-6">
-            <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+        <CalculatorShell
+          header={<></>}
+          left={
+            <div className="flex flex-col gap-6">
               <InputField
                 label={mode === "add" ? "Net amount (excl. VAT)" : "Gross amount (incl. VAT)"}
                 prefix="£"
@@ -250,9 +251,7 @@ export function UkVatCalculator() {
                   setAmount(Number(raw) || 0);
                 }}
               />
-            </div>
 
-            <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center gap-2">
                   <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -272,10 +271,8 @@ export function UkVatCalculator() {
                   <option value="custom">Custom rate...</option>
                 </select>
               </div>
-            </div>
 
-            {rateType === "custom" && (
-              <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
+              {rateType === "custom" && (
                 <SliderInput
                   label="Custom VAT rate"
                   value={customRate}
@@ -285,128 +282,124 @@ export function UkVatCalculator() {
                   step={0.5}
                   formatValue={(v) => `${v}%`}
                 />
-              </div>
-            )}
-
-            {/* Save/Load Scenario */}
-            <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-4" style={{ animationDelay: '250ms' }}>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Saved Scenarios</p>
-              <div className="flex gap-2 mb-2">
-                <input
-                  type="text"
-                  value={scenarioName}
-                  onChange={(e) => setScenarioName(e.target.value)}
-                  placeholder="Scenario name..."
-                  className="flex-1 px-2 py-1.5 text-xs border border-primary/20 rounded bg-surface"
-                />
-                <button onClick={saveScenario} className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary/90">
-                  Save
-                </button>
-              </div>
-              {savedScenarios.length > 0 ? (
-                <div className="flex flex-wrap gap-1">
-                  {savedScenarios.map((s) => (
-                    <button
-                      key={s.name}
-                      onClick={() => loadScenario(s)}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-primary/10 rounded hover:bg-primary/20"
-                    >
-                      {s.name}
-                      <span onClick={(e) => { e.stopPropagation(); deleteScenario(s.name); }} className="text-primary/50 hover:text-primary ml-1">×</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-secondary">No saved scenarios</p>
               )}
-            </div>
 
-            {/* VAT Rate Reference */}
-            <div className="animate-slide-up bg-blue-50 border border-blue-300 rounded-card p-4" style={{ animationDelay: '300ms' }}>
-              <div className="flex items-start gap-2">
-                <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10"/>
-                  <path d="M12 16v-4M12 8h.01"/>
-                </svg>
-                <div className="text-xs text-blue-800 space-y-2">
-                  <p><strong>VAT Rate Reference:</strong></p>
-                  <ul className="list-disc list-inside space-y-1">
-                    <li><strong>20% Standard</strong> — Most goods and services</li>
-                    <li><strong>5% Reduced</strong> — Home energy, child car seats, some mobility aids</li>
-                    <li><strong>0% Zero</strong> — Most food, books, children's clothing, public transport</li>
-                  </ul>
-                  <p>Some items are <strong>exempt</strong> from VAT (e.g., insurance, education, healthcare).</p>
+              <div className="rounded-card border border-primary/20 bg-surface p-4">
+                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Saved Scenarios</p>
+                <div className="flex gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={scenarioName}
+                    onChange={(e) => setScenarioName(e.target.value)}
+                    placeholder="Scenario name..."
+                    className="flex-1 px-2 py-1.5 text-xs border border-primary/20 rounded bg-surface"
+                  />
+                  <button onClick={saveScenario} className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary/90">
+                    Save
+                  </button>
+                </div>
+                {savedScenarios.length > 0 ? (
+                  <div className="flex flex-wrap gap-1">
+                    {savedScenarios.map((s) => (
+                      <button
+                        key={s.name}
+                        onClick={() => loadScenario(s)}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-primary/10 rounded hover:bg-primary/20"
+                      >
+                        {s.name}
+                        <span onClick={(e) => { e.stopPropagation(); deleteScenario(s.name); }} className="text-primary/50 hover:text-primary ml-1">×</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-secondary">No saved scenarios</p>
+                )}
+              </div>
+
+              <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
+                <div className="flex items-start gap-2">
+                  <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 16v-4M12 8h.01"/>
+                  </svg>
+                  <div className="text-xs text-blue-800 space-y-2">
+                    <p><strong>VAT Rate Reference:</strong></p>
+                    <ul className="list-disc list-inside space-y-1">
+                      <li><strong>20% Standard</strong> — Most goods and services</li>
+                      <li><strong>5% Reduced</strong> — Home energy, child car seats, some mobility aids</li>
+                      <li><strong>0% Zero</strong> — Most food, books, children's clothing, public transport</li>
+                    </ul>
+                    <p>Some items are <strong>exempt</strong> from VAT (e.g., insurance, education, healthcare).</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-            <div className="animate-fade-in-up rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300" style={{ animationDelay: '0ms' }}>
+          }
+          right={
+            <div className="flex flex-col gap-4">
               <ResultCard
                 label={mode === "add" ? "Gross Amount (incl. VAT)" : "Net Amount (excl. VAT)"}
                 value={formatGBP2(mode === "add" ? grossAmount : netAmount)}
                 sublabel={`at ${effectiveRate}% VAT rate`}
                 variant="primary"
               />
-            </div>
 
-            <div className="animate-slide-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 hover:scale-[1.01] transition-all duration-300" style={{ animationDelay: '150ms' }}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="12" y1="1" x2="12" y2="23"/>
-                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-                  </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">VAT Breakdown</p>
+              <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <line x1="12" y1="1" x2="12" y2="23"/>
+                      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    <p className="text-xs uppercase tracking-wider text-primary font-medium">VAT Breakdown</p>
+                  </div>
+                  <button onClick={exportCSV} className="text-xs text-primary hover:text-primary/70 flex items-center gap-1">
+                    <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    CSV
+                  </button>
                 </div>
-                <button onClick={exportCSV} className="text-xs text-primary hover:text-primary/70 flex items-center gap-1">
-                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-                  </svg>
-                  CSV
-                </button>
+                <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
+                  <span className="text-sm text-secondary">{mode === "add" ? "Net amount" : "Gross amount"}</span>
+                  <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(mode === "add" ? netAmount : grossAmount)}</span>
+                </div>
+                <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
+                  <span className="text-sm text-secondary">VAT ({effectiveRate}%)</span>
+                  <span className="text-sm font-semibold text-red-600 tabular-nums">{formatGBP2(vatAmount)}</span>
+                </div>
+                <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
+                  <span className="text-sm font-semibold text-primary">{mode === "add" ? "Gross total" : "Net total"}</span>
+                  <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP2(mode === "add" ? grossAmount : netAmount)}</span>
+                </div>
               </div>
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">{mode === "add" ? "Net amount" : "Gross amount"}</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(mode === "add" ? netAmount : grossAmount)}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">VAT ({effectiveRate}%)</span>
-                <span className="text-sm font-semibold text-red-600 tabular-nums">{formatGBP2(vatAmount)}</span>
-              </div>
-              <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm font-semibold text-primary">{mode === "add" ? "Gross total" : "Net total"}</span>
-                <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP2(mode === "add" ? grossAmount : netAmount)}</span>
-              </div>
-            </div>
 
-            {/* Quick copy buttons */}
-            <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-4" style={{ animationDelay: '200ms' }}>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Quick Copy</p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => copyToClipboard(formatGBP2(vatAmount))}
-                  className="px-3 py-1.5 text-xs bg-primary/10 rounded hover:bg-primary/20"
-                >
-                  VAT: {formatGBP2(vatAmount)}
-                </button>
-                <button
-                  onClick={() => copyToClipboard(formatGBP2(grossAmount))}
-                  className="px-3 py-1.5 text-xs bg-primary/10 rounded hover:bg-primary/20"
-                >
-                  Gross: {formatGBP2(grossAmount)}
-                </button>
-                <button
-                  onClick={() => copyToClipboard(formatGBP2(netAmount))}
-                  className="px-3 py-1.5 text-xs bg-primary/10 rounded hover:bg-primary/20"
-                >
-                  Net: {formatGBP2(netAmount)}
-                </button>
+              <div className="rounded-card border border-primary/20 bg-surface p-4">
+                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Quick Copy</p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => copyToClipboard(formatGBP2(vatAmount))}
+                    className="px-3 py-1.5 text-xs bg-primary/10 rounded hover:bg-primary/20"
+                  >
+                    VAT: {formatGBP2(vatAmount)}
+                  </button>
+                  <button
+                    onClick={() => copyToClipboard(formatGBP2(grossAmount))}
+                    className="px-3 py-1.5 text-xs bg-primary/10 rounded hover:bg-primary/20"
+                  >
+                    Gross: {formatGBP2(grossAmount)}
+                  </button>
+                  <button
+                    onClick={() => copyToClipboard(formatGBP2(netAmount))}
+                    className="px-3 py-1.5 text-xs bg-primary/10 rounded hover:bg-primary/20"
+                  >
+                    Net: {formatGBP2(netAmount)}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
+          }
+        />
       )}
 
       {viewMode === "compare" && (
