@@ -5,7 +5,9 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { Card } from "@/components/ui/Card";
 import { ResultCard } from "@/components/ui/ResultCard";
-import { formatCurrency, formatPercent, formatYears } from "@/lib/numberFormat";
+import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
+import { formatCurrency, formatPercent, formatYears, formatNumber } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
 import { validateCurrency, validatePercentage, validatePositiveNumber } from "@/lib/validation";
 
@@ -129,6 +131,12 @@ export function BaristaFireCalculator() {
   // Find year when requiredAtFI is reached in projection
   const fiYearInProjection = projection.find((p) => p.value >= requiredAtFI)?.year ?? null;
 
+  // Find max value for chart scaling
+  const maxChartValue = Math.max(
+    requiredAtFI,
+    projection[projection.length - 1].value
+  );
+
   // -- Share -------------------------------------------------------------------
   async function handleShare() {
     const url = buildShareUrl("/tools/barista-fire", inputs);
@@ -137,102 +145,107 @@ export function BaristaFireCalculator() {
     setTimeout(() => setShareCopied(false), 2000);
   }
 
-  // Find max value for chart scaling
-  const maxChartValue = Math.max(
-    requiredAtFI,
-    projection[projection.length - 1].value
-  );
-
-  return (
-    <div className="space-y-8">
-      {/* -- Input section -- */}
-      <Card className="animate-slide-up space-y-6" style={{ animationDelay: '0ms' }}>
-        <div className="flex items-center gap-2">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
-            <path d="M17 21H3a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M14 3v5h5M7 13l3 3 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+  // -- Render ------------------------------------------------------------------
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
           </svg>
-          <h2 className="font-serif text-2xl text-primary">Your Numbers</h2>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <InputField
-            label="Current savings / investments"
-            prefix="$"
-            value={inputs.currentSavings}
-            onChange={(v) => set("currentSavings", Number(v))}
-          />
-          <InputField
-            label="Target FI number"
-            prefix="$"
-            value={inputs.targetFI}
-            onChange={(v) => set("targetFI", Number(v))}
-            helper="From your FIRE Calculator (25 × annual expenses)"
-          />
-          <InputField
-            label="Expected annual part-time income in retirement"
-            prefix="$"
-            value={inputs.partTimeIncome}
-            onChange={(v) => set("partTimeIncome", Number(v))}
-            helper="Covered by part-time work — not drawn from investments"
-          />
-          <SliderInput
-            label="Expected investment return"
-            value={inputs.annualReturn}
-            onChange={(v) => set("annualReturn", v)}
-            min={4}
-            max={10}
-            step={0.5}
-            formatValue={(v) => `${v}%`}
-          />
-          <InputField
-            label="Years until retirement"
-            suffix="yrs"
-            value={inputs.yearsToRetirement}
-            onChange={(v) => set("yearsToRetirement", Number(v))}
-          />
-        </div>
-      </Card>
-
-      {/* -- Primary results -- */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
-          <ResultCard
-            label="Part-Time Income Offset"
-            value={formatCurrency(inputs.partTimeIncome)}
-            sublabel="Annual expenses covered by your part-time work"
-            variant="primary"
-          />
-        </div>
-        <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-          <ResultCard
-            label="Amount Needed at FIRE"
-            value={formatCurrency(Math.max(0, requiredAtFI))}
-            sublabel={`vs ${formatCurrency(inputs.targetFI)} traditional FI`}
-            variant="accent"
-          />
-        </div>
-        <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-          <ResultCard
-            label="Years to Full FI"
-            value={
-              yearsToFI < 0
-                ? "Adjust inputs"
-                : yearsToFI === 0
-                ? "Already there!"
-                : formatYears(yearsToFI)
-            }
-            sublabel={
-              yearsToFI > 0
-                ? `With ${formatCurrency(inputs.partTimeIncome)}/yr part-time income`
-                : "Your investments cover all expenses"
-            }
-            variant="neutral"
-          />
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Barista FIRE Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Calculate your partial FIRE number for part-time work coverage</p>
         </div>
       </div>
+    </div>
+  );
 
-      {/* -- Comparison / progress section -- */}
-      <Card className="animate-slide-up space-y-5" style={{ animationDelay: '300ms' }}>
+  const left = (
+    <Card className="space-y-6">
+      <h2 className="font-serif text-xl text-primary">Your Numbers</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <InputField
+          label="Current savings / investments"
+          prefix="$"
+          value={inputs.currentSavings}
+          onChange={(v) => set("currentSavings", Number(v))}
+        />
+        <InputField
+          label="Target FI number"
+          prefix="$"
+          value={inputs.targetFI}
+          onChange={(v) => set("targetFI", Number(v))}
+          helper="From your FIRE Calculator (25 × annual expenses)"
+        />
+        <InputField
+          label="Expected annual part-time income in retirement"
+          prefix="$"
+          value={inputs.partTimeIncome}
+          onChange={(v) => set("partTimeIncome", Number(v))}
+          helper="Covered by part-time work — not drawn from investments"
+        />
+        <SliderInput
+          label="Expected investment return"
+          value={inputs.annualReturn}
+          onChange={(v) => set("annualReturn", v)}
+          min={4}
+          max={10}
+          step={0.5}
+          formatValue={(v) => `${v}%`}
+        />
+        <InputField
+          label="Years until retirement"
+          suffix="yrs"
+          value={inputs.yearsToRetirement}
+          onChange={(v) => set("yearsToRetirement", Number(v))}
+        />
+      </div>
+    </Card>
+  );
+
+  const right = (
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <ResultCard
+          label="Part-Time Income Offset"
+          value={formatCurrency(inputs.partTimeIncome)}
+          sublabel="Annual expenses covered by your part-time work"
+          variant="primary"
+        />
+        <ResultCard
+          label="Amount Needed at FIRE"
+          value={formatCurrency(Math.max(0, requiredAtFI))}
+          sublabel={`vs ${formatCurrency(inputs.targetFI)} traditional FI`}
+          variant="accent"
+        />
+        <ResultCard
+          label="Years to Full FI"
+          value={
+            yearsToFI < 0
+              ? "Adjust inputs"
+              : yearsToFI === 0
+              ? "Already there!"
+              : formatYears(yearsToFI)
+          }
+          sublabel={
+            yearsToFI > 0
+              ? `With ${formatCurrency(inputs.partTimeIncome)}/yr part-time income`
+              : "Your investments cover all expenses"
+          }
+          variant="neutral"
+        />
+      </div>
+
+      <Card className="space-y-5">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
@@ -241,29 +254,9 @@ export function BaristaFireCalculator() {
             </svg>
             <h3 className="font-serif text-xl text-primary mb-1">Savings Reduction</h3>
           </div>
-            <p className="text-sm text-secondary">
-              Barista FIRE reduces how much you need invested at retirement
-            </p>
-          <button
-            onClick={handleShare}
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
-          >
-            {shareCopied ? (
-              <>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Copied!
-              </>
-            ) : (
-              <>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Share results
-              </>
-            )}
-          </button>
+          <p className="text-sm text-secondary">
+            Barista FIRE reduces how much you need invested at retirement
+          </p>
         </div>
 
         {/* Stats row */}
@@ -314,18 +307,17 @@ export function BaristaFireCalculator() {
         </div>
       </Card>
 
-      {/* -- Part-Time Income Effect visualization -- */}
-      <Card className="animate-slide-up space-y-5" style={{ animationDelay: '400ms' }}>
+      <Card className="space-y-5">
         <div className="flex items-center gap-2">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
             <path d="M2 17l5-5 4 3 4-6 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
           <h3 className="font-serif text-xl text-primary mb-1">Part-Time Income Effect</h3>
         </div>
-          <p className="text-sm text-secondary">
-            How your investments grow toward your reduced Barista FI number over{" "}
-            {inputs.yearsToRetirement} years
-          </p>
+        <p className="text-sm text-secondary">
+          How your investments grow toward your reduced Barista FI number over{" "}
+          {inputs.yearsToRetirement} years
+        </p>
 
         {/* Simple bar chart */}
         <div className="relative">
@@ -393,6 +385,15 @@ export function BaristaFireCalculator() {
           </div>
         </div>
       </Card>
-    </div>
+    </>
+  );
+
+  const resultsSummary = `Part-Time Offset: ${formatCurrency(inputs.partTimeIncome)}, Amount Needed: ${formatCurrency(Math.max(0, requiredAtFI))}, Years to FI: ${yearsToFI < 0 ? "Adjust inputs" : yearsToFI === 0 ? "Already there!" : formatYears(yearsToFI)}`;
+
+  return (
+    <>
+      <CalculatorActions calculatorName="Barista FIRE Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} />
+    </>
   );
 }

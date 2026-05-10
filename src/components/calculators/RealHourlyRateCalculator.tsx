@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { ResultCard } from "@/components/ui/ResultCard";
+import { Card } from "@/components/ui/Card";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
+import { ResultCard } from "@/components/ui/ResultCard";
+import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatCurrency, formatPercent } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
 
@@ -63,108 +66,124 @@ export function RealHourlyRateCalculator() {
     await copyToClipboard(`My Real Hourly Rate is ${formatCurrency(realHourly)}/hr (via GrindStack)`);
   }, [realHourly]);
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-      {/* -- LEFT: Input panel --------------------------------------- */}
-      <div className="flex flex-col gap-7">
-        {/* Annual Income */}
-        <InputField
-          label="Annual salary / income"
-          prefix="$"
-          value={inputs.annualIncome.toString()}
-          onChange={(v) => {
-            const raw = v.replace(/[^0-9.]/g, "");
-            update("annualIncome", Number(raw));
-          }}
-          helper="Your total gross annual income before any deductions"
-        />
+  // ── Render ───────────────────────────────────────────────────────────────────
 
-        {/* Hours per week */}
-        <SliderInput
-          label="Hours worked per week"
-          value={inputs.weeklyHours}
-          onChange={(v) => update("weeklyHours", v)}
-          min={1}
-          max={80}
-          step={1}
-          formatValue={(v) => `${v}h/week`}
-        />
-
-        {/* Commute time */}
-        <SliderInput
-          label="Commute time (each way)"
-          value={inputs.commuteTime}
-          onChange={(v) => update("commuteTime", v)}
-          min={0}
-          max={90}
-          step={5}
-          formatValue={(v) => `${v} min`}
-          helper="Round-trip commute time is factored in as unpaid work hours"
-        />
-
-        {/* Monthly commute costs */}
-        <SliderInput
-          label="Monthly commute costs"
-          value={inputs.commuteCost}
-          onChange={(v) => update("commuteCost", v)}
-          min={0}
-          max={1000}
-          step={10}
-          formatValue={(v) => formatCurrency(v)}
-        />
-
-        {/* Other work costs */}
-        <SliderInput
-          label="Other work costs"
-          value={inputs.workCosts}
-          onChange={(v) => update("workCosts", v)}
-          min={0}
-          max={1000}
-          step={10}
-          formatValue={(v) => formatCurrency(v)}
-          helper="Clothes, gym, food out, gear — anything work-related"
-        />
-
-        {/* Tax rate */}
-        <SliderInput
-          label="Estimated tax rate"
-          value={inputs.taxRate}
-          onChange={(v) => update("taxRate", v)}
-          min={0}
-          max={50}
-          step={1}
-          formatValue={(v) => `${v}%`}
-          helper="Federal + state combined marginal rate"
-        />
-
-        {/* Share button */}
-        <div className="pt-2">
-          <button
-            onClick={handleCopyShare}
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
-          >
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path
-                d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            Share results
-          </button>
-          {shareUrl && (
-            <p className="text-xs text-secondary mt-1.5">
-              Shares all {Object.keys(inputs).length} inputs via URL
-            </p>
-          )}
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-teal-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-teal-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Real Hourly Rate Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Discover your true hourly rate after taxes and expenses</p>
         </div>
       </div>
+    </div>
+  );
 
-      {/* -- RIGHT: Results panel ------------------------------------- */}
-      <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-        {/* Real Hourly Rate — primary */}
+  const left = (
+    <Card className="space-y-6">
+      <h2 className="font-serif text-xl text-primary">Your Details</h2>
+
+      <InputField
+        label="Annual salary / income"
+        prefix="$"
+        value={inputs.annualIncome.toString()}
+        onChange={(v) => {
+          const raw = v.replace(/[^0-9.]/g, "");
+          update("annualIncome", Number(raw));
+        }}
+        helper="Your total gross annual income before any deductions"
+      />
+
+      <SliderInput
+        label="Hours worked per week"
+        value={inputs.weeklyHours}
+        onChange={(v) => update("weeklyHours", v)}
+        min={1}
+        max={80}
+        step={1}
+        formatValue={(v) => `${v}h/week`}
+      />
+
+      <SliderInput
+        label="Commute time (each way)"
+        value={inputs.commuteTime}
+        onChange={(v) => update("commuteTime", v)}
+        min={0}
+        max={90}
+        step={5}
+        formatValue={(v) => `${v} min`}
+        helper="Round-trip commute time is factored in as unpaid work hours"
+      />
+
+      <SliderInput
+        label="Monthly commute costs"
+        value={inputs.commuteCost}
+        onChange={(v) => update("commuteCost", v)}
+        min={0}
+        max={1000}
+        step={10}
+        formatValue={(v) => formatCurrency(v)}
+      />
+
+      <SliderInput
+        label="Other work costs"
+        value={inputs.workCosts}
+        onChange={(v) => update("workCosts", v)}
+        min={0}
+        max={1000}
+        step={10}
+        formatValue={(v) => formatCurrency(v)}
+        helper="Clothes, gym, food out, gear — anything work-related"
+      />
+
+      <SliderInput
+        label="Estimated tax rate"
+        value={inputs.taxRate}
+        onChange={(v) => update("taxRate", v)}
+        min={0}
+        max={50}
+        step={1}
+        formatValue={(v) => `${v}%`}
+        helper="Federal + state combined marginal rate"
+      />
+
+      <div className="pt-2">
+        <button
+          onClick={handleCopyShare}
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path
+              d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Share results
+        </button>
+        {shareUrl && (
+          <p className="text-xs text-secondary mt-1.5">
+            Shares all {Object.keys(inputs).length} inputs via URL
+          </p>
+        )}
+      </div>
+    </Card>
+  );
+
+  const right = (
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <ResultCard
           label="Real Hourly Rate"
           value={`${formatCurrency(realHourly)}/hr`}
@@ -172,48 +191,55 @@ export function RealHourlyRateCalculator() {
           variant="primary"
         />
 
-        {/* Nominal Hourly Rate — neutral */}
         <ResultCard
           label="Nominal Hourly Rate"
           value={`${formatCurrency(nominalHourly)}/hr`}
           sublabel="Before taxes and work costs"
           variant="neutral"
         />
-
-        {/* Hidden Cost Breakdown */}
-        <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
-            Hidden Cost Breakdown
-          </p>
-
-          {/* Hidden work hours */}
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-sm text-secondary">Hidden work hours</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
-              {formatPercent(hiddenWorkHoursPercent, 0)} of your time
-            </span>
-          </div>
-
-          {/* Divider */}
-          <div className="border-t border-primary/10" />
-
-          {/* Annual work costs */}
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-sm text-secondary">Annual work costs</span>
-            <span className="text-sm font-semibold text-warning tabular-nums">
-              {formatCurrency(annualWorkCosts)}/yr
-            </span>
-          </div>
-
-          {/* Taxes on income */}
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-sm text-secondary">Taxes on income</span>
-            <span className="text-sm font-semibold text-error tabular-nums">
-              {formatCurrency(taxesOnIncome)}/yr
-            </span>
-          </div>
-        </div>
       </div>
-    </div>
+
+      <Card className="flex flex-col gap-3">
+        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+          Hidden Cost Breakdown
+        </p>
+
+        {/* Hidden work hours */}
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-sm text-secondary">Hidden work hours</span>
+          <span className="text-sm font-semibold text-primary tabular-nums">
+            {formatPercent(hiddenWorkHoursPercent, 0)} of your time
+          </span>
+        </div>
+
+        {/* Divider */}
+        <div className="border-t border-primary/10" />
+
+        {/* Annual work costs */}
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-sm text-secondary">Annual work costs</span>
+          <span className="text-sm font-semibold text-warning tabular-nums">
+            {formatCurrency(annualWorkCosts)}/yr
+          </span>
+        </div>
+
+        {/* Taxes on income */}
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-sm text-secondary">Taxes on income</span>
+          <span className="text-sm font-semibold text-error tabular-nums">
+            {formatCurrency(taxesOnIncome)}/yr
+          </span>
+        </div>
+      </Card>
+    </>
+  );
+
+  const resultsSummary = `Real Hourly Rate: ${formatCurrency(realHourly)}/hr, Nominal: ${formatCurrency(nominalHourly)}/hr`;
+
+  return (
+    <>
+      <CalculatorActions calculatorName="Real Hourly Rate Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} />
+    </>
   );
 }

@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useState, useCallback, useEffect, useMemo } from "react";
-import { Button } from "@/components/ui/Button";
+import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
-import { Card } from "@/components/ui/Card";
 import { ResultCard } from "@/components/ui/ResultCard";
-import { formatNumber } from "@/lib/numberFormat";
-import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
+import { formatNumber, formatPercent, formatYears } from "@/lib/numberFormat";
+import { buildShareUrl } from "@/lib/sharing";
 import { validateAge, clampNumber } from "@/lib/validation";
 
 type Sex = "Male" | "Female" | "Intersex";
@@ -62,7 +62,6 @@ function parseFromSearchParams(): Partial<LifeExpectancyInputs> {
     biologicalSex: validateEnum(params.get("biologicalSex"), VALID_SEX),
     familyHistory: validateEnum(params.get("familyHistory"), VALID_FAMILY_HISTORY),
     personalHealth: validateEnum(params.get("personalHealth"), VALID_HEALTH),
-    // BMI range aligned with input field constraints (15-45) to prevent inconsistency
     bmi: params.has("bmi") ? clampNumber(Number(params.get("bmi")), 15, 45) : undefined,
     exerciseFrequency: validateEnum(params.get("exerciseFrequency"), VALID_EXERCISE),
     retirementAge: params.has("retirementAge") ? validateAge(Number(params.get("retirementAge"))) : undefined,
@@ -102,10 +101,7 @@ export function LifeExpectancyCalculator() {
     return { ...DEFAULTS, ...url };
   });
 
-  const [shareCopied, setShareCopied] = useState(false);
-
   useEffect(() => {
-    // inputs is already typed as LifeExpectancyInputs which extends object
     const url = buildShareUrl("/tools/life-expectancy", inputs);
     window.history.replaceState(null, "", url);
   }, [inputs]);
@@ -188,17 +184,29 @@ export function LifeExpectancyCalculator() {
   const highPct = ((highEstimate - barMin) / (barMax - barMin)) * 100;
   const estimatePct = ((estimatedLE - barMin) / (barMax - barMin)) * 100;
 
-  // -- Share --------------------------------------------------------------------
-  async function handleShare() {
-    const url = buildShareUrl("/tools/life-expectancy", inputs);
-    await copyToClipboard(url);
-    setShareCopied(true);
-    setTimeout(() => setShareCopied(false), 2000);
-  }
+  // -- Header -------------------------------------------------------------------
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-rose-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Health</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Life Expectancy Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Estimate your life expectancy based on health factors</p>
+        </div>
+      </div>
+    </div>
+  );
 
-  // -- Render ------------------------------------------------------------------
-  return (
-    <div className="space-y-8">
+  // -- Left (inputs) ------------------------------------------------------------
+  const left = (
+    <>
       {/* Disclaimer banner */}
       <div className="bg-amber-50 border border-amber-200 rounded-card p-4 flex items-start gap-3">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5" aria-hidden="true">
@@ -212,8 +220,8 @@ export function LifeExpectancyCalculator() {
         </p>
       </div>
 
-      {/* -- Input section -- */}
-      <Card className="space-y-6">
+      {/* Input section */}
+      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-6">
         <h2 className="font-serif text-2xl text-primary">Your Details</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -267,9 +275,14 @@ export function LifeExpectancyCalculator() {
             helper="Used to estimate years in retirement"
           />
         </div>
-      </Card>
+      </div>
+    </>
+  );
 
-      {/* -- Results -- */}
+  // -- Right (results) ----------------------------------------------------------
+  const right = (
+    <>
+      {/* Main results */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <ResultCard
           label="Estimated Life Expectancy"
@@ -300,8 +313,8 @@ export function LifeExpectancyCalculator() {
         />
       </div>
 
-      {/* -- Years to milestones -- */}
-      <Card className="space-y-5">
+      {/* Years to milestones */}
+      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-5">
         <div>
           <h3 className="font-serif text-lg text-primary mb-1">Years to Key Milestones</h3>
           <p className="text-sm text-secondary">
@@ -345,11 +358,6 @@ export function LifeExpectancyCalculator() {
               {
                 label: "State Pension Age (UK)",
                 age: (() => {
-                  // UK state pension age rules (as of 2024):
-                  // Born before 6 April 1960: 65 (being phased out)
-                  // Born 6 April 1960 - 5 April 1977: 66
-                  // Born 6 April 1977 - 5 April 1978: 67 (being phased in)
-                  // Born after 6 April 1978: 68 (being phased in)
                   const currentYear = new Date().getFullYear();
                   const birthYear = currentYear - inputs.currentAge;
                   if (birthYear >= 1978) return 68;
@@ -369,7 +377,6 @@ export function LifeExpectancyCalculator() {
                 highlight: false,
               },
             ].map((milestone) => {
-              const agePct = milestone.age ? (milestone.age / estimatedLE) * 100 : null;
               const yearsAway = milestone.age && milestone.age > inputs.currentAge
                 ? milestone.age - inputs.currentAge
                 : milestone.age !== null && milestone.age <= inputs.currentAge
@@ -411,10 +418,10 @@ export function LifeExpectancyCalculator() {
             </div>
           </div>
         </div>
-      </Card>
+      </div>
 
-      {/* -- Range bar -- */}
-      <Card className="space-y-4">
+      {/* Range bar */}
+      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-4">
         <h3 className="font-serif text-lg text-primary">Life Expectancy Range</h3>
         <div className="relative">
           {/* Track */}
@@ -449,10 +456,10 @@ export function LifeExpectancyCalculator() {
             <span>Central estimate</span>
           </div>
         </div>
-      </Card>
+      </div>
 
-      {/* -- Key factors -- */}
-      <Card className="space-y-3">
+      {/* Key factors */}
+      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-3">
         <h3 className="font-serif text-lg text-primary">Factors Affecting Your Estimate</h3>
         <p className="text-sm text-secondary">
           How each factor adjusts your base life expectancy of{" "}
@@ -479,10 +486,10 @@ export function LifeExpectancyCalculator() {
             </div>
           ))}
         </div>
-      </Card>
+      </div>
 
-      {/* -- Disclaimer card -- */}
-      <Card variant="bordered" className="space-y-2">
+      {/* Disclaimer card */}
+      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-2">
         <div className="flex items-start gap-3">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5" aria-hidden="true">
             <circle cx="9" cy="9" r="7.5" stroke="#5C6B7A" strokeWidth="1.25" />
@@ -499,35 +506,25 @@ export function LifeExpectancyCalculator() {
             </p>
           </div>
         </div>
-      </Card>
-
-      {/* -- Share -- */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <p className="text-xs text-secondary">
-          Results update as you adjust inputs. Share this estimate with your planning tools.
-        </p>
-        <Button
-          onClick={handleShare}
-          size="sm"
-          variant={shareCopied ? "accent" : "secondary"}
-        >
-          {shareCopied ? (
-            <>
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Copied!
-            </>
-          ) : (
-            <>
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M9 1H13V5M13 1L6.5 7.5M5 3H3a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1v-2" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Share / Copy Link
-            </>
-          )}
-        </Button>
       </div>
-    </div>
+    </>
+  );
+
+  const resultsSummary = `Life Expectancy: ${estimatedLE} yrs (Range: ${lowEstimate}–${highEstimate}) | Years in Retirement: ${yearsInRetirement !== null ? yearsInRetirement : "—"} | Sex: ${inputs.biologicalSex} | BMI: ${inputs.bmi} | Health: ${inputs.personalHealth}`;
+
+  return (
+    <>
+      <CalculatorActions calculatorName="Life Expectancy Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell
+        header={header}
+        left={left}
+        right={right}
+        headerDelay={0}
+        leftStartDelay={0}
+        leftDelayStep={50}
+        rightStartDelay={0}
+        rightDelayStep={50}
+      />
+    </>
   );
 }

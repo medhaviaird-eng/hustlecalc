@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
 
 type FIType = "Fat FI" | "Lean FI" | "Barista FI" | "Coast FI" | "Pre-FI";
@@ -238,133 +240,54 @@ export function FireReadinessQuiz() {
     setTimeout(() => setShareCopied(false), 2000);
   }
 
-  if (finished) {
-    return (
-      <div className="space-y-8">
-        {/* Progress indicator */}
-        <div className="flex items-center gap-3">
-          <div className="flex-1 h-1.5 bg-primary/20 rounded-full overflow-hidden">
-            <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: "100%" }} />
-          </div>
-          <span className="text-xs text-secondary font-medium">8 of 8</span>
+  // ── Header ──────────────────────────────────────────────────────────────────
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+          </svg>
         </div>
-
-        {/* Primary result card */}
-        <div className={`rounded-card border-2 ${fiTypeInfo.borderClass} ${fiTypeInfo.bgClass} p-8 text-center`}>
-          <p className="text-xs uppercase tracking-wider text-primary mb-3">Your FI Type</p>
-          <p className={`font-serif text-5xl ${fiTypeInfo.colorClass} leading-tight mb-4`}>
-            {fiTypeInfo.label}
-          </p>
-          <p className="text-sm text-secondary leading-relaxed max-w-xl mx-auto mb-6">
-            {fiTypeInfo.description}
-          </p>
-          <button
-            onClick={handleShare}
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
-          >
-            {shareCopied ? (
-              <>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Copied!
-              </>
-            ) : (
-              <>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Share result
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Share card */}
-        <div className="rounded-card border border-primary/20 bg-surface p-6 text-center">
-          <p className="text-sm font-medium text-primary mb-2">Share your result</p>
-          <p className="text-secondary text-sm mb-4">
-            I&apos;m a <span className="font-semibold text-primary">{fiType}</span> — take the quiz at GrindStack
-          </p>
-          <button
-            onClick={handleShare}
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
-          >
-            {shareCopied ? "Copied to clipboard!" : "Copy share text"}
-          </button>
-        </div>
-
-        {/* Score breakdown */}
-        <div className="rounded-card border border-primary/20 bg-surface p-6">
-          <h3 className="font-serif text-xl text-primary mb-4">Score Breakdown</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {QUESTIONS.map((q, i) => (
-              <div key={q.id} className="flex items-center justify-between gap-3 py-2 border-b border-primary/5 last:border-0">
-                <span className="text-sm text-secondary text-wrap">Q{q.id}: {q.question}</span>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className={`font-semibold text-sm ${
-                    answers[i] === 3
-                      ? "text-green-600"
-                      : answers[i] === 0
-                      ? "text-red-500"
-                      : "text-primary"
-                  }`}>
-                    {answers[i]}/3
-                  </span>
-                  <div className="flex gap-0.5">
-                    {[0, 1, 2, 3].map((n) => (
-                      <div
-                        key={n}
-                        className={`w-2 h-2 rounded-full ${n <= answers[i] ? "bg-primary" : "bg-primary/20"}`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 pt-4 border-t border-primary/10 flex items-center justify-between">
-            <span className="text-sm font-semibold text-primary">Total Score</span>
-            <span className="font-serif text-2xl text-primary">{score} / 24</span>
-          </div>
-        </div>
-
-        {/* Next steps */}
-        <div className="rounded-card border border-primary/20 bg-surface p-6">
-          <h3 className="font-serif text-xl text-primary mb-4">Your Next Steps</h3>
-          <ul className="flex flex-col gap-3">
-            {nextSteps.map((step, i) => (
-              <li key={i} className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold mt-0.5">
-                  {i + 1}
-                </div>
-                <p className="text-sm text-primary leading-relaxed">{step}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Retake quiz */}
-        <div className="text-center">
-          <Button variant="ghost" onClick={handleRestart}>
-            Retake quiz
-          </Button>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">FIRE Readiness Quiz</h2>
+          <p className="text-sm text-secondary leading-relaxed">Assess your financial independence readiness</p>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
 
-  const question = QUESTIONS[currentQuestion];
-  const progressPercent = (currentQuestion / totalQuestions) * 100;
+  // ── Left column (inputs) ────────────────────────────────────────────────────
+  const left = finished ? (
+    <Card className="space-y-6">
+      {/* Quiz complete summary */}
+      <div className="text-center py-4">
+        <p className="text-xs uppercase tracking-wider text-secondary mb-2">Quiz Complete</p>
+        <p className="font-serif text-3xl text-primary mb-1">{fiTypeInfo.label}</p>
+        <p className="text-sm text-secondary">
+          Score: {score} / {totalQuestions * 3}
+        </p>
+      </div>
 
-  return (
-    <div className="space-y-8">
+      {/* Retake button */}
+      <div className="text-center pt-2">
+        <Button variant="ghost" onClick={handleRestart}>
+          Retake quiz
+        </Button>
+      </div>
+    </Card>
+  ) : (
+    <Card className="space-y-6">
       {/* Progress */}
       <div className="flex items-center gap-3">
         <div className="flex-1 h-1.5 bg-primary/20 rounded-full overflow-hidden">
           <div
             className="h-full bg-primary rounded-full transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
+            style={{ width: `${(currentQuestion / totalQuestions) * 100}%` }}
           />
         </div>
         <span className="text-xs text-secondary font-medium">
@@ -372,18 +295,18 @@ export function FireReadinessQuiz() {
         </span>
       </div>
 
-      {/* Question card */}
-      <div className="rounded-card border border-primary/20 bg-surface p-8">
+      {/* Question */}
+      <div>
         <p className="text-xs uppercase tracking-wider text-secondary mb-3">
           Question {currentQuestion + 1}
         </p>
-        <h2 className="font-serif text-2xl text-primary mb-8 leading-snug">
-          {question.question}
+        <h2 className="font-serif text-2xl text-primary mb-6 leading-snug">
+          {QUESTIONS[currentQuestion].question}
         </h2>
 
         {/* Options */}
         <div className="flex flex-col gap-3">
-          {question.options.map((opt) => (
+          {QUESTIONS[currentQuestion].options.map((opt) => (
             <button
               key={opt.value}
               onClick={() => handleSelect(opt.value)}
@@ -423,6 +346,111 @@ export function FireReadinessQuiz() {
           </Button>
         </div>
       )}
-    </div>
+    </Card>
+  );
+
+  // ── Right column (results) ──────────────────────────────────────────────────
+  const right = finished ? (
+    <>
+      {/* Primary result card */}
+      <div className={`rounded-card border-2 ${fiTypeInfo.borderClass} ${fiTypeInfo.bgClass} p-6 text-center`}>
+        <p className="text-xs uppercase tracking-wider text-primary mb-2">Your FI Type</p>
+        <p className={`font-serif text-4xl ${fiTypeInfo.colorClass} leading-tight mb-3`}>
+          {fiTypeInfo.label}
+        </p>
+        <p className="text-sm text-secondary leading-relaxed mb-4">
+          {fiTypeInfo.description}
+        </p>
+        <button
+          onClick={handleShare}
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+        >
+          {shareCopied ? (
+            <>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Copied!
+            </>
+          ) : (
+            <>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Share result
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Score breakdown */}
+      <div className="rounded-card border border-primary/20 bg-surface p-5">
+        <h3 className="font-serif text-lg text-primary mb-3">Score Breakdown</h3>
+        <div className="flex flex-col gap-2">
+          {QUESTIONS.map((q, i) => (
+            <div key={q.id} className="flex items-center justify-between gap-3 py-1.5 border-b border-primary/5 last:border-0">
+              <span className="text-xs text-secondary text-wrap max-w-[70%]">Q{q.id}: {q.question}</span>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <span className={`font-semibold text-xs ${
+                  answers[i] === 3
+                    ? "text-green-600"
+                    : answers[i] === 0
+                    ? "text-red-500"
+                    : "text-primary"
+                }`}>
+                  {answers[i]}/3
+                </span>
+                <div className="flex gap-0.5">
+                  {[0, 1, 2, 3].map((n) => (
+                    <div
+                      key={n}
+                      className={`w-1.5 h-1.5 rounded-full ${n <= answers[i] ? "bg-primary" : "bg-primary/20"}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 pt-3 border-t border-primary/10 flex items-center justify-between">
+          <span className="text-sm font-semibold text-primary">Total Score</span>
+          <span className="font-serif text-xl text-primary">{score} / {totalQuestions * 3}</span>
+        </div>
+      </div>
+
+      {/* Next steps */}
+      <div className="rounded-card border border-primary/20 bg-surface p-5">
+        <h3 className="font-serif text-lg text-primary mb-3">Your Next Steps</h3>
+        <ul className="flex flex-col gap-2">
+          {nextSteps.map((step, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold mt-0.5">
+                {i + 1}
+              </div>
+              <p className="text-sm text-primary leading-relaxed">{step}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  ) : (
+    <Card className="text-center py-8">
+      <p className="text-xs uppercase tracking-wider text-secondary mb-2">Ready to start?</p>
+      <p className="font-serif text-xl text-primary mb-2">FIRE Readiness Quiz</p>
+      <p className="text-sm text-secondary">
+        Answer {totalQuestions} questions to discover your FI type and personalized next steps.
+      </p>
+    </Card>
+  );
+
+  const resultsSummary = finished
+    ? `FI Type: ${fiType} — Score ${score}/${totalQuestions * 3}`
+    : "Take the quiz to discover your FIRE readiness";
+
+  return (
+    <>
+      <CalculatorActions calculatorName="FIRE Readiness Quiz" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} />
+    </>
   );
 }

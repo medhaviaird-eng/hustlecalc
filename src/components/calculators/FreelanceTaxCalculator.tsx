@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { Card } from "@/components/ui/Card";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
+import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatCurrency, formatPercent } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
 import { validateCurrency, validatePositiveNumber, clampNumber } from "@/lib/validation";
@@ -163,248 +166,275 @@ export function FreelanceTaxCalculator() {
     await copyToClipboard(text);
   }, [grossIncome, netAfterTax, totalTax, effectiveRate, quarterlyPayment]);
 
-  return (
-    <div className="flex flex-col gap-10">
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* LEFT: Inputs */}
-        <div className="flex flex-col gap-7">
-          <InputField
-            label="Gross annual income"
-            prefix="$"
-            value={inputs.grossIncome > 0 ? inputs.grossIncome.toString() : ""}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9.]/g, "");
-              // Use validateCurrency for robust parsing (handles NaN, Infinity)
-              update("grossIncome", validateCurrency(Number(raw), 10_000_000));
-            }}
-            helper="Your total gross freelance income before any deductions"
-          />
+  // ── Render ───────────────────────────────────────────────────────────────────
 
-          <InputField
-            label="Deductible business expenses"
-            prefix="$"
-            value={inputs.expenses > 0 ? inputs.expenses.toString() : ""}
-            onChange={(v) => {
-              const raw = v.replace(/[^0-9.]/g, "");
-              update("expenses", validateCurrency(Number(raw), 10_000_000));
-            }}
-            helper="Equipment, software, marketing, supplies, etc."
-          />
-
-          {/* Home office toggle */}
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-primary">Home office deduction</span>
-              <button
-                onClick={() => update("homeOfficeEnabled", !inputs.homeOfficeEnabled)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
-                  inputs.homeOfficeEnabled ? "bg-primary" : "bg-primary/20"
-                }`}
-                role="switch"
-                aria-checked={inputs.homeOfficeEnabled}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
-                    inputs.homeOfficeEnabled ? "translate-x-6" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
-            <p className="text-xs text-secondary">
-              Simplified method: $5/sqft, up to 300 sqft (max $1,500)
-            </p>
-          </div>
-
-          {inputs.homeOfficeEnabled && (
-            <SliderInput
-              label="Home office square footage"
-              value={inputs.homeOfficeSqFt}
-              onChange={(v) => update("homeOfficeSqFt", v)}
-              min={50}
-              max={500}
-              step={10}
-              formatValue={(v) => `${v} sqft`}
-              helper={`Deduction: ${formatCurrency(Math.min(inputs.homeOfficeSqFt, 300) * 5)} (max $1,500)`}
-            />
-          )}
-
-          <SelectField
-            label="Federal tax filing status"
-            value={inputs.filingStatus}
-            onChange={(e) =>
-              update("filingStatus", e.target.value as unknown as FreelanceTaxState["filingStatus"])
-            }
-            options={FILING_STATUS_OPTIONS}
-          />
-
-          <SliderInput
-            label="State income tax rate"
-            value={inputs.stateRate}
-            onChange={(v) => update("stateRate", v)}
-            min={0}
-            max={10}
-            step={0.5}
-            formatValue={(v) => `${v}%`}
-            helper={
-              stateRate > 0
-                ? `${formatCurrency(netIncome * (stateRate / 100))} based on taxable income`
-                : "No state income tax (e.g. Texas, Florida)"
-            }
-          />
-
-          <div className="pt-2">
-            <button
-              onClick={handleCopyShare}
-              className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
-            >
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path
-                  d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              Share results
-            </button>
-            {shareUrl && (
-              <p className="text-xs text-secondary mt-1.5">Shares all inputs via URL</p>
-            )}
-          </div>
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-violet-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-violet-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-violet-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34" />
+            <polygon points="18 2 22 6 12 16 8 16 8 12 18 2" />
+          </svg>
         </div>
-
-        {/* RIGHT: Results */}
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          {/* Primary: Quarterly Estimated Payment */}
-          <ResultCard
-            label="Quarterly Estimated Payment"
-            value={formatCurrency(quarterlyPayment)}
-            sublabel="Due: Apr 15 / Jun 15 / Sep 15 / Jan 15"
-            variant="primary"
-          />
-
-          {/* Total Annual Tax breakdown */}
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">
-              Total Annual Tax
-            </p>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Federal income tax</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatCurrency(federalTax)}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">State income tax</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatCurrency(stateTax)}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Self-employment tax</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatCurrency(seTaxTotal)}
-              </span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Total</span>
-              <span className="text-sm font-bold text-primary tabular-nums">
-                {formatCurrency(totalTax)}
-              </span>
-            </div>
-          </div>
-
-          {/* Net Income After Tax */}
-          <ResultCard
-            label="Net Income After Tax"
-            value={formatCurrency(netAfterTax)}
-            sublabel={`From ${formatCurrency(grossIncome)} gross income`}
-            variant="neutral"
-          />
-
-          {/* Effective Tax Rate with color indicator */}
-          <div
-            className="rounded-card border bg-surface p-5 text-center"
-            style={{
-              borderColor: getEffectiveColor(effectiveRate) + "40",
-              backgroundColor: getEffectiveColor(effectiveRate) + "08",
-            }}
-          >
-            <p
-              className="text-xs uppercase tracking-wider font-medium mb-2"
-              style={{ color: getEffectiveColor(effectiveRate) }}
-            >
-              Effective Tax Rate
-            </p>
-            <p
-              className="font-serif text-3xl md:text-4xl animate-count-up leading-tight mb-2"
-              style={{ color: getEffectiveColor(effectiveRate) }}
-            >
-              {formatPercent(effectiveRate)}
-            </p>
-            <p className="text-xs text-secondary">
-              {effectiveRate < 0.25
-                ? "Reasonable effective rate"
-                : effectiveRate < 0.35
-                ? "Moderate-to-high effective rate — deduct where possible"
-                : "Very high effective rate — review deductions and expenses"}
-            </p>
-          </div>
-
-          {/* SE Tax breakdown */}
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">
-              Self-Employment Tax Breakdown
-            </p>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Social Security (12.4% on first $168,600)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatCurrency(seTaxSS)}
-              </span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Medicare (2.9% on all income)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
-                {formatCurrency(seTaxMedicare)}
-              </span>
-            </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Total SE Tax</span>
-              <span className="text-sm font-bold text-primary tabular-nums">
-                {formatCurrency(seTaxTotal)}
-              </span>
-            </div>
-          </div>
-
-          {/* Quarterly payment schedule */}
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">
-              Quarterly Payment Schedule
-            </p>
-            <div className="flex flex-col gap-2">
-              {[
-                { q: "Q1", due: "Apr 15", amount: quarterlyPayment },
-                { q: "Q2", due: "Jun 15", amount: quarterlyPayment },
-                { q: "Q3", due: "Sep 15", amount: quarterlyPayment },
-                { q: "Q4", due: "Jan 15 (next year)", amount: quarterlyPayment },
-              ].map(({ q, due, amount }) => (
-                <div key={q} className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
-                      {q}
-                    </span>
-                    <span className="text-sm text-secondary">{due}</span>
-                  </div>
-                  <span className="text-sm font-semibold text-primary tabular-nums">
-                    {formatCurrency(amount)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Freelance Tax Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Estimate your quarterly taxes and take-home as a freelancer</p>
         </div>
       </div>
     </div>
+  );
+
+  const left = (
+    <Card className="space-y-6">
+      <InputField
+        label="Gross annual income"
+        prefix="$"
+        value={inputs.grossIncome > 0 ? inputs.grossIncome.toString() : ""}
+        onChange={(v) => {
+          const raw = v.replace(/[^0-9.]/g, "");
+          // Use validateCurrency for robust parsing (handles NaN, Infinity)
+          update("grossIncome", validateCurrency(Number(raw), 10_000_000));
+        }}
+        helper="Your total gross freelance income before any deductions"
+      />
+
+      <InputField
+        label="Deductible business expenses"
+        prefix="$"
+        value={inputs.expenses > 0 ? inputs.expenses.toString() : ""}
+        onChange={(v) => {
+          const raw = v.replace(/[^0-9.]/g, "");
+          update("expenses", validateCurrency(Number(raw), 10_000_000));
+        }}
+        helper="Equipment, software, marketing, supplies, etc."
+      />
+
+      {/* Home office toggle */}
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-primary">Home office deduction</span>
+          <button
+            onClick={() => update("homeOfficeEnabled", !inputs.homeOfficeEnabled)}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
+              inputs.homeOfficeEnabled ? "bg-primary" : "bg-primary/20"
+            }`}
+            role="switch"
+            aria-checked={inputs.homeOfficeEnabled}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                inputs.homeOfficeEnabled ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+        <p className="text-xs text-secondary">
+          Simplified method: $5/sqft, up to 300 sqft (max $1,500)
+        </p>
+      </div>
+
+      {inputs.homeOfficeEnabled && (
+        <SliderInput
+          label="Home office square footage"
+          value={inputs.homeOfficeSqFt}
+          onChange={(v) => update("homeOfficeSqFt", v)}
+          min={50}
+          max={500}
+          step={10}
+          formatValue={(v) => `${v} sqft`}
+          helper={`Deduction: ${formatCurrency(Math.min(inputs.homeOfficeSqFt, 300) * 5)} (max $1,500)`}
+        />
+      )}
+
+      <SelectField
+        label="Federal tax filing status"
+        value={inputs.filingStatus}
+        onChange={(e) =>
+          update("filingStatus", e.target.value as unknown as FreelanceTaxState["filingStatus"])
+        }
+        options={FILING_STATUS_OPTIONS}
+      />
+
+      <SliderInput
+        label="State income tax rate"
+        value={inputs.stateRate}
+        onChange={(v) => update("stateRate", v)}
+        min={0}
+        max={10}
+        step={0.5}
+        formatValue={(v) => `${v}%`}
+        helper={
+          stateRate > 0
+            ? `${formatCurrency(netIncome * (stateRate / 100))} based on taxable income`
+            : "No state income tax (e.g. Texas, Florida)"
+        }
+      />
+
+      <div className="pt-2">
+        <button
+          onClick={handleCopyShare}
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path
+              d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Share results
+        </button>
+        {shareUrl && (
+          <p className="text-xs text-secondary mt-1.5">Shares all inputs via URL</p>
+        )}
+      </div>
+    </Card>
+  );
+
+  const right = (
+    <>
+      {/* Primary: Quarterly Estimated Payment */}
+      <ResultCard
+        label="Quarterly Estimated Payment"
+        value={formatCurrency(quarterlyPayment)}
+        sublabel="Due: Apr 15 / Jun 15 / Sep 15 / Jan 15"
+        variant="primary"
+      />
+
+      {/* Total Annual Tax breakdown */}
+      <Card className="space-y-3">
+        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+          Total Annual Tax
+        </p>
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-sm text-secondary">Federal income tax</span>
+          <span className="text-sm font-semibold text-primary tabular-nums">
+            {formatCurrency(federalTax)}
+          </span>
+        </div>
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-sm text-secondary">State income tax</span>
+          <span className="text-sm font-semibold text-primary tabular-nums">
+            {formatCurrency(stateTax)}
+          </span>
+        </div>
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-sm text-secondary">Self-employment tax</span>
+          <span className="text-sm font-semibold text-primary tabular-nums">
+            {formatCurrency(seTaxTotal)}
+          </span>
+        </div>
+        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
+          <span className="text-sm font-semibold text-primary">Total</span>
+          <span className="text-sm font-bold text-primary tabular-nums">
+            {formatCurrency(totalTax)}
+          </span>
+        </div>
+      </Card>
+
+      {/* Net Income After Tax */}
+      <ResultCard
+        label="Net Income After Tax"
+        value={formatCurrency(netAfterTax)}
+        sublabel={`From ${formatCurrency(grossIncome)} gross income`}
+        variant="neutral"
+      />
+
+      {/* Effective Tax Rate with color indicator */}
+      <div
+        className="rounded-card border bg-surface p-5 text-center"
+        style={{
+          borderColor: getEffectiveColor(effectiveRate) + "40",
+          backgroundColor: getEffectiveColor(effectiveRate) + "08",
+        }}
+      >
+        <p
+          className="text-xs uppercase tracking-wider font-medium mb-2"
+          style={{ color: getEffectiveColor(effectiveRate) }}
+        >
+          Effective Tax Rate
+        </p>
+        <p
+          className="font-serif text-3xl md:text-4xl leading-tight mb-2"
+          style={{ color: getEffectiveColor(effectiveRate) }}
+        >
+          {formatPercent(effectiveRate)}
+        </p>
+        <p className="text-xs text-secondary">
+          {effectiveRate < 0.25
+            ? "Reasonable effective rate"
+            : effectiveRate < 0.35
+            ? "Moderate-to-high effective rate — deduct where possible"
+            : "Very high effective rate — review deductions and expenses"}
+        </p>
+      </div>
+
+      {/* SE Tax breakdown */}
+      <Card className="space-y-3">
+        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+          Self-Employment Tax Breakdown
+        </p>
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-sm text-secondary">Social Security (12.4% on first $168,600)</span>
+          <span className="text-sm font-semibold text-primary tabular-nums">
+            {formatCurrency(seTaxSS)}
+          </span>
+        </div>
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-sm text-secondary">Medicare (2.9% on all income)</span>
+          <span className="text-sm font-semibold text-primary tabular-nums">
+            {formatCurrency(seTaxMedicare)}
+          </span>
+        </div>
+        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
+          <span className="text-sm font-semibold text-primary">Total SE Tax</span>
+          <span className="text-sm font-bold text-primary tabular-nums">
+            {formatCurrency(seTaxTotal)}
+          </span>
+        </div>
+      </Card>
+
+      {/* Quarterly payment schedule */}
+      <Card className="space-y-3">
+        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+          Quarterly Payment Schedule
+        </p>
+        <div className="flex flex-col gap-2">
+          {[
+            { q: "Q1", due: "Apr 15", amount: quarterlyPayment },
+            { q: "Q2", due: "Jun 15", amount: quarterlyPayment },
+            { q: "Q3", due: "Sep 15", amount: quarterlyPayment },
+            { q: "Q4", due: "Jan 15 (next year)", amount: quarterlyPayment },
+          ].map(({ q, due, amount }) => (
+            <div key={q} className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
+                  {q}
+                </span>
+                <span className="text-sm text-secondary">{due}</span>
+              </div>
+              <span className="text-sm font-semibold text-primary tabular-nums">
+                {formatCurrency(amount)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </>
+  );
+
+  const resultsSummary = `Quarterly: ${formatCurrency(quarterlyPayment)}, Total Tax: ${formatCurrency(totalTax)}, Net: ${formatCurrency(netAfterTax)}, Effective Rate: ${formatPercent(effectiveRate)}`;
+
+  return (
+    <>
+      <CalculatorActions calculatorName="Freelance Tax Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} />
+    </>
   );
 }

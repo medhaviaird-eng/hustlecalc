@@ -5,6 +5,8 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
+import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatCurrency, formatPercent } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
 
@@ -119,300 +121,301 @@ export function PayRaiseImpactCalculator() {
     );
   }, [raiseDollars, monthlyTakeHomeIncrease]);
 
-  return (
-    <div className="flex flex-col gap-10">
+  const resultsSummary = `Your ${formatCurrency(raiseDollars)} raise nets ${formatCurrency(monthlyTakeHomeIncrease)}/mo after taxes`;
 
-      {/* ── Decorative gradient header ── */}
-      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/10 p-6 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-        <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
-        <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-              <line x1="12" y1="1" x2="12" y2="23" />
-              <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Salary &amp; Compensation</p>
-            <h2 className="font-serif text-2xl text-primary">Pay Raise Impact Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">See how much of your raise actually reaches your pocket</p>
-          </div>
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-teal-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-teal-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <line x1="12" y1="1" x2="12" y2="23" />
+            <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Pay Raise Impact Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">See the real impact of a pay raise after taxes</p>
         </div>
       </div>
+    </div>
+  );
 
-    <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-      {/* LEFT: Input panel */}
-      <div className="flex flex-col gap-7">
-
-        {/* ── Section 1: Income ── */}
-        <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
-          <InputField
-            label="Current annual salary"
-            prefix="$"
-            value={currentSalary > 0 ? currentSalary.toString() : ""}
-            onChange={(val) => {
-              const raw = val.replace(/[^0-9.]/g, "");
-              update("currentSalary", Number(raw) || 0);
-            }}
-            helper="Your gross salary before any deductions"
-          />
-        </div>
-
-        {/* Raise amount with mode toggle */}
-        <div className="animate-slide-up flex flex-col gap-2 rounded-card border border-primary/20 bg-surface p-5" style={{ animationDelay: '100ms' }}>
-          <span className="text-sm font-medium text-primary">Raise amount</span>
-          <div className="flex gap-2 mb-1.5">
-            {(["$", "%"] as RaiseMode[]).map((mode) => (
-              <button
-                key={mode}
-                onClick={() => update("raiseMode", mode)}
-                className={`flex-1 h-10 rounded-input border text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] ${
-                  raiseMode === mode
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-primary/20 text-secondary hover:border-primary/40"
-                }`}
-              >
-                {mode === "$" ? "Dollar amount ($)" : "Percentage (%)"}
-              </button>
-            ))}
-          </div>
-          <InputField
-            label={raiseMode === "$" ? "Raise amount" : "Raise percentage"}
-            prefix={raiseMode === "$" ? "$" : undefined}
-            suffix={raiseMode === "%" ? "%" : undefined}
-            value={raiseAmount > 0 ? raiseAmount.toString() : ""}
-            onChange={(val) => {
-              const raw = val.replace(/[^0-9.]/g, "");
-              update("raiseAmount", Number(raw) || 0);
-            }}
-            helper={
-              raiseMode === "%"
-                ? `${raiseAmount}% of ${formatCurrency(currentSalary)} = ${formatCurrency(raiseDollars)}`
-                : undefined
-            }
-          />
-        </div>
-
-        {/* ── Section divider ── */}
-        <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '150ms' }}>
-          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-          <span className="text-xs text-secondary/60 uppercase tracking-widest">Taxes</span>
-          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        </div>
-
-        <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-          <SelectField
-            label="Federal tax filing status"
-            options={[
-              { value: "single", label: "Single" },
-              { value: "married_jointly", label: "Married Filing Jointly" },
-              { value: "head_of_household", label: "Head of Household" },
-            ]}
-            value={filingStatus}
-            onChange={(e) => update("filingStatus", e.target.value as FilingStatus)}
-            helper="Determines your federal marginal bracket"
-          />
-        </div>
-
-        <div className="animate-slide-up" style={{ animationDelay: '250ms' }}>
-          <SliderInput
-            label="State income tax rate"
-            value={stateRate}
-            onChange={(v) => update("stateRate", v)}
-            min={0}
-            max={10}
-            step={0.5}
-            formatValue={(v) => `${v.toFixed(1)}%`}
-            helper="Your state&apos;s marginal income tax rate"
-          />
-        </div>
-
-        {/* ── Section divider ── */}
-        <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '300ms' }}>
-          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-          <span className="text-xs text-secondary/60 uppercase tracking-widest">Deductions</span>
-          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        </div>
-
-        <div className="animate-slide-up" style={{ animationDelay: '350ms' }}>
-          <InputField
-            label="Health insurance cost change (per month)"
-            prefix="$"
-            value={healthInsuranceChange.toString()}
-            onChange={(val) => {
-              const raw = val.replace(/[^0-9.-]/g, "");
-              update("healthInsuranceChange", Number(raw) || 0);
-            }}
-            helper="Enter a negative number if a raise reduces subsidies (e.g. -100)"
-          />
-        </div>
-
-        <div className="animate-slide-up" style={{ animationDelay: '400ms' }}>
-          <InputField
-            label="401(k) contribution change (per month)"
-            prefix="$"
-            value={contribution401kChange.toString()}
-            onChange={(val) => {
-              const raw = val.replace(/[^0-9.]/g, "");
-              update("contribution401kChange", Number(raw) || 0);
-            }}
-            helper="Increasing 401k reduces taxable income but not take-home pay"
-          />
-        </div>
-
-        <div className="pt-2 animate-slide-up" style={{ animationDelay: '450ms' }}>
-          <button
-            onClick={handleCopyShare}
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
-          >
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Share results
-          </button>
-          {shareUrl && (
-            <p className="text-xs text-secondary mt-1.5">Shares all inputs via URL</p>
-          )}
-        </div>
+  const left = (
+    <div className="flex flex-col gap-7">
+      {/* ── Section 1: Income ── */}
+      <div className="animate-slide-up">
+        <InputField
+          label="Current annual salary"
+          prefix="$"
+          value={currentSalary > 0 ? currentSalary.toString() : ""}
+          onChange={(val) => {
+            const raw = val.replace(/[^0-9.]/g, "");
+            update("currentSalary", Number(raw) || 0);
+          }}
+          helper="Your gross salary before any deductions"
+        />
       </div>
 
-      {/* RIGHT: Results panel */}
-      <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-
-        <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-          <ResultCard
-            label="Actual Monthly Take-Home Increase"
-            value={formatCurrency(monthlyTakeHomeIncrease)}
-            sublabel={`${formatCurrency(raiseDollars)}/yr raise after taxes`}
-            variant="primary"
-          />
+      {/* Raise amount with mode toggle */}
+      <div className="animate-slide-up flex flex-col gap-2 rounded-card border border-primary/20 bg-surface p-5">
+        <span className="text-sm font-medium text-primary">Raise amount</span>
+        <div className="flex gap-2 mb-1.5">
+          {(["$", "%"] as RaiseMode[]).map((mode) => (
+            <button
+              key={mode}
+              onClick={() => update("raiseMode", mode)}
+              className={`flex-1 h-10 rounded-input border text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] ${
+                raiseMode === mode
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-primary/20 text-secondary hover:border-primary/40"
+              }`}
+            >
+              {mode === "$" ? "Dollar amount ($)" : "Percentage (%)"}
+            </button>
+          ))}
         </div>
+        <InputField
+          label={raiseMode === "$" ? "Raise amount" : "Raise percentage"}
+          prefix={raiseMode === "$" ? "$" : undefined}
+          suffix={raiseMode === "%" ? "%" : undefined}
+          value={raiseAmount > 0 ? raiseAmount.toString() : ""}
+          onChange={(val) => {
+            const raw = val.replace(/[^0-9.]/g, "");
+            update("raiseAmount", Number(raw) || 0);
+          }}
+          helper={
+            raiseMode === "%"
+              ? `${raiseAmount}% of ${formatCurrency(currentSalary)} = ${formatCurrency(raiseDollars)}`
+              : undefined
+          }
+        />
+      </div>
 
-        <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
-          <ResultCard
-            label="Nominal vs Real Monthly"
-            value={formatCurrency(nominalMonthly)}
-            sublabel={`Actual: ${formatCurrency(monthlyTakeHomeIncrease)}/mo — ${formatCurrency(taxDragMonthly)} lost to taxes`}
-            variant="accent"
-          />
+      {/* ── Section divider ── */}
+      <div className="flex items-center gap-3 animate-slide-up">
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+        <span className="text-xs text-secondary/60 uppercase tracking-widest">Taxes</span>
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+      </div>
+
+      <div className="animate-slide-up">
+        <SelectField
+          label="Federal tax filing status"
+          options={[
+            { value: "single", label: "Single" },
+            { value: "married_jointly", label: "Married Filing Jointly" },
+            { value: "head_of_household", label: "Head of Household" },
+          ]}
+          value={filingStatus}
+          onChange={(e) => update("filingStatus", e.target.value as FilingStatus)}
+          helper="Determines your federal marginal bracket"
+        />
+      </div>
+
+      <div className="animate-slide-up">
+        <SliderInput
+          label="State income tax rate"
+          value={stateRate}
+          onChange={(v) => update("stateRate", v)}
+          min={0}
+          max={10}
+          step={0.5}
+          formatValue={(v) => `${v.toFixed(1)}%`}
+          helper="Your state&apos;s marginal income tax rate"
+        />
+      </div>
+
+      {/* ── Section divider ── */}
+      <div className="flex items-center gap-3 animate-slide-up">
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+        <span className="text-xs text-secondary/60 uppercase tracking-widest">Deductions</span>
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+      </div>
+
+      <div className="animate-slide-up">
+        <InputField
+          label="Health insurance cost change (per month)"
+          prefix="$"
+          value={healthInsuranceChange.toString()}
+          onChange={(val) => {
+            const raw = val.replace(/[^0-9.-]/g, "");
+            update("healthInsuranceChange", Number(raw) || 0);
+          }}
+          helper="Enter a negative number if a raise reduces subsidies (e.g. -100)"
+        />
+      </div>
+
+      <div className="animate-slide-up">
+        <InputField
+          label="401(k) contribution change (per month)"
+          prefix="$"
+          value={contribution401kChange.toString()}
+          onChange={(val) => {
+            const raw = val.replace(/[^0-9.]/g, "");
+            update("contribution401kChange", Number(raw) || 0);
+          }}
+          helper="Increasing 401k reduces taxable income but not take-home pay"
+        />
+      </div>
+
+      <div className="pt-2 animate-slide-up">
+        <button
+          onClick={handleCopyShare}
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Share results
+        </button>
+        {shareUrl && (
+          <p className="text-xs text-secondary mt-1.5">Shares all inputs via URL</p>
+        )}
+      </div>
+    </div>
+  );
+
+  const right = (
+    <div className="flex flex-col gap-4">
+      <div className="animate-slide-up">
+        <ResultCard
+          label="Actual Monthly Take-Home Increase"
+          value={formatCurrency(monthlyTakeHomeIncrease)}
+          sublabel={`${formatCurrency(raiseDollars)}/yr raise after taxes`}
+          variant="primary"
+        />
+      </div>
+
+      <div className="animate-slide-up">
+        <ResultCard
+          label="Nominal vs Real Monthly"
+          value={formatCurrency(nominalMonthly)}
+          sublabel={`Actual: ${formatCurrency(monthlyTakeHomeIncrease)}/mo — ${formatCurrency(taxDragMonthly)} lost to taxes`}
+          variant="accent"
+        />
+      </div>
+
+      <div className="animate-slide-up">
+        <ResultCard
+          label="Annual Net Value of Raise"
+          value={formatCurrency(annualNetValue)}
+          sublabel="After federal + state tax, before health/401k changes"
+          variant="neutral"
+        />
+      </div>
+
+      {/* Marginal bracket visualization */}
+      <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+        <p className="text-xs uppercase tracking-wider text-primary font-medium">Marginal Tax Bracket</p>
+        <p className="text-sm text-secondary leading-relaxed">
+          Your new salary of <span className="font-semibold text-primary">{formatCurrency(newSalary)}</span>{" "}
+          puts you in the <span className="font-semibold text-primary">{bracketLabel}</span> for federal taxes.
+        </p>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-2">
+            <div className="flex-1 h-6 bg-primary/10 rounded overflow-hidden">
+              <div
+                className="h-full bg-primary/30 rounded transition-all duration-500"
+                style={{ width: `${(marginalFederalRate / 0.37) * 100}%` }}
+              />
+            </div>
+            <span className="text-sm font-bold text-primary tabular-nums w-12 text-right">
+              {formatPercent(marginalFederalRate)}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-xs text-secondary">0%</span>
+            <span className="text-xs text-secondary">37%</span>
+          </div>
         </div>
-
-        <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-          <ResultCard
-            label="Annual Net Value of Raise"
-            value={formatCurrency(annualNetValue)}
-            sublabel="After federal + state tax, before health/401k changes"
-            variant="neutral"
-          />
+        <div className="rounded-input bg-primary/5 border border-primary/20 p-3 flex flex-col gap-2">
+          <div className="flex justify-between text-sm">
+            <span className="text-secondary">Federal tax on raise</span>
+            <span className="font-medium text-primary tabular-nums">{formatCurrency(federalTaxOnRaise)}/yr</span>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-secondary">State tax on raise</span>
+            <span className="font-medium text-primary tabular-nums">{formatCurrency(stateTaxOnRaise)}/yr</span>
+          </div>
+          <div className="border-t border-primary/20 pt-2 flex justify-between text-sm font-semibold">
+            <span className="text-primary">Total tax eaten by raise</span>
+            <span className="text-error tabular-nums">{formatCurrency(totalTaxOnRaise)}/yr</span>
+          </div>
         </div>
+        <p className="text-xs text-secondary/70 leading-relaxed">
+          This is the marginal rate applied only to the raise portion, not your full income.
+        </p>
+      </div>
 
-        {/* Marginal bracket visualization */}
-        <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5" style={{ animationDelay: '250ms' }}>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">Marginal Tax Bracket</p>
-          <p className="text-sm text-secondary leading-relaxed">
-            Your new salary of <span className="font-semibold text-primary">{formatCurrency(newSalary)}</span>{" "}
-            puts you in the <span className="font-semibold text-primary">{bracketLabel}</span> for federal taxes.
-          </p>
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-2">
-              <div className="flex-1 h-6 bg-primary/10 rounded overflow-hidden">
-                <div
-                  className="h-full bg-primary/30 rounded transition-all duration-500"
-                  style={{ width: `${(marginalFederalRate / 0.37) * 100}%` }}
-                />
-              </div>
-              <span className="text-sm font-bold text-primary tabular-nums w-12 text-right">
-                {formatPercent(marginalFederalRate)}
+      {/* What your raise buys */}
+      <div className="animate-slide-up rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+        <p className="text-xs uppercase tracking-wider text-primary font-medium">What Your Raise Actually Buys</p>
+        <p className="text-xs text-secondary leading-relaxed">After taxes, your raise is equivalent to:</p>
+        <div className="flex flex-col gap-2">
+          {equivalencies.map((item) => (
+            <div key={item.label} className="flex items-center justify-between">
+              <span className="text-sm text-secondary">{item.label}</span>
+              <span className="text-sm font-semibold text-primary tabular-nums">
+                {monthlyTakeHomeIncrease > 0 ? `${item.monthsAfforded.toFixed(1)} mo` : "—"}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-xs text-secondary">0%</span>
-              <span className="text-xs text-secondary">37%</span>
-            </div>
-          </div>
-          <div className="rounded-input bg-primary/5 border border-primary/20 p-3 flex flex-col gap-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Federal tax on raise</span>
-              <span className="font-medium text-primary tabular-nums">{formatCurrency(federalTaxOnRaise)}/yr</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">State tax on raise</span>
-              <span className="font-medium text-primary tabular-nums">{formatCurrency(stateTaxOnRaise)}/yr</span>
-            </div>
-            <div className="border-t border-primary/20 pt-2 flex justify-between text-sm font-semibold">
-              <span className="text-primary">Total tax eaten by raise</span>
-              <span className="text-error tabular-nums">{formatCurrency(totalTaxOnRaise)}/yr</span>
-            </div>
-          </div>
-          <p className="text-xs text-secondary/70 leading-relaxed">
-            This is the marginal rate applied only to the raise portion, not your full income.
+          ))}
+        </div>
+        {monthlyTakeHomeIncrease <= 0 && (
+          <p className="text-xs text-error leading-relaxed">
+            Your raise is entirely consumed by taxes and health insurance changes — no net take-home gain.
           </p>
-        </div>
+        )}
+      </div>
 
-        {/* What your raise buys */}
-        <div className="animate-slide-up rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5" style={{ animationDelay: '300ms' }}>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">What Your Raise Actually Buys</p>
-          <p className="text-xs text-secondary leading-relaxed">After taxes, your raise is equivalent to:</p>
-          <div className="flex flex-col gap-2">
-            {equivalencies.map((item) => (
-              <div key={item.label} className="flex items-center justify-between">
-                <span className="text-sm text-secondary">{item.label}</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  {monthlyTakeHomeIncrease > 0 ? `${item.monthsAfforded.toFixed(1)} mo` : "—"}
-                </span>
-              </div>
-            ))}
-          </div>
-          {monthlyTakeHomeIncrease <= 0 && (
-            <p className="text-xs text-error leading-relaxed">
-              Your raise is entirely consumed by taxes and health insurance changes — no net take-home gain.
-            </p>
-          )}
-        </div>
-
-        {/* Raise summary table */}
-        <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5" style={{ animationDelay: '350ms' }}>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">Raise Summary</p>
-          <table className="w-full text-sm">
-            <tbody className="divide-y divide-primary/5">
+      {/* Raise summary table */}
+      <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+        <p className="text-xs uppercase tracking-wider text-primary font-medium">Raise Summary</p>
+        <table className="w-full text-sm">
+          <tbody className="divide-y divide-primary/5">
+            <tr>
+              <td className="py-2 text-secondary">Raise amount</td>
+              <td className="py-2 text-right font-medium text-primary tabular-nums">+{formatCurrency(raiseDollars)}/yr</td>
+            </tr>
+            <tr>
+              <td className="py-2 text-secondary">Federal tax on raise</td>
+              <td className="py-2 text-right font-medium text-warning tabular-nums">-{formatCurrency(federalTaxOnRaise)}/yr</td>
+            </tr>
+            <tr>
+              <td className="py-2 text-secondary">State tax on raise</td>
+              <td className="py-2 text-right font-medium text-warning tabular-nums">-{formatCurrency(stateTaxOnRaise)}/yr</td>
+            </tr>
+            {healthInsuranceChange !== 0 && (
               <tr>
-                <td className="py-2 text-secondary">Raise amount</td>
-                <td className="py-2 text-right font-medium text-primary tabular-nums">+{formatCurrency(raiseDollars)}/yr</td>
+                <td className="py-2 text-secondary">Health insurance change</td>
+                <td className={`py-2 text-right font-medium tabular-nums ${healthInsuranceChange > 0 ? "text-error" : "text-success"}`}>
+                  {healthInsuranceChange > 0 ? "-" : "+"}{formatCurrency(Math.abs(healthInsuranceChange))}/mo
+                </td>
               </tr>
+            )}
+            {contribution401kChange > 0 && (
               <tr>
-                <td className="py-2 text-secondary">Federal tax on raise</td>
-                <td className="py-2 text-right font-medium text-warning tabular-nums">-{formatCurrency(federalTaxOnRaise)}/yr</td>
+                <td className="py-2 text-secondary">401(k) contribution increase</td>
+                <td className="py-2 text-right font-medium text-success tabular-nums">+{formatCurrency(contribution401kChange)}/mo pre-tax</td>
               </tr>
-              <tr>
-                <td className="py-2 text-secondary">State tax on raise</td>
-                <td className="py-2 text-right font-medium text-warning tabular-nums">-{formatCurrency(stateTaxOnRaise)}/yr</td>
-              </tr>
-              {healthInsuranceChange !== 0 && (
-                <tr>
-                  <td className="py-2 text-secondary">Health insurance change</td>
-                  <td className={`py-2 text-right font-medium tabular-nums ${healthInsuranceChange > 0 ? "text-error" : "text-success"}`}>
-                    {healthInsuranceChange > 0 ? "-" : "+"}{formatCurrency(Math.abs(healthInsuranceChange))}/mo
-                  </td>
-                </tr>
-              )}
-              {contribution401kChange > 0 && (
-                <tr>
-                  <td className="py-2 text-secondary">401(k) contribution increase</td>
-                  <td className="py-2 text-right font-medium text-success tabular-nums">+{formatCurrency(contribution401kChange)}/mo pre-tax</td>
-                </tr>
-              )}
-              <tr className="border-t border-primary/20">
-                <td className="pt-2 font-semibold text-primary">Net annual value</td>
-                <td className="pt-2 text-right font-bold text-primary tabular-nums">{formatCurrency(annualNetValue)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+            )}
+            <tr className="border-t border-primary/20">
+              <td className="pt-2 font-semibold text-primary">Net annual value</td>
+              <td className="pt-2 text-right font-bold text-primary tabular-nums">{formatCurrency(annualNetValue)}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
-    </div>
+  );
+
+  return (
+    <>
+      <CalculatorActions calculatorName="Pay Raise Impact Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} calculatorSlug="pay-raise-impact" />
+    </>
   );
 }

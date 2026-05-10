@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
+import { Card } from "@/components/ui/Card";
+import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatCurrency, formatPercent, formatNumber } from "@/lib/numberFormat";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
 import { validateCurrency, validatePercentage } from "@/lib/validation";
@@ -90,7 +93,21 @@ export function FatFireCalculator() {
   });
   const [shareCopied, setShareCopied] = useState(false);
 
+  // Read URL params only AFTER mount to prevent SSR/hydration mismatch
+  useEffect(() => {
+    const url = parseFromSearchParams();
+    if (Object.keys(url).length > 0) {
+      setInputs((prev) => ({ ...prev, ...url }));
+    }
+  }, []);
+
   // Sync URL params on input change
+  useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const url = buildShareUrl("/tools/fat-fire", inputs as any);
+    window.history.replaceState(null, "", url);
+  }, [inputs]);
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const set = useCallback(
     <K extends keyof FatFireInputs>(key: K, value: FatFireInputs[K]) => {
@@ -134,9 +151,6 @@ export function FatFireCalculator() {
     if (inputs.annualReturn <= 0) return null;
     const r = inputs.annualReturn / 100;
     const n = 20;
-    // FV = PV*(1+r)^n + PMT*((1+r)^n - 1)/r
-    // Solve for PMT: PMT = (FV - PV*(1+r)^n) * r / ((1+r)^n - 1)
-    // Then rate = PMT / annualIncome
     const factor = Math.pow(1 + r, n);
     const neededSavings = (fatFINumber - inputs.currentSavings * factor) * r / (factor - 1);
     if (neededSavings <= 0) return 0;
@@ -170,19 +184,33 @@ export function FatFireCalculator() {
     setTimeout(() => setShareCopied(false), 2000);
   }
 
-  return (
-    <div className="space-y-8">
-      {/* -- Input section -- */}
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        {/* Left: inputs */}
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-2 mb-2">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
-              <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.5"/>
-              <path d="M10 6v4l2.5 2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-            </svg>
-            <h2 className="font-serif text-xl text-primary">Your Financial Goals</h2>
-          </div>
+  // -- Render -----------------------------------------------------------------
+
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+            <line x1="12" y1="1" x2="12" y2="23"/>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">Fat FIRE Calculator</h2>
+          <p className="text-sm text-secondary leading-relaxed">Calculate your Fat FIRE number for an early retirement with a higher spending target</p>
+        </div>
+      </div>
+    </div>
+  );
+
+  const left = (
+    <>
+      <Card className="space-y-6">
+        <h2 className="font-serif text-xl text-primary">Your Financial Goals</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <InputField
             label="Desired annual spending in retirement"
             prefix="$"
@@ -234,168 +262,55 @@ export function FatFireCalculator() {
             helper={`Savings rate: ${formatPercent(currentSavingsRate)} (${formatCurrency(annualSavings)}/yr)`}
           />
         </div>
+      </Card>
+    </>
+  );
 
-        {/* Right: primary result card */}
-        <div className="flex flex-col gap-4 lg:sticky lg:top-8">
-          <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
-            <ResultCard
-              label="Fat FIRE Number"
-              value={formatCurrency(fatFINumber)}
-              sublabel={`Based on ${formatCurrency(inputs.desiredAnnualSpending)}/yr at ${inputs.withdrawalRate}% withdrawal rate`}
-              variant="primary"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* -- Results grid -- */}
+  const right = (
+    <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* Current progress */}
-        <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-6 text-center hover:bg-primary/5 transition-colors group" style={{ animationDelay: '100ms' }}>
-          <p className="text-xs uppercase tracking-wider text-primary mb-2">Current Progress</p>
-          <p className="font-serif text-3xl md:text-4xl text-primary leading-tight mb-3">
-            {formatPercent(progressPercent / 100, 1)}
-          </p>
-          <p className="text-sm text-secondary mb-3">
-            {formatCurrency(inputs.currentSavings)} of {formatCurrency(fatFINumber)}
-          </p>
-          <div className="w-full bg-primary/10 rounded-full h-2.5 overflow-hidden">
-            <div
-              className="bg-primary h-2.5 rounded-full transition-all duration-500"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Years to Fat FIRE */}
-        <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-          <ResultCard
-            label="Years to Fat FIRE"
-            value={
-              yearsToFatFire < 0
-                ? "Adjust inputs"
-                : yearsToFatFire === 0
-                ? "Already there!"
-                : formatNumber(yearsToFatFire, 0)
-            }
-            sublabel={
-              yearsToFatFire > 0
-                ? `${formatCurrency(annualSavings)}/yr savings at ${inputs.annualReturn}% return`
-                : "Your savings exceed your Fat FIRE number"
-            }
-            variant="accent"
-          />
-        </div>
-
-        {/* Savings rate gap */}
-        <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-6 text-center flex flex-col gap-2 hover:bg-primary/5 transition-colors group" style={{ animationDelay: '300ms' }}>
-          <p className="text-xs uppercase tracking-wider text-primary">Savings Rate Gap</p>
-          <div className="flex items-baseline justify-center gap-1 mb-1">
-            <span className="font-serif text-3xl text-primary">{formatPercent(currentSavingsRate)}</span>
-            <span className="text-sm text-secondary">now</span>
-          </div>
-          <div className="flex items-center justify-center gap-2">
-            <div className="h-px flex-1 bg-primary/20" />
-            <span className="text-secondary">→</span>
-            <div className="h-px flex-1 bg-primary/20" />
-          </div>
-          <div className="flex items-baseline justify-center gap-1">
-            <span className="font-serif text-3xl text-accent">
-              {savingsRateNeededFor20yrs !== null
-                ? formatPercent(Math.max(0, savingsRateNeededFor20yrs))
-                : "—"}
-            </span>
-            <span className="text-sm text-secondary">to hit Fat FIRE in 20 yrs</span>
-          </div>
-        </div>
+        <ResultCard
+          label="Fat FIRE Number"
+          value={formatCurrency(fatFINumber)}
+          sublabel={`Based on ${formatCurrency(inputs.desiredAnnualSpending)}/yr at ${inputs.withdrawalRate}% withdrawal rate`}
+          variant="primary"
+        />
+        <ResultCard
+          label="Years to Fat FIRE"
+          value={
+            yearsToFatFire < 0
+              ? "Adjust inputs"
+              : yearsToFatFire === 0
+              ? "Already there!"
+              : formatNumber(yearsToFatFire, 0)
+          }
+          sublabel={
+            yearsToFatFire > 0
+              ? `${formatCurrency(annualSavings)}/yr savings at ${inputs.annualReturn}% return`
+              : "Your savings exceed your Fat FIRE number"
+          }
+          variant="accent"
+        />
+        <ResultCard
+          label="Savings Rate"
+          value={formatPercent(currentSavingsRate)}
+          sublabel={`${formatCurrency(annualSavings)}/yr savings rate`}
+          variant="neutral"
+        />
       </div>
 
-      {/* -- Monthly investment needed -- */}
-      {monthlyInvestmentNeeded20yrs !== null && (
-        <div className="rounded-card border border-accent/30 bg-accent/5 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold text-primary mb-1">
-              Monthly Investment Needed for Fat FIRE in 20 Years
-            </p>
-            <p className="text-xs text-secondary leading-relaxed">
-              Based on compound growth at {inputs.annualReturn}% annual return — assuming no change
-              to current savings rate
-            </p>
-          </div>
-          <div className="flex-shrink-0 text-right">
-            <p className="font-serif text-3xl text-primary tabular-nums">
-              {monthlyInvestmentNeeded20yrs > 0
-                ? formatCurrency(monthlyInvestmentNeeded20yrs)
-                : "Already there!"}
-            </p>
-            <p className="text-xs text-secondary">per month</p>
-          </div>
-        </div>
-      )}
-
-      {/* -- Withdrawal rate sensitivity -- */}
-      <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-6 space-y-4" style={{ animationDelay: '500ms' }}>
-        <div className="flex items-center gap-2">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
-            <path d="M10 2L12.5 7.5H18L13.5 11L15.5 17L10 13.5L4.5 17L6.5 11L2 7.5H7.5L10 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-          <h3 className="font-serif text-xl text-primary">Withdrawal Rate Sensitivity</h3>
-        </div>
-        <p className="text-sm text-secondary">
-          See how your Fat FIRE number and timeline change at different safe withdrawal rates.
-          Higher withdrawal rates offer more flexibility but may require a larger buffer.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {sensitivityResults.map((result) => (
-            <div
-              key={result.rate}
-              className={`rounded-[10px] border p-4 text-center transition-all hover:bg-primary/5 ${
-                result.rate === 4
-                  ? "border-primary/40 bg-primary/5"
-                  : "border-primary/10 bg-surface"
-              }`}
-            >
-              <p className="text-xs uppercase tracking-wider text-primary mb-2">{result.label}</p>
-              <p className="font-serif text-2xl text-primary mb-1">
-                {formatCurrency(result.fiNumber)}
-              </p>
-              <p className="text-xs text-secondary mb-2">{result.description}</p>
-              <div className="border-t border-primary/10 pt-2">
-                <p className="text-xs text-secondary">Years to Fat FIRE</p>
-                <p className="font-semibold text-primary">
-                  {result.years < 0
-                    ? "Adjust inputs"
-                    : result.years === 0
-                    ? "Already there!"
-                    : `${result.years} yrs`}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-        {sensitivityResults[1].years !== sensitivityResults[0].years && (
-          <p className="text-xs text-secondary">
-            A 1% lower withdrawal rate ({sensitivityResults[0].rate}% vs {sensitivityResults[1].rate}%) requires{" "}
-            <strong>{formatCurrency(sensitivityResults[1].fiNumber - sensitivityResults[0].fiNumber)}</strong>{" "}
-            more in savings but extends sustainability.
-          </p>
-        )}
-      </div>
-
-      {/* -- Compound growth chart card -- */}
-      <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-6 space-y-5" style={{ animationDelay: '400ms' }}>
+      <Card className="space-y-5">
         <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
-              <path d="M3 14V10M7 14V6M11 14V8M15 14V4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-            </svg>
-            <h3 className="font-serif text-xl text-primary mb-1">Compound Growth Projection</h3>
-          </div>
+          <div>
+            <div className="flex items-center gap-3 mb-1">
+              <h3 className="font-serif text-xl text-primary">Compound Growth Projection</h3>
+            </div>
             <p className="text-sm text-secondary">
               Your {formatCurrency(inputs.currentSavings)} growing at {inputs.annualReturn}% with{" "}
               {formatCurrency(annualSavings)}/yr in new savings
             </p>
           </div>
+
           <button
             type="button"
             onClick={handleShare}
@@ -475,6 +390,86 @@ export function FatFireCalculator() {
             </div>
           )}
         </div>
-      </div>
+      </Card>
+
+      {/* -- Monthly investment needed -- */}
+      {monthlyInvestmentNeeded20yrs !== null && (
+        <Card className="border-l-4 border-l-accent bg-accent/5">
+          <p className="text-sm font-semibold text-primary mb-1">
+            Monthly Investment Needed for Fat FIRE in 20 Years
+          </p>
+          <p className="text-xs text-secondary leading-relaxed mb-3">
+            Based on compound growth at {inputs.annualReturn}% annual return — assuming no change
+            to current savings rate
+          </p>
+          <div className="flex-shrink-0 text-right">
+            <p className="font-serif text-3xl text-primary tabular-nums">
+              {monthlyInvestmentNeeded20yrs > 0
+                ? formatCurrency(monthlyInvestmentNeeded20yrs)
+                : "Already there!"}
+            </p>
+            <p className="text-xs text-secondary">per month</p>
+          </div>
+        </Card>
+      )}
+
+      {/* -- Withdrawal rate sensitivity -- */}
+      <Card className="space-y-4">
+        <div className="flex items-center gap-2">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+            <path d="M10 2L12.5 7.5H18L13.5 11L15.5 17L10 13.5L4.5 17L6.5 11L2 7.5H7.5L10 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          <h3 className="font-serif text-xl text-primary">Withdrawal Rate Sensitivity</h3>
+        </div>
+        <p className="text-sm text-secondary">
+          See how your Fat FIRE number and timeline change at different safe withdrawal rates.
+          Higher withdrawal rates offer more flexibility but may require a larger buffer.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {sensitivityResults.map((result) => (
+            <div
+              key={result.rate}
+              className={`rounded-[10px] border p-4 text-center transition-all hover:bg-primary/5 ${
+                result.rate === 4
+                  ? "border-primary/40 bg-primary/5"
+                  : "border-primary/10 bg-surface"
+              }`}
+            >
+              <p className="text-xs uppercase tracking-wider text-primary mb-2">{result.label}</p>
+              <p className="font-serif text-2xl text-primary mb-1">
+                {formatCurrency(result.fiNumber)}
+              </p>
+              <p className="text-xs text-secondary mb-2">{result.description}</p>
+              <div className="border-t border-primary/10 pt-2">
+                <p className="text-xs text-secondary">Years to Fat FIRE</p>
+                <p className="font-semibold text-primary">
+                  {result.years < 0
+                    ? "Adjust inputs"
+                    : result.years === 0
+                    ? "Already there!"
+                    : `${result.years} yrs`}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+        {sensitivityResults[1].years !== sensitivityResults[0].years && (
+          <p className="text-xs text-secondary">
+            A 1% lower withdrawal rate ({sensitivityResults[0].rate}% vs {sensitivityResults[1].rate}%) requires{" "}
+            <strong>{formatCurrency(sensitivityResults[1].fiNumber - sensitivityResults[0].fiNumber)}</strong>{" "}
+            more in savings but extends sustainability.
+          </p>
+        )}
+      </Card>
+    </>
+  );
+
+  const resultsSummary = `Fat FIRE Number: ${formatCurrency(fatFINumber)}, Years to Fat FIRE: ${yearsToFatFire < 0 ? "Adjust inputs" : yearsToFatFire === 0 ? "Already there!" : formatNumber(yearsToFatFire, 0)}, Savings Rate: ${formatPercent(currentSavingsRate)}`;
+
+  return (
+    <>
+      <CalculatorActions calculatorName="Fat FIRE Calculator" resultsSummary={resultsSummary} />
+      <CalculatorShell header={header} left={left} right={right} />
+    </>
   );
 }

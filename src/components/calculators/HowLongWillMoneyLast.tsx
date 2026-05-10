@@ -1,14 +1,13 @@
 "use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react";
-import { Button } from "@/components/ui/Button";
+import { useState, useCallback, useMemo } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
+import { CalculatorActions } from "@/components/CalculatorActions";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
-import { Card } from "@/components/ui/Card";
 import { ResultCard } from "@/components/ui/ResultCard";
-import { formatCurrency, formatNumber, formatPercent } from "@/lib/numberFormat";
-import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
-import { validateCurrency, validatePercentage, validateAge, validatePositiveNumber } from "@/lib/validation";
+import { formatCurrency, formatNumber, formatPercent, formatYears } from "@/lib/numberFormat";
+import { validateCurrency, validatePercentage, validateAge } from "@/lib/validation";
 
 interface HowLongWillMoneyLastInputs {
   currentSavings: number;
@@ -127,14 +126,6 @@ export function HowLongWillMoneyLast() {
     return { ...DEFAULTS, ...url };
   });
 
-  const [shareCopied, setShareCopied] = useState(false);
-
-  useEffect(() => {
-    // inputs is already typed as HowLongWillMoneyLastInputs which extends object
-    const url = buildShareUrl("/tools/how-long-will-money-last", inputs);
-    window.history.replaceState(null, "", url);
-  }, [inputs]);
-
   const set = useCallback(
     <K extends keyof HowLongWillMoneyLastInputs>(key: K, value: HowLongWillMoneyLastInputs[K]) => {
       setInputs((prev) => ({ ...prev, [key]: value }));
@@ -208,24 +199,36 @@ export function HowLongWillMoneyLast() {
     HIGH: "High Risk — may outlive savings",
   };
 
-  // -- Share --------------------------------------------------------------------
-  async function handleShare() {
-    const url = buildShareUrl("/tools/how-long-will-money-last", inputs);
-    await copyToClipboard(url);
-    setShareCopied(true);
-    setTimeout(() => setShareCopied(false), 2000);
-  }
-
   // Determine chart slice
   const displayYears = yearData.slice(0, Math.min(yearData.length, 30));
 
-  return (
-    <div className="space-y-8">
-      {/* -- Input section -- */}
-      <Card className="space-y-6">
-        <h2 className="font-serif text-2xl text-primary">Your Retirement Numbers</h2>
+  const resultsSummary = `Savings: ${formatCurrency(inputs.currentSavings)} | Withdrawal: ${formatCurrency(inputs.annualWithdrawal)}/yr | Return: ${formatPercent(inputs.returnRate)} | Inflation: ${formatPercent(inputs.inflationRate)} | ${runsOutAge !== null ? `Runs out at ${runsOutAge}` : `Lasts ${formatYears(yearsLasted)}`}`;
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+  const header = (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="relative flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-primary mb-1">How Long Will Money Last</h2>
+          <p className="text-sm text-secondary leading-relaxed">See how long your savings will last in retirement</p>
+        </div>
+      </div>
+    </div>
+  );
+
+  const left = (
+    <div className="space-y-5">
+      <div>
+        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Savings &amp; Withdrawal</p>
+        <div className="space-y-4">
           <InputField
             label="Current savings / portfolio"
             prefix="$"
@@ -240,6 +243,12 @@ export function HowLongWillMoneyLast() {
             onChange={(v) => set("annualWithdrawal", Number(v))}
             min={0}
           />
+        </div>
+      </div>
+
+      <div>
+        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Rates &amp; Timeline</p>
+        <div className="space-y-4">
           <SliderInput
             label="Expected investment return"
             value={inputs.returnRate * 100}
@@ -260,8 +269,14 @@ export function HowLongWillMoneyLast() {
             formatValue={(v) => `${v}%`}
             helper="Historical US average: ~3%"
           />
+        </div>
+      </div>
+
+      <div>
+        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Personal Details</p>
+        <div className="space-y-4">
           <InputField
-            label="Life expectancy (or use Life Expectancy Calculator)"
+            label="Life expectancy"
             suffix="yrs"
             value={inputs.lifeExpectancy}
             onChange={(v) => set("lifeExpectancy", Number(v))}
@@ -277,42 +292,41 @@ export function HowLongWillMoneyLast() {
             max={90}
           />
         </div>
-      </Card>
+      </div>
+    </div>
+  );
 
-      {/* -- Primary result -- */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {runsOutAge !== null ? (
-          <ResultCard
-            label="Money Runs Out At Age"
-            value={`${runsOutAge}`}
-            sublabel={`After ${yearsLasted} years of withdrawals`}
-            variant="primary"
-          />
-        ) : (
-          <ResultCard
-            label="Your Money Lasts"
-            value={`${yearsLasted} yrs`}
-            sublabel={`Covers your full ${retirementYears}-year retirement`}
-            variant="primary"
-          />
-        )}
-
-        {/* Risk badge */}
-        <div className={`rounded-card p-6 text-center border ${riskColour[riskLevel]}`}>
-          <p className="text-xs uppercase tracking-wider mb-2 opacity-80">Risk Assessment</p>
-          <p className="font-serif text-3xl font-bold mb-1">{riskLevel} RISK</p>
-          <p className="text-sm opacity-80">{riskLabel[riskLevel]}</p>
-        </div>
-
+  const right = (
+    <div className="space-y-5">
+      {runsOutAge !== null ? (
         <ResultCard
-          label="Real Return Rate"
-          value={formatPercent(realReturn)}
-          sublabel={`${formatPercent(inputs.returnRate)} nominal − ${formatPercent(inputs.inflationRate)} inflation`}
-          variant="neutral"
+          label="Money Runs Out At Age"
+          value={`${runsOutAge}`}
+          sublabel={`After ${formatYears(yearsLasted)} of withdrawals`}
+          variant="primary"
         />
+      ) : (
+        <ResultCard
+          label="Your Money Lasts"
+          value={formatYears(yearsLasted)}
+          sublabel={`Covers your full ${formatYears(retirementYears)} retirement`}
+          variant="primary"
+        />
+      )}
+
+      <div className={`rounded-card p-5 text-center border ${riskColour[riskLevel]}`}>
+        <p className="text-xs uppercase tracking-wider mb-2 opacity-80">Risk Assessment</p>
+        <p className="font-serif text-3xl font-bold mb-1">{riskLevel} RISK</p>
+        <p className="text-sm opacity-80">{riskLabel[riskLevel]}</p>
       </div>
 
-      {/* -- Comparison cards -- */}
+      <ResultCard
+        label="Real Return Rate"
+        value={formatPercent(realReturn)}
+        sublabel={`${formatPercent(inputs.returnRate)} nominal − ${formatPercent(inputs.inflationRate)} inflation`}
+        variant="neutral"
+      />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <ResultCard
           label="Safe Withdrawal (4% Rule)"
@@ -324,30 +338,26 @@ export function HowLongWillMoneyLast() {
           <ResultCard
             label="Suggested Annual Withdrawal"
             value={formatCurrency(suggestedWithdrawal)}
-            sublabel={`Withdraw ${formatCurrency(suggestedWithdrawal)}/yr to last ${suggestedYears} years`}
+            sublabel={`Withdraw ${formatCurrency(suggestedWithdrawal)}/yr to last ${formatYears(suggestedYears)}`}
             variant="accent"
           />
         ) : (
           <ResultCard
             label="Years of Retirement Covered"
             value={`${yearsLasted} / ${retirementYears}`}
-            sublabel={yearsLasted >= retirementYears ? "Fully covered" : `${retirementYears - yearsLasted} years short`}
+            sublabel={yearsLasted >= retirementYears ? "Fully covered" : `${formatYears(retirementYears - yearsLasted)} short`}
             variant="neutral"
           />
         )}
       </div>
 
-      {/* -- Depletion table -- */}
-      <Card className="space-y-4">
-        <h3 className="font-serif text-lg text-primary">Year-by-Year Portfolio Depletion</h3>
-        <p className="text-sm text-secondary">
-          Inflation-adjusted withdrawals from a{" "}
-          <strong>{formatCurrency(inputs.currentSavings)}</strong> portfolio at{" "}
-          <strong>{formatPercent(inputs.returnRate)}</strong> return and{" "}
-          <strong>{formatPercent(inputs.inflationRate)}</strong> inflation.
+      <div className="rounded-card border border-primary/20 bg-surface p-5 space-y-3">
+        <p className="text-xs uppercase tracking-wider text-primary font-medium">Year-by-Year Depletion</p>
+        <p className="text-xs text-secondary">
+          Inflation-adjusted withdrawals from a <strong>{formatCurrency(inputs.currentSavings)}</strong> portfolio at{" "}
+          <strong>{formatPercent(inputs.returnRate)}</strong> return and <strong>{formatPercent(inputs.inflationRate)}</strong> inflation.
         </p>
-
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-card border border-primary/10">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-primary/15">
@@ -387,10 +397,9 @@ export function HowLongWillMoneyLast() {
             </tbody>
           </table>
         </div>
-      </Card>
+      </div>
 
-      {/* -- Disclaimer -- */}
-      <Card variant="bordered" className="space-y-2">
+      <div className="rounded-card border border-primary/20 bg-surface p-4 space-y-2">
         <div className="flex items-start gap-3">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5" aria-hidden="true">
             <circle cx="9" cy="9" r="7.5" stroke="#5C6B7A" strokeWidth="1.25" />
@@ -407,35 +416,27 @@ export function HowLongWillMoneyLast() {
             </p>
           </div>
         </div>
-      </Card>
-
-      {/* -- Share -- */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <p className="text-xs text-secondary">
-          Results update as you adjust inputs. Share this scenario with your planning tools.
-        </p>
-        <Button
-          onClick={handleShare}
-          size="sm"
-          variant={shareCopied ? "accent" : "secondary"}
-        >
-          {shareCopied ? (
-            <>
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Copied!
-            </>
-          ) : (
-            <>
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M9 1H13V5M13 1L6.5 7.5M5 3H3a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1v-2" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Share / Copy Link
-            </>
-          )}
-        </Button>
       </div>
     </div>
+  );
+
+  return (
+    <>
+      <CalculatorActions calculatorName="How Long Will Money Last Calculator" resultsSummary={resultsSummary} />
+      {header}
+      <CalculatorShell
+        header={
+          <div className="flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <p className="text-xs uppercase tracking-wider text-primary font-medium">Retirement</p>
+          </div>
+        }
+        left={left}
+        right={right}
+      />
+    </>
   );
 }
