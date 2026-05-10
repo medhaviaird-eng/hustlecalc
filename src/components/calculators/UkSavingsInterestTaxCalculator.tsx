@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -12,22 +12,58 @@ import { CalculatorActions } from "@/components/CalculatorActions";
 // Maximum savings balance to prevent numeric overflow / DoS
 const MAX_SAVINGS_BALANCE = 10_000_000;
 
+type TaxBand = "basic" | "higher" | "additional";
+
 export function UkSavingsInterestTaxCalculator() {
   const [savingsBalance, setSavingsBalance] = useState(25000);
   const [annualRate, setAnnualRate] = useState(4.5);
-  const [incomeTaxBand, setIncomeTaxBand] = useState<string>("basic");
+  const [incomeTaxBand, setIncomeTaxBand] = useState<TaxBand>("basic");
 
-  const PSA_LIMITS: Record<string, number> = { basic: 1000, higher: 500, additional: 0 };
-  const MARGINAL_RATES: Record<string, number> = { basic: 0.20, higher: 0.40, additional: 0.45 };
-  const BAND_LABELS: Record<string, string> = { basic: "Basic rate (20%)", higher: "Higher rate (40%)", additional: "Additional rate (45%)" };
+  // API result
+  const [apiResult, setApiResult] = useState<{
+    grossInterest: number; psaLimit: number; taxableInterest: number;
+    taxOnInterest: number; netInterest: number; effectiveRate: number; netAPY: number;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const grossInterest = savingsBalance * (annualRate / 100);
-  const psaLimit = PSA_LIMITS[incomeTaxBand] ?? 1000;
-  const taxableInterest = Math.max(0, grossInterest - psaLimit);
-  const taxOnInterest = taxableInterest * MARGINAL_RATES[incomeTaxBand];
-  const netInterest = grossInterest - taxOnInterest;
-  const effectiveRate = grossInterest > 0 ? taxOnInterest / grossInterest : 0;
-  const netAPY = (netInterest / savingsBalance) * 100;
+  const PSA_LIMITS: Record<TaxBand, number> = { basic: 1000, higher: 500, additional: 0 };
+  const MARGINAL_RATES: Record<TaxBand, number> = { basic: 0.20, higher: 0.40, additional: 0.45 };
+  const BAND_LABELS: Record<TaxBand, string> = { basic: "Basic rate (20%)", higher: "Higher rate (40%)", additional: "Additional rate (45%)" };
+
+  // Client-side computation
+  const clientGrossInterest = savingsBalance * (annualRate / 100);
+  const clientPsaLimit = PSA_LIMITS[incomeTaxBand] ?? 1000;
+  const clientTaxableInterest = Math.max(0, clientGrossInterest - clientPsaLimit);
+  const clientTaxOnInterest = clientTaxableInterest * MARGINAL_RATES[incomeTaxBand];
+  const clientNetInterest = clientGrossInterest - clientTaxOnInterest;
+  const clientEffectiveRate = clientGrossInterest > 0 ? clientTaxOnInterest / clientGrossInterest : 0;
+  const clientNetAPY = (clientNetInterest / Math.max(1, savingsBalance)) * 100;
+
+  // Use API when available, fallback to client
+  const grossInterest = apiResult?.grossInterest ?? clientGrossInterest;
+  const psaLimit = apiResult?.psaLimit ?? clientPsaLimit;
+  const taxableInterest = apiResult?.taxableInterest ?? clientTaxableInterest;
+  const taxOnInterest = apiResult?.taxOnInterest ?? clientTaxOnInterest;
+  const netInterest = apiResult?.netInterest ?? clientNetInterest;
+  const effectiveRate = apiResult?.effectiveRate ?? clientEffectiveRate;
+  const netAPY = apiResult?.netAPY ?? clientNetAPY;
+
+  // API call for server-side computation and rate limiting
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    fetch("/api/uk-tax/savings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ savingsBalance, annualRate, incomeTaxBand }),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
+      .catch((err) => { if (err.name === "AbortError") return; });
+    return () => controller.abort();
+  }, [savingsBalance, annualRate, incomeTaxBand]);
 
   const resultsSummary = `Savings: ${formatGBP(savingsBalance)}, Rate: ${annualRate}%, Tax band: ${incomeTaxBand}, Gross interest: ${formatGBP(Math.round(grossInterest))}, Tax: ${formatGBP(Math.round(taxOnInterest))}, Net: ${formatGBP(Math.round(netInterest))}`;
 
@@ -74,7 +110,7 @@ export function UkSavingsInterestTaxCalculator() {
             <span className="text-sm font-medium text-primary">Income tax band</span>
             <select
               value={incomeTaxBand}
-              onChange={(e) => setIncomeTaxBand(e.target.value)}
+              onChange={(e) => setIncomeTaxBand(e.target.value as TaxBand)}
               className="w-full px-3 py-2.5 rounded-lg border border-primary/20 bg-surface text-sm text-primary hover:border-primary/40 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all cursor-pointer"
             >
               <option value="basic">Basic rate (20%) — PSA: £1,000</option>
