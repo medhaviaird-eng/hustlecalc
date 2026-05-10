@@ -4,3 +4,5 @@ node_modules/
 .worktrees/
 *.tsbuildinfo
 next-env.d.ts
+# macOS-created directories — do not track
+src/app/company/

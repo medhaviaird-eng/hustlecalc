@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
@@ -20,34 +21,32 @@ export function UkCapitalGainsCalculator() {
   const remainingExemption = Math.max(0, annualExemption - annualGainUsed);
   const taxableGain = Math.max(0, grossGain - remainingExemption);
 
-  // Rates: shares - basic 18%, higher 24%; property - basic 18%, higher 28% (includes 8% residential surcharge)
   const isProperty = assetType === "property";
   const basicCGT = CGT_RATES.basicRate;
   const higherCGT = isProperty ? CGT_RATES.higherRate + CGT_RATES.propertyAdditional : CGT_RATES.higherRate;
-  // Use the selected income tax band to determine basic vs higher rate threshold
   const cgtRate = incomeTaxBand === "higher" ? higherCGT : basicCGT;
 
   const cgt = taxableGain * cgtRate;
   const netProceeds = proceeds - cgt;
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Decorative header */}
-      <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
-            <polyline points="16 7 22 7 22 13"/>
-          </svg>
+    <CalculatorShell
+      header={
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+              <polyline points="16 7 22 7 22 13"/>
+            </svg>
+          </div>
+          <div>
+            <h2 className="font-serif text-xl text-primary">Capital Gains Tax Calculator</h2>
+            <p className="text-xs text-secondary">Estimate CGT on your asset disposals</p>
+          </div>
         </div>
-        <div>
-          <h2 className="font-serif text-xl text-primary">Capital Gains Tax Calculator</h2>
-          <p className="text-xs text-secondary">Estimate CGT on your asset disposals</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
+      }
+      left={
+        <>
           <InputField
             label="Sale proceeds (what you sold for)"
             prefix="£"
@@ -95,7 +94,6 @@ export function UkCapitalGainsCalculator() {
             }}
             helper={`Annual exemption: £${annualExemption.toLocaleString()}. ${remainingExemption > 0 ? `${formatGBP(remainingExemption)} remaining.` : "Fully used."}`}
           />
-
           {isProperty && (
             <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
               <p className="text-xs text-amber-800 leading-relaxed">
@@ -103,10 +101,10 @@ export function UkCapitalGainsCalculator() {
               </p>
             </div>
           )}
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          {/* Decorative icon */}
+        </>
+      }
+      right={
+        <>
           <div className="flex items-center gap-2 mb-2">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
               <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
@@ -114,17 +112,13 @@ export function UkCapitalGainsCalculator() {
             </svg>
             <p className="text-xs uppercase tracking-wider text-primary font-medium">Capital Gains Tax</p>
           </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
-            <ResultCard
-              label="Estimated CGT"
-              value={formatGBP(Math.round(cgt))}
-              sublabel={`${(cgtRate * 100).toFixed(0)}% rate on ${formatGBP(Math.round(taxableGain))} taxable gain`}
-              variant="primary"
-            />
-          </div>
-
-          <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3" style={{ animationDelay: '100ms' }}>
+          <ResultCard
+            label="Estimated CGT"
+            value={formatGBP(Math.round(cgt))}
+            sublabel={`${(cgtRate * 100).toFixed(0)}% rate on ${formatGBP(Math.round(taxableGain))} taxable gain`}
+            variant="primary"
+          />
+          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
             <p className="text-xs uppercase tracking-wider text-primary font-medium">Gain Breakdown</p>
             <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
               <span className="text-sm text-secondary">Sale proceeds</span>
@@ -159,8 +153,8 @@ export function UkCapitalGainsCalculator() {
               <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(netProceeds))}</span>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
