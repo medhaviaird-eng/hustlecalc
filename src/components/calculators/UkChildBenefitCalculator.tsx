@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -22,9 +23,6 @@ export function UkChildBenefitCalculator() {
   const additionalChildren = Math.max(0, numChildren - 1) * additionalChildRate;
   const grossBenefit = firstChild + additionalChildren;
   const incomeOverThreshold = Math.max(0, householdIncome - hctcThreshold);
-  // HMRC HCTC formula: 10% of child benefit for every full £100 of income over £60,000
-  // Each £100 portion = 10% of benefit, so at £80k+ (200 portions) = 2000% capped at 100%
-  // Use Math.ceil to match HMRC "per £100 (or part thereof)" rounding
   const clawbackBand = hctcCutoff - hctcThreshold;
   const clawbackPercentPerHundred = clawbackBand > 0
     ? Math.min(1, (Math.ceil(incomeOverThreshold / 100) * 100) / clawbackBand * hctcRate)
@@ -34,57 +32,51 @@ export function UkChildBenefitCalculator() {
   const monthlyNet = netBenefit / 12;
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Enhanced header with gradient and decorative elements */}
-      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/10 p-6 animate-slide-up" style={{ animationDelay: '0ms' }}>
-        <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-        <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
-        <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Family Support</p>
-            <h2 className="font-serif text-2xl text-primary">Child Benefit Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">Calculate your child benefit and see any HCTC clawback</p>
+    <CalculatorShell
+      header={
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface via-primary/5 to-accent/10 border border-primary/20 p-6">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-20 h-20 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+          <div className="relative flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm border border-primary/10">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium mb-0.5">Family Support</p>
+              <h2 className="font-serif text-2xl text-primary">Child Benefit Calculator</h2>
+              <p className="text-sm text-secondary mt-0.5">Calculate your child benefit and see any HCTC clawback</p>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-        <div className="flex flex-col gap-6">
-          <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
-            <SliderInput
-              label="Number of children"
-              value={numChildren}
-              onChange={(v) => setNumChildren(clampNumber(v, 1, 5))}
-              min={1}
-              max={5}
-              step={1}
-              formatValue={(v) => `${v} child${v > 1 ? "ren" : ""}`}
-            />
-          </div>
-
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-            <InputField
-              label="Household adjusted income"
-              prefix="£"
-              value={householdIncome.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setHouseholdIncome(validateCurrency(Number(raw) || 0));
-              }}
-              helper="The higher earner's income. If you're the only earner, this is your income."
-            />
-          </div>
-
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 animate-slide-up hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300" style={{ animationDelay: '150ms' }}>
+      }
+      left={
+        <>
+          <SliderInput
+            label="Number of children"
+            value={numChildren}
+            onChange={(v) => setNumChildren(clampNumber(v, 1, 5))}
+            min={1}
+            max={5}
+            step={1}
+            formatValue={(v) => `${v} child${v > 1 ? "ren" : ""}`}
+          />
+          <InputField
+            label="Household adjusted income"
+            prefix="£"
+            value={householdIncome.toString()}
+            onChange={(v) => {
+              const raw = v.replace(/[^0-9]/g, "");
+              setHouseholdIncome(validateCurrency(Number(raw) || 0));
+            }}
+            helper="The higher earner's income. If you're the only earner, this is your income."
+          />
+          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
             <div className="flex items-start gap-2">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10" />
@@ -95,9 +87,8 @@ export function UkChildBenefitCalculator() {
               </p>
             </div>
           </div>
-
           {householdIncome > hctcCutoff && (
-            <div className="bg-red-50/80 border border-red-200/60 rounded-card p-4 animate-slide-up hover:bg-red-100 hover:border-red-400 hover:shadow-md transition-all duration-300" style={{ animationDelay: '200ms' }}>
+            <div className="bg-red-50/80 border border-red-200/60 rounded-card p-4 hover:bg-red-100 hover:border-red-400 hover:shadow-md transition-all duration-300">
               <div className="flex items-start gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
                   <circle cx="12" cy="12" r="10" />
@@ -110,19 +101,17 @@ export function UkChildBenefitCalculator() {
               </div>
             </div>
           )}
-        </div>
-
-        <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-            <ResultCard
-              label="Monthly Child Benefit"
-              value={formatGBP(Math.round(monthlyNet))}
-              sublabel={netBenefit < grossBenefit ? `£${Math.round(grossBenefit - netBenefit)}/yr clawed back` : "Tax-free"}
-              variant="primary"
-            />
-          </div>
-
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '150ms' }}>
+        </>
+      }
+      right={
+        <>
+          <ResultCard
+            label="Monthly Child Benefit"
+            value={formatGBP(Math.round(monthlyNet))}
+            sublabel={netBenefit < grossBenefit ? `£${Math.round(grossBenefit - netBenefit)}/yr clawed back` : "Tax-free"}
+            variant="primary"
+          />
+          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -157,8 +146,7 @@ export function UkChildBenefitCalculator() {
               <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(netBenefit))}</span>
             </div>
           </div>
-
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 animate-slide-up hover:shadow-lg hover:border-primary/40 transition-all duration-300" style={{ animationDelay: '200ms' }}>
+          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -185,8 +173,8 @@ export function UkChildBenefitCalculator() {
               );
             })}
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
