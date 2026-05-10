@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -76,7 +77,6 @@ function generateCashFlow(inputs: PropertyInputs, years: number): CashFlowYear[]
   let runningMaintenance = inputs.annualMaintenance;
 
   for (let year = 1; year <= years; year++) {
-    // Scenario variations
     if (year > 1) {
       runningVoidWeeks = Math.max(0, inputs.voidWeeks + Math.floor(Math.random() * 3) - 1);
       runningMaintenance = inputs.annualMaintenance * (1 + (year - 1) * 0.02);
@@ -117,7 +117,6 @@ export function UkLandlordProfitCalculator() {
     incomeTaxBand: "basic",
   });
 
-  // Comparison state
   const [compareInputs, setCompareInputs] = useState<PropertyInputs>({
     propertyValue: 300000,
     monthlyRent: 1500,
@@ -129,18 +128,15 @@ export function UkLandlordProfitCalculator() {
     incomeTaxBand: "basic",
   });
 
-  // Scenarios state
   const [scenarios, setScenarios] = useState<Record<ScenarioType, PropertyInputs>>({
     best: { ...inputs, voidWeeks: 0, monthlyRent: inputs.monthlyRent * 1.1, annualMaintenance: inputs.annualMaintenance * 0.8 },
     expected: { ...inputs },
     worst: { ...inputs, voidWeeks: 8, monthlyRent: inputs.monthlyRent * 0.85, annualMaintenance: inputs.annualMaintenance * 1.5 },
   });
 
-  // Saved properties
   const [savedProperties, setSavedProperties] = useState<SavedProperty[]>([]);
   const [propertyName, setPropertyName] = useState("");
 
-  // Load from localStorage
   useEffect(() => {
     try {
       const saved = localStorage.getItem("uk-landlord-properties");
@@ -173,7 +169,6 @@ export function UkLandlordProfitCalculator() {
 
   const updateInput = <K extends keyof PropertyInputs>(key: K, value: PropertyInputs[K]) => {
     setInputs(prev => ({ ...prev, [key]: value }));
-    // Keep scenarios in sync for "expected"
     setScenarios(prev => ({ ...prev, expected: { ...prev.expected, [key]: value } }));
   };
 
@@ -227,10 +222,24 @@ export function UkLandlordProfitCalculator() {
   const result = calculatePropertyProfit(inputs);
   const compareResult = calculatePropertyProfit(compareInputs);
 
+  const plRows = [
+    { label: "Gross rent", value: result.grossRentAnnual, color: "text-primary" },
+    { label: `Void loss (${inputs.voidWeeks} wks)`, value: -result.voidLoss, color: "text-red-600" },
+    { label: "Mortgage payments", value: -result.mortgageAnnual, color: "text-primary" },
+    { label: "Maintenance", value: -inputs.annualMaintenance, color: "text-primary" },
+    { label: "Insurance", value: -inputs.insurance, color: "text-primary" },
+    { label: `Letting fees (${inputs.lettingFees}%)`, value: -result.lettingFeeAnnual, color: "text-primary" },
+  ];
+
+  const yieldRows = [
+    { label: "Gross yield", value: `${result.grossYield.toFixed(2)}%` },
+    { label: "Net yield (pre-tax)", value: `${(result.netProfit / inputs.propertyValue * 100).toFixed(2)}%` },
+    { label: "Net yield (after tax)", value: `${result.netYield.toFixed(2)}%`, color: "text-green-700" },
+  ];
+
   return (
     <div className="flex flex-col gap-10">
-      {/* Header with tabs */}
-      <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '0ms' }}>
+      <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
@@ -255,225 +264,193 @@ export function UkLandlordProfitCalculator() {
       </div>
 
       {viewMode === "single" && (
-        <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-          <div className="flex flex-col gap-6">
-            <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
-            <InputField
-              label="Property value"
-              prefix="£"
-              value={inputs.propertyValue.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                updateInput("propertyValue", Number(raw) || 0);
-              }}
-            />
+        <CalculatorShell
+          header={
+            <div className="flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Property Details</p>
             </div>
-            <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-            <InputField
-              label="Monthly rent achieved"
-              prefix="£"
-              value={inputs.monthlyRent.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                updateInput("monthlyRent", Number(raw) || 0);
-              }}
-            />
-            </div>
-            <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
-            <SliderInput
-              label="Void weeks per year"
-              value={inputs.voidWeeks}
-              onChange={(v) => updateInput("voidWeeks", v)}
-              min={0}
-              max={12}
-              step={1}
-              formatValue={(v) => `${v} weeks`}
-            />
-            </div>
-            <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-            <InputField
-              label="Monthly mortgage payment"
-              prefix="£"
-              value={inputs.mortgagePayment.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                updateInput("mortgagePayment", Number(raw) || 0);
-              }}
-            />
-            </div>
-            <div className="animate-slide-up" style={{ animationDelay: '250ms' }}>
-            <InputField
-              label="Annual maintenance & repairs"
-              prefix="£"
-              value={inputs.annualMaintenance.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                updateInput("annualMaintenance", Number(raw) || 0);
-              }}
-            />
-            </div>
-            <div className="animate-slide-up" style={{ animationDelay: '300ms' }}>
-            <InputField
-              label="Annual buildings insurance"
-              prefix="£"
-              value={inputs.insurance.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                updateInput("insurance", Number(raw) || 0);
-              }}
-            />
-            </div>
-            <div className="animate-slide-up" style={{ animationDelay: '350ms' }}>
-            <SliderInput
-              label="Letting agent fee"
-              value={inputs.lettingFees}
-              onChange={(v) => updateInput("lettingFees", v)}
-              min={0}
-              max={20}
-              step={1}
-              formatValue={(v) => `${v}% of net rent`}
-            />
-            </div>
-            <div className="animate-slide-up" style={{ animationDelay: '400ms' }}>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-primary">Your income tax band</span>
-              <select
-                value={inputs.incomeTaxBand}
-                onChange={(e) => updateInput("incomeTaxBand", e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-primary/20 bg-surface text-sm text-primary"
-              >
-                <option value="basic">Basic rate (20%)</option>
-                <option value="higher">Higher rate (40%)</option>
-                <option value="additional">Additional rate (45%)</option>
-              </select>
-            </div>
-            </div>
-
-            {/* Save/Load Property */}
-            <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-4" style={{ animationDelay: '450ms' }}>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Saved Properties</p>
-              <div className="flex gap-2 mb-2">
-                <input
-                  type="text"
-                  value={propertyName}
-                  onChange={(e) => setPropertyName(e.target.value)}
-                  placeholder="Property name..."
-                  className="flex-1 px-2 py-1.5 text-xs border border-primary/20 rounded bg-surface"
-                />
-                <button onClick={saveProperty} className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary/90">
-                  Save
-                </button>
+          }
+          left={
+            <>
+              <InputField
+                label="Property value"
+                prefix="£"
+                value={inputs.propertyValue.toString()}
+                onChange={(v) => {
+                  const raw = v.replace(/[^0-9]/g, "");
+                  updateInput("propertyValue", Number(raw) || 0);
+                }}
+              />
+              <InputField
+                label="Monthly rent achieved"
+                prefix="£"
+                value={inputs.monthlyRent.toString()}
+                onChange={(v) => {
+                  const raw = v.replace(/[^0-9]/g, "");
+                  updateInput("monthlyRent", Number(raw) || 0);
+                }}
+              />
+              <SliderInput
+                label="Void weeks per year"
+                value={inputs.voidWeeks}
+                onChange={(v) => updateInput("voidWeeks", v)}
+                min={0}
+                max={12}
+                step={1}
+                formatValue={(v) => `${v} weeks`}
+              />
+              <InputField
+                label="Monthly mortgage payment"
+                prefix="£"
+                value={inputs.mortgagePayment.toString()}
+                onChange={(v) => {
+                  const raw = v.replace(/[^0-9]/g, "");
+                  updateInput("mortgagePayment", Number(raw) || 0);
+                }}
+              />
+              <InputField
+                label="Annual maintenance & repairs"
+                prefix="£"
+                value={inputs.annualMaintenance.toString()}
+                onChange={(v) => {
+                  const raw = v.replace(/[^0-9]/g, "");
+                  updateInput("annualMaintenance", Number(raw) || 0);
+                }}
+              />
+              <InputField
+                label="Annual buildings insurance"
+                prefix="£"
+                value={inputs.insurance.toString()}
+                onChange={(v) => {
+                  const raw = v.replace(/[^0-9]/g, "");
+                  updateInput("insurance", Number(raw) || 0);
+                }}
+              />
+              <SliderInput
+                label="Letting agent fee"
+                value={inputs.lettingFees}
+                onChange={(v) => updateInput("lettingFees", v)}
+                min={0}
+                max={20}
+                step={1}
+                formatValue={(v) => `${v}% of net rent`}
+              />
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium text-primary">Your income tax band</span>
+                <select
+                  value={inputs.incomeTaxBand}
+                  onChange={(e) => updateInput("incomeTaxBand", e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-primary/20 bg-surface text-sm text-primary"
+                >
+                  <option value="basic">Basic rate (20%)</option>
+                  <option value="higher">Higher rate (40%)</option>
+                  <option value="additional">Additional rate (45%)</option>
+                </select>
               </div>
-              {savedProperties.length > 0 ? (
-                <div className="flex flex-wrap gap-1">
-                  {savedProperties.map((p) => (
-                    <button
-                      key={p.name}
-                      onClick={() => loadProperty(p)}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-primary/10 rounded hover:bg-primary/20"
-                    >
-                      {p.name}
-                      <span onClick={(e) => { e.stopPropagation(); deleteProperty(p.name); }} className="text-primary/50 hover:text-primary ml-1">×</span>
-                    </button>
-                  ))}
+
+              <div className="rounded-card border border-primary/20 bg-surface p-4">
+                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Saved Properties</p>
+                <div className="flex gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={propertyName}
+                    onChange={(e) => setPropertyName(e.target.value)}
+                    placeholder="Property name..."
+                    className="flex-1 px-2 py-1.5 text-xs border border-primary/20 rounded bg-surface"
+                  />
+                  <button onClick={saveProperty} className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary/90">
+                    Save
+                  </button>
                 </div>
-              ) : (
-                <p className="text-xs text-secondary">No saved properties</p>
-              )}
-            </div>
-          </div>
+                {savedProperties.length > 0 ? (
+                  <div className="flex flex-wrap gap-1">
+                    {savedProperties.map((p) => (
+                      <button
+                        key={p.name}
+                        onClick={() => loadProperty(p)}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-primary/10 rounded hover:bg-primary/20"
+                      >
+                        {p.name}
+                        <span onClick={(e) => { e.stopPropagation(); deleteProperty(p.name); }} className="text-primary/50 hover:text-primary ml-1">×</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-secondary">No saved properties</p>
+                )}
+              </div>
+            </>
+          }
+          right={
+            <>
+              <ResultCard
+                label="Net Annual Profit"
+                value={formatGBP(Math.round(result.netAfterTax))}
+                sublabel={`${result.netYield.toFixed(1)}% net yield on property value`}
+                variant="primary"
+              />
 
-          <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-            <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-            <ResultCard
-              label="Net Annual Profit"
-              value={formatGBP(Math.round(result.netAfterTax))}
-              sublabel={`${result.netYield.toFixed(1)}% net yield on property value`}
-              variant="primary"
-            />
-            </div>
+              <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                      <path d="M9 7h6m-6 4h6m-6 4h4" />
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                    </svg>
+                    <p className="text-xs uppercase tracking-wider text-primary font-medium">Rental P&L</p>
+                  </div>
+                  <button onClick={exportCSV} className="text-xs text-primary hover:text-primary/70 flex items-center gap-1">
+                    <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    CSV
+                  </button>
+                </div>
+                {plRows.map(({ label, value, color }) => (
+                  <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                    <span className="text-sm text-secondary">{label}</span>
+                    <span className={`text-sm font-semibold tabular-nums ${color ?? "text-primary"}`}>{formatGBP(Math.round(Math.abs(value)))}</span>
+                  </div>
+                ))}
+                <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
+                  <span className="text-sm font-semibold text-primary">Net profit (pre-tax)</span>
+                  <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(result.netProfit))}</span>
+                </div>
+                <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                  <span className="text-sm text-secondary">Tax at {(RATES[inputs.incomeTaxBand] * 100).toFixed(0)}%</span>
+                  <span className="text-sm font-semibold text-red-600 tabular-nums">-{formatGBP(Math.round(result.taxOnProfit))}</span>
+                </div>
+                <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
+                  <span className="text-sm font-semibold text-primary">Net profit (after tax)</span>
+                  <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(result.netAfterTax))}</span>
+                </div>
+              </div>
 
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '150ms' }}>
-              <div className="flex items-center justify-between">
+              <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
                 <div className="flex items-center gap-2">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                    <path d="M9 7h6m-6 4h6m-6 4h4" />
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Rental P&L</p>
+                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Yield Analysis</p>
                 </div>
-                <button onClick={exportCSV} className="text-xs text-primary hover:text-primary/70 flex items-center gap-1">
-                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-                  </svg>
-                  CSV
-                </button>
+                {yieldRows.map(({ label, value, color }) => (
+                  <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                    <span className="text-sm text-secondary">{label}</span>
+                    <span className={`text-sm font-semibold tabular-nums ${color ?? "text-primary"}`}>{value}</span>
+                  </div>
+                ))}
               </div>
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">Gross rent</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(result.grossRentAnnual)}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">Void loss ({inputs.voidWeeks} wks)</span>
-                <span className="text-sm font-semibold text-red-600 tabular-nums">-{formatGBP(Math.round(result.voidLoss))}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">Mortgage payments</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">-{formatGBP(result.mortgageAnnual)}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">Maintenance</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">-{formatGBP(inputs.annualMaintenance)}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">Insurance</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">-{formatGBP(inputs.insurance)}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">Letting fees ({inputs.lettingFees}%)</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">-{formatGBP(Math.round(result.lettingFeeAnnual))}</span>
-              </div>
-              <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-                <span className="text-sm font-semibold text-primary">Net profit (pre-tax)</span>
-                <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(result.netProfit))}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">Tax at {(RATES[inputs.incomeTaxBand] * 100).toFixed(0)}%</span>
-                <span className="text-sm font-semibold text-red-600 tabular-nums">-{formatGBP(Math.round(result.taxOnProfit))}</span>
-              </div>
-              <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-                <span className="text-sm font-semibold text-primary">Net profit (after tax)</span>
-                <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(result.netAfterTax))}</span>
-              </div>
-            </div>
-
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 animate-slide-up hover:bg-primary/5 transition-colors" style={{ animationDelay: '200ms' }}>
-              <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Yield Analysis</p>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">Gross yield</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{result.grossYield.toFixed(2)}%</span>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">Net yield (pre-tax)</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{(result.netProfit / inputs.propertyValue * 100).toFixed(2)}%</span>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">Net yield (after tax)</span>
-                <span className="text-sm font-semibold text-green-700 tabular-nums">{result.netYield.toFixed(2)}%</span>
-              </div>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
       )}
 
       {viewMode === "compare" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Property A */}
           <div className="flex flex-col gap-6 rounded-card border border-primary/20 bg-surface p-6">
             <h3 className="font-serif text-lg text-primary">Property A</h3>
             <InputField label="Property value" prefix="£" value={inputs.propertyValue.toString()} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setInputs(prev => ({ ...prev, propertyValue: Number(raw) || 0 })); }} />
@@ -486,11 +463,9 @@ export function UkLandlordProfitCalculator() {
               <option value="higher">Higher rate (40%)</option>
               <option value="additional">Additional rate (45%)</option>
             </select>
-
             <ResultCard label="Net Profit" value={formatGBP(Math.round(result.netAfterTax))} sublabel={`${result.netYield.toFixed(2)}% yield`} variant="primary" />
           </div>
 
-          {/* Property B */}
           <div className="flex flex-col gap-6 rounded-card border border-primary/20 bg-surface p-6">
             <h3 className="font-serif text-lg text-primary">Property B</h3>
             <InputField label="Property value" prefix="£" value={compareInputs.propertyValue.toString()} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setCompareInputs(prev => ({ ...prev, propertyValue: Number(raw) || 0 })); }} />
@@ -503,11 +478,9 @@ export function UkLandlordProfitCalculator() {
               <option value="higher">Higher rate (40%)</option>
               <option value="additional">Additional rate (45%)</option>
             </select>
-
             <ResultCard label="Net Profit" value={formatGBP(Math.round(compareResult.netAfterTax))} sublabel={`${compareResult.netYield.toFixed(2)}% yield`} variant="primary" />
           </div>
 
-          {/* Comparison Summary */}
           <div className="lg:col-span-2 rounded-card border border-primary/20 bg-surface p-6">
             <h3 className="font-serif text-lg text-primary mb-4">Comparison Summary</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -548,7 +521,7 @@ export function UkLandlordProfitCalculator() {
 
       {viewMode === "scenarios" && (
         <div className="flex flex-col gap-8">
-          <div className="flex items-center gap-4 animate-slide-up" style={{ animationDelay: '0ms' }}>
+          <div className="flex items-center gap-4">
             <SliderInput
               label="Projection years"
               value={projectionYears}
@@ -566,7 +539,6 @@ export function UkLandlordProfitCalculator() {
             </button>
           </div>
 
-          {/* Scenario Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {(["best", "expected", "worst"] as ScenarioType[]).map((type) => {
               const s = scenarios[type];
@@ -591,7 +563,6 @@ export function UkLandlordProfitCalculator() {
 
                   <ResultCard label="Net Profit" value={formatGBP(Math.round(r.netAfterTax))} sublabel={`${r.netYield.toFixed(2)}% yield`} variant={isCurrent ? "primary" : "neutral"} />
 
-                  {/* Mini cash flow table */}
                   <div className="border-t border-primary/10 pt-3">
                     <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Cash Flow ({projectionYears}yr)</p>
                     <div className="max-h-40 overflow-y-auto text-xs">
@@ -635,8 +606,7 @@ export function UkLandlordProfitCalculator() {
             })}
           </div>
 
-          {/* Educational tooltip */}
-          <div className="bg-blue-50 border border-blue-300 rounded-card p-4 animate-slide-up" style={{ animationDelay: '200ms' }}>
+          <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
             <div className="flex items-start gap-2">
               <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="12" cy="12" r="10"/>
