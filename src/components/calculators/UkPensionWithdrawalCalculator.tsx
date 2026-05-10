@@ -52,7 +52,7 @@ function computeDrawdownTax(
     let tax = 0;
     let remaining = incomeAbovePA;
 
-    // Starter rate 19% (band: 2306 - 13991)
+    // Starter rate 19% (band: 2306 - 14866)
     if (remaining > starterRate.threshold) {
       const starterBand = Math.min(remaining, starterRate.threshold);
       tax += starterBand * starterRate.rate;
@@ -61,7 +61,7 @@ function computeDrawdownTax(
       return 0; // All income within personal allowance
     }
 
-    // Basic rate 20% (band: 13991 - 25100)
+    // Basic rate 20% (band: 14866 - 26156)
     const basicBandWidth = basicRate.threshold - starterRate.threshold;
     if (remaining > 0) {
       const basicBand = Math.min(remaining, basicBandWidth);
@@ -69,7 +69,7 @@ function computeDrawdownTax(
       remaining -= basicBand;
     }
 
-    // Intermediate rate 21% (band: 25100 - 43137)
+    // Intermediate rate 21% (band: 26156 - 75000)
     const intermediateBandWidth = intermediateRate.threshold - basicRate.threshold;
     if (remaining > 0) {
       const intermediateBand = Math.min(remaining, intermediateBandWidth);
@@ -77,7 +77,7 @@ function computeDrawdownTax(
       remaining -= intermediateBand;
     }
 
-    // Higher rate 42% (band: 43137 - 125140)
+    // Higher rate 42% (band: 75000 - 125570)
     const higherBandWidth = higherRate.threshold - intermediateRate.threshold;
     if (remaining > 0) {
       const higherBand = Math.min(remaining, higherBandWidth);
@@ -85,7 +85,7 @@ function computeDrawdownTax(
       remaining -= higherBand;
     }
 
-    // Advanced rate 45% (band: 125140 - infinity)
+    // Advanced rate 45% (band: 125570 - infinity)
     const advancedBandWidth = advancedRate.threshold - higherRate.threshold;
     if (remaining > 0) {
       const advancedBand = Math.min(remaining, advancedBandWidth);

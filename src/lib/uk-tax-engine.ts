@@ -215,7 +215,7 @@ export function getMarginalRate(income: number, country: Country = 'england'): n
   }
   // England, Wales, NI
   // UK income tax bands are thresholds on taxable income (after personal allowance)
-  // Basic rate: 0 - 37700, Higher rate: 37701 - 125140, Additional rate: 125141+
+  // Basic rate: 0 - 39450, Higher rate: 39451 - 125570, Additional rate: 125571+ (2026-27)
   const pa = getPersonalAllowance(income);
   const taxable = Math.max(0, income - pa);
   if (taxable <= UK_INCOME_TAX_BANDS.basicRate.threshold) return UK_INCOME_TAX_BANDS.basicRate.rate;
