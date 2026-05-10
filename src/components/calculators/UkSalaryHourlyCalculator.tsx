@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -9,6 +9,8 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { TaxBreakdownChart } from "@/components/ui/TaxBreakdownChart";
+
+type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
 
 const COUNTRY_OPTIONS = [
   { value: "england", label: "England & Wales" },
@@ -27,6 +29,39 @@ const INITIAL = {
 
 export function UkSalaryHourlyCalculator() {
   const [inputs, setInputs] = useState(INITIAL);
+  const [apiResult, setApiResult] = useState<UkTaxApiResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const payload = {
+      grossAnnual: inputs.grossAnnual,
+      country: inputs.country,
+      studentLoanPlan: "none" as const,
+      pensionContributionAnnual: 0,
+      salarySacrificeAnnual: 0,
+      giftAidAnnual: 0,
+    };
+
+    const clientResult = computeFullUkTaxBreakdown(payload);
+    setApiResult(clientResult);
+
+    fetch("/api/uk-tax/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
+      .then((data) => { if (data.result) setApiResult(data.result); })
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) {} });
+
+    return () => controller.abort();
+  }, [inputs.grossAnnual, inputs.country]);
 
   const update = <K extends keyof typeof INITIAL>(
     key: K,
@@ -36,10 +71,10 @@ export function UkSalaryHourlyCalculator() {
   const annualHours = inputs.hoursPerWeek * inputs.weeksPerYear;
   const hourlyGross = annualHours > 0 ? inputs.grossAnnual / annualHours : 0;
 
-  const result = computeFullUkTaxBreakdown({
+  const result = apiResult ?? computeFullUkTaxBreakdown({
     grossAnnual: inputs.grossAnnual,
     country: inputs.country,
-    studentLoanPlan: "none",
+    studentLoanPlan: "none" as const,
     pensionContributionAnnual: 0,
     salarySacrificeAnnual: 0,
     giftAidAnnual: 0,
