@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -13,10 +14,6 @@ type LenderType = "standard" | "high_street" | "specialist";
 
 function formatGBP2(n: number): string {
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
-}
-
-function formatNumber(n: number): string {
-  return new Intl.NumberFormat('en-GB').format(n);
 }
 
 function calcMonthlyPayment(principal: number, annualRate: number, years: number): number {
@@ -31,11 +28,6 @@ function calcMonthlyPayment(principal: number, annualRate: number, years: number
 function calcTotalInterest(principal: number, annualRate: number, years: number): number {
   const monthly = calcMonthlyPayment(principal, annualRate, years);
   return Math.max(0, monthly * years * 12 - principal);
-}
-
-function calcTotalPaid(principal: number, annualRate: number, years: number): number {
-  const monthly = calcMonthlyPayment(principal, annualRate, years);
-  return monthly * years * 12;
 }
 
 const LENDER_MULTIPLIERS: Record<LenderType, number> = {
@@ -73,7 +65,6 @@ function MortgageChart({ principal, rate, years }: { principal: number; rate: nu
   const chartWidth = 100;
   const padding = 4;
 
-  // Build cumulative data
   const dataPoints: { month: number; principalPaid: number; interestPaid: number }[] = [];
   let balance = principal;
   let totalPrincipalPaid = 0;
@@ -100,67 +91,20 @@ function MortgageChart({ principal, rate, years }: { principal: number; rate: nu
   const totalPoints = dataPoints.map((d, i) => `${scaleX(i)},${scaleY(d.principalPaid + d.interestPaid)}`).join(' ');
 
   return (
-    <svg viewBox={`0 0 ${chartWidth} ${chartHeight + 20}`} className="w-full h-auto" style={{ minHeight: '140px' }}>
+    <svg viewBox={`${chartWidth} ${chartHeight + 20}`} className="w-full h-auto" style={{ minHeight: '140px' }}>
       <defs>
-        <linearGradient id="principalGradient" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="principalGradient2" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.3" />
           <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
         </linearGradient>
       </defs>
-
-      {/* Grid lines */}
       {[0.25, 0.5, 0.75, 1].map((frac) => (
-        <line
-          key={frac}
-          x1={padding}
-          y1={padding + (chartHeight - padding * 2) * (1 - frac)}
-          x2={chartWidth - padding}
-          y2={padding + (chartHeight - padding * 2) * (1 - frac)}
-          stroke="var(--primary)"
-          strokeOpacity="0.1"
-          strokeDasharray="2,2"
-        />
+        <line key={frac} x1={padding} y1={padding + (chartHeight - padding * 2) * (1 - frac)} x2={chartWidth - padding} y2={padding + (chartHeight - padding * 2) * (1 - frac)} stroke="var(--primary)" strokeOpacity="0.1" strokeDasharray="2,2" />
       ))}
-
-      {/* Principal area fill */}
-      <polygon
-        points={`${padding},${chartHeight - padding} ${principalPoints} ${chartWidth - padding},${chartHeight - padding}`}
-        fill="url(#principalGradient)"
-      />
-
-      {/* Total paid line */}
-      <polyline
-        points={totalPoints}
-        fill="none"
-        stroke="var(--secondary)"
-        strokeWidth="1"
-        strokeDasharray="3,2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity="0.5"
-      />
-
-      {/* Principal paid line */}
-      <polyline
-        points={principalPoints}
-        fill="none"
-        stroke="var(--primary)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      {/* Interest paid line */}
-      <polyline
-        points={interestPoints}
-        fill="none"
-        stroke="#ef4444"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      {/* Legend */}
+      <polygon points={`${padding},${chartHeight - padding} ${principalPoints} ${chartWidth - padding},${chartHeight - padding}`} fill="url(#principalGradient2)" />
+      <polyline points={totalPoints} fill="none" stroke="var(--secondary)" strokeWidth="1" strokeDasharray="3,2" strokeLinecap="round" strokeLinejoin="round" opacity="0.5" />
+      <polyline points={principalPoints} fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={interestPoints} fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       <g transform={`translate(${chartWidth / 2 - 30}, ${chartHeight + 2})`}>
         <line x1="0" y1="0" x2="8" y2="0" stroke="var(--primary)" strokeWidth="2" />
         <text x="10" y="1.5" fontSize="3" fill="var(--secondary)">Principal</text>
@@ -174,7 +118,6 @@ function MortgageChart({ principal, rate, years }: { principal: number; rate: nu
 export function UkMortgageAffordabilityCalculator() {
   const [viewMode, setViewMode] = useState<ViewMode>("single");
 
-  // Single view state
   const [annualIncome, setAnnualIncome] = useState(45000);
   const [partnerIncome, setPartnerIncome] = useState(0);
   const [rate, setRate] = useState(4.5);
@@ -183,7 +126,6 @@ export function UkMortgageAffordabilityCalculator() {
   const [lenderType, setLenderType] = useState<LenderType>("standard");
   const [quickEstimate, setQuickEstimate] = useState(false);
 
-  // Comparison state
   const [compareAnnualIncome, setCompareAnnualIncome] = useState(45000);
   const [comparePartnerIncome, setComparePartnerIncome] = useState(0);
   const [compareDeposit, setCompareDeposit] = useState(25000);
@@ -191,18 +133,15 @@ export function UkMortgageAffordabilityCalculator() {
   const [compareTermYears, setCompareTermYears] = useState(25);
   const [compareLenderType, setCompareLenderType] = useState<LenderType>("standard");
 
-  // Scenarios state
   const [scenarios, setScenarios] = useState<Record<"pessimistic" | "expected" | "optimistic", MortgageScenario>>({
     pessimistic: { name: "Pessimistic", annualIncome: 40000, partnerIncome: 0, deposit: 20000, rate: 5.5, termYears: 30, lenderType: "standard" },
     expected: { name: "Expected", annualIncome: 45000, partnerIncome: 0, deposit: 25000, rate: 4.5, termYears: 25, lenderType: "standard" },
     optimistic: { name: "Optimistic", annualIncome: 55000, partnerIncome: 20000, deposit: 50000, rate: 3.8, termYears: 20, lenderType: "high_street" },
   });
 
-  // Saved scenarios
   const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([]);
   const [scenarioName, setScenarioName] = useState("");
 
-  // Load from localStorage
   useEffect(() => {
     try {
       const saved = localStorage.getItem("uk-mortgage-scenarios");
@@ -222,7 +161,6 @@ export function UkMortgageAffordabilityCalculator() {
   const incomeSpentPercent = monthlyGross > 0 && Number.isFinite(monthlyPayment / monthlyGross) ? (monthlyPayment / monthlyGross) * 100 : 0;
   const totalInterest = calcTotalInterest(maxMortgage, effectiveRate, effectiveTerm);
 
-  // Compare calculations
   const compareCombinedIncome = compareAnnualIncome + comparePartnerIncome;
   const compareMaxMultiplier = LENDER_MULTIPLIERS[compareLenderType];
   const compareMaxMortgage = compareCombinedIncome * compareMaxMultiplier;
@@ -232,20 +170,10 @@ export function UkMortgageAffordabilityCalculator() {
 
   const saveScenario = useCallback(() => {
     if (!scenarioName.trim()) return;
-    const newScenario: SavedScenario = {
-      name: scenarioName,
-      annualIncome,
-      partnerIncome,
-      deposit,
-      rate,
-      termYears,
-      lenderType,
-    };
+    const newScenario: SavedScenario = { name: scenarioName, annualIncome, partnerIncome, deposit, rate, termYears, lenderType };
     const updated = [...savedScenarios, newScenario].slice(-5);
     setSavedScenarios(updated);
-    try {
-      localStorage.setItem("uk-mortgage-scenarios", JSON.stringify(updated));
-    } catch {}
+    try { localStorage.setItem("uk-mortgage-scenarios", JSON.stringify(updated)); } catch {}
     setScenarioName("");
   }, [scenarioName, annualIncome, partnerIncome, deposit, rate, termYears, lenderType, savedScenarios]);
 
@@ -261,9 +189,7 @@ export function UkMortgageAffordabilityCalculator() {
   const deleteScenario = useCallback((name: string) => {
     const updated = savedScenarios.filter(s => s.name !== name);
     setSavedScenarios(updated);
-    try {
-      localStorage.setItem("uk-mortgage-scenarios", JSON.stringify(updated));
-    } catch {}
+    try { localStorage.setItem("uk-mortgage-scenarios", JSON.stringify(updated)); } catch {}
   }, [savedScenarios]);
 
   const exportCSV = useCallback(() => {
@@ -282,30 +208,37 @@ export function UkMortgageAffordabilityCalculator() {
       const blob = new Blob([csv], { type: "text/csv" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "mortgage-scenarios.csv";
-      a.click();
+      a.href = url; a.download = "mortgage-scenarios.csv"; a.click();
       URL.revokeObjectURL(url);
     } else {
-      const rows = [[
-        "Current", combinedIncome.toString(), maxMortgage.toString(), maxPurchasePrice.toString(),
-        monthlyPayment.toFixed(2), totalInterest.toFixed(2), `${effectiveRate}%`, `${effectiveTerm}yr`, effectiveLenderType
-      ]];
+      const rows = [["Current", combinedIncome.toString(), maxMortgage.toString(), maxPurchasePrice.toString(), monthlyPayment.toFixed(2), totalInterest.toFixed(2), `${effectiveRate}%`, `${effectiveTerm}yr`, effectiveLenderType]];
       const csv = [headers, ...rows].map(r => r.join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "mortgage-calculation.csv";
-      a.click();
+      a.href = url; a.download = "mortgage-calculation.csv"; a.click();
       URL.revokeObjectURL(url);
     }
   }, [viewMode, scenarios, combinedIncome, maxMortgage, maxPurchasePrice, monthlyPayment, totalInterest, effectiveRate, effectiveTerm, effectiveLenderType]);
 
+  const whatThisMeansRows = [
+    { label: "Max purchase price", value: formatGBP(Math.round(maxPurchasePrice)) },
+    { label: "Monthly payment", value: formatGBP2(monthlyPayment) },
+    { label: "Income spent on mortgage", value: `${incomeSpentPercent.toFixed(1)}%`, color: incomeSpentPercent > 30 ? "text-red-600" : "text-green-700" },
+    { label: "Total interest paid", value: formatGBP(Math.round(totalInterest)), color: "text-red-600" },
+  ];
+
+  const incomeMultiples = [5.5, 5, 4.5, 4, 3.5, 3].map((mult) => {
+    const mortgage = combinedIncome * mult;
+    const monthly = calcMonthlyPayment(mortgage, effectiveRate, effectiveTerm);
+    const affordable = monthlyGross > 0 && Number.isFinite(monthly / monthlyGross) ? (monthly / monthlyGross) <= 0.30 : false;
+    return { mult, mortgage, monthly, affordable };
+  });
+
   return (
     <div className="flex flex-col gap-10">
       {/* Header with view mode tabs */}
-      <div className="flex items-center gap-4 animate-slide-up" style={{ animationDelay: '0ms' }}>
+      <div className="flex items-center gap-4">
         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
@@ -318,11 +251,7 @@ export function UkMortgageAffordabilityCalculator() {
         </div>
         <div className="flex bg-primary/5 rounded-lg p-1 gap-1">
           {([["single", "Single"], ["compare", "Compare"], ["scenarios", "Scenarios"]] as [ViewMode, string][]).map(([mode, label]) => (
-            <button
-              key={mode}
-              onClick={() => setViewMode(mode)}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-all ${viewMode === mode ? "bg-primary text-white" : "text-primary hover:bg-primary/10"}`}
-            >
+            <button key={mode} onClick={() => setViewMode(mode)} className={`px-3 py-1.5 text-xs font-medium rounded transition-all ${viewMode === mode ? "bg-primary text-white" : "text-primary hover:bg-primary/10"}`}>
               {label}
             </button>
           ))}
@@ -331,7 +260,7 @@ export function UkMortgageAffordabilityCalculator() {
 
       {/* Quick Estimate Toggle */}
       {viewMode === "single" && (
-        <div className="flex items-center gap-4 p-4 bg-surface border border-primary/20 rounded-card hover:border-primary/30 transition-colors animate-slide-up" style={{ animationDelay: '50ms' }}>
+        <div className="flex items-center gap-4 p-4 bg-surface border border-primary/20 rounded-card hover:border-primary/30 transition-colors">
           <button
             onClick={() => setQuickEstimate(!quickEstimate)}
             className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/50 ${quickEstimate ? 'bg-primary shadow-sm' : 'bg-primary/20'}`}
@@ -353,9 +282,18 @@ export function UkMortgageAffordabilityCalculator() {
       )}
 
       {viewMode === "single" && (
-        <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-12 items-start">
-          <div className="flex flex-col gap-6">
-            <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
+        <CalculatorShell
+          header={
+            <div className="flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+              <p className="text-xs uppercase tracking-wider text-primary font-medium">Your Details</p>
+            </div>
+          }
+          left={
+            <>
               <InputField
                 label="Your annual gross income"
                 prefix="£"
@@ -365,8 +303,6 @@ export function UkMortgageAffordabilityCalculator() {
                   setAnnualIncome(clampNumber(Number(raw) || 0, 0, 10_000_000));
                 }}
               />
-            </div>
-            <div className="animate-slide-up" style={{ animationDelay: '50ms' }}>
               <InputField
                 label="Partner's annual gross income (optional)"
                 prefix="£"
@@ -376,8 +312,6 @@ export function UkMortgageAffordabilityCalculator() {
                   setPartnerIncome(clampNumber(Number(raw) || 0, 0, 10_000_000));
                 }}
               />
-            </div>
-            <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
               <InputField
                 label="Available deposit"
                 prefix="£"
@@ -387,305 +321,149 @@ export function UkMortgageAffordabilityCalculator() {
                   setDeposit(clampNumber(Number(raw) || 0, 0, 10_000_000));
                 }}
               />
-            </div>
-            {!quickEstimate && (
-              <>
-                <div className="animate-slide-up" style={{ animationDelay: '150ms' }}>
-                  <SliderInput
-                    label="Mortgage interest rate"
-                    value={rate}
-                    onChange={setRate}
-                    min={1}
-                    max={10}
-                    step={0.1}
-                    formatValue={(v) => `${v}%`}
-                  />
-                </div>
-                <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-                  <SliderInput
-                    label="Mortgage term"
-                    value={termYears}
-                    onChange={setTermYears}
-                    min={5}
-                    max={35}
-                    step={5}
-                    formatValue={(v) => `${v} years`}
-                  />
-                </div>
-                <div className="animate-slide-up" style={{ animationDelay: '250ms' }}>
+              {!quickEstimate && (
+                <>
+                  <SliderInput label="Mortgage interest rate" value={rate} onChange={setRate} min={1} max={10} step={0.1} formatValue={(v) => `${v}%`} />
+                  <SliderInput label="Mortgage term" value={termYears} onChange={setTermYears} min={5} max={35} step={5} formatValue={(v) => `${v} years`} />
                   <div className="flex flex-col gap-1.5">
                     <span className="text-sm font-medium text-primary">Lender type</span>
-                    <select
-                      value={lenderType}
-                      onChange={(e) => setLenderType(e.target.value as LenderType)}
-                      className="w-full px-3 py-2 rounded-lg border border-primary/20 bg-surface text-sm text-primary hover:border-primary/40 transition-colors"
-                    >
+                    <select value={lenderType} onChange={(e) => setLenderType(e.target.value as LenderType)} className="w-full px-3 py-2 rounded-lg border border-primary/20 bg-surface text-sm text-primary hover:border-primary/40 transition-colors">
                       <option value="standard">Standard (4.5× max)</option>
                       <option value="high_street">High street bank (5× possible)</option>
                       <option value="specialist">Specialist lender (5.5× possible)</option>
                     </select>
                   </div>
-                </div>
-              </>
-            )}
-            {quickEstimate && (
-              <div className="animate-slide-up p-3 bg-primary/5 border border-primary/10 rounded-card hover:bg-primary/10 transition-colors" style={{ animationDelay: '200ms' }}>
-                <p className="text-xs text-secondary">
-                  <span className="font-semibold text-primary">Quick mode active:</span> Rate 4.5%, Term 25 years, Standard lender
-                </p>
-              </div>
-            )}
-
-            {/* Save/Load Scenario */}
-            <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-4" style={{ animationDelay: '300ms' }}>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Saved Scenarios</p>
-              <div className="flex gap-2 mb-2">
-                <input
-                  type="text"
-                  value={scenarioName}
-                  onChange={(e) => setScenarioName(e.target.value)}
-                  placeholder="Scenario name..."
-                  className="flex-1 px-2 py-1.5 text-xs border border-primary/20 rounded bg-surface"
-                />
-                <button onClick={saveScenario} className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary/90">
-                  Save
-                </button>
-              </div>
-              {savedScenarios.length > 0 ? (
-                <div className="flex flex-wrap gap-1">
-                  {savedScenarios.map((s) => (
-                    <button
-                      key={s.name}
-                      onClick={() => loadScenario(s)}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-primary/10 rounded hover:bg-primary/20"
-                    >
-                      {s.name}
-                      <span onClick={(e) => { e.stopPropagation(); deleteScenario(s.name); }} className="text-primary/50 hover:text-primary ml-1">×</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-secondary">No saved scenarios</p>
+                </>
               )}
-            </div>
+              {quickEstimate && (
+                <div className="p-3 bg-primary/5 border border-primary/10 rounded-card">
+                  <p className="text-xs text-secondary">
+                    <span className="font-semibold text-primary">Quick mode active:</span> Rate 4.5%, Term 25 years, Standard lender
+                  </p>
+                </div>
+              )}
 
-            {/* Educational content */}
-            <div className="animate-slide-up bg-blue-50 border border-blue-300 rounded-card p-4" style={{ animationDelay: '350ms' }}>
-              <div className="flex items-start gap-2">
-                <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10"/>
-                  <path d="M12 16v-4M12 8h.01"/>
-                </svg>
-                <div className="text-xs text-blue-800 space-y-1">
-                  <p><strong>Affordability explained:</strong> Lenders calculate how much you can borrow based on income multiples (typically 4-5.5x). They also check if mortgage payments exceed 30% of your gross monthly income.</p>
-                  <p className="mt-2"><strong>Deposit matters:</strong> A larger deposit means a smaller loan-to-value (LTV) ratio, which can secure better interest rates and avoid lender stress test requirements.</p>
+              <div className="rounded-card border border-primary/20 bg-surface p-4">
+                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Saved Scenarios</p>
+                <div className="flex gap-2 mb-2">
+                  <input type="text" value={scenarioName} onChange={(e) => setScenarioName(e.target.value)} placeholder="Scenario name..." className="flex-1 px-2 py-1.5 text-xs border border-primary/20 rounded bg-surface" />
+                  <button onClick={saveScenario} className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary/90">Save</button>
+                </div>
+                {savedScenarios.length > 0 ? (
+                  <div className="flex flex-wrap gap-1">
+                    {savedScenarios.map((s) => (
+                      <button key={s.name} onClick={() => loadScenario(s)} className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-primary/10 rounded hover:bg-primary/20">
+                        {s.name}
+                        <span onClick={(e) => { e.stopPropagation(); deleteScenario(s.name); }} className="text-primary/50 hover:text-primary ml-1">×</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-secondary">No saved scenarios</p>
+                )}
+              </div>
+
+              <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
+                <div className="flex items-start gap-2">
+                  <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 16v-4M12 8h.01"/>
+                  </svg>
+                  <div className="text-xs text-blue-800 space-y-1">
+                    <p><strong>Affordability explained:</strong> Lenders calculate how much you can borrow based on income multiples (typically 4-5.5x). They also check if mortgage payments exceed 30% of your gross monthly income.</p>
+                    <p className="mt-2"><strong>Deposit matters:</strong> A larger deposit means a smaller loan-to-value (LTV) ratio, which can secure better interest rates and avoid lender stress test requirements.</p>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-
-          <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-            <div className="animate-slide-up" style={{ animationDelay: '0ms' }}>
+            </>
+          }
+          right={
+            <>
               <ResultCard
                 label="Max Mortgage"
                 value={formatGBP(Math.round(maxMortgage))}
                 sublabel={`at ${maxMultiplier}x combined income (${formatGBP(combinedIncome)}/yr)`}
                 variant="primary"
               />
-            </div>
 
-            <div className="animate-slide-up rounded-card border-l-4 border-l-primary border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-sm transition-all" style={{ animationDelay: '100ms' }}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
-                    <polyline points="9 22 9 12 15 12 15 22"/>
-                  </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">What This Means</p>
+              <div className="rounded-card border-l-4 border-l-primary border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                      <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <p className="text-xs uppercase tracking-wider text-primary font-medium">What This Means</p>
+                  </div>
+                  <button onClick={exportCSV} className="text-xs text-primary hover:text-primary/70 flex items-center gap-1">
+                    <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    CSV
+                  </button>
                 </div>
-                <button onClick={exportCSV} className="text-xs text-primary hover:text-primary/70 flex items-center gap-1">
-                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-                  </svg>
-                  CSV
-                </button>
+                {whatThisMeansRows.map(({ label, value, color }) => (
+                  <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                    <span className="text-sm text-secondary">{label}</span>
+                    <span className={`text-sm font-semibold tabular-nums ${color ?? "text-primary"}`}>{value}</span>
+                  </div>
+                ))}
               </div>
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">Max purchase price</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(maxPurchasePrice))}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">Monthly payment</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP2(monthlyPayment)}</span>
-              </div>
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">Income spent on mortgage</span>
-                <span className="text-sm font-semibold tabular-nums" style={{ color: incomeSpentPercent > 30 ? "#C0392B" : "#4A7C59" }}>
-                  {incomeSpentPercent.toFixed(1)}%
-                </span>
-              </div>
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">Total interest paid</span>
-                <span className="text-sm font-semibold text-red-600 tabular-nums">{formatGBP(Math.round(totalInterest))}</span>
-              </div>
-            </div>
 
-            <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 transition-colors" style={{ animationDelay: '150ms' }}>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Income Multiple Comparison</p>
-              {([5.5, 5, 4.5, 4, 3.5, 3] as number[]).map((mult) => {
-                const mortgage = combinedIncome * mult;
-                const monthly = calcMonthlyPayment(mortgage, effectiveRate, effectiveTerm);
-                const affordable = monthlyGross > 0 && Number.isFinite(monthly / monthlyGross) ? (monthly / monthlyGross) <= 0.30 : false;
-                return (
-                  <div key={mult} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
+              <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+                <p className="text-xs uppercase tracking-wider text-primary font-medium">Income Multiple Comparison</p>
+                {incomeMultiples.map(({ mult, mortgage, monthly, affordable }) => (
+                  <div key={mult} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                     <span className="text-sm text-secondary">{mult}x income</span>
                     <div className="text-right">
                       <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(mortgage))}</span>
-                      <span className={`text-xs ml-2 ${affordable ? "text-green-600" : "text-amber-600"}`}>
-                        {formatGBP2(monthly)}/mo
-                      </span>
+                      <span className={`text-xs ml-2 ${affordable ? "text-green-600" : "text-amber-600"}`}>{formatGBP2(monthly)}/mo</span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-
-            {/* Interest chart */}
-            {maxMortgage > 0 && (
-              <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 hover:border-primary/30 transition-colors" style={{ animationDelay: '200ms' }}>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Payment Breakdown Over Time</p>
-                <MortgageChart principal={maxMortgage} rate={effectiveRate} years={effectiveTerm} />
-                <div className="flex justify-between mt-2 text-xs text-secondary">
-                  <span>Year 0</span>
-                  <span>Year {effectiveTerm}</span>
-                </div>
+                ))}
               </div>
-            )}
-          </div>
-        </div>
+
+              {maxMortgage > 0 && (
+                <div className="rounded-card border border-primary/20 bg-surface p-5">
+                  <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Payment Breakdown Over Time</p>
+                  <MortgageChart principal={maxMortgage} rate={effectiveRate} years={effectiveTerm} />
+                  <div className="flex justify-between mt-2 text-xs text-secondary">
+                    <span>Year 0</span>
+                    <span>Year {effectiveTerm}</span>
+                  </div>
+                </div>
+              )}
+            </>
+          }
+        />
       )}
 
       {viewMode === "compare" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left: Scenario A */}
           <div className="flex flex-col gap-5 rounded-card border border-primary/20 bg-surface p-6">
             <h3 className="font-serif text-lg text-primary">Scenario A</h3>
-            <InputField
-              label="Annual income"
-              prefix="£"
-              value={annualIncome.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setAnnualIncome(clampNumber(Number(raw) || 0, 0, 10_000_000));
-              }}
-            />
-            <InputField
-              label="Partner income"
-              prefix="£"
-              value={partnerIncome > 0 ? partnerIncome.toString() : ""}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setPartnerIncome(clampNumber(Number(raw) || 0, 0, 10_000_000));
-              }}
-            />
-            <InputField
-              label="Deposit"
-              prefix="£"
-              value={deposit.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setDeposit(clampNumber(Number(raw) || 0, 0, 10_000_000));
-              }}
-            />
-            <SliderInput
-              label="Interest rate"
-              value={rate}
-              onChange={setRate}
-              min={1}
-              max={10}
-              step={0.1}
-              formatValue={(v) => `${v}%`}
-            />
-            <SliderInput
-              label="Term"
-              value={termYears}
-              onChange={setTermYears}
-              min={5}
-              max={35}
-              step={5}
-              formatValue={(v) => `${v} years`}
-            />
-
+            <InputField label="Annual income" prefix="£" value={annualIncome.toString()} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setAnnualIncome(clampNumber(Number(raw) || 0, 0, 10_000_000)); }} />
+            <InputField label="Partner income" prefix="£" value={partnerIncome > 0 ? partnerIncome.toString() : ""} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setPartnerIncome(clampNumber(Number(raw) || 0, 0, 10_000_000)); }} />
+            <InputField label="Deposit" prefix="£" value={deposit.toString()} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setDeposit(clampNumber(Number(raw) || 0, 0, 10_000_000)); }} />
+            <SliderInput label="Interest rate" value={rate} onChange={setRate} min={1} max={10} step={0.1} formatValue={(v) => `${v}%`} />
+            <SliderInput label="Term" value={termYears} onChange={setTermYears} min={5} max={35} step={5} formatValue={(v) => `${v} years`} />
             <div className="border-t border-primary/10 pt-4 mt-2">
-              <ResultCard
-                label="Max Mortgage"
-                value={formatGBP(Math.round(maxMortgage))}
-                sublabel={`${formatGBP2(monthlyPayment)}/mo, ${formatGBP(Math.round(totalInterest))} total interest`}
-                variant="primary"
-              />
+              <ResultCard label="Max Mortgage" value={formatGBP(Math.round(maxMortgage))} sublabel={`${formatGBP2(monthlyPayment)}/mo, ${formatGBP(Math.round(totalInterest))} total interest`} variant="primary" />
             </div>
           </div>
 
-          {/* Right: Scenario B */}
           <div className="flex flex-col gap-5 rounded-card border border-primary/20 bg-surface p-6">
             <h3 className="font-serif text-lg text-primary">Scenario B</h3>
-            <InputField
-              label="Annual income"
-              prefix="£"
-              value={compareAnnualIncome.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setCompareAnnualIncome(clampNumber(Number(raw) || 0, 0, 10_000_000));
-              }}
-            />
-            <InputField
-              label="Partner income"
-              prefix="£"
-              value={comparePartnerIncome > 0 ? comparePartnerIncome.toString() : ""}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setComparePartnerIncome(clampNumber(Number(raw) || 0, 0, 10_000_000));
-              }}
-            />
-            <InputField
-              label="Deposit"
-              prefix="£"
-              value={compareDeposit.toString()}
-              onChange={(v) => {
-                const raw = v.replace(/[^0-9]/g, "");
-                setCompareDeposit(clampNumber(Number(raw) || 0, 0, 10_000_000));
-              }}
-            />
-            <SliderInput
-              label="Interest rate"
-              value={compareRate}
-              onChange={setCompareRate}
-              min={1}
-              max={10}
-              step={0.1}
-              formatValue={(v) => `${v}%`}
-            />
-            <SliderInput
-              label="Term"
-              value={compareTermYears}
-              onChange={setCompareTermYears}
-              min={5}
-              max={35}
-              step={5}
-              formatValue={(v) => `${v} years`}
-            />
-
+            <InputField label="Annual income" prefix="£" value={compareAnnualIncome.toString()} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setCompareAnnualIncome(clampNumber(Number(raw) || 0, 0, 10_000_000)); }} />
+            <InputField label="Partner income" prefix="£" value={comparePartnerIncome > 0 ? comparePartnerIncome.toString() : ""} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setComparePartnerIncome(clampNumber(Number(raw) || 0, 0, 10_000_000)); }} />
+            <InputField label="Deposit" prefix="£" value={compareDeposit.toString()} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setCompareDeposit(clampNumber(Number(raw) || 0, 0, 10_000_000)); }} />
+            <SliderInput label="Interest rate" value={compareRate} onChange={setCompareRate} min={1} max={10} step={0.1} formatValue={(v) => `${v}%`} />
+            <SliderInput label="Term" value={compareTermYears} onChange={setCompareTermYears} min={5} max={35} step={5} formatValue={(v) => `${v} years`} />
             <div className="border-t border-primary/10 pt-4 mt-2">
-              <ResultCard
-                label="Max Mortgage"
-                value={formatGBP(Math.round(compareMaxMortgage))}
-                sublabel={`${formatGBP2(compareMonthlyPayment)}/mo, ${formatGBP(Math.round(compareTotalInterest))} total interest`}
-                variant="primary"
-              />
+              <ResultCard label="Max Mortgage" value={formatGBP(Math.round(compareMaxMortgage))} sublabel={`${formatGBP2(compareMonthlyPayment)}/mo, ${formatGBP(Math.round(compareTotalInterest))} total interest`} variant="primary" />
             </div>
           </div>
 
-          {/* Comparison summary */}
           <div className="lg:col-span-2 rounded-card border border-primary/20 bg-surface p-6">
             <h3 className="font-serif text-lg text-primary mb-4">Comparison Summary</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -726,7 +504,6 @@ export function UkMortgageAffordabilityCalculator() {
 
       {viewMode === "scenarios" && (
         <div className="flex flex-col gap-8">
-          {/* Scenario cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {(["pessimistic", "expected", "optimistic"] as const).map((type) => {
               const s = scenarios[type];
@@ -739,88 +516,35 @@ export function UkMortgageAffordabilityCalculator() {
               const isCurrent = type === "expected";
 
               return (
-                <div
-                  key={type}
-                  className={`rounded-card border p-6 flex flex-col gap-4 transition-all ${isCurrent ? "border-primary/40 bg-primary/5" : "border-primary/20 bg-surface hover:border-primary/30"}`}
-                >
+                <div key={type} className={`rounded-card border p-6 flex flex-col gap-4 ${isCurrent ? "border-primary/40 bg-primary/5" : "border-primary/20 bg-surface hover:border-primary/30"}`}>
                   <div className="flex items-center justify-between">
                     <h3 className="font-serif text-lg text-primary capitalize">{type}</h3>
                     {isCurrent && <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded">Current</span>}
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <InputField
-                      label="Income"
-                      prefix="£"
-                      value={s.annualIncome.toString()}
-                      onChange={(v) => {
-                        const raw = v.replace(/[^0-9]/g, "");
-                        setScenarios(prev => ({ ...prev, [type]: { ...prev[type], annualIncome: Number(raw) || 0 } }));
-                      }}
-                    />
-                    <InputField
-                      label="Partner"
-                      prefix="£"
-                      value={s.partnerIncome.toString()}
-                      onChange={(v) => {
-                        const raw = v.replace(/[^0-9]/g, "");
-                        setScenarios(prev => ({ ...prev, [type]: { ...prev[type], partnerIncome: Number(raw) || 0 } }));
-                      }}
-                    />
+                    <InputField label="Income" prefix="£" value={s.annualIncome.toString()} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setScenarios(prev => ({ ...prev, [type]: { ...prev[type], annualIncome: Number(raw) || 0 } })); }} />
+                    <InputField label="Partner" prefix="£" value={s.partnerIncome.toString()} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setScenarios(prev => ({ ...prev, [type]: { ...prev[type], partnerIncome: Number(raw) || 0 } })); }} />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <InputField
-                      label="Deposit"
-                      prefix="£"
-                      value={s.deposit.toString()}
-                      onChange={(v) => {
-                        const raw = v.replace(/[^0-9]/g, "");
-                        setScenarios(prev => ({ ...prev, [type]: { ...prev[type], deposit: Number(raw) || 0 } }));
-                      }}
-                    />
-                    <SliderInput
-                      label="Rate"
-                      value={s.rate}
-                      onChange={(v) => setScenarios(prev => ({ ...prev, [type]: { ...prev[type], rate: v } }))}
-                      min={1}
-                      max={10}
-                      step={0.1}
-                      formatValue={(v) => `${v}%`}
-                    />
+                    <InputField label="Deposit" prefix="£" value={s.deposit.toString()} onChange={(v) => { const raw = v.replace(/[^0-9]/g, ""); setScenarios(prev => ({ ...prev, [type]: { ...prev[type], deposit: Number(raw) || 0 } })); }} />
+                    <SliderInput label="Rate" value={s.rate} onChange={(v) => setScenarios(prev => ({ ...prev, [type]: { ...prev[type], rate: v } }))} min={1} max={10} step={0.1} formatValue={(v) => `${v}%`} />
                   </div>
 
                   <div className="flex flex-col gap-1.5">
                     <span className="text-sm font-medium text-primary">Lender</span>
-                    <select
-                      value={s.lenderType}
-                      onChange={(e) => setScenarios(prev => ({ ...prev, [type]: { ...prev[type], lenderType: e.target.value as LenderType } }))}
-                      className="w-full px-3 py-2 rounded-lg border border-primary/20 bg-surface text-sm text-primary"
-                    >
+                    <select value={s.lenderType} onChange={(e) => setScenarios(prev => ({ ...prev, [type]: { ...prev[type], lenderType: e.target.value as LenderType } }))} className="w-full px-3 py-2 rounded-lg border border-primary/20 bg-surface text-sm text-primary">
                       <option value="standard">Standard (4.5x)</option>
                       <option value="high_street">High street (5x)</option>
                       <option value="specialist">Specialist (5.5x)</option>
                     </select>
                   </div>
 
-                  <SliderInput
-                    label="Term"
-                    value={s.termYears}
-                    onChange={(v) => setScenarios(prev => ({ ...prev, [type]: { ...prev[type], termYears: v } }))}
-                    min={5}
-                    max={35}
-                    step={5}
-                    formatValue={(v) => `${v} years`}
-                  />
+                  <SliderInput label="Term" value={s.termYears} onChange={(v) => setScenarios(prev => ({ ...prev, [type]: { ...prev[type], termYears: v } }))} min={5} max={35} step={5} formatValue={(v) => `${v} years`} />
 
-                  <ResultCard
-                    label="Max Mortgage"
-                    value={formatGBP(Math.round(mortgage))}
-                    sublabel={`${formatGBP2(monthly)}/mo, ${formatGBP(Math.round(totalInt))} interest`}
-                    variant={isCurrent ? "primary" : "neutral"}
-                  />
+                  <ResultCard label="Max Mortgage" value={formatGBP(Math.round(mortgage))} sublabel={`${formatGBP2(monthly)}/mo, ${formatGBP(Math.round(totalInt))} interest`} variant={isCurrent ? "primary" : "neutral"} />
 
-                  {/* Mini chart */}
                   {mortgage > 0 && (
                     <div className="border-t border-primary/10 pt-3">
                       <MortgageChart principal={mortgage} rate={s.rate} years={s.termYears} />
@@ -840,7 +564,6 @@ export function UkMortgageAffordabilityCalculator() {
             </button>
           </div>
 
-          {/* Scenario comparison table */}
           <div className="rounded-card border border-primary/20 bg-surface p-6 overflow-x-auto">
             <h3 className="font-serif text-lg text-primary mb-4">Scenario Comparison</h3>
             <table className="w-full text-sm">
@@ -867,14 +590,14 @@ export function UkMortgageAffordabilityCalculator() {
                   const totalInt = calcTotalInterest(mortgage, s.rate, s.termYears);
                   return (
                     <tr key={type} className="border-t border-primary/10">
-                      <td className="px-4 py-3 font-medium text-primary capitalize">{type}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-secondary">{formatGBP(combined)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-secondary">{formatGBP(Math.round(mortgage))}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-secondary">{formatGBP(Math.round(purchasePrice))}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-secondary">{formatGBP2(monthly)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-red-600">{formatGBP(Math.round(totalInt))}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-secondary">{s.rate}%</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-secondary">{s.termYears}yr</td>
+                      <td className="px-4 py-3 capitalize font-medium text-primary">{type}</td>
+                      <td className="text-right px-4 py-3 tabular-nums">{formatGBP(combined)}</td>
+                      <td className="text-right px-4 py-3 tabular-nums">{formatGBP(Math.round(mortgage))}</td>
+                      <td className="text-right px-4 py-3 tabular-nums">{formatGBP(Math.round(purchasePrice))}</td>
+                      <td className="text-right px-4 py-3 tabular-nums">{formatGBP2(monthly)}</td>
+                      <td className="text-right px-4 py-3 tabular-nums">{formatGBP(Math.round(totalInt))}</td>
+                      <td className="text-right px-4 py-3 tabular-nums">{s.rate}%</td>
+                      <td className="text-right px-4 py-3 tabular-nums">{s.termYears}yr</td>
                     </tr>
                   );
                 })}
