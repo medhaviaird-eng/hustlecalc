@@ -285,8 +285,15 @@ export function UkTakeHomePayCalculator() {
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
           </svg>
         </div>
-        <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">UK Tax</p>
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <p className="text-xs uppercase tracking-widest text-secondary mb-1">UK Tax</p>
+            {isLoading && (
+              <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                syncing
+              </span>
+            )}
+          </div>
           <h2 className="font-serif text-2xl text-primary mb-1">Take-Home Pay Calculator</h2>
           <p className="text-sm text-secondary leading-relaxed">See exactly what hits your bank account after tax, NI, and student loans</p>
         </div>
