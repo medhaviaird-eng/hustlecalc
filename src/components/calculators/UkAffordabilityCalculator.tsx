@@ -70,6 +70,7 @@ export function UkAffordabilityCalculator() {
   const [term, setTerm] = useState(25);
   const [monthlyOverpayment, setMonthlyOverpayment] = useState(0);
   const [apiResult, setApiResult] = useState<UkTaxApiResult | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -88,6 +89,7 @@ export function UkAffordabilityCalculator() {
 
     const clientResult = computeFullUkTaxBreakdown(payload);
     setApiResult(clientResult);
+    setIsLoading(true);
 
     fetch("/api/uk-tax", {
       method: "POST",
@@ -98,7 +100,7 @@ export function UkAffordabilityCalculator() {
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then((data) => { if (data.result) setApiResult(data.result); })
       .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) {} });
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
 
     return () => controller.abort();
   }, [annualIncome]);
@@ -143,7 +145,14 @@ export function UkAffordabilityCalculator() {
             </div>
             <div>
               <p className="text-xs uppercase tracking-widest text-secondary mb-1">Loan & Rent</p>
+              <div className="flex items-center gap-2">
               <h2 className="font-serif text-2xl text-primary mb-1">Affordability Calculator</h2>
+              {isLoading && (
+                <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                  syncing
+                </span>
+              )}
+            </div>
               <p className="text-sm text-secondary leading-relaxed">Calculate how much you can safely borrow or afford in rent based on your income</p>
             </div>
           </div>
