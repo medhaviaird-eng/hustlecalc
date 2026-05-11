@@ -1,14 +1,8 @@
 "use client";
 
-import { formatGBP } from "@/lib/uk-tax-engine";
+import { formatGBP, TaxBandEntry } from "@/lib/uk-tax-engine";
 
-export interface TaxBandEntry {
-  band: string;
-  rate: number;
-  taxableInBand: number;
-  taxInBand: number;
-  cumulativeTax: number;
-}
+export type { TaxBandEntry };
 
 // Design system colors for tax bands (basic → higher → additional)
 const BAND_COLORS = [

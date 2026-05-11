@@ -2,11 +2,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
-import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
-import { computeIncomeTax, getPersonalAllowance } from "@/lib/uk-tax-engine";
+import { formatGBP, formatGBP2, getPersonalAllowance, computeIncomeTax, computeTaxBands } from "@/lib/uk-tax-engine";
+import type { TaxBandEntry } from "@/lib/uk-tax-engine";
 import { UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
 import { TaxBandsChart } from "@/components/ui/TaxBandsChart";
 import { CalculatorShell } from "@/components/CalculatorShell";
@@ -143,86 +143,6 @@ function estimateMonthlyTax(grossMonthly: number, personalAllowance: number): nu
 export function UkTaxCodeChecker() {
   const [taxCodeInput, setTaxCodeInput] = useState("1257L");
   const [grossAnnual, setGrossAnnual] = useState(35000);
-  const [isLoading, setIsLoading] = useState(false);
-
-  // API result states
-  const [enginePAApi, setEnginePAApi] = useState<number | null>(null);
-  const [annualTaxApi, setAnnualTaxApi] = useState<number | null>(null);
-  const [engineTaxApi, setEngineTaxApi] = useState<number | null>(null);
-  const [bandsApi, setBandsApi] = useState<{band: string; rate: number; taxableInBand: number; taxInBand: number; cumulativeTax: number}[] | null>(null);
-  const paAbortRef = useRef<AbortController | null>(null);
-  const taxAbortRef = useRef<AbortController | null>(null);
-  const engineTaxAbortRef = useRef<AbortController | null>(null);
-  const bandsAbortRef = useRef<AbortController | null>(null);
-
-  // Personal allowance API call
-  useEffect(() => {
-    paAbortRef.current?.abort();
-    const controller = new AbortController();
-    paAbortRef.current = controller;
-    setIsLoading(true);
-    fetch(`/api/uk-tax/personal-allowance?grossAnnual=${grossAnnual}&country=england`, {
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then(data => { if (!controller.signal.aborted) setEnginePAApi(data.personalAllowance); })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-    return () => controller.abort();
-  }, [grossAnnual]);
-
-  // Income tax API call for code scenario (depends on grossAnnual + taxCodeInput for PA derivation)
-  useEffect(() => {
-    taxAbortRef.current?.abort();
-    const taxable = Math.max(0, grossAnnual - effectivePA);
-    const controller = new AbortController();
-    taxAbortRef.current = controller;
-    setIsLoading(true);
-    fetch("/api/uk-tax/income-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ taxableIncome: taxable, country: "england" }),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then(data => { if (!controller.signal.aborted) setAnnualTaxApi(data.incomeTax); })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-    return () => controller.abort();
-  }, [grossAnnual, taxCodeInput]);
-
-  // Income tax API call for engine comparison
-  useEffect(() => {
-    engineTaxAbortRef.current?.abort();
-    const controller = new AbortController();
-    engineTaxAbortRef.current = controller;
-    setIsLoading(true);
-    fetch("/api/uk-tax/income-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ taxableIncome: grossAnnual, country: "england" }),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then(data => { if (!controller.signal.aborted) setEngineTaxApi(data.incomeTax); })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-    return () => controller.abort();
-  }, [grossAnnual]);
-
-  // Tax bands API call
-  useEffect(() => {
-    bandsAbortRef.current?.abort();
-    const controller = new AbortController();
-    bandsAbortRef.current = controller;
-    setIsLoading(true);
-    fetch(`/api/uk-tax/bands?income=${grossAnnual}&country=england`, { signal: controller.signal })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then(data => { if (!controller.signal.aborted) setBandsApi(data.bands); })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-    return () => controller.abort();
-  }, [grossAnnual]);
 
   const parsed = parseTaxCode(taxCodeInput);
   const suffixUpper = parsed.suffix.toUpperCase();
@@ -253,16 +173,16 @@ export function UkTaxCodeChecker() {
     isEmergency = true;
   }
 
-  const enginePA = enginePAApi ?? getPersonalAllowance(grossAnnual);
+  const enginePA = getPersonalAllowance(grossAnnual);
   const usedPA = personalAllowance > 0 ? Math.min(personalAllowance, enginePA) : 0;
   const effectivePA = parsed.base > 0 ? parsed.base : usedPA;
 
   const taxableIncome = Math.max(0, grossAnnual - effectivePA);
-  const annualTax = annualTaxApi ?? computeIncomeTax(taxableIncome, "england");
+  const annualTax = computeIncomeTax(taxableIncome, "england");
   const monthlyTax = annualTax / 12;
   const weeklyTax = annualTax / 52;
 
-  const engineTax = engineTaxApi ?? computeIncomeTax(grossAnnual, "england");
+  const engineTax = computeIncomeTax(grossAnnual, "england");
   const paShortfall = Math.max(0, enginePA - effectivePA);
   const taxDifference = annualTax - engineTax;
 
@@ -358,17 +278,17 @@ export function UkTaxCodeChecker() {
         variant="neutral"
       />
 
-      {bandsApi && bandsApi.length > 0 && (
+      {(() => { const bands = computeTaxBands(grossAnnual, "england"); return bands.length > 0 ? (
         <div className="rounded-card border border-primary/20 bg-surface p-4">
           <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Tax Band Breakdown</p>
           <TaxBandsChart
-            bands={bandsApi}
+            bands={bands}
             taxableIncome={taxableIncome}
             personalAllowance={effectivePA}
             country="england"
           />
         </div>
-      )}
+      ) : null; })()}
 
       <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all">
         <div className="flex items-center gap-2">
@@ -440,14 +360,7 @@ export function UkTaxCodeChecker() {
         </div>
         <div>
           <p className="text-xs uppercase tracking-widest text-secondary mb-1">PAYE</p>
-          <div className="flex items-center gap-2">
             <h2 className="font-serif text-2xl text-primary mb-1">Tax Code Checker</h2>
-            {isLoading && (
-              <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                syncing
-              </span>
-            )}
-          </div>
           <p className="text-sm text-secondary leading-relaxed">Understand what your UK tax code means and how it affects your pay</p>
         </div>
       </div>

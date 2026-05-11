@@ -87,6 +87,59 @@ function computeScottishTax(taxable: number): number {
   return tax + remaining * topRate.rate;
 }
 
+export interface TaxBandEntry {
+  band: string;
+  rate: number;
+  taxableInBand: number;
+  taxInBand: number;
+  cumulativeTax: number;
+}
+
+export function computeTaxBands(grossAnnual: number, country: Country = 'england'): TaxBandEntry[] {
+  const personalAllowance = getPersonalAllowance(grossAnnual);
+  const taxableIncome = Math.max(0, grossAnnual - personalAllowance);
+
+  if (country === 'scotland') {
+    const { starterRate, basicRate, intermediateRate, higherRate, advancedRate, topRate } = SCOTTISH_TAX_BANDS;
+    const bands = [
+      { name: "Starter Rate", ...starterRate },
+      { name: "Basic Rate", threshold: basicRate.threshold - starterRate.threshold, rate: basicRate.rate },
+      { name: "Intermediate Rate", threshold: intermediateRate.threshold - basicRate.threshold, rate: intermediateRate.rate },
+      { name: "Higher Rate", threshold: higherRate.threshold - intermediateRate.threshold, rate: higherRate.rate },
+      { name: "Advanced Rate", threshold: advancedRate.threshold - higherRate.threshold, rate: advancedRate.rate },
+      { name: "Top Rate", threshold: Infinity, rate: topRate.rate },
+    ];
+    return buildTaxBands(taxableIncome, bands);
+  }
+
+  // England & Wales
+  const bands = [
+    { name: "Personal Allowance", threshold: personalAllowance, rate: 0 },
+    { name: "Basic Rate", threshold: UK_INCOME_TAX_BANDS.basicRate.threshold - personalAllowance, rate: UK_INCOME_TAX_BANDS.basicRate.rate },
+    { name: "Higher Rate", threshold: UK_INCOME_TAX_BANDS.higherRate.threshold - UK_INCOME_TAX_BANDS.basicRate.threshold, rate: UK_INCOME_TAX_BANDS.higherRate.rate },
+    { name: "Additional Rate", threshold: Infinity, rate: UK_INCOME_TAX_BANDS.additionalRate.rate },
+  ];
+  return buildTaxBands(taxableIncome, bands);
+}
+
+function buildTaxBands(taxableIncome: number, bands: { name: string; threshold: number; rate: number }[]): TaxBandEntry[] {
+  const result: TaxBandEntry[] = [];
+  let remaining = taxableIncome;
+  let cumulativeTax = 0;
+
+  for (const band of bands) {
+    if (remaining <= 0) break;
+    const bandSize = Math.min(remaining, band.threshold);
+    if (bandSize > 0) {
+      const bandTax = bandSize * band.rate;
+      cumulativeTax += bandTax;
+      result.push({ band: band.name, rate: band.rate, taxableInBand: bandSize, taxInBand: bandTax, cumulativeTax });
+      remaining -= bandSize;
+    }
+  }
+  return result;
+}
+
 export function computeEmployeeNI(grossAnnual: number): number {
   if (!Number.isFinite(grossAnnual) || grossAnnual <= 0) return 0;
   const niableIncome = Math.max(0, grossAnnual - NI_BANDS.primaryThreshold);
