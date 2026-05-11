@@ -1,9 +1,7 @@
 #!/bin/bash
-# build.sh — delegates to scripts/prebuild.js which:
-#   1. Creates Pages Router stub files (prevents PageNotFoundError)
-#   2. Cleans .next
-#   3. Runs 'next build' via shell (same as terminal)
-#   4. Exits 0 if BUILD_ID + build-manifest.json + server/ exist (compilation complete)
+# build.sh — delegates to scripts/build.js which handles the full build pipeline.
+# build.js: creates Pages Router stubs, runs 'node node_modules/.bin/next build',
+#           handles known non-fatal errors (BUILD_ID present = compilation complete).
 set -e
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-node scripts/prebuild.js
+node scripts/build.js

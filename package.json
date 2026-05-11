@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/build.js",
-    "build:deploy": "node scripts/build.js --standalone",
+    "build:deploy": "DEPLOY=true bash scripts/build.sh",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
