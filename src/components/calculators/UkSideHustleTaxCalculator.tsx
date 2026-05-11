@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
@@ -44,15 +44,8 @@ export function UkSideHustleTaxCalculator() {
 
   type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
   const [mainEmploymentTaxResult, setMainEmploymentTaxResult] = useState<UkTaxApiResult | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-
     const payload = {
       grossAnnual: validMainEmployment,
       country,
@@ -61,22 +54,7 @@ export function UkSideHustleTaxCalculator() {
       salarySacrificeAnnual: 0,
       giftAidAnnual: 0,
     };
-
-    const clientResult = computeFullUkTaxBreakdown(payload);
-    setMainEmploymentTaxResult(clientResult);
-
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.result) setMainEmploymentTaxResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-
-    return () => controller.abort();
+    setMainEmploymentTaxResult(computeFullUkTaxBreakdown(payload));
   }, [validMainEmployment, country]);
 
   const validExpenses = Number.isFinite(expenses) ? Math.max(0, expenses) : 0;
@@ -101,14 +79,7 @@ export function UkSideHustleTaxCalculator() {
   const sideTax = taxableProfit * getMarginalRate(totalIncome, country);
 
   // Main employment tax breakdown (for context in TaxBreakdownChart)
-  const mainEmploymentTax = mainEmploymentTaxResult ?? computeFullUkTaxBreakdown({
-    grossAnnual: validMainEmployment,
-    country,
-    studentLoanPlan: "none" as const,
-    pensionContributionAnnual: 0,
-    salarySacrificeAnnual: 0,
-    giftAidAnnual: 0,
-  });
+  const mainEmploymentTax = mainEmploymentTaxResult as UkTaxApiResult;
 
   // Class 4 NIC
   const class4Lower = Math.max(0, Math.min(taxableProfit, CLASS4_NI_BANDS.upperProfitLimit) - CLASS4_NI_BANDS.lowerProfitLimit);
@@ -165,14 +136,7 @@ export function UkSideHustleTaxCalculator() {
         </div>
         <div>
           <p className="text-xs uppercase tracking-widest text-secondary mb-1">Self Assessment</p>
-          <div className="flex items-center gap-2">
-            <h2 className="font-serif text-2xl text-primary">Side Hustle Tax Calculator</h2>
-            {isLoading && (
-              <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                syncing
-              </span>
-            )}
-          </div>
+          <h2 className="font-serif text-2xl text-primary mb-1">Side Hustle Tax Calculator</h2>
           <p className="text-sm text-secondary leading-relaxed">Calculate your Self Assessment tax on self-employed income</p>
         </div>
       </div>

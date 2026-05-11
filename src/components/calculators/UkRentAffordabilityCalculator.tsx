@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { LazyTaxBreakdownChart } from "@/components/lazy-components";
@@ -51,15 +51,8 @@ export function UkRentAffordabilityCalculator() {
 
   type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
   const [taxApiResult, setTaxApiResult] = useState<UkTaxApiResult | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-
     const payload = {
       grossAnnual: safeGrossAnnual,
       country: safeCountry,
@@ -68,32 +61,10 @@ export function UkRentAffordabilityCalculator() {
       salarySacrificeAnnual: 0,
       giftAidAnnual: 0,
     };
-
-    const clientResult = computeFullUkTaxBreakdown(payload);
-    setTaxApiResult(clientResult);
-
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.result) setTaxApiResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-
-    return () => controller.abort();
+    setTaxApiResult(computeFullUkTaxBreakdown(payload));
   }, [safeGrossAnnual, safeCountry]);
 
-  const taxResult = taxApiResult ?? computeFullUkTaxBreakdown({
-    grossAnnual: safeGrossAnnual,
-    country: safeCountry,
-    studentLoanPlan: "none" as const,
-    pensionContributionAnnual: 0,
-    salarySacrificeAnnual: 0,
-    giftAidAnnual: 0,
-  });
+  const taxResult = taxApiResult as UkTaxApiResult;
 
   const netMonthly = taxResult.netMonthly;
   const grossMonthly = safeGrossAnnual / 12;
@@ -118,14 +89,7 @@ export function UkRentAffordabilityCalculator() {
         </div>
         <div>
           <p className="text-xs uppercase tracking-widest text-secondary mb-1">Housing</p>
-          <div className="flex items-center gap-2">
-            <h2 className="font-serif text-2xl text-primary">Rent Affordability Calculator</h2>
-            {isLoading && (
-              <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                syncing
-              </span>
-            )}
-          </div>
+          <h2 className="font-serif text-2xl text-primary mb-1">Rent Affordability Calculator</h2>
           <p className="text-sm text-secondary leading-relaxed">Calculate how much rent you can safely afford based on income</p>
         </div>
       </div>

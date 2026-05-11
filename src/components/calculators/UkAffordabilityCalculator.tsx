@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -70,14 +70,8 @@ export function UkAffordabilityCalculator() {
   const [term, setTerm] = useState(25);
   const [monthlyOverpayment, setMonthlyOverpayment] = useState(0);
   const [apiResult, setApiResult] = useState<UkTaxApiResult | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
     const payload = {
       grossAnnual: annualIncome,
       country: "england" as Country,
@@ -86,23 +80,7 @@ export function UkAffordabilityCalculator() {
       salarySacrificeAnnual: 0,
       giftAidAnnual: 0,
     };
-
-    const clientResult = computeFullUkTaxBreakdown(payload);
-    setApiResult(clientResult);
-    setIsLoading(true);
-
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.result) setApiResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-
-    return () => controller.abort();
+    setApiResult(computeFullUkTaxBreakdown(payload));
   }, [annualIncome]);
 
   const multipliers = [
@@ -112,14 +90,7 @@ export function UkAffordabilityCalculator() {
     { label: "5× income", mult: 5, note: "Maximum stretch" },
   ];
 
-  const taxBreakdown = apiResult ?? computeFullUkTaxBreakdown({
-    grossAnnual: annualIncome,
-    country: 'england',
-    studentLoanPlan: 'none',
-    pensionContributionAnnual: 0,
-    salarySacrificeAnnual: 0,
-    giftAidAnnual: 0,
-  });
+  const taxBreakdown = apiResult as UkTaxApiResult;
 
   const netMonthlyIncome = taxBreakdown.netMonthly;
   const safeOutgoings = Math.max(0, monthlyOutgoings);
@@ -145,14 +116,7 @@ export function UkAffordabilityCalculator() {
             </div>
             <div>
               <p className="text-xs uppercase tracking-widest text-secondary mb-1">Loan & Rent</p>
-              <div className="flex items-center gap-2">
               <h2 className="font-serif text-2xl text-primary mb-1">Affordability Calculator</h2>
-              {isLoading && (
-                <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                  syncing
-                </span>
-              )}
-            </div>
               <p className="text-sm text-secondary leading-relaxed">Calculate how much you can safely borrow or afford in rent based on your income</p>
             </div>
           </div>
