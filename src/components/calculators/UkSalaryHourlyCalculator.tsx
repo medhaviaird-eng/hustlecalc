@@ -72,6 +72,7 @@ export function UkSalaryHourlyCalculator() {
   const [apiResult, setApiResult] = useState<UkTaxApiResult | null>(null);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const abortRef = useRef<AbortController | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Compute validation errors for each field
   function computeErrors() {
@@ -104,6 +105,7 @@ export function UkSalaryHourlyCalculator() {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    setIsLoading(true);
 
     const payload = {
       grossAnnual: inputs.grossAnnual,
@@ -126,7 +128,7 @@ export function UkSalaryHourlyCalculator() {
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then((data) => { if (data.result) setApiResult(data.result); })
       .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) {} });
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
 
     return () => controller.abort();
   }, [inputs.grossAnnual, inputs.country]);
@@ -175,7 +177,14 @@ export function UkSalaryHourlyCalculator() {
               </svg>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-primary">Salary to Hourly Calculator</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-bold text-primary">Salary to Hourly Calculator</h2>
+                {isLoading && (
+                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                    syncing
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-secondary mt-0.5">Convert annual salary to hourly rate with tax calculations</p>
             </div>
           </div>
