@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
       grossGain, remainingExemption, taxableGain, cgt, netAfterTax,
       annualExemption: CGT_RATES.annualExemption,
       cgtRate: rate,
-      taxYear: "2024-25",
+      taxYear: "2026-27",
     },
     { headers: { "X-RateLimit-Remaining": String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
   );
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
   if (preflight) return preflight;
 
   return NextResponse.json(
-    { status: "ok", endpoint: "crypto-cgt", method: "POST required", taxYear: "2024-25" },
+    { status: "ok", endpoint: "crypto-cgt", method: "POST required", taxYear: "2026-27" },
     { headers: { "Cache-Control": "public, max-age=3600", ...corsHeaders(req), ...securityHeaders() } }
   );
 }

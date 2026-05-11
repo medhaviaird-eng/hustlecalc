@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       lifetimeValue10yr,
       fullStatePensionAnnual: FULL_STATE_PENSION_ANNUAL,
       class3WeeklyRate: class3WeeklyCurrent,
-      taxYear: "2024-25",
+      taxYear: "2026-27",
     },
     { headers: { "X-RateLimit-Remaining": String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
   );
@@ -92,7 +92,7 @@ export async function GET(req: NextRequest) {
   if (preflight) return preflight;
 
   return NextResponse.json(
-    { status: "ok", endpoint: "ni-gap", method: "POST required", taxYear: "2024-25" },
+    { status: "ok", endpoint: "ni-gap", method: "POST required", taxYear: "2026-27" },
     { headers: { "Cache-Control": "public, max-age=3600", ...corsHeaders(req), ...securityHeaders() } }
   );
 }

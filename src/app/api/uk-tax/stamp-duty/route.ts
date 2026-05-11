@@ -180,7 +180,7 @@ export async function POST(req: NextRequest) {
   effectiveRate = propertyPrice > 0 ? stampDuty / propertyPrice : 0;
 
   return NextResponse.json(
-    { propertyPrice, stampDuty, effectiveRate, breakdown, country, taxYear: "2024-25" },
+    { propertyPrice, stampDuty, effectiveRate, breakdown, country, taxYear: "2026-27" },
     { headers: { "X-RateLimit-Remaining": String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
   );
 }
@@ -191,7 +191,7 @@ export async function GET(req: NextRequest) {
   if (preflight) return preflight;
 
   return NextResponse.json(
-    { status: "ok", endpoint: "stamp-duty", method: "POST required", taxYear: "2024-25" },
+    { status: "ok", endpoint: "stamp-duty", method: "POST required", taxYear: "2026-27" },
     { headers: { "Cache-Control": "public, max-age=3600", ...corsHeaders(req), ...securityHeaders() } }
   );
 }

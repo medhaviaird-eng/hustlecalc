@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
       netAfterTax,
       lossSavings,
       annualExemption: CGT_RATES.annualExemption,
-      taxYear: "2024-25",
+      taxYear: "2026-27",
     },
     { headers: { "X-RateLimit-Remaining": String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
   );
@@ -89,7 +89,7 @@ export async function GET(req: NextRequest) {
   if (preflight) return preflight;
 
   return NextResponse.json(
-    { status: "ok", endpoint: "cgt-loss-carryforward", method: "POST required", taxYear: "2024-25" },
+    { status: "ok", endpoint: "cgt-loss-carryforward", method: "POST required", taxYear: "2026-27" },
     { headers: { "Cache-Control": "public, max-age=3600", ...corsHeaders(req), ...securityHeaders() } }
   );
 }

@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       tax,
       net,
       effectiveRate,
-      taxYear: "2024-25",
+      taxYear: "2026-27",
       rates: {
         allowance: DIVIDEND_RATES.allowance,
         basic: DIVIDEND_RATES.basicRate,
@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
   if (preflight) return preflight;
 
   return NextResponse.json(
-    { status: "ok", endpoint: "dividend", method: "POST required", taxYear: "2024-25" },
+    { status: "ok", endpoint: "dividend", method: "POST required", taxYear: "2026-27" },
     { headers: { "Cache-Control": "public, max-age=3600", ...corsHeaders(req), ...securityHeaders() } }
   );
 }

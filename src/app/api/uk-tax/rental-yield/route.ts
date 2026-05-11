@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
       grossAnnualRent, voidLoss, effectiveGrossRent, totalAnnualExpenses,
       netOperatingIncome, annualCashFlow, taxableProfit, incomeTax, netCashFlow,
       grossYield, netGrossYield, netYieldNoMortgage, cashOnCashReturn,
-      taxYear: "2024-25",
+      taxYear: "2026-27",
     },
     { headers: { "X-RateLimit-Remaining": String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
   );
@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
   if (preflight) return preflight;
 
   return NextResponse.json(
-    { status: "ok", endpoint: "rental-yield", method: "POST required", taxYear: "2024-25" },
+    { status: "ok", endpoint: "rental-yield", method: "POST required", taxYear: "2026-27" },
     { headers: { "Cache-Control": "public, max-age=3600", ...corsHeaders(req), ...securityHeaders() } }
   );
 }
