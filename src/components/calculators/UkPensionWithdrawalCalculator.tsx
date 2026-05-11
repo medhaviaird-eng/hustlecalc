@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useState, useMemo, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -11,16 +12,11 @@ import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
 import { STATE_PENSION, SCOTTISH_TAX_BANDS, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from "recharts";
+
+const LazyPensionChart = dynamic(
+  () => import("./charts/PensionWithdrawalChart").then((m) => m.PensionWithdrawalChart),
+  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> }
+);
 
 type Country = "england" | "scotland" | "wales" | "northern_ireland";
 type RetirementAge = 55 | 57 | 60 | 65;
@@ -674,49 +670,7 @@ export function UkPensionWithdrawalCalculator() {
           </div>
         </div>
         <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis
-                dataKey="year"
-                tickFormatter={(v) => `Yr ${v}`}
-                tick={{ fontSize: 11, fill: "#6b7280" }}
-              />
-              <YAxis
-                tickFormatter={(v) => `£${(v / 1000).toFixed(0)}k`}
-                tick={{ fontSize: 11, fill: "#6b7280" }}
-                width={55}
-              />
-              <Tooltip
-                formatter={(value: number) => formatGBP(value)}
-                labelFormatter={(label) => `Year ${label}`}
-                contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                  fontSize: "12px",
-                }}
-              />
-              <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Line
-                type="monotone"
-                dataKey="drawdown"
-                name="Drawdown Fund"
-                stroke="#1e3a5f"
-                strokeWidth={2}
-                dot={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="annuity"
-                name="Annuity Fund"
-                stroke="#94a3b8"
-                strokeWidth={1.5}
-                strokeDasharray="5 5"
-                dot={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <LazyPensionChart data={chartData} />
         </div>
         <p className="text-xs text-secondary">
           Drawdown allows your remaining fund to continue growing (or depleting). An annuity purchase provides a guaranteed income but no remaining fund.

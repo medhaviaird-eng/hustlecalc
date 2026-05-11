@@ -7,19 +7,13 @@ import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { Button } from "@/components/ui/Button";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+import dynamic from "next/dynamic";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { clampNumber } from "@/lib/validation";
 import { CalculatorActions } from "@/components/CalculatorActions";
+
+const LazyChildcareCostChart = dynamic(() => import("./charts/ChildcareCostChart").then((m) => m.ChildcareCostChart), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> });
+const LazyChildcareProjectionChart = dynamic(() => import("./charts/ChildcareProjectionChart").then((m) => m.ChildcareProjectionChart), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> });
 
 const TAX_FREE_CHILDCARE_ANNUAL_LIMIT = 10000;
 const TAX_FREE_CHILDCARE_RATE = 0.20;
@@ -555,19 +549,7 @@ Support: ${formatGBP(result.totalSupport)}/year
                       <p className="text-xs uppercase tracking-wider text-primary font-medium">Cost Breakdown</p>
                     </div>
                     <div className="h-48">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 10, left: 60, bottom: 5 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                          <XAxis type="number" tickFormatter={v => `£${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10, fill: '#6b7280' }} />
-                          <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: '#6b7280' }} width={60} />
-                          <Tooltip formatter={(value: number) => formatGBP(value)} contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '12px' }} />
-                          <Bar dataKey="value" radius={[0, 4, 4, 0]}>
-                            {chartData.map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={entry.color} />
-                            ))}
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
+                      <LazyChildcareCostChart data={chartData} />
                     </div>
                   </div>
                 )}
@@ -644,16 +626,7 @@ Support: ${formatGBP(result.totalSupport)}/year
                 formatValue={v => `${v}yr`}
               />
               <div className="h-40">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={projectionData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                    <XAxis dataKey="year" tickFormatter={v => `Yr ${v}`} tick={{ fontSize: 10, fill: '#6b7280' }} />
-                    <YAxis tickFormatter={v => `£${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10, fill: '#6b7280' }} width={50} />
-                    <Tooltip formatter={(value: number) => formatGBP(value)} labelFormatter={l => `Year ${l}`} contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '12px' }} />
-                    <Bar dataKey="gross" name="Gross Cost" fill="#1e3a5f" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="net" name="Net Cost" fill="#22c55e" radius={[2, 2, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <LazyChildcareProjectionChart data={projectionData} />
               </div>
               <div className="flex gap-4 text-xs text-secondary">
                 <span className="flex items-center gap-1"><span className="w-3 h-3 bg-primary rounded" />Gross</span>

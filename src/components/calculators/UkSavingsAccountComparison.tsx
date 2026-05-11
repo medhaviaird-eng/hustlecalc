@@ -8,16 +8,12 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { validateCurrency } from "@/lib/validation";
 import { CalculatorActions } from "@/components/CalculatorActions";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from "recharts";
+import dynamic from "next/dynamic";
+
+const LazySavingsChart = dynamic(
+  () => import("./charts/SavingsComparisonChart").then((m) => m.SavingsComparisonChart),
+  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> }
+);
 
 function formatGBP(n: number): string {
   return new Intl.NumberFormat('en-GB', {
@@ -314,35 +310,7 @@ export function UkSavingsAccountComparison() {
           </div>
         </div>
         <div className="h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis
-                dataKey="name"
-                tick={{ fontSize: 10, fill: '#6b7280' }}
-                angle={-30}
-                textAnchor="end"
-                height={60}
-              />
-              <YAxis
-                tickFormatter={(v) => `£${(v / 1000).toFixed(0)}k`}
-                tick={{ fontSize: 11, fill: '#6b7280' }}
-                width={55}
-              />
-              <Tooltip
-                formatter={(value: number) => formatGBP(value)}
-                contentStyle={{
-                  backgroundColor: '#fff',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                }}
-              />
-              <Legend wrapperStyle={{ fontSize: '12px' }} />
-              <Bar dataKey="contribs" name="Contributions" fill="#1e3a5f" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="interest" name="Interest" fill="#10b981" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <LazySavingsChart data={chartData} />
         </div>
         <p className="text-xs text-secondary">
           Comparison based on £{formatGBP0(deposit)} initial deposit + £{monthly}/month for {years} year{years !== 1 ? 's' : ''}. Rates are typical AER (Annual Equivalent Rate).

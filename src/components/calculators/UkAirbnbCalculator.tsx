@@ -2,22 +2,21 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
 import { CalculatorActions } from "@/components/CalculatorActions";
+
+const LazyAirbnbChart = dynamic(
+  () => import("./charts/AirbnbComparisonChart").then((m) => m.AirbnbComparisonChart),
+  {
+    ssr: false,
+    loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" />,
+  }
+);
 
 export function UkAirbnbCalculator() {
   const [nightlyRate, setNightlyRate] = useState(120);
@@ -350,40 +349,7 @@ export function UkAirbnbCalculator() {
           </div>
         </div>
         <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={comparisonData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis
-                type="number"
-                tickFormatter={(v) => `£${(v / 1000).toFixed(0)}k`}
-                tick={{ fontSize: 11, fill: '#6b7280' }}
-              />
-              <YAxis
-                type="category"
-                dataKey="name"
-                tick={{ fontSize: 12, fill: '#6b7280' }}
-                width={70}
-              />
-              <Tooltip
-                formatter={(value: number) => formatGBP(value)}
-                contentStyle={{
-                  backgroundColor: '#fff',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                }}
-              />
-              <Bar dataKey="costs" name="Costs" fill="#f87171" stackId="a" radius={[0, 0, 0, 0]} />
-              <Bar dataKey="net" name="Net Income" fill="#1e3a5f" stackId="a" radius={[0, 4, 4, 0]}>
-                {comparisonData.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={entry.isShortLet ? '#1e3a5f' : '#10b981'}
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          <LazyAirbnbChart data={comparisonData} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex items-center gap-2 text-xs">
