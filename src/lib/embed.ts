@@ -1,207 +1,174 @@
-import { RealHourlyRateCalculator } from "@/components/calculators/RealHourlyRateCalculator";
-import { FireCalculator } from "@/components/calculators/FireCalculator";
-import { CoastFireCalculator } from "@/components/calculators/CoastFireCalculator";
-import { FatFireCalculator } from "@/components/calculators/FatFireCalculator";
-import { BaristaFireCalculator } from "@/components/calculators/BaristaFireCalculator";
-import { SideHustleProfitCalculator } from "@/components/calculators/SideHustleProfitCalculator";
-import { SalaryHourlyConverter } from "@/components/calculators/SalaryHourlyConverter";
-import { LifeEnergyCalculator } from "@/components/calculators/LifeEnergyCalculator";
-import { PayRaiseImpactCalculator } from "@/components/calculators/PayRaiseImpactCalculator";
-import { DebtSnowballAvalanche } from "@/components/calculators/DebtSnowballAvalanche";
-import { LoanPrepaymentCalculator } from "@/components/calculators/LoanPrepaymentCalculator";
-import { PslfCalculator } from "@/components/calculators/PslfCalculator";
-import { RefinanceBreakevenCalculator } from "@/components/calculators/RefinanceBreakevenCalculator";
-import { Match401kCalculator } from "@/components/calculators/Match401kCalculator";
-import { NetWorthBenchmark } from "@/components/calculators/NetWorthBenchmark";
-import { InvestmentRiskProfiler } from "@/components/calculators/InvestmentRiskProfiler";
-import { HowLongWillMoneyLast } from "@/components/calculators/HowLongWillMoneyLast";
-import { WindfallImpactCalculator } from "@/components/calculators/WindfallImpactCalculator";
-import { UkTakeHomePayCalculator } from "@/components/calculators/UkTakeHomePayCalculator";
-import { UkIncomeTaxCalculator } from "@/components/calculators/UkIncomeTaxCalculator";
-import { UkNationalInsuranceCalculator } from "@/components/calculators/UkNationalInsuranceCalculator";
-import { UkOvertimeCalculator } from "@/components/calculators/UkOvertimeCalculator";
-import { UkPayRiseCalculator } from "@/components/calculators/UkPayRiseCalculator";
-import { UkSalaryHourlyCalculator } from "@/components/calculators/UkSalaryHourlyCalculator";
-import { UkStudentLoanCalculator } from "@/components/calculators/UkStudentLoanCalculator";
-import { UkSelfEmployedTaxCalculator } from "@/components/calculators/UkSelfEmployedTaxCalculator";
-import { UkBudgetCalculator } from "@/components/calculators/UkBudgetCalculator";
-import { UkSavingsInterestTaxCalculator } from "@/components/calculators/UkSavingsInterestTaxCalculator";
-import { UkChildcareCostCalculator } from "@/components/calculators/UkChildcareCostCalculator";
-import { UkEmergencyFundCalculator } from "@/components/calculators/UkEmergencyFundCalculator";
-import { UkPensionSacrificeCalculator } from "@/components/calculators/UkPensionSacrificeCalculator";
-import { UkCapitalGainsCalculator } from "@/components/calculators/UkCapitalGainsCalculator";
-import { UkCapitalGainsLossCarryforwardCalculator } from "@/components/calculators/UkCapitalGainsLossCarryforwardCalculator";
-import { UkDebtPayoffCalculator } from "@/components/calculators/UkDebtPayoffCalculator";
-import { UkEnergyBillsCalculator } from "@/components/calculators/UkEnergyBillsCalculator";
-import { UkStatePensionAgeCalculator } from "@/components/calculators/UkStatePensionAgeCalculator";
-import { UkStatePensionForecastCalculator } from "@/components/calculators/UkStatePensionForecastCalculator";
-import { UkVatCalculator } from "@/components/calculators/UkVatCalculator";
-import { UkStampDutyCalculator } from "@/components/calculators/UkStampDutyCalculator";
+type LazyComponent = () => Promise<{ default: unknown }>;
 
-export const CALCULATOR_MAP = {
+interface CalculatorEntry {
+  name: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  importFn: () => Promise<any>;
+}
+
+export const CALCULATOR_MAP: Record<string, CalculatorEntry> = {
   "real-hourly-rate": {
     name: "Real Hourly Rate Calculator",
-    Component: RealHourlyRateCalculator,
+    importFn: () => import("@/components/calculators/RealHourlyRateCalculator"),
   },
   "fire-calculator": {
     name: "FIRE Calculator",
-    Component: FireCalculator,
+    importFn: () => import("@/components/calculators/FireCalculator"),
   },
   "coast-fire": {
     name: "Coast FIRE Calculator",
-    Component: CoastFireCalculator,
+    importFn: () => import("@/components/calculators/CoastFireCalculator"),
   },
   "fat-fire": {
     name: "Fat FIRE Calculator",
-    Component: FatFireCalculator,
+    importFn: () => import("@/components/calculators/FatFireCalculator"),
   },
   "barista-fire": {
     name: "Barista FIRE Calculator",
-    Component: BaristaFireCalculator,
+    importFn: () => import("@/components/calculators/BaristaFireCalculator"),
   },
   "side-hustle-profit": {
     name: "Side Hustle Profit Calculator",
-    Component: SideHustleProfitCalculator,
+    importFn: () => import("@/components/calculators/SideHustleProfitCalculator"),
   },
   "salary-hourly-converter": {
     name: "Salary → Hourly Converter",
-    Component: SalaryHourlyConverter,
+    importFn: () => import("@/components/calculators/SalaryHourlyConverter"),
   },
   "life-energy": {
     name: "Life Energy Calculator",
-    Component: LifeEnergyCalculator,
+    importFn: () => import("@/components/calculators/LifeEnergyCalculator"),
   },
   "pay-raise-impact": {
     name: "Pay Raise Impact Calculator",
-    Component: PayRaiseImpactCalculator,
+    importFn: () => import("@/components/calculators/PayRaiseImpactCalculator"),
   },
   "debt-snowball-avalanche": {
     name: "Debt Snowball vs Avalanche Calculator",
-    Component: DebtSnowballAvalanche,
+    importFn: () => import("@/components/calculators/DebtSnowballAvalanche"),
   },
   "loan-prepayment": {
     name: "Loan Prepayment Calculator",
-    Component: LoanPrepaymentCalculator,
+    importFn: () => import("@/components/calculators/LoanPrepaymentCalculator"),
   },
   "pslf-calculator": {
     name: "PSLF Calculator",
-    Component: PslfCalculator,
+    importFn: () => import("@/components/calculators/PslfCalculator"),
   },
   "refinance-breakeven": {
     name: "Refinance Breakeven Calculator",
-    Component: RefinanceBreakevenCalculator,
+    importFn: () => import("@/components/calculators/RefinanceBreakevenCalculator"),
   },
   "401k-match-maximizer": {
     name: "401(k) Match Maximizer",
-    Component: Match401kCalculator,
+    importFn: () => import("@/components/calculators/Match401kCalculator"),
   },
   "net-worth-benchmark": {
     name: "Net Worth Benchmark Calculator",
-    Component: NetWorthBenchmark,
+    importFn: () => import("@/components/calculators/NetWorthBenchmark"),
   },
   "investment-risk-profiler": {
     name: "Investment Risk Profiler",
-    Component: InvestmentRiskProfiler,
+    importFn: () => import("@/components/calculators/InvestmentRiskProfiler"),
   },
   "how-long-will-money-last": {
     name: "How Long Will Money Last Calculator",
-    Component: HowLongWillMoneyLast,
+    importFn: () => import("@/components/calculators/HowLongWillMoneyLast"),
   },
   "windfall-impact": {
     name: "Windfall Impact Calculator",
-    Component: WindfallImpactCalculator,
+    importFn: () => import("@/components/calculators/WindfallImpactCalculator"),
   },
   // UK Calculators
   "uk-take-home-pay": {
     name: "UK Take-Home Pay Calculator",
-    Component: UkTakeHomePayCalculator,
+    importFn: () => import("@/components/calculators/UkTakeHomePayCalculator"),
   },
   "uk-income-tax": {
     name: "UK Income Tax Calculator",
-    Component: UkIncomeTaxCalculator,
+    importFn: () => import("@/components/calculators/UkIncomeTaxCalculator"),
   },
   "uk-national-insurance": {
     name: "UK National Insurance Calculator",
-    Component: UkNationalInsuranceCalculator,
+    importFn: () => import("@/components/calculators/UkNationalInsuranceCalculator"),
   },
   "uk-overtime": {
     name: "UK Overtime Calculator",
-    Component: UkOvertimeCalculator,
+    importFn: () => import("@/components/calculators/UkOvertimeCalculator"),
   },
   "uk-pay-rise": {
     name: "UK Pay Rise Calculator",
-    Component: UkPayRiseCalculator,
+    importFn: () => import("@/components/calculators/UkPayRiseCalculator"),
   },
   "uk-salary-hourly": {
     name: "UK Salary to Hourly Calculator",
-    Component: UkSalaryHourlyCalculator,
+    importFn: () => import("@/components/calculators/UkSalaryHourlyCalculator"),
   },
   "uk-student-loan": {
     name: "UK Student Loan Calculator",
-    Component: UkStudentLoanCalculator,
+    importFn: () => import("@/components/calculators/UkStudentLoanCalculator"),
   },
   "uk-self-employed-tax": {
     name: "UK Self-Employed Tax Calculator",
-    Component: UkSelfEmployedTaxCalculator,
+    importFn: () => import("@/components/calculators/UkSelfEmployedTaxCalculator"),
   },
   "uk-budget": {
     name: "UK Budget Calculator",
-    Component: UkBudgetCalculator,
+    importFn: () => import("@/components/calculators/UkBudgetCalculator"),
   },
   "uk-savings-interest-tax": {
     name: "UK Savings Interest Tax Calculator",
-    Component: UkSavingsInterestTaxCalculator,
+    importFn: () => import("@/components/calculators/UkSavingsInterestTaxCalculator"),
   },
   "uk-childcare-cost": {
     name: "UK Childcare Cost Calculator",
-    Component: UkChildcareCostCalculator,
+    importFn: () => import("@/components/calculators/UkChildcareCostCalculator"),
   },
   "uk-emergency-fund": {
     name: "UK Emergency Fund Calculator",
-    Component: UkEmergencyFundCalculator,
+    importFn: () => import("@/components/calculators/UkEmergencyFundCalculator"),
   },
   "uk-pension-salary-sacrifice": {
     name: "UK Pension Salary Sacrifice Calculator",
-    Component: UkPensionSacrificeCalculator,
+    importFn: () => import("@/components/calculators/UkPensionSacrificeCalculator"),
   },
   "uk-capital-gains": {
     name: "UK Capital Gains Calculator",
-    Component: UkCapitalGainsCalculator,
+    importFn: () => import("@/components/calculators/UkCapitalGainsCalculator"),
   },
   "uk-capital-gains-loss-carryforward": {
     name: "UK Capital Gains Loss Carryforward Calculator",
-    Component: UkCapitalGainsLossCarryforwardCalculator,
+    importFn: () => import("@/components/calculators/UkCapitalGainsLossCarryforwardCalculator"),
   },
   "uk-debt-payoff": {
     name: "UK Debt Payoff Calculator",
-    Component: UkDebtPayoffCalculator,
+    importFn: () => import("@/components/calculators/UkDebtPayoffCalculator"),
   },
   "uk-energy-bills": {
     name: "UK Energy Bills Calculator",
-    Component: UkEnergyBillsCalculator,
+    importFn: () => import("@/components/calculators/UkEnergyBillsCalculator"),
   },
   "uk-state-pension-age": {
     name: "UK State Pension Age Calculator",
-    Component: UkStatePensionAgeCalculator,
+    importFn: () => import("@/components/calculators/UkStatePensionAgeCalculator"),
   },
   "uk-state-pension-forecast": {
     name: "UK State Pension Forecast Calculator",
-    Component: UkStatePensionForecastCalculator,
+    importFn: () => import("@/components/calculators/UkStatePensionForecastCalculator"),
   },
   "uk-vat": {
     name: "UK VAT Calculator",
-    Component: UkVatCalculator,
+    importFn: () => import("@/components/calculators/UkVatCalculator"),
   },
   "uk-stamp-duty": {
     name: "UK Stamp Duty Calculator",
-    Component: UkStampDutyCalculator,
+    importFn: () => import("@/components/calculators/UkStampDutyCalculator"),
   },
-} as const;
+};
 
 export type CalculatorSlug = keyof typeof CALCULATOR_MAP;
 
-export function getCalculatorBySlug(slug: string) {
-  // Strict whitelist validation: only allow known calculator slugs
+export function getCalculatorBySlug(slug: string): CalculatorEntry | null {
   const knownSlugs = Object.keys(CALCULATOR_MAP) as CalculatorSlug[];
   if (!knownSlugs.includes(slug as CalculatorSlug)) {
     return null;

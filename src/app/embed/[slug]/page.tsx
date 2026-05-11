@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { getCalculatorBySlug } from "@/lib/embed";
 
 interface EmbedPageProps {
@@ -38,7 +39,25 @@ export default function EmbedPage({ params }: EmbedPageProps) {
     );
   }
 
-  const { Component } = calculator;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const LazyCalculator = dynamic(calculator.importFn as () => Promise<any>, {
+    ssr: false,
+    loading: () => (
+      <div
+        style={{
+          minHeight: "60vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: "'DM Sans', system-ui, sans-serif",
+          color: "#5C6B7A",
+          fontSize: "14px",
+        }}
+      >
+        Loading calculator...
+      </div>
+    ),
+  });
 
   return (
     <div
@@ -49,7 +68,7 @@ export default function EmbedPage({ params }: EmbedPageProps) {
       }}
     >
       <div style={{ maxWidth: "960px", margin: "0 auto" }}>
-        <Component />
+        <LazyCalculator />
       </div>
       <footer
         style={{

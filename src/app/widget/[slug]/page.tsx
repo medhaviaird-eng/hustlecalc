@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { getCalculatorBySlug } from "@/lib/embed";
 import { EmbedSnippetButton } from "@/components/EmbedSnippetButton";
 
@@ -48,9 +49,18 @@ export default function WidgetPage({ params, searchParams }: WidgetPageProps) {
     );
   }
 
-  const { Component } = calculator;
   const embedUrl = buildEmbedUrl(params.slug, searchParams);
   const fullCalcUrl = `${process.env.NEXT_PUBLIC_BASE_URL ?? "https://grindstack.io"}/tools/uk/${params.slug.replace(/([A-Z])/g, "-$1").toLowerCase()}`;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const LazyCalculator = dynamic(calculator.importFn as () => Promise<any>, {
+    ssr: false,
+    loading: () => (
+      <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', system-ui, sans-serif", color: "#5C6B7A", fontSize: "14px" }}>
+        Loading calculator...
+      </div>
+    ),
+  });
 
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#F7F5F2", padding: "16px" }}>
@@ -81,7 +91,7 @@ export default function WidgetPage({ params, searchParams }: WidgetPageProps) {
 
       {/* Calculator */}
       <div style={{ maxWidth: "960px", margin: "0 auto" }}>
-        <Component />
+        <LazyCalculator />
       </div>
 
       {/* Footer link */}
