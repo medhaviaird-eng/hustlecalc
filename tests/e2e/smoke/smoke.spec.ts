@@ -93,7 +93,7 @@ test.describe('Smoke: Core Calculator Flows', () => {
   test('income calculator loads @smoke', async ({ page }) => {
     await page.goto('/tools/income');
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('text=Income')).toBeVisible();
+    await expect(page.locator('h1:has-text("Income")')).toBeVisible();
   });
 
   test('debt calculator loads @smoke', async ({ page }) => {
