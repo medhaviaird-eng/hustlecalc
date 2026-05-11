@@ -101,8 +101,8 @@ The example env file only documents `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_PLAUS
 
 ## Recommendations (Priority Order)
 
-1. **Immediate:** Implement NextAuth.js or Clerk for user authentication and session management
-2. **High:** Wire Stripe webhooks to a database (users + subscriptions table) — remove the TODO stubs
+1. **Immediate:** Implement user authentication — child issue [MED-269](/MED/issues/MED-269) created
+2. **High:** Wire Stripe webhooks to a database — remove the TODO stubs
 3. **High:** Add CSP nonce support to replace `'unsafe-inline'`
 4. **Medium:** Add Pro tier gating to premium calculators (3 UK calculators: Visa Salary, Landlord Profit, Crypto Tax)
 5. **Low:** Document all required env vars in `.env.example`

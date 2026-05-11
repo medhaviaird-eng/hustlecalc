@@ -17,6 +17,11 @@ export function parseNumber(value: string, defaultValue: number = 0): number {
   return Number.isNaN(parsed) ? defaultValue : parsed;
 }
 
+// Type guard for safe number parsing
+export function isValidNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
 export function validateAge(age: number): number {
   return clampNumber(age, 0, 120);
 }

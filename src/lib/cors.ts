@@ -8,6 +8,16 @@ const ALLOWED_ORIGINS = (
   .filter(Boolean);
 
 /**
+ * Cached CORS headers for common allowed origins.
+ */
+const _corsHeadersCache = new Map<string, Record<string, string>>();
+const _defaultCorsHeaders: Record<string, string> = {
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Max-Age": "86400",
+};
+
+/**
  * Returns CORS headers for a given request origin.
  * Allows origins in CORS_ALLOWED_ORIGINS env var (comma-separated).
  * Falls back to 'self' for same-origin requests.
@@ -20,14 +30,17 @@ export function corsHeaders(req: NextRequest): Record<string, string> {
       ? origin
       : "";
 
-  return allowed
-    ? {
-        "Access-Control-Allow-Origin": allowed,
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
-        "Access-Control-Max-Age": "86400",
-      }
-    : {};
+  if (!allowed) return {};
+
+  // Use cached headers if available
+  if (_corsHeadersCache.has(allowed)) {
+    return _corsHeadersCache.get(allowed)!;
+  }
+
+  const headers = { ..._defaultCorsHeaders, "Access-Control-Allow-Origin": allowed };
+  const frozen = Object.freeze(headers);
+  _corsHeadersCache.set(allowed, frozen);
+  return frozen;
 }
 
 /**
@@ -45,14 +58,20 @@ export function handleCors(req: NextRequest): NextResponse | null {
 
 /**
  * Standard security headers for API responses.
+ * Cached as a frozen object for reuse across requests.
  */
+let _securityHeaders: Record<string, string> | null = null;
+
 export function securityHeaders(): Record<string, string> {
-  return {
-    "X-Content-Type-Options": "nosniff",
-    "X-XSS-Protection": "1; mode=block",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Cross-Origin-Opener-Policy": "same-origin",
-    "Cross-Origin-Embedder-Policy": "require-corp",
-    "Cross-Origin-Resource-Policy": "same-origin",
-  };
+  if (!_securityHeaders) {
+    _securityHeaders = Object.freeze({
+      "X-Content-Type-Options": "nosniff",
+      "X-XSS-Protection": "1; mode=block",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Embedder-Policy": "require-corp",
+      "Cross-Origin-Resource-Policy": "same-origin",
+    });
+  }
+  return _securityHeaders;
 }

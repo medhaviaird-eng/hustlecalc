@@ -3,19 +3,28 @@ import { getMarginalRate } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { log, logRequest } from "@/lib/logger";
+import { buildLogContext, getCorrelationId } from "@/lib/correlation";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 200 };
 
 export async function GET(req: NextRequest) {
+  const start = Date.now();
+  const correlationId = getCorrelationId(req);
+  const ctx = buildLogContext(req, { service: "uk-tax", endpoint: "marginal-rate" });
+
+  log("Request started", { ...ctx, correlationId });
+
   const preflight = handleCors(req);
   if (preflight) return preflight;
 
   const key = getRateLimitKey(req);
   const rl = checkRateLimit(key, CONFIG);
   if (!rl.allowed) {
+    log("Rate limit exceeded", { ...ctx, correlationId, key, remaining: rl.remaining });
     return new NextResponse(
       JSON.stringify({ error: "Too many requests" }),
-      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), "X-Correlation-ID": correlationId, ...corsHeaders(req), ...securityHeaders() } }
     );
   }
 
@@ -30,7 +39,7 @@ export async function GET(req: NextRequest) {
 
   const marginalRate = getMarginalRate(income, country);
 
-  return NextResponse.json(
+  const response = NextResponse.json(
     {
       income,
       country,
@@ -40,10 +49,15 @@ export async function GET(req: NextRequest) {
     {
       headers: {
         "X-RateLimit-Remaining": String(rl.remaining),
+        "X-Correlation-ID": correlationId,
         "Cache-Control": "public, max-age=300",
         ...corsHeaders(req),
         ...securityHeaders(),
       },
     }
   );
+
+  logRequest(req.method, "/api/uk-tax/marginal-rate", response.status, Date.now() - start, ctx);
+
+  return response;
 }

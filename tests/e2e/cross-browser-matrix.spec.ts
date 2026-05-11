@@ -1,4 +1,4 @@
-import { test, expect, WebWorker } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 /**
  * Cross-browser test suite for all calculator pages

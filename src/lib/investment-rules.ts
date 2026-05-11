@@ -247,14 +247,16 @@ export function getMarketSignal(): MarketSignal {
 // Affiliate links
 // ---------------------------------------------------------------------------
 
-type AffiliatePlatform = 'VTI' | 'Wealthfront' | 'Betterment' | 'M1 Finance';
+// Platform type with const assertion for exhaustive checking
+const AFFILIATE_PLATFORMS = ['VTI', 'Wealthfront', 'Betterment', 'M1 Finance'] as const;
+type AffiliatePlatform = typeof AFFILIATE_PLATFORMS[number];
 
 /**
  * Returns the affiliate URL for a given platform key.
  * URL is validated to be a safe https:// link to prevent javascript: protocol attacks.
  */
 export function getAffiliateLink(platform: string): string {
-  const links = investmentRulesData.affiliateLinks as Record<string, string>;
+  const links = investmentRulesData.affiliateLinks as Readonly<Record<string, string>>;
   const url = links[platform] ?? '';
   // Validate URL is a safe https:// link to prevent javascript: protocol injection
   if (url && url.startsWith('https://')) {

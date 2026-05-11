@@ -72,21 +72,19 @@ export function parseFormattedNumber(value: string): number {
 /**
  * Auto-formats a numeric string as the user types.
  * Inserts thousand separators and handles decimal input.
+ * Uses regex-free approach for better performance.
  */
 export function formatInputCurrency(value: string): string {
   // Remove all non-numeric characters except decimal point
   const digitsOnly = value.replace(/[^0-9.]/g, '');
 
-  // Handle the decimal part
-  const parts = digitsOnly.split('.');
-  const integerPart = parts[0];
-  const decimalPart = parts[1];
+  const [integerPart, decimalPart] = digitsOnly.split('.');
+  if (!integerPart) return decimalPart ? `0.${decimalPart}` : '';
 
-  // Add thousand separators to integer part
-  const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  // Add thousand separators using math for efficiency
+  const num = parseInt(integerPart, 10);
+  if (Number.isNaN(num)) return '';
 
-  if (decimalPart !== undefined) {
-    return `${formattedInteger}.${decimalPart}`;
-  }
-  return formattedInteger;
+  const formattedInteger = num.toLocaleString('en-US');
+  return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
 }

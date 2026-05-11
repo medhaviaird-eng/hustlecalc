@@ -1,3 +1,48 @@
+/**
+ * POST /api/uk-tax/stamp-duty - Stamp Duty Land Tax / LBTT / WLT
+ *
+ * @summary Calculate property purchase taxes across UK nations.
+ * @description Supports SDLT (England/Northern Ireland), LBTT (Scotland), and WLT (Wales).
+ *   England rates: nil 0%, 2% (£125k-£250k), 5% (£250k-£925k), 10% (£925k-£1.5m), 12% (>£1.5m)
+ *   First-time buyer relief: nil up to £425k, 5% on £425k-£625k
+ *   Additional property surcharge: +3% on portion above £125k
+ *
+ * @tag UK Tax
+ * @tag Stamp Duty
+ *
+ * @requestBody
+ *   - propertyPrice: number (optional, default 350000, range 0-100000000)
+ *   - isFirstTimeBuyer: boolean (optional, default false)
+ *   - isAdditionalProperty: boolean (optional, default false)
+ *   - country: string (optional, default: england, one of: england, scotland, wales, northern_ireland)
+ *
+ * @example POST /api/uk-tax/stamp-duty
+ *   Body: { "propertyPrice": 350000, "isFirstTimeBuyer": true, "country": "england" }
+ *
+ * @response 200 - Returns stampDuty, effectiveRate, breakdown, taxYear
+ * @response 400 - Invalid JSON body
+ * @response 429 - Rate limit exceeded (Retry-After header provided)
+ *
+ * @sdltrates
+ *   Nil rate: £0-£125,000
+ *   2%: £125,001-£250,000
+ *   5%: £250,001-£925,000
+ *   10%: £925,001-£1,500,000
+ *   12%: above £1,500,000
+ *
+ * @lbtt-rates (Scotland 2024-25)
+ *   Nil rate: £0-£145,000
+ *   2%: £145,001-£175,000
+ *   5%: £175,001-£250,000
+ *   10%: £250,001+
+ *
+ * @wlt-rates (Wales 2024-25)
+ *   Nil rate: £0-£225,000
+ *   6%: £225,001-£400,000
+ *   7.5%: £400,001-£1,750,000
+ *   10%: above £1,750,000
+ */
+
 import { NextRequest, NextResponse } from "next/server";
 import { STAMP_DUTY_RATES, computeStampDuty } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";

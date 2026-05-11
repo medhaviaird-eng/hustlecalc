@@ -1,3 +1,36 @@
+/**
+ * POST /api/uk-tax/compare - Tax Scenario Comparison
+ *
+ * @summary Compare two tax scenarios side-by-side to see the difference in take-home pay.
+ * @description Computes full tax breakdown for two scenarios and returns the delta between them.
+ *   Use for comparing salary sacrifice, pension contributions, job offers, or tax planning options.
+ *
+ * @tag UK Tax
+ * @tag Compare
+ *
+ * @requestBody
+ *   - scenarioA: object (optional, defaults to empty scenario)
+ *   - scenarioB: object (optional, defaults to empty scenario)
+ *
+ * @scenario-fields
+ *   - grossAnnual: number (GBP)
+ *   - country: string (england, scotland, wales, northern_ireland)
+ *   - studentLoanPlan: string (none, plan1, plan2, plan4, postgraduate)
+ *   - pensionContributionAnnual: number (GBP)
+ *   - salarySacrificeAnnual: number (GBP)
+ *   - giftAidAnnual: number (GBP)
+ *
+ * @example POST /api/uk-tax/compare
+ *   Body: {
+ *     "scenarioA": { "grossAnnual": 50000, "studentLoanPlan": "plan2" },
+ *     "scenarioB": { "grossAnnual": 50000, "studentLoanPlan": "none", "pensionContributionAnnual": 5000 }
+ *   }
+ *
+ * @response 200 - Returns scenarioA, scenarioB (with input and result), diff (deltas), taxYear
+ * @response 400 - Invalid JSON body
+ * @response 429 - Rate limit exceeded (Retry-After header provided)
+ */
+
 import { NextRequest, NextResponse } from "next/server";
 import { computeFullUkTaxBreakdown, type UkTaxInput, type Country } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";

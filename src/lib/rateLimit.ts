@@ -2,6 +2,7 @@
  * Simple in-memory rate limiter for Next.js API routes.
  * Suitable for single-instance deployments. For multi-instance,
  * replace with Redis-backed implementation.
+ * Includes memory monitoring to detect potential leaks.
  */
 
 interface RateLimitEntry {
@@ -11,6 +12,25 @@ interface RateLimitEntry {
 
 const store = new Map<string, RateLimitEntry>();
 
+// Memory monitoring
+const MB = 1024 * 1024;
+function getMemoryMB(): number {
+  if (typeof process !== 'undefined' && process.memoryUsage) {
+    return Math.round(process.memoryUsage().heapUsed / MB);
+  }
+  return 0;
+}
+
+// Log memory stats periodically (every 100 cleanup cycles ≈ ~8 hours)
+let cleanupCount = 0;
+
+function logStoreStats() {
+  cleanupCount++;
+  if (cleanupCount % 100 === 0) {
+    console.log(`[RateLimiter] Memory: ${getMemoryMB()}MB, Entries: ${store.size}`);
+  }
+}
+
 // Clean up expired entries periodically
 // unref() ensures the interval doesn't prevent process exit in serverless
 const CLEANUP_INTERVAL_MS = 5 * 60_000;
@@ -19,6 +39,7 @@ const cleanupTimer = setInterval(() => {
   for (const [key, val] of store.entries()) {
     if (now > val.resetAt) store.delete(key);
   }
+  logStoreStats();
 }, CLEANUP_INTERVAL_MS);
 cleanupTimer.unref();
 

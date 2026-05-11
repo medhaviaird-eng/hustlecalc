@@ -45,7 +45,7 @@ test.describe('WCAG 2.1 Level AA Accessibility Audit', () => {
             VIOLATIONS.push({
               page: name,
               wcag: v.helpUrl.split('/').pop() ?? v.id,
-              impact: v.impact,
+              impact: v.impact ?? 'unknown',
               description: v.description,
               element: node.html,
               remediation: v.help,

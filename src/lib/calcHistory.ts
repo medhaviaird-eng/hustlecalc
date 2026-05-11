@@ -2,6 +2,7 @@
  * Calculation history store.
  * In-memory Map for single-instance deployments.
  * Replace with Redis/DB-backed implementation for multi-instance production.
+ * Includes memory monitoring to detect potential leaks.
  */
 
 export interface CalculationRecord {
@@ -16,6 +17,29 @@ const CALC_HISTORY_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 const store = new Map<string, CalculationRecord[]>();
 
+// Memory monitoring
+const MB = 1024 * 1024;
+function getMemoryMB(): number {
+  if (typeof process !== 'undefined' && process.memoryUsage) {
+    return Math.round(process.memoryUsage().heapUsed / MB);
+  }
+  return 0;
+}
+
+// Log memory stats periodically (every 10 cleanup cycles ≈ ~10 hours)
+let cleanupCount = 0;
+
+function logStoreStats() {
+  cleanupCount++;
+  if (cleanupCount % 10 === 0) {
+    let totalRecords = 0;
+    for (const records of store.values()) {
+      totalRecords += records.length;
+    }
+    console.log(`[CalcHistory] Memory: ${getMemoryMB()}MB, Users: ${store.size}, Records: ${totalRecords}`);
+  }
+}
+
 // Cleanup expired entries periodically
 const CLEANUP_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
 const cleanupTimer = setInterval(() => {
@@ -28,6 +52,7 @@ const cleanupTimer = setInterval(() => {
       store.set(key, filtered);
     }
   }
+  logStoreStats();
 }, CLEANUP_INTERVAL_MS);
 cleanupTimer.unref();
 

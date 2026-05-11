@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { generateCorrelationId, CORRELATION_ID_HEADER } from "@/lib/correlation";
 
 const ALLOWED_EMBED_DOMAINS = (
   process.env.ALLOWED_EMBED_DOMAINS ?? ""
@@ -20,6 +21,11 @@ const CSP_BASE = [
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // Inject correlation ID for all requests if not present
+  if (!req.headers.has(CORRELATION_ID_HEADER)) {
+    req.headers.set(CORRELATION_ID_HEADER, generateCorrelationId());
+  }
 
   const addSecurityHeaders = (response: NextResponse) => {
     response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");

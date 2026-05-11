@@ -1,3 +1,33 @@
+/**
+ * POST /api/uk-tax/student-loan - Student Loan Repayment Projection
+ *
+ * @summary Project student loan repayment over 30 years with salary growth.
+ * @description Calculates annual/monthly repayment based on income and loan plan.
+ *   After 30 years, any remaining balance is forgiven. Maximum projected salary: £250,000.
+ *
+ * @tag UK Tax
+ * @tag Student Loan
+ *
+ * @requestBody
+ *   - grossAnnual: number (optional, default 35000, range 0-10000000)
+ *   - loanAmount: number (optional, default 45000, range 0-500000)
+ *   - plan: string (optional, default: plan2, one of: none, plan1, plan2, plan4, postgraduate)
+ *   - salaryGrowth: number (optional, default 3%, range 0-20)
+ *
+ * @example POST /api/uk-tax/student-loan
+ *   Body: { "grossAnnual": 35000, "loanAmount": 45000, "plan": "plan2", "salaryGrowth": 3 }
+ *
+ * @response 200 - Returns repayment details, yearsToRepay, totalPaid, forgiven, yearlyData
+ * @response 400 - Invalid JSON body
+ * @response 429 - Rate limit exceeded (Retry-After header provided)
+ *
+ * @student-loan-plans
+ *   Plan 1: threshold £24,990, rate 9%
+ *   Plan 2: threshold £27,295, rate 9%
+ *   Plan 4 (Scotland): threshold £31,395, rate 9%
+ *   Postgraduate: threshold £21,000, rate 9%
+ */
+
 import { NextRequest, NextResponse } from "next/server";
 import { STUDENT_LOAN_THRESHOLDS, STUDENT_LOAN_REPAYMENT_RATE } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";

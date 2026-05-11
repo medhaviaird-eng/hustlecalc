@@ -1,3 +1,49 @@
+/**
+ * GET /api/uk-tax/income-tax - Income Tax on Gross Income
+ *
+ * @summary Calculate income tax on gross income with optional pension relief.
+ * @description Computes income tax using country-specific bands (England, Scotland, Wales, Northern Ireland).
+ *   Supports salary sacrifice to model pension contributions reducing taxable income.
+ *
+ * @param {number} grossAnnual - Gross annual income in GBP (required)
+ * @param {string} [country=england] - Country for tax calculation: england, scotland, wales, northern_ireland
+ * @param {number} [pensionAnnual=0] - Annual pension contribution via salary sacrifice
+ *
+ * @tag UK Tax
+ * @tag Income
+ *
+ * @example get /api/uk-tax/income-tax?grossAnnual=50000&country=england&pensionAnnual=5000
+ *
+ * @response 200 - Returns income tax and band breakdown
+ *   - incomeTax: number (annual income tax in GBP)
+ *   - taxBands: TaxBandEntry[] (detailed band breakdown with rate, taxable amount, tax, cumulative)
+ *
+ * @response 400 - Invalid query parameters
+ * @response 429 - Rate limit exceeded (Retry-After header provided)
+ */
+
+/**
+ * POST /api/uk-tax/income-tax - Income Tax on Taxable Income
+ *
+ * @summary Calculate income tax on taxable (post-deduction) income.
+ * @description Computes income tax directly on the provided taxable income amount.
+ *   Use this for income already reduced by pension, salary sacrifice, or other pre-tax deductions.
+ *
+ * @tag UK Tax
+ * @tag Income
+ *
+ * @requestBody
+ *   - taxableIncome: number (required, GBP)
+ *   - country: string (optional, default: england)
+ *
+ * @example POST /api/uk-tax/income-tax
+ *   Body: { "taxableIncome": 45000, "country": "england" }
+ *
+ * @response 200 - Returns income tax amount
+ * @response 400 - Invalid JSON body or missing taxableIncome
+ * @response 429 - Rate limit exceeded
+ */
+
 import { NextRequest, NextResponse } from "next/server";
 import { computeIncomeTax, getIncomeTaxBands, type Country } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";

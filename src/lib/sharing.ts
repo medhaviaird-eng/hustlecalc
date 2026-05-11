@@ -5,19 +5,17 @@
 
 import { clampNumber } from "./validation";
 
-/**
- * Escapes HTML special characters in a string to prevent XSS
- * when values are rendered in the DOM.
- */
+// Precompiled map for HTML entity escaping - avoids regex on every call
+const HTML_ESCAPES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+} as const;
+
 function escapeHtml(str: string): string {
-  const htmlEscapes: Record<string, string> = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  };
-  return String(str).replace(/[&<>"']/g, (chr) => htmlEscapes[chr]);
+  return String(str).replace(/[&<>"']/g, (chr) => HTML_ESCAPES[chr] ?? chr);
 }
 
 /**
