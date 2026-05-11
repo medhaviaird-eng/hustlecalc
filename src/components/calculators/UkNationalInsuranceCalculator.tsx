@@ -1,7 +1,7 @@
 // src/components/calculators/UkNationalInsuranceCalculator.tsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
@@ -67,67 +67,20 @@ export function UkNationalInsuranceCalculator() {
   const [copied, setCopied] = useState(false);
   const [showSave, setShowSave] = useState(false);
 
-  // NI API result state
-  const [niApiResult, setNiApiResult] = useState<{
-    ni: number; monthlyNI: number; weeklyNI: number;
-    niBands: { band: string; rate: number; incomeInBand: number; contribution: number }[];
-  } | null>(null);
-  const [compareNiApiResult, setCompareNiApiResult] = useState<{
-    ni: number; monthlyNI: number; weeklyNI: number;
-  } | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const compareAbortRef = useRef<AbortController | null>(null);
-
-  // Primary NI API call
-  useEffect(() => {
-    if (grossAnnual === 0) { setNiApiResult(null); return; }
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    fetch("/api/uk-tax/national-insurance", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ grossAnnual }),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then(data => { if (!controller.signal.aborted) setNiApiResult(data); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-    return () => controller.abort();
-  }, [grossAnnual]);
-
-  // Comparison NI API call
-  useEffect(() => {
-    if (viewMode !== "comparison") { setCompareNiApiResult(null); return; }
-    compareAbortRef.current?.abort();
-    const controller = new AbortController();
-    compareAbortRef.current = controller;
-    fetch("/api/uk-tax/national-insurance", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ grossAnnual: compareSalary }),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then(data => { if (!controller.signal.aborted) setCompareNiApiResult(data); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-    return () => controller.abort();
-  }, [compareSalary, viewMode]);
-
   useEffect(() => {
     setCustomScenarios(loadScenarios());
   }, []);
 
-  const ni = niApiResult?.ni ?? computeEmployeeNI(grossAnnual);
-  const monthlyNI = niApiResult?.monthlyNI ?? ni / 12;
-  const weeklyNI = niApiResult?.weeklyNI ?? ni / 52;
-  const niBands = niApiResult?.niBands ?? getNIBands(grossAnnual);
+  const ni = computeEmployeeNI(grossAnnual);
+  const monthlyNI = ni / 12;
+  const weeklyNI = ni / 52;
+  const niBands = getNIBands(grossAnnual);
   const primaryThreshold = NI_BANDS.primaryThreshold;
   const upperEarningsLimit = NI_BANDS.upperEarningsLimit;
 
-  const compareNI = compareNiApiResult?.ni ?? computeEmployeeNI(compareSalary);
-  const compareMonthlyNI = compareNiApiResult?.monthlyNI ?? compareNI / 12;
-  const compareWeeklyNI = compareNiApiResult?.weeklyNI ?? compareNI / 52;
+  const compareNI = computeEmployeeNI(compareSalary);
+  const compareMonthlyNI = compareNI / 12;
+  const compareWeeklyNI = compareNI / 52;
 
   const isZeroIncome = grossAnnual === 0;
   const effectiveRate = grossAnnual > 0 ? (ni / grossAnnual * 100).toFixed(1) : "0.0";
