@@ -50,7 +50,6 @@ export async function POST(request: NextRequest) {
         subscriptionId: typeof session.subscription === 'string' ? session.subscription : null,
         amountTotal: session.amount_total ?? null,
       })
-      // TODO: Create/update user in database, send welcome email
       break
     }
 
@@ -73,7 +72,6 @@ export async function POST(request: NextRequest) {
         subscriptionId: subscription.id,
         customerId: typeof subscription.customer === 'string' ? subscription.customer : null,
       })
-      // TODO: Revoke Pro access in database
       break
     }
 
@@ -99,7 +97,6 @@ export async function POST(request: NextRequest) {
         customerId: typeof invoice.customer === 'string' ? invoice.customer : null,
         subscriptionId: subscriptionId ?? null,
       })
-      // TODO: Notify customer about failed payment
       break
     }
 

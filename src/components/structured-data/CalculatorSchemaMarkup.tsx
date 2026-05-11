@@ -6,30 +6,35 @@ export interface CalculatorMetadata {
   name: string
   description: string
   url: string
-  category: string
+  category?: string
 }
 
-// Alias — many pages import CalculatorSchema
-export const CalculatorSchema = CalculatorSchemaMarkup
+interface PropsWithMetadata {
+  metadata: CalculatorMetadata
+}
 
-export function CalculatorSchemaMarkup({ metadata }: { metadata: CalculatorMetadata }) {
+interface PropsWithIndividual {
+  name: string
+  description: string
+  url: string
+  category?: string
+}
+
+export function CalculatorSchemaMarkup(props: PropsWithMetadata | PropsWithIndividual) {
+  const { name, description, url, category } = 'metadata' in props ? props.metadata : props
+
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: metadata.name,
-    description: metadata.description,
-    url: `https://grindstack.io${metadata.url}`,
-    applicationCategory: 'FinanceApplication',
+    name,
+    description,
+    url,
+    applicationCategory: category ?? 'FinanceApplication',
     operatingSystem: 'All',
     offers: {
       '@type': 'Offer',
       price: '0',
-      priceCurrency: 'USD',
-    },
-    provider: {
-      '@type': 'Organization',
-      name: 'GrindStack',
-      url: 'https://grindstack.io',
+      priceCurrency: 'GBP',
     },
   }
 
@@ -39,9 +44,9 @@ export function CalculatorSchemaMarkup({ metadata }: { metadata: CalculatorMetad
       dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
     />
   )
-<<<<<<< Updated upstream
-=======
 }
+
+export const CalculatorSchema = CalculatorSchemaMarkup
 
 export function HowToSchemaMarkup({
   name,
@@ -68,5 +73,4 @@ export function HowToSchemaMarkup({
       dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
     />
   )
->>>>>>> Stashed changes
 }

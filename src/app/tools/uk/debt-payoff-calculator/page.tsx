@@ -34,7 +34,7 @@ const faqItems = [
 export default function DebtPayoffCalculatorPage() {
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
-      <CalculatorSchemaMarkup metadata={{ name: "UK Debt Payoff Calculator", description: "Calculate the fastest way to become debt-free using debt snowball or avalanche methods for UK borrowers.", url: "/tools/uk/debt-payoff-calculator", category: "UK Finance" }} />
+      <CalculatorSchema metadata={{ name: "UK Debt Payoff Calculator", description: "Calculate the fastest way to become debt-free using debt snowball or avalanche methods for UK borrowers.", url: "/tools/uk/debt-payoff-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
