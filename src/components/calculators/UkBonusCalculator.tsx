@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -133,56 +133,20 @@ export function UkBonusCalculator() {
   const [showSave, setShowSave] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const [marginalRateApi, setMarginalRateApi] = useState<number | null>(null);
-  const [compareMarginalRateApi, setCompareMarginalRateApi] = useState<number | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const compareAbortRef = useRef<AbortController | null>(null);
-
   useEffect(() => {
     setScenarios(loadScenarios());
   }, []);
 
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    const income = grossAnnual + bonusAmount;
-    fetch(`/api/uk-tax/marginal-rate?income=${income}&country=${country}`, {
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.marginalRate) setMarginalRateApi(data.marginalRate); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-
-    return () => controller.abort();
-  }, [grossAnnual, bonusAmount, country]);
-
-  useEffect(() => {
-    if (viewMode !== "comparison") return;
-    compareAbortRef.current?.abort();
-    const controller = new AbortController();
-    compareAbortRef.current = controller;
-
-    const income = compareSalary + compareBonus;
-    fetch(`/api/uk-tax/marginal-rate?income=${income}&country=${compareCountry}`, { signal: controller.signal })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.marginalRate) setCompareMarginalRateApi(data.marginalRate); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-
-    return () => controller.abort();
-  }, [viewMode, compareSalary, compareBonus, compareCountry]);
-
   const calculations = useMemo(() =>
-    calcBonusMetrics(grossAnnual, bonusAmount, country, marginalRateApi ?? undefined),
-    [grossAnnual, bonusAmount, country, marginalRateApi]
+    calcBonusMetrics(grossAnnual, bonusAmount, country),
+    [grossAnnual, bonusAmount, country]
   );
 
   const compareCalc = useMemo(() =>
     viewMode === "comparison"
-      ? calcBonusMetrics(compareSalary, compareBonus, compareCountry, compareMarginalRateApi ?? undefined)
+      ? calcBonusMetrics(compareSalary, compareBonus, compareCountry)
       : null,
-    [viewMode, compareSalary, compareBonus, compareCountry, compareMarginalRateApi]
+    [viewMode, compareSalary, compareBonus, compareCountry]
   );
 
   const grossUpCalc = useMemo(() => {
@@ -193,7 +157,7 @@ export function UkBonusCalculator() {
 
     for (let i = 0; i < 50; i++) {
       const mid = (low + high) / 2;
-      const { netBonus } = calcBonusMetrics(grossAnnual, mid, country, marginalRateApi ?? undefined);
+      const { netBonus } = calcBonusMetrics(grossAnnual, mid, country);
       if (Math.abs(netBonus - targetNet) < 0.01) {
         result = mid;
         break;
@@ -208,7 +172,7 @@ export function UkBonusCalculator() {
 
     const { netBonus, taxOnBonus, totalNiOnBonus, keepPercentage, employerNIOnBonus } = calcBonusMetrics(grossAnnual, result, country);
     return { requiredGross: result, taxOnBonus, totalNiOnBonus, netBonus, keepPercentage, employerNIOnBonus };
-  }, [viewMode, targetNet, grossAnnual, country, marginalRateApi]);
+  }, [viewMode, targetNet, grossAnnual, country]);
 
   const handleGrossAnnualChange = useCallback((value: string) => {
     const raw = value.replace(/[^0-9]/g, "");
