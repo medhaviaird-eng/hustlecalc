@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -83,33 +83,8 @@ export function UkEmergencyTaxCalculator() {
   const [hasOtherEmployer, setHasOtherEmployer] = useState(false);
   const [taxCodeUsed, setTaxCodeUsed] = useState<TaxCode>("BR");
 
-  // API result for 1257L correct tax
-  const [correctTaxApi, setCorrectTaxApi] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-
   const monthlyGross = useMemo(() => toMonthly(grossPay, frequency), [grossPay, frequency]);
   const annualGross = useMemo(() => toAnnual(grossPay, frequency), [grossPay, frequency]);
-
-  // API call for 1257L correct tax path
-  useEffect(() => {
-    if (taxCodeUsed !== "1257L" || annualGross === 0) { setCorrectTaxApi(null); return; }
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-    fetch("/api/uk-tax/income-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ taxableIncome: annualGross, country: "england" }),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then(data => { if (!controller.signal.aborted) setCorrectTaxApi(data.incomeTax); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-    return () => controller.abort();
-  }, [annualGross, taxCodeUsed]);
 
   const emergencyTaxAmt = useMemo(
     () => taxAtSpecialCode(annualGross, taxCodeUsed),
@@ -117,11 +92,8 @@ export function UkEmergencyTaxCalculator() {
   );
 
   const correctTaxAmt = useMemo(() => {
-    if (taxCodeUsed === "1257L" && correctTaxApi !== null) {
-      return correctTaxApi;
-    }
     return correctTax(annualGross, taxCodeUsed);
-  }, [annualGross, taxCodeUsed, correctTaxApi]);
+  }, [annualGross, taxCodeUsed]);
 
   const difference = emergencyTaxAmt - correctTaxAmt;
   const isOverpaid = difference > 0;
@@ -182,14 +154,7 @@ export function UkEmergencyTaxCalculator() {
               </div>
               <div>
                 <p className="text-xs uppercase tracking-widest text-secondary mb-1">Payroll</p>
-                <div className="flex items-center gap-2">
-                  <h2 className="font-serif text-2xl text-primary">Emergency Tax Calculator</h2>
-                  {isLoading && (
-                    <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                      syncing
-                    </span>
-                  )}
-                </div>
+                <h2 className="font-serif text-2xl text-primary mb-1">Emergency Tax Calculator</h2>
                 <p className="text-sm text-secondary leading-relaxed">Check if your emergency tax code is over or under-deducting</p>
               </div>
             </div>

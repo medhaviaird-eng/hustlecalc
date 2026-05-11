@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -15,35 +15,10 @@ export function UkSoleTraderVsLimitedCalculator() {
   const [profit, setProfit] = useState(60000);
   const [corpTaxRate, setCorpTaxRate] = useState(25);
 
-  // Income tax API result
-  const [incomeTaxApi, setIncomeTaxApi] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-
   const TRADING_ALLOWANCE = 1000;
   const soleNetProfit = Math.max(0, profit - TRADING_ALLOWANCE);
 
-  // Sole trader income tax API call
-  useEffect(() => {
-    if (soleNetProfit <= 0) { setIncomeTaxApi(null); return; }
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-    fetch("/api/uk-tax/income-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ taxableIncome: soleNetProfit, country: "england" }),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then(data => { if (!controller.signal.aborted) setIncomeTaxApi(data.incomeTax); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-    return () => controller.abort();
-  }, [soleNetProfit]);
-
-  const soleIncomeTax = incomeTaxApi ?? computeIncomeTax(soleNetProfit, "england");
+  const soleIncomeTax = computeIncomeTax(soleNetProfit, "england");
   const class2Annual = soleNetProfit >= 12570 ? 3.45 * 52 : 0;
   const class4First = Math.min(Math.max(0, soleNetProfit - 12570), NI_BANDS.upperEarningsLimit - 12570) * 0.06;
   const class4Second = Math.max(0, soleNetProfit - NI_BANDS.upperEarningsLimit) * 0.02;
@@ -96,14 +71,7 @@ export function UkSoleTraderVsLimitedCalculator() {
             </div>
             <div>
               <p className="text-xs uppercase tracking-widest text-secondary mb-1">Business Structure</p>
-              <div className="flex items-center gap-2">
-                <h2 className="font-serif text-2xl text-primary">Sole Trader vs Limited Company</h2>
-                {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                    syncing
-                  </span>
-                )}
-              </div>
+              <h2 className="font-serif text-2xl text-primary mb-1">Sole Trader vs Limited Company</h2>
               <p className="text-sm text-secondary leading-relaxed">Compare take-home pay between self-employed and limited company structures</p>
             </div>
           </div>

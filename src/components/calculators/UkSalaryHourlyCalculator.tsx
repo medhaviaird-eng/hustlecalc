@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -10,8 +10,6 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { LazyTaxBreakdownChart } from "@/components/lazy-components";
-
-type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
 
 const COUNTRY_OPTIONS = [
   { value: "england", label: "England & Wales" },
@@ -69,10 +67,7 @@ function getFieldError(fieldName: keyof typeof VALIDATION, value: number): strin
 
 export function UkSalaryHourlyCalculator() {
   const [inputs, setInputs] = useState(INITIAL);
-  const [apiResult, setApiResult] = useState<UkTaxApiResult | null>(null);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
-  const abortRef = useRef<AbortController | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
 
   // Compute validation errors for each field
   function computeErrors() {
@@ -101,38 +96,6 @@ export function UkSalaryHourlyCalculator() {
     return errors[key] ?? undefined;
   };
 
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-
-    const payload = {
-      grossAnnual: inputs.grossAnnual,
-      country: inputs.country,
-      studentLoanPlan: "none" as const,
-      pensionContributionAnnual: 0,
-      salarySacrificeAnnual: 0,
-      giftAidAnnual: 0,
-    };
-
-    const clientResult = computeFullUkTaxBreakdown(payload);
-    setApiResult(clientResult);
-
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.result) setApiResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-
-    return () => controller.abort();
-  }, [inputs.grossAnnual, inputs.country]);
-
   const update = <K extends keyof typeof INITIAL>(
     key: K,
     value: (typeof INITIAL)[K]
@@ -141,7 +104,7 @@ export function UkSalaryHourlyCalculator() {
   const annualHours = inputs.hoursPerWeek * inputs.weeksPerYear;
   const hourlyGross = annualHours > 0 ? inputs.grossAnnual / annualHours : 0;
 
-  const result = apiResult ?? computeFullUkTaxBreakdown({
+  const result = computeFullUkTaxBreakdown({
     grossAnnual: inputs.grossAnnual,
     country: inputs.country,
     studentLoanPlan: "none" as const,
@@ -177,14 +140,7 @@ export function UkSalaryHourlyCalculator() {
               </svg>
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-primary">Salary to Hourly Calculator</h2>
-                {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                    syncing
-                  </span>
-                )}
-              </div>
+              <h2 className="text-xl font-bold text-primary">Salary to Hourly Calculator</h2>
               <p className="text-sm text-secondary mt-0.5">Convert annual salary to hourly rate with tax calculations</p>
             </div>
           </div>
