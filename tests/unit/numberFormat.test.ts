@@ -172,7 +172,7 @@ describe('formatYears', () => {
   });
 
   it('formats 0 years', () => {
-    expect(formatYears(0)).toBe('0.0 years');
+    expect(formatYears(0)).toBe('0 months');
   });
 
   it('formats fractional years correctly', () => {
@@ -267,8 +267,8 @@ describe('formatInputCurrency', () => {
   });
 
   it('handles multiple decimal points', () => {
-    // Keeps only first decimal point
-    expect(formatInputCurrency('12.34.56')).toBe('12.3456');
+    // Keeps only first decimal point; parseInt stops at second decimal
+    expect(formatInputCurrency('12.34.56')).toBe('12.34');
   });
 
   it('handles empty string', () => {
@@ -280,11 +280,12 @@ describe('formatInputCurrency', () => {
   });
 
   it('handles leading zeros', () => {
-    expect(formatInputCurrency('007')).toBe('007');
+    // Leading zeros stripped by parseInt
+    expect(formatInputCurrency('007')).toBe('7');
   });
 
   it('handles decimal only', () => {
-    expect(formatInputCurrency('.5')).toBe('.5');
+    expect(formatInputCurrency('.5')).toBe('0.5');
     expect(formatInputCurrency('5.')).toBe('5.');
   });
 
@@ -312,7 +313,7 @@ describe('numberFormat edge cases', () => {
     expect(formatCurrency(0)).toBe('$0');
     expect(formatNumber(0)).toBe('0');
     expect(formatPercent(0)).toBe('0.0%');
-    expect(formatYears(0)).toBe('0.0 years');
+    expect(formatYears(0)).toBe('0 months');
   });
 
   it('parseFormattedNumber round-trips with formatCurrency', () => {

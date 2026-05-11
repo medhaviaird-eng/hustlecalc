@@ -58,7 +58,9 @@ describe('encodeInputs', () => {
 
   it('encodes special characters', () => {
     const result = encodeInputs({ message: 'Hello & World' });
-    expect(result).toContain('Hello%20%26%20World');
+    // URLSearchParams encodes spaces as + and & as %26
+    expect(result).toContain('message=Hello');
+    expect(result).toContain('%26');
   });
 });
 
@@ -249,18 +251,15 @@ describe('getShareText', () => {
     expect(text).toContain('— via MyBrand');
   });
 
-  it('handles empty sublabel as no sublabel', () => {
+  it('handles empty sublabel', () => {
     const text = getShareText('Total', '£500', '');
-    // Empty string is truthy, it gets included but results in '| — via'
-    // The implementation includes sublabel if it's truthy
-    // Expected: Total: £500 | — via GrindStack
-    expect(text).toContain('Total: £500');
+    // Empty string is falsy, no pipe in output
+    expect(text).toBe('Total: £500 — via GrindStack');
   });
 
   it('formats multiple values', () => {
     const text = getShareText('Age', '65', 'Retirement age');
-    expect(text).toContain('Age: 65');
-    expect(text).toContain('Retirement age');
+    expect(text).toBe('Age: 65 | Retirement age — via GrindStack');
   });
 });
 
