@@ -64,6 +64,7 @@ export function decodeInputs(queryString: string): Record<string, PrimitiveValue
     // Truncate values and check for dangerous patterns
     const truncatedValue = value.slice(0, MAX_VALUE_LENGTH);
     if (DANGEROUS_PATTERN_REGEX.test(truncatedValue)) continue;
+    if (DANGEROUS_PROTOCOL_REGEX.test(truncatedValue)) continue;
 
     // Attempt to parse numbers
     const parsed = Number(truncatedValue);
@@ -120,15 +121,15 @@ export function getShareText(
   sublabel?: string,
   brandName: string = 'GrindStack'
 ): string {
-  const parts = [`${label}: ${value}`];
-  if (sublabel) parts.push(sublabel);
-  parts.push(`— via ${brandName}`);
-  return parts.join(' | ');
+  if (sublabel) {
+    return `${label}: ${value} | ${sublabel} — via ${brandName}`;
+  }
+  return `${label}: ${value} — via ${brandName}`;
 }
 
 /**
  * Saves an HTML element as a PNG image using canvas.
- * Captures the element's content and downloads it as "calculator-result.png".
+ * Captures the element content and downloads it as "calculator-result.png".
  * Returns true on success, false on failure.
  */
 export async function saveElementAsImage(elementId: string, filename: string = "calculator-result.png"): Promise<boolean> {
