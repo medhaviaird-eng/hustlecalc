@@ -85,6 +85,7 @@ export function UkIncomeTaxCalculator() {
 
   const [incomeTaxApi, setIncomeTaxApi] = useState<number | null>(null);
   const [bandsApi, setBandsApi] = useState<TaxBandEntry[] | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -92,6 +93,7 @@ export function UkIncomeTaxCalculator() {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    setIsLoading(true);
 
     fetch(`/api/uk-tax/income-tax?grossAnnual=${grossAnnual}&country=${country}&pensionAnnual=${pensionAnnual}`, {
       signal: controller.signal,
@@ -101,7 +103,8 @@ export function UkIncomeTaxCalculator() {
         setIncomeTaxApi(data.incomeTax);
         setBandsApi(data.taxBands || null);
       })
-      .catch((err) => { if (err.name === "AbortError") return; });
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
 
     return () => controller.abort();
   }, [grossAnnual, country, pensionAnnual]);
@@ -138,7 +141,14 @@ export function UkIncomeTaxCalculator() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs uppercase tracking-widest text-secondary mb-1 truncate">UK Taxation</p>
-              <h2 className="font-serif text-xl sm:text-2xl text-primary mb-1">Income Tax Calculator</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-serif text-xl sm:text-2xl text-primary">Income Tax Calculator</h2>
+                {isLoading && (
+                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                    syncing
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-secondary leading-relaxed">Calculate UK income tax by country with pension relief</p>
             </div>
           </div>
