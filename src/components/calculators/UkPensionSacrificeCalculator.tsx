@@ -1,7 +1,7 @@
 // src/components/calculators/UkPensionSacrificeCalculator.tsx
 "use client";
 
-import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { CalculatorShell, animationDelay } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -78,7 +78,7 @@ export function UkPensionSacrificeCalculator() {
   const [savedScenarios, setSavedScenarios] = useState<SavedPensionScenario[]>([]);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+
 
   // Load saved from localStorage
   useEffect(() => {
@@ -93,79 +93,9 @@ export function UkPensionSacrificeCalculator() {
     } catch { /* ignore */ }
   }, []);
 
-  type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
-  const [pensionApiResult, setPensionApiResult] = useState<UkTaxApiResult | null>(null);
-  const [scenarioBApiResult, setScenarioBApiResult] = useState<UkTaxApiResult | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const scenarioBAbortRef = useRef<AbortController | null>(null);
-
   const scenario = scenarios[activeScenario];
   const { grossAnnual, contributionAnnual, isSalarySacrifice, country } = scenario;
   const scenarioB = scenarios.B;
-
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-
-    const payload = {
-      grossAnnual,
-      country,
-      studentLoanPlan: "none" as const,
-      pensionContributionAnnual: isSalarySacrifice ? 0 : contributionAnnual,
-      salarySacrificeAnnual: isSalarySacrifice ? contributionAnnual : 0,
-      giftAidAnnual: 0,
-    };
-
-    const clientResult = computeFullUkTaxBreakdown(payload);
-    setPensionApiResult(clientResult);
-
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.result) setPensionApiResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-
-    return () => controller.abort();
-  }, [grossAnnual, contributionAnnual, isSalarySacrifice, country]);
-
-  useEffect(() => {
-    scenarioBAbortRef.current?.abort();
-    const controller = new AbortController();
-    scenarioBAbortRef.current = controller;
-    setIsLoading(true);
-
-    const payload = {
-      grossAnnual: scenarioB.grossAnnual,
-      country: scenarioB.country,
-      studentLoanPlan: "none" as const,
-      pensionContributionAnnual: scenarioB.isSalarySacrifice ? 0 : scenarioB.contributionAnnual,
-      salarySacrificeAnnual: scenarioB.isSalarySacrifice ? scenarioB.contributionAnnual : 0,
-      giftAidAnnual: 0,
-    };
-
-    const clientResult = computeFullUkTaxBreakdown(payload);
-    if (!controller.signal.aborted) setScenarioBApiResult(clientResult);
-
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (!controller.signal.aborted && data.result) setScenarioBApiResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-
-    return () => controller.abort();
-  }, [scenarioB.grossAnnual, scenarioB.contributionAnnual, scenarioB.isSalarySacrifice, scenarioB.country]);
 
   const noPensionResult = useMemo(() => computeFullUkTaxBreakdown({
     grossAnnual, country, studentLoanPlan: "none", pensionContributionAnnual: 0, salarySacrificeAnnual: 0, giftAidAnnual: 0,
@@ -236,8 +166,8 @@ export function UkPensionSacrificeCalculator() {
 
   const exportCSV = useCallback(() => {
     const rows: string[][] = [["Type", "Gross", "Tax Relief", "NI Saving", "Real Cost", "Take-Home Monthly"]];
-    rows.push([`Scenario A: ${scenarios.A.name}`, scenarios.A.grossAnnual.toString(), formatGBP(Math.round(reliefValue)), formatGBP(Math.round(niSavingAmt)), formatGBP(Math.round(realCost)), formatGBP2((pensionApiResult ?? pensionResult).netMonthly)]);
-    rows.push([`Scenario B: ${scenarios.B.name}`, scenarios.B.grossAnnual.toString(), formatGBP(Math.round(scenarioBRelief)), "—", formatGBP(Math.round(scenarioBRealCost)), formatGBP2((scenarioBApiResult ?? scenarioBResult).netMonthly)]);
+    rows.push([`Scenario A: ${scenarios.A.name}`, scenarios.A.grossAnnual.toString(), formatGBP(Math.round(reliefValue)), formatGBP(Math.round(niSavingAmt)), formatGBP(Math.round(realCost)), formatGBP2((pensionResult).netMonthly)]);
+    rows.push([`Scenario B: ${scenarios.B.name}`, scenarios.B.grossAnnual.toString(), formatGBP(Math.round(scenarioBRelief)), "—", formatGBP(Math.round(scenarioBRealCost)), formatGBP2((scenarioBResult).netMonthly)]);
     rows.push([]);
     rows.push(["Year", "Fund Value (A)", "Fund Value (B)"]);
     projection.forEach((p, i) => {
@@ -250,7 +180,7 @@ export function UkPensionSacrificeCalculator() {
     const a = document.createElement("a");
     a.href = url; a.download = `pension-sacrifice-${Date.now()}.csv`; a.click();
     URL.revokeObjectURL(url);
-  }, [scenarios, reliefValue, niSavingAmt, realCost, pensionResult, pensionApiResult, scenarioBRelief, scenarioBRealCost, scenarioBResult, scenarioBApiResult, projection, projectionB]);
+  }, [scenarios, reliefValue, niSavingAmt, realCost, pensionResult, scenarioBRelief, scenarioBRealCost, scenarioBResult, projection, projectionB]);
 
   const updateScenario = useCallback(<K extends keyof PensionScenario>(key: K, value: PensionScenario[K]) => {
     setScenarios(prev => ({ ...prev, [activeScenario]: { ...prev[activeScenario], [key]: value } }));
@@ -269,7 +199,7 @@ export function UkPensionSacrificeCalculator() {
 
   const takeHomeRows: { label: string; value: string; isBold?: boolean }[] = [
     { label: "Without pension", value: `${formatGBP2(noPensionResult.netMonthly)}/mo` },
-    { label: "With pension", value: `${formatGBP2((pensionApiResult ?? pensionResult).netMonthly)}/mo` },
+    { label: "With pension", value: `${formatGBP2((pensionResult).netMonthly)}/mo` },
     { label: "Monthly difference", value: `-${formatGBP2(takeHomeReduction / 12)}/mo`, isBold: true },
   ];
 
@@ -305,14 +235,7 @@ export function UkPensionSacrificeCalculator() {
           </div>
           <div>
             <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement Planning</p>
-            <div className="flex items-center gap-2">
-              <h2 className="font-serif text-2xl text-primary mb-1">Pension Salary Sacrifice Calculator</h2>
-              {isLoading && (
-                <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                  syncing
-                </span>
-              )}
-            </div>
+            <h2 className="font-serif text-2xl text-primary mb-1">Pension Salary Sacrifice Calculator</h2>
             <p className="text-sm text-secondary leading-relaxed">See the true net cost of pension contributions after tax relief and NI savings</p>
           </div>
         </div>
@@ -679,11 +602,11 @@ export function UkPensionSacrificeCalculator() {
               <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 shadow-sm hover:shadow-lg hover:border-primary/30 hover:bg-gradient-to-br from-primary/5 to-primary/0 transition-all duration-300">
                 <LazyTaxBreakdownChart
                   data={{
-                    incomeTax: (pensionApiResult ?? pensionResult).incomeTax,
-                    nationalInsurance: (pensionApiResult ?? pensionResult).nationalInsurance,
-                    studentLoan: (pensionApiResult ?? pensionResult).studentLoanRepayment,
+                    incomeTax: (pensionResult).incomeTax,
+                    nationalInsurance: (pensionResult).nationalInsurance,
+                    studentLoan: (pensionResult).studentLoanRepayment,
                     pension: contributionAnnual,
-                    netAnnual: (pensionApiResult ?? pensionResult).netAnnual,
+                    netAnnual: (pensionResult).netAnnual,
                   }}
                   grossAnnual={postSacrificeIncome}
                 />

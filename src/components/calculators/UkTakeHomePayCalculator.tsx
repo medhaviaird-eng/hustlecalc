@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -176,14 +176,9 @@ function computePrevYearBreakdown(grossAnnual: number, pensionAnnual: number) {
   };
 }
 
-type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
-
 export function UkTakeHomePayCalculator() {
   const [inputs, setInputs] = useState(INITIAL);
   const [savedLabel, setSavedLabel] = useState<string | null>(null);
-  const [apiResult, setApiResult] = useState<UkTaxApiResult | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     try {
@@ -199,59 +194,12 @@ export function UkTakeHomePayCalculator() {
     }
   }, []);
 
-  // Wire to backend API with client-side fallback
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    setIsLoading(true);
-    const payload = {
-      grossAnnual: inputs.grossAnnual,
-      country: inputs.country,
-      studentLoanPlan: inputs.studentLoanPlan,
-      pensionContributionAnnual: inputs.pensionContributionAnnual,
-      salarySacrificeAnnual: 0,
-      giftAidAnnual: 0,
-    };
-
-    // Use client-side computation for instant feedback, then update with API result
-    const clientResult = computeFullUkTaxBreakdown(payload);
-    setApiResult(clientResult);
-
-    // Call API in background for rate limiting / server-side validation
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("API error");
-        return res.json();
-      })
-      .then((data) => {
-        if (data.result) {
-          setApiResult(data.result);
-        }
-      })
-      .catch((err) => {
-        if (err.name === "AbortError") return;
-        // Silently fall back to client result
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setIsLoading(false);
-      });
-
-    return () => controller.abort();
-  }, [inputs.grossAnnual, inputs.country, inputs.studentLoanPlan, inputs.pensionContributionAnnual]);
-
   const update = <K extends keyof typeof INITIAL>(
     key: K,
     value: (typeof INITIAL)[K]
   ) => setInputs((prev) => ({ ...prev, [key]: value }));
 
-  const result = apiResult ?? computeFullUkTaxBreakdown({
+  const result = computeFullUkTaxBreakdown({
     grossAnnual: inputs.grossAnnual,
     country: inputs.country,
     studentLoanPlan: inputs.studentLoanPlan,
@@ -288,11 +236,6 @@ export function UkTakeHomePayCalculator() {
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <p className="text-xs uppercase tracking-widest text-secondary mb-1">UK Tax</p>
-            {isLoading && (
-              <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                syncing
-              </span>
-            )}
           </div>
           <h2 className="font-serif text-2xl text-primary mb-1">Take-Home Pay Calculator</h2>
           <p className="text-sm text-secondary leading-relaxed">See exactly what hits your bank account after tax, NI, and student loans</p>

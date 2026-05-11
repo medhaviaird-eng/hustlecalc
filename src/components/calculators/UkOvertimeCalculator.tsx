@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -106,14 +106,8 @@ export function UkOvertimeCalculator() {
   const [copied, setCopied] = useState(false);
   const [baseApiResult, setBaseApiResult] = useState<UkTaxApiResult | null>(null);
   const [withOTApiResult, setWithOTApiResult] = useState<UkTaxApiResult | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
     const nonBHWeeks = 52 - UK_BANK_HOLIDAYS;
     const basicHourlyRate = grossAnnual / (normalHoursPerWeek * 52);
     const standardOTRate = basicHourlyRate * overtimeMultiplier;
@@ -143,35 +137,8 @@ export function UkOvertimeCalculator() {
       giftAidAnnual: 0,
     };
 
-    const clientBase = computeFullUkTaxBreakdown(basePayload);
-    const clientWithOT = computeFullUkTaxBreakdown(withOTPayload);
-    setBaseApiResult(clientBase);
-    setWithOTApiResult(clientWithOT);
-
-    setIsLoading(true);
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(basePayload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.result) setBaseApiResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(withOTPayload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.result) setWithOTApiResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) {} });
-
-    return () => controller.abort();
+    setBaseApiResult(computeFullUkTaxBreakdown(basePayload));
+    setWithOTApiResult(computeFullUkTaxBreakdown(withOTPayload));
   }, [grossAnnual, normalHoursPerWeek, overtimeMultiplier, overtimeHoursPerWeek, bankHolidaysWorked, country]);
 
   // Basic hourly rate
@@ -203,24 +170,10 @@ export function UkOvertimeCalculator() {
   const totalOTHoursAnnual = standardOTHoursPerYear + bhOTHoursPerYear;
 
   // Tax impact: simulate adding OT to salary
-  const baseTax = baseApiResult ?? computeFullUkTaxBreakdown({
-    grossAnnual,
-    country,
-    studentLoanPlan: "none" as const,
-    pensionContributionAnnual: 0,
-    salarySacrificeAnnual: 0,
-    giftAidAnnual: 0,
-  });
+  const baseTax = baseApiResult as ReturnType<typeof computeFullUkTaxBreakdown>;
 
   const withOTGross = grossAnnual + totalGrossOT;
-  const withOTTax = withOTApiResult ?? computeFullUkTaxBreakdown({
-    grossAnnual: withOTGross,
-    country,
-    studentLoanPlan: "none" as const,
-    pensionContributionAnnual: 0,
-    salarySacrificeAnnual: 0,
-    giftAidAnnual: 0,
-  });
+  const withOTTax = withOTApiResult as ReturnType<typeof computeFullUkTaxBreakdown>;
 
   const netOTIncome = withOTTax.netAnnual - baseTax.netAnnual;
   const effectiveNetHourlyOTRate = totalOTHoursAnnual > 0 ? netOTIncome / totalOTHoursAnnual : 0;
@@ -651,14 +604,7 @@ export function UkOvertimeCalculator() {
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
-                  <div className="flex items-center gap-2 mb-1">
-                    <h2 className="font-serif text-2xl text-primary">Overtime Calculator</h2>
-                    {isLoading && (
-                      <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                        syncing
-                      </span>
-                    )}
-                  </div>
+                  <h2 className="font-serif text-2xl text-primary mb-1">Overtime Calculator</h2>
                   <p className="text-sm text-secondary leading-relaxed">Calculate your overtime pay including bank holidays</p>
                 </div>
               </div>

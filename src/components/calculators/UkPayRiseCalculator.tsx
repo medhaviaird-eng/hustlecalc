@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -12,75 +12,14 @@ import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { validateCurrency } from "@/lib/validation";
 
-type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
-
 export function UkPayRiseCalculator() {
   const [grossAnnual, setGrossAnnual] = useState(38000);
   const [riseAmount, setRiseAmount] = useState(3000);
   const [country, setCountry] = useState<Country>("england");
-  const [currentApiResult, setCurrentApiResult] = useState<UkTaxApiResult | null>(null);
-  const [newApiResult, setNewApiResult] = useState<UkTaxApiResult | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-
-    const newGross = grossAnnual + riseAmount;
-
-    const payload = {
-      grossAnnual,
-      country,
-      studentLoanPlan: "none" as const,
-      pensionContributionAnnual: 0,
-      salarySacrificeAnnual: 0,
-      giftAidAnnual: 0,
-    };
-
-    const newPayload = {
-      grossAnnual: newGross,
-      country,
-      studentLoanPlan: "none" as const,
-      pensionContributionAnnual: 0,
-      salarySacrificeAnnual: 0,
-      giftAidAnnual: 0,
-    };
-
-    const clientCurrent = computeFullUkTaxBreakdown(payload);
-    const clientNew = computeFullUkTaxBreakdown(newPayload);
-    setCurrentApiResult(clientCurrent);
-    setNewApiResult(clientNew);
-
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.result) setCurrentApiResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-
-    fetch("/api/uk-tax", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newPayload),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.result) setNewApiResult(data.result); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { setIsLoading(false); if (!controller.signal.aborted) {} });
-
-    return () => controller.abort();
-  }, [grossAnnual, riseAmount, country]);
 
   const newGross = grossAnnual + riseAmount;
 
-  const currentResult = currentApiResult ?? computeFullUkTaxBreakdown({
+  const currentResult = computeFullUkTaxBreakdown({
     grossAnnual,
     country,
     studentLoanPlan: "none" as const,
@@ -89,7 +28,7 @@ export function UkPayRiseCalculator() {
     giftAidAnnual: 0,
   });
 
-  const newResult = newApiResult ?? computeFullUkTaxBreakdown({
+  const newResult = computeFullUkTaxBreakdown({
     grossAnnual: newGross,
     country,
     studentLoanPlan: "none" as const,
@@ -126,11 +65,6 @@ export function UkPayRiseCalculator() {
             </div>
             <div>
               <h2 className="text-xl font-bold text-primary">Pay Rise Calculator</h2>
-              {isLoading && (
-                <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                  syncing
-                </span>
-              )}
               <p className="text-sm text-secondary mt-0.5">See how much of your raise you'll actually take home</p>
             </div>
           </div>
