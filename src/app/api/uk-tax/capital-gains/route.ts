@@ -1,23 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CGT_RATES } from "@/lib/uk-tax-data";
+import { validateBody } from "@/lib/api-validation";
+import { CapitalGainsSchema } from "@/lib/api-schemas";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
-
-function parseAssetType(t: unknown): string {
-  const valid = ["property", "shares", "crypto", "business", "other"];
-  return valid.includes(t as string) ? (t as string) : "other";
-}
-
-function parseIncomeBand(b: unknown): string {
-  const valid = ["basic", "higher", "additional"];
-  return valid.includes(b as string) ? (b as string) : "higher";
-}
 
 // POST /api/uk-tax/capital-gains — Capital Gains Tax calculation
 export async function POST(req: NextRequest) {
@@ -33,31 +21,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: {
-    proceeds?: unknown; cost?: unknown; assetType?: unknown; incomeTaxBand?: unknown;
-    residenceRelief?: unknown; residenceReliefAmount?: unknown; hasLetPropertyElection?: unknown;
-    isRightToBuy?: unknown; rightToBuyDiscount?: unknown; claimsBADR?: unknown;
-    annualGainUsed?: unknown; allowableLosses?: unknown; previousYearLosses?: unknown;
-  };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const validated = await validateBody(req, CapitalGainsSchema);
+  if ("error" in validated) return validated.error;
 
-  const proceeds = clamp(Number(body.proceeds ?? 0), 0, 1_000_000_000);
-  const cost = clamp(Number(body.cost ?? 0), 0, 1_000_000_000);
-  const assetType = parseAssetType(body.assetType);
-  const incomeTaxBand = parseIncomeBand(body.incomeTaxBand);
-  const residenceRelief = body.residenceRelief === "full" || body.residenceRelief === "partial" ? (body.residenceRelief as string) : "none";
-  const residenceReliefAmount = clamp(Number(body.residenceReliefAmount ?? 0), 0, proceeds);
-  const hasLetPropertyElection = Boolean(body.hasLetPropertyElection);
-  const isRightToBuy = Boolean(body.isRightToBuy);
-  const rightToBuyDiscount = clamp(Number(body.rightToBuyDiscount ?? 0), 0, cost);
-  const claimsBADR = Boolean(body.claimsBADR);
-  const annualGainUsed = clamp(Number(body.annualGainUsed ?? 0), 0, CGT_RATES.annualExemption);
-  const allowableLosses = clamp(Number(body.allowableLosses ?? 0), 0, proceeds);
-  const previousYearLosses = clamp(Number(body.previousYearLosses ?? 0), 0, 5000);
+  const {
+    proceeds, cost, assetType, incomeTaxBand, residenceRelief,
+    residenceReliefAmount, hasLetPropertyElection, isRightToBuy,
+    rightToBuyDiscount, claimsBADR, annualGainUsed, allowableLosses,
+    previousYearLosses,
+  } = validated.data;
 
   // Gain calculation
   const grossGain = Math.max(0, proceeds - cost);

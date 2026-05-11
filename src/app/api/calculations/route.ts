@@ -1,5 +1,54 @@
+/**
+ * GET /api/calculations - Retrieve Calculation History
+ *
+ * @summary Get saved calculation records for the current user.
+ * @description Returns up to 50 calculation records ordered by creation date (newest first).
+ *   User identification: x-user-id header (preferred) or IP-based key (fallback).
+ *
+ * @tag History
+ * @tag Calculations
+ *
+ * @header x-user-id - Optional user identifier (defaults to IP-based key)
+ *
+ * @param {number} [limit=20] - Number of records to return (1-50)
+ *
+ * @example get /api/calculations?limit=10
+ *
+ * @response 200 - Returns records array with id, calculatorSlug, inputs, results, createdAt
+ * @response 429 - Rate limit exceeded (Retry-After header provided)
+ */
+
+/**
+ * POST /api/calculations - Save a Calculation
+ *
+ * @summary Save a calculation to history for the current user.
+ * @description Stores the calculator slug, inputs, and results. Keys and string values
+ *   are truncated (100 and 500 chars respectively) to prevent abuse.
+ *
+ * @tag History
+ * @tag Calculations
+ *
+ * @requestBody
+ *   - calculatorSlug: string (required, max 100 chars)
+ *   - inputs: object (optional, keys truncated to 100 chars, string values to 500 chars)
+ *   - results: object (optional, same truncation rules)
+ *
+ * @example POST /api/calculations
+ *   Body: {
+ *     "calculatorSlug": "income-tax",
+ *     "inputs": { "grossAnnual": 50000, "country": "england" },
+ *     "results": { "incomeTax": 7400, "netAnnual": 42600 }
+ *   }
+ *
+ * @response 201 - Returns id, createdAt, message
+ * @response 400 - Invalid JSON body or missing calculatorSlug
+ * @response 429 - Rate limit exceeded (Retry-After header provided)
+ */
+
 import { NextRequest, NextResponse } from 'next/server'
 import { saveCalculation, getCalculations } from '@/lib/calcHistory'
+import { validateQuery, validateBody } from '@/lib/api-validation'
+import { CalculationsGetSchema, CalculationsPostSchema } from '@/lib/api-schemas'
 import { checkRateLimit, getRateLimitKey } from '@/lib/rateLimit'
 import { corsHeaders, handleCors, securityHeaders } from '@/lib/cors'
 
@@ -22,8 +71,10 @@ export async function GET(req: NextRequest) {
   // User identification from header or IP fallback
   const userKey = req.headers.get('x-user-id') ?? getRateLimitKey(req)
 
-  const url = new URL(req.url)
-  const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit') ?? '20', 10), 1), 50)
+  const validated = validateQuery(req, CalculationsGetSchema);
+  if ("error" in validated) return validated.error;
+
+  const { limit } = validated.data;
 
   const records = getCalculations(userKey, limit)
 
@@ -51,51 +102,14 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  let body: {
-    calculatorSlug?: unknown
-    inputs?: unknown
-    results?: unknown
-  }
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
-  }
+  const validated = await validateBody(req, CalculationsPostSchema);
+  if ("error" in validated) return validated.error;
 
-  const calculatorSlug = typeof body.calculatorSlug === 'string' ? body.calculatorSlug.slice(0, 100) : ''
-  if (!calculatorSlug) {
-    return NextResponse.json({ error: 'calculatorSlug is required' }, { status: 400 })
-  }
+  const { calculatorSlug, inputs, results } = validated.data;
 
-  const userKey = req.headers.get('x-user-id') ?? getRateLimitKey(req)
+  const userKey = req.headers.get('x-user-id') ?? getRateLimitKey(req);
 
-  // Validate and sanitize inputs
-  const rawInputs = body.inputs
-  const inputs: Record<string, string | number> = {}
-  if (rawInputs && typeof rawInputs === 'object') {
-    for (const [k, v] of Object.entries(rawInputs)) {
-      if (typeof k === 'string' && (typeof v === 'string' || typeof v === 'number')) {
-        const safeKey = k.slice(0, 100)
-        const safeVal = typeof v === 'string' ? v.slice(0, 500) : v
-        inputs[safeKey] = safeVal
-      }
-    }
-  }
-
-  // Validate and sanitize results
-  const rawResults = body.results
-  const results: Record<string, string | number> = {}
-  if (rawResults && typeof rawResults === 'object') {
-    for (const [k, v] of Object.entries(rawResults)) {
-      if (typeof k === 'string' && (typeof v === 'string' || typeof v === 'number')) {
-        const safeKey = k.slice(0, 100)
-        const safeVal = typeof v === 'string' ? v.slice(0, 500) : v
-        results[safeKey] = safeVal
-      }
-    }
-  }
-
-  const record = saveCalculation(userKey, { calculatorSlug, inputs, results })
+  const record = saveCalculation(userKey, { calculatorSlug, inputs: inputs ?? {}, results: results ?? {} })
 
   return NextResponse.json(
     {

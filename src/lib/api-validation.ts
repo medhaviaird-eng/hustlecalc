@@ -3,15 +3,15 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import type { ZodSchema, ZodError } from "zod";
+import type { ZodSchema } from "zod";
 import { z } from "zod";
 import { corsHeaders, securityHeaders } from "./cors";
 
 /**
  * Extracts a typed ZodError for API responses.
  */
-export function formatZodErrors(err: ZodError): { field: string; message: string }[] {
-  return err.errors.map((e) => ({
+export function formatZodErrors(err: z.ZodError): { field: string; message: string }[] {
+  return err.issues.map((e: z.ZodIssue) => ({
     field: e.path.join("."),
     message: e.message,
   }));

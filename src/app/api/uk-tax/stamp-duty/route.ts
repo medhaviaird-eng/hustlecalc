@@ -45,14 +45,12 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { STAMP_DUTY_RATES, computeStampDuty } from "@/lib/uk-tax-data";
+import { validateBody } from "@/lib/api-validation";
+import { StampDutySchema } from "@/lib/api-schemas";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 // Scotland LBTT 2024-25
 const LBTT_RATES = {
@@ -119,19 +117,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { propertyPrice?: unknown; isFirstTimeBuyer?: unknown; isAdditionalProperty?: unknown; country?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const validated = await validateBody(req, StampDutySchema);
+  if ("error" in validated) return validated.error;
 
-  const propertyPrice = clamp(Number(body.propertyPrice ?? 350000), 0, 100_000_000);
-  const isFirstTimeBuyer = Boolean(body.isFirstTimeBuyer);
-  const isAdditionalProperty = Boolean(body.isAdditionalProperty);
-  const country = ["england", "scotland", "wales", "northern_ireland"].includes(body.country as string)
-    ? (body.country as string)
-    : "england";
+  const { propertyPrice, isFirstTimeBuyer, isAdditionalProperty, country } = validated.data;
 
   let stampDuty: number;
   let breakdown: { label: string; amount: number }[] = [];

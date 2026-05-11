@@ -143,10 +143,14 @@ test.describe('Homepage Cross-Browser Tests', () => {
       }
     });
 
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    // Check page title
-    await expect(page).toHaveTitle(/GrindStack|Know your numbers/i);
+    // Wait for title to be set (React hydration can delay it, especially on Firefox)
+    await page.waitForFunction(() => document.title.length > 0, { timeout: 5000 });
+
+    // Check page title (accept either GrindStack variant or description)
+    const title = await page.title();
+    expect(title).toMatch(/GrindStack|know your numbers/i);
 
     // Check hero heading is visible
     await expect(page.getByRole('heading', { name: /Know your numbers/i })).toBeVisible();
@@ -182,11 +186,11 @@ test.describe('UK Calculators - Cross-Browser Rendering Tests', () => {
       // Check page loaded
       await expect(page).toHaveTitle(/./);
 
-      // Check main content is visible
-      await expect(page.locator('main')).toBeVisible();
+      // Check main content is visible (use first() as some pages have nested <main> elements)
+      await expect(page.locator('main').first()).toBeVisible();
 
       // Check calculator section exists
-      const calculatorSection = page.locator('main > div').first();
+      const calculatorSection = page.locator('main').first().locator('> div').first();
       await expect(calculatorSection).toBeVisible();
 
       // Wait for any delayed errors
@@ -297,7 +301,7 @@ test.describe('US/Global Calculators - Cross-Browser Tests', () => {
       await page.waitForLoadState('domcontentloaded');
 
       await expect(page).toHaveTitle(/./);
-      await expect(page.locator('main')).toBeVisible();
+      await expect(page.locator('main').first()).toBeVisible();
 
       await page.waitForLoadState('networkidle');
 

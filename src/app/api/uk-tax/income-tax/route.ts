@@ -45,17 +45,13 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { computeIncomeTax, getIncomeTaxBands, type Country } from "@/lib/uk-tax-engine";
-import { validateCurrency } from "@/lib/validation";
+import { computeIncomeTax, getIncomeTaxBands } from "@/lib/uk-tax-engine";
+import { validateQuery, validateBody } from "@/lib/api-validation";
+import { IncomeTaxGetSchema, IncomeTaxPostSchema } from "@/lib/api-schemas";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function parseCountry(c: unknown): Country {
-  const valid = ["england", "scotland", "wales", "northern_ireland"] as const;
-  return valid.includes(c as typeof valid[number]) ? (c as Country) : "england";
-}
 
 // GET /api/uk-tax/income-tax — income tax on gross income with pension relief
 // Query params: grossAnnual, country, pensionAnnual
@@ -72,10 +68,10 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const url = new URL(req.url);
-  const grossAnnual = validateCurrency(Number(url.searchParams.get("grossAnnual") ?? 0), 10_000_000);
-  const country = parseCountry(url.searchParams.get("country"));
-  const pensionAnnual = validateCurrency(Number(url.searchParams.get("pensionAnnual") ?? 0), 1_000_000);
+  const validated = validateQuery(req, IncomeTaxGetSchema);
+  if ("error" in validated) return validated.error;
+
+  const { grossAnnual, country, pensionAnnual } = validated.data;
 
   // Salary sacrifice reduces gross income for tax purposes
   const netGross = Math.max(0, grossAnnual - pensionAnnual);
@@ -103,15 +99,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { taxableIncome?: unknown; country?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const validated = await validateBody(req, IncomeTaxPostSchema);
+  if ("error" in validated) return validated.error;
 
-  const taxableIncome = validateCurrency(body.taxableIncome as number ?? 0, 10_000_000);
-  const country = parseCountry(body.country);
+  const { taxableIncome, country } = validated.data;
 
   const incomeTax = computeIncomeTax(taxableIncome, country);
 

@@ -27,7 +27,7 @@ export function middleware(req: NextRequest) {
     req.headers.set(CORRELATION_ID_HEADER, generateCorrelationId());
   }
 
-  const addSecurityHeaders = (response: NextResponse) => {
+  const addSecurityHeaders = (response: NextResponse, correlationId: string) => {
     response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set("X-XSS-Protection", "1; mode=block");
@@ -35,6 +35,7 @@ export function middleware(req: NextRequest) {
     response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
     response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
     response.headers.set("Cross-Origin-Resource-Policy", "same-origin");
+    response.headers.set("X-Correlation-ID", correlationId);
     response.headers.set(
       "Permissions-Policy",
       "camera=(), microphone=(), geolocation=(), payment=(), usb=(), vr=()"
@@ -70,26 +71,29 @@ export function middleware(req: NextRequest) {
       ? `'self' https://${safeDomain} https://*.${safeDomain}`
       : "'self'";
 
+    const correlationId = req.headers.get(CORRELATION_ID_HEADER) ?? generateCorrelationId();
+
     const response = NextResponse.next();
     response.headers.set(
       "Content-Security-Policy",
       [CSP_BASE, `frame-ancestors ${frameAncestors}`].join("; ")
     );
     response.headers.set("X-Frame-Options", safeDomain ? "SAMEORIGIN" : "DENY");
-    return addSecurityHeaders(response);
+    return addSecurityHeaders(response, correlationId);
   }
 
   // Apply global security headers to all other routes
   // (embed pages get 'self' frame-ancestors via next.config.mjs)
   // (/widget/ handled above)
   if (!pathname.startsWith("/embed/")) {
+    const correlationId = req.headers.get(CORRELATION_ID_HEADER) ?? generateCorrelationId();
     const response = NextResponse.next();
     response.headers.set(
       "Content-Security-Policy",
       [CSP_BASE, "frame-ancestors 'none'"].join("; ")
     );
     response.headers.set("X-Frame-Options", "DENY");
-    return addSecurityHeaders(response);
+    return addSecurityHeaders(response, correlationId);
   }
 
   return NextResponse.next();

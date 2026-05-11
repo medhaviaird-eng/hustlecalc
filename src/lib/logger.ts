@@ -20,11 +20,11 @@ export interface LogContext {
   statusCode?: number
   duration?: number
   service?: string
-  [key: string]: string | number | boolean | undefined
+  [key: string]: string | number | boolean | null | undefined
 }
 
-const LOG_LEVEL = process.env.LOG_LEVEL ?? LogLevel.INFO
-const LOG_LEVELS = {
+const LOG_LEVEL = (process.env.LOG_LEVEL ?? LogLevel.INFO) as LogLevel
+const LOG_LEVELS: Record<LogLevel, number> = {
   [LogLevel.DEBUG]: 0,
   [LogLevel.INFO]: 1,
   [LogLevel.WARN]: 2,

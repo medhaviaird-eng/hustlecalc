@@ -227,17 +227,19 @@ test.describe('US/Global Calculators - Mobile Responsive Tests', () => {
 // Test: Interactive elements touch targets
 test.describe('Touch Target Accessibility', () => {
   const allPages = ['/', ...SAMPLE_CALCULATORS];
+  const viewportWidth = 390;
+  const viewportHeight = 844;
+  const vpName = 'iPhone 12';
 
   for (const path of allPages) {
     test(`touch targets on ${path}`, async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 }); // iPhone 12 size
+      await page.setViewportSize({ width: viewportWidth, height: viewportHeight });
 
       await page.goto(path);
       await page.waitForLoadState('domcontentloaded');
 
       // Find all clickable elements
       const buttons = page.locator('button');
-      const links = page.locator('a');
       const inputs = page.locator('input');
 
       const minTouchTarget = 44;
@@ -249,7 +251,8 @@ test.describe('Touch Target Accessibility', () => {
         if (await btn.isVisible()) {
           const box = await btn.boundingBox();
           if (box && (box.height < minTouchTarget || box.width < minTouchTarget)) {
-            logIssue(path, 'iPhone 12', `Button "${await btn.textContent()?.slice(0, 20)}" has small touch target (${box.width}x${box.height})`, 'minor');
+            const btnText = await btn.textContent();
+            logIssue(path, vpName, `Button "${btnText?.slice(0, 20) || 'unnamed'}" has small touch target (${box.width}x${box.height})`, 'minor');
           }
         }
       }
@@ -261,7 +264,7 @@ test.describe('Touch Target Accessibility', () => {
         if (await input.isVisible()) {
           const box = await input.boundingBox();
           if (box && box.height < minTouchTarget) {
-            logIssue(path, 'iPhone 12', `Input has small height (${box.height}px)`, 'minor');
+            logIssue(path, vpName, `Input has small height (${box.height}px)`, 'minor');
           }
         }
       }
@@ -311,7 +314,10 @@ test.describe('Text Readability', () => {
 // Test: Results display on mobile
 test.describe('Calculator Results Display', () => {
   test('results display correctly on mobile', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    const viewportWidth = 390;
+    const viewportHeight = 844;
+
+    await page.setViewportSize({ width: viewportWidth, height: viewportHeight });
 
     // Test UK salary calculator
     await page.goto('/tools/uk/salary-hourly-calculator');
@@ -347,7 +353,10 @@ test.describe('Calculator Results Display', () => {
 test.describe('Mobile Navigation', () => {
   for (const vp of MOBILE_VIEWPORTS.filter(v => v.isMobile)) {
     test(`mobile nav at ${vp.name}`, async ({ page }) => {
-      await page.setViewportSize({ width: vp.width, height: vp.height });
+      const viewportWidth = vp.width;
+      const viewportHeight = vp.height;
+
+      await page.setViewportSize({ width: viewportWidth, height: viewportHeight });
 
       await page.goto('/');
       await page.waitForLoadState('domcontentloaded');
@@ -364,7 +373,7 @@ test.describe('Mobile Navigation', () => {
         const menu = page.locator('nav > div, header > div, [class*="dropdown"], [class*="menu-dropdown"]').last();
         if (await menu.isVisible()) {
           const menuBox = await menu.boundingBox();
-          if (menuBox && (menuBox.x < 0 || menuBox.x + menuBox.width > vp.width)) {
+          if (menuBox && (menuBox.x < 0 || menuBox.x + menuBox.width > viewportWidth)) {
             logIssue('/', vp.name, 'Mobile menu extends beyond viewport', 'major');
           }
         }
@@ -377,7 +386,11 @@ test.describe('Mobile Navigation', () => {
 test.describe('Form Layout', () => {
   for (const path of SAMPLE_CALCULATORS.slice(0, 4)) {
     test(`form layout on ${path}`, async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
+      const viewportWidth = 390;
+      const viewportHeight = 844;
+      const vpName = 'iPhone 12';
+
+      await page.setViewportSize({ width: viewportWidth, height: viewportHeight });
 
       await page.goto(path);
       await page.waitForLoadState('domcontentloaded');
@@ -401,12 +414,12 @@ test.describe('Form Layout', () => {
           if (labelBox && inputBox) {
             // On mobile, labels should be above inputs
             if (inputBox.top < labelBox.top) {
-              logIssue(path, 'iPhone 12', 'Input appears above its label - may be confusing', 'minor');
+              logIssue(path, vpName, 'Input appears above its label - may be confusing', 'minor');
             }
 
             // Input shouldn't overflow viewport
-            if (inputBox.width > vp.width - 32) {
-              logIssue(path, 'iPhone 12', 'Input extends too close to viewport edges', 'minor');
+            if (inputBox.width > viewportWidth - 32) {
+              logIssue(path, vpName, 'Input extends too close to viewport edges', 'minor');
             }
           }
         }

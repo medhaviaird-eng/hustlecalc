@@ -39,4 +39,34 @@ export function CalculatorSchemaMarkup({ metadata }: { metadata: CalculatorMetad
       dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
     />
   )
+<<<<<<< Updated upstream
+=======
+}
+
+export function HowToSchemaMarkup({
+  name,
+  steps,
+}: {
+  name: string
+  steps: Array<{ name: string; text: string }>
+}) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name,
+    step: steps.map((step, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      name: step.name,
+      text: step.text,
+    })),
+  }
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  )
+>>>>>>> Stashed changes
 }

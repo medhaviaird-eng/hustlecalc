@@ -9,10 +9,10 @@ export async function POST(request: NextRequest) {
   const correlationId = getCorrelationId(request)
   const ctx = buildLogContext(request, { service: 'stripe', endpoint: 'webhook' })
 
-  log("Stripe webhook received", { ...ctx, correlationId })
+  log("Stripe webhook received", ctx)
 
   if (!stripe) {
-    logError("Stripe not configured", { ...ctx, correlationId })
+    logError("Stripe not configured", ctx)
     return NextResponse.json({ error: 'Stripe not configured' }, { status: 500, headers: securityHeaders() })
   }
 
@@ -20,14 +20,14 @@ export async function POST(request: NextRequest) {
   const signature = request.headers.get('stripe-signature')
 
   if (!signature) {
-    logError("Missing stripe-signature header", { ...ctx, correlationId })
+    logError("Missing stripe-signature header", ctx)
     return NextResponse.json({ error: 'Missing stripe-signature header' }, { status: 400, headers: securityHeaders() })
   }
 
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
 
   if (!webhookSecret) {
-    logError("STRIPE_WEBHOOK_SECRET not configured", { ...ctx, correlationId })
+    logError("STRIPE_WEBHOOK_SECRET not configured", ctx)
     return NextResponse.json({ error: 'Webhook not configured' }, { status: 500, headers: securityHeaders() })
   }
 
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   try {
     event = stripe.webhooks.constructEvent(body, signature, webhookSecret)
   } catch (err) {
-    logError('Webhook signature verification failed', { ...ctx, correlationId, error: err instanceof Error ? err.message : String(err) })
+    logError('Webhook signature verification failed', { ...ctx, error: err instanceof Error ? err.message : String(err) })
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400, headers: securityHeaders() })
   }
 
@@ -45,11 +45,10 @@ export async function POST(request: NextRequest) {
       const session = event.data.object as Stripe.Checkout.Session
       log('Checkout completed', {
         ...ctx,
-        correlationId,
         sessionId: session.id,
-        customerId: session.customer,
-        subscriptionId: session.subscription,
-        amountTotal: session.amount_total,
+        customerId: typeof session.customer === 'string' ? session.customer : null,
+        subscriptionId: typeof session.subscription === 'string' ? session.subscription : null,
+        amountTotal: session.amount_total ?? null,
       })
       // TODO: Create/update user in database, send welcome email
       break
@@ -60,9 +59,8 @@ export async function POST(request: NextRequest) {
       const subscription = event.data.object as Stripe.Subscription
       log(`Subscription ${event.type.replace('customer.subscription.', '')}`, {
         ...ctx,
-        correlationId,
         subscriptionId: subscription.id,
-        customerId: subscription.customer,
+        customerId: typeof subscription.customer === 'string' ? subscription.customer : null,
         status: subscription.status,
       })
       break
@@ -72,9 +70,8 @@ export async function POST(request: NextRequest) {
       const subscription = event.data.object as Stripe.Subscription
       log('Subscription cancelled', {
         ...ctx,
-        correlationId,
         subscriptionId: subscription.id,
-        customerId: subscription.customer,
+        customerId: typeof subscription.customer === 'string' ? subscription.customer : null,
       })
       // TODO: Revoke Pro access in database
       break
@@ -85,11 +82,10 @@ export async function POST(request: NextRequest) {
       const subscriptionId = (invoice as unknown as { subscription?: string | null }).subscription
       log('Payment succeeded', {
         ...ctx,
-        correlationId,
         invoiceId: invoice.id,
-        customerId: invoice.customer,
-        subscriptionId,
-        amount: invoice.amount_paid,
+        customerId: typeof invoice.customer === 'string' ? invoice.customer : null,
+        subscriptionId: subscriptionId ?? null,
+        amount: invoice.amount_paid ?? null,
       })
       break
     }
@@ -99,17 +95,16 @@ export async function POST(request: NextRequest) {
       const subscriptionId = (invoice as unknown as { subscription?: string | null }).subscription
       logError('Payment failed', {
         ...ctx,
-        correlationId,
         invoiceId: invoice.id,
-        customerId: invoice.customer,
-        subscriptionId,
+        customerId: typeof invoice.customer === 'string' ? invoice.customer : null,
+        subscriptionId: subscriptionId ?? null,
       })
       // TODO: Notify customer about failed payment
       break
     }
 
     default:
-      log(`Unhandled event: ${event.type}`, { ...ctx, correlationId })
+      log(`Unhandled event: ${event.type}`, { ...ctx })
   }
 
   return NextResponse.json({ received: true }, { headers: securityHeaders() })

@@ -18,6 +18,15 @@ function escapeHtml(str: string): string {
   return String(str).replace(/[&<>"']/g, (chr) => HTML_ESCAPES[chr] ?? chr);
 }
 
+type PrimitiveValue = string | number | boolean | null;
+
+// Precompiled regex for key validation
+const SAFE_KEY_REGEX = /^[a-zA-Z0-9_-]+$/;
+const MAX_VALUE_LENGTH = 500;
+
+// Precompiled regex for dangerous patterns
+const DANGEROUS_PATTERN_REGEX = /<(script|data:|javascript:|vbscript:)/i;
+
 /**
  * Encodes a key-value object into a URLSearchParams string.
  * Only serializes primitive values (string, number, boolean) to prevent
@@ -27,13 +36,10 @@ function escapeHtml(str: string): string {
 export function encodeInputs<T extends object>(inputs: T): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(inputs)) {
-    if (value !== undefined && value !== null) {
-      // Only handle primitive types; skip objects/arrays to prevent injection
-      if (typeof value === "object") continue;
-      // Truncate string values to prevent excessively long URLs
-      const stringValue = String(value).slice(0, 500);
-      params.set(key, stringValue);
-    }
+    if (value === undefined || value === null) continue;
+    if (typeof value === 'object') continue; // Skip objects/arrays
+    const stringValue = String(value).slice(0, MAX_VALUE_LENGTH);
+    params.set(key, stringValue);
   }
   return params.toString();
 }
@@ -45,30 +51,23 @@ export function encodeInputs<T extends object>(inputs: T): string {
  * Keys are validated to contain only safe characters (alphanumeric, underscore, hyphen).
  * Values are truncated to 500 characters to prevent DoS via large strings.
  */
-export function decodeInputs(queryString: string): Record<string, unknown> {
+export function decodeInputs(queryString: string): Record<string, PrimitiveValue> {
   const params = new URLSearchParams(queryString);
-  const result: Record<string, unknown> = {};
-  const entries = Array.from(params.entries());
-  for (const [key, value] of entries) {
-    // Validate key contains only safe characters to prevent injection attacks
-    if (!/^[a-zA-Z0-9_-]+$/.test(key)) continue;
+  const result: Record<string, PrimitiveValue> = {};
 
-    // Truncate values to 500 chars to prevent DoS and memory issues
-    const truncatedValue = value.slice(0, 500);
+  for (const [key, value] of Array.from(params.entries())) {
+    // Validate key contains only safe characters
+    if (!SAFE_KEY_REGEX.test(key)) continue;
 
-    // Validate value doesn't contain dangerous patterns (script tags, data URIs, etc.)
-    const dangerousPatterns = /<(script|data:|javascript:|vbscript:)/i;
-    if (dangerousPatterns.test(truncatedValue)) continue;
+    // Truncate values and check for dangerous patterns
+    const truncatedValue = value.slice(0, MAX_VALUE_LENGTH);
+    if (DANGEROUS_PATTERN_REGEX.test(truncatedValue)) continue;
 
     // Attempt to parse numbers
     const parsed = Number(truncatedValue);
-    if (isNaN(parsed)) {
-      result[key] = truncatedValue;
-    } else {
-      // Apply general numeric validation to prevent extreme values
-      // Clamp to a safe range: -1 quadrillion to 1 quadrillion
-      result[key] = clampNumber(parsed, -1e15, 1e15);
-    }
+    result[key] = isNaN(parsed)
+      ? truncatedValue
+      : clampNumber(parsed, -1e15, 1e15);
   }
   return result;
 }

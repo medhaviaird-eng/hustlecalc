@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
+import { validateBody } from "@/lib/api-validation";
+import { VATSchema } from "@/lib/api-schemas";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 // UK VAT rates as of 2024-25
 const VAT_RATES: Record<string, number> = {
@@ -29,19 +27,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { amount?: unknown; rateType?: unknown; customRate?: unknown; mode?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const validated = await validateBody(req, VATSchema);
+  if ("error" in validated) return validated.error;
 
-  const amount = clamp(Number(body.amount ?? 0), 0, 1_000_000_000);
-  const rateType = ["standard", "reduced", "zero", "custom"].includes(body.rateType as string)
-    ? (body.rateType as string)
-    : "standard";
-  const customRate = clamp(Number(body.customRate ?? 20), 0, 100);
-  const mode = body.mode === "remove" ? "remove" : "add";
+  const { amount, rateType, customRate, mode } = validated.data;
 
   const effectiveRate = rateType === "custom" ? customRate : (VAT_RATES[rateType] ?? 20);
   const vatAmount = mode === "add"

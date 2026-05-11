@@ -28,7 +28,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { computeEmployeeNI, getNIBands } from "@/lib/uk-tax-engine";
-import { validateCurrency } from "@/lib/validation";
+import { validateBody } from "@/lib/api-validation";
+import { NationalInsuranceSchema } from "@/lib/api-schemas";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 import { log, logRequest } from "@/lib/logger";
@@ -58,15 +59,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { grossAnnual?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    log("Invalid JSON body", { ...ctx, correlationId });
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400, headers: { "X-Correlation-ID": correlationId, ...corsHeaders(req), ...securityHeaders() } });
-  }
+  const validated = await validateBody(req, NationalInsuranceSchema);
+  if ("error" in validated) return validated.error;
 
-  const grossAnnual = validateCurrency(body.grossAnnual as number ?? 0, 10_000_000);
+  const { grossAnnual } = validated.data;
+
   const ni = computeEmployeeNI(grossAnnual);
   const niBands = getNIBands(grossAnnual);
 

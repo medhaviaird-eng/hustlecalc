@@ -4,6 +4,7 @@
  */
 
 import { NextRequest } from "next/server"
+import { LogContext } from "./logger"
 
 export const CORRELATION_ID_HEADER = "x-correlation-id"
 export const REQUEST_ID_HEADER = "x-request-id"
@@ -43,7 +44,7 @@ export function getRequestId(req: NextRequest): string {
 /**
  * Build log context from a request with correlation data.
  */
-export function buildLogContext(req: NextRequest, extra?: Record<string, unknown>): Record<string, unknown> {
+export function buildLogContext(req: NextRequest, extra?: Partial<LogContext>): LogContext {
   return {
     correlationId: getCorrelationId(req),
     requestId: getRequestId(req),

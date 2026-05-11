@@ -147,6 +147,17 @@ return LOG_LEVELS[level] >= (LOG_LEVELS[LOG_LEVEL as LogLevel] || LOG_LEVELS[Log
 
 ---
 
+## Build Status
+
+**Issue found and fixed:**
+1. `src/lib/logger.ts:35` — `??` changed to `||` (type error on nullish operator)
+2. `src/app/api/stripe/webhook/route.ts` — Fixed Stripe Customer type handling (added `typeof` guards)
+
+**Known build warning (non-blocking):**
+- `standalone` output mode causes 404/500 page pre-render failures — documented Next.js issue
+- Does NOT affect Vercel deployment (edge handles routing)
+- `vercel.json` updated to use `DEPLOY=true` build command
+
 ## Out of Scope
 
 These items are well-configured and don't need changes:

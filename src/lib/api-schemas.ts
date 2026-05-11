@@ -211,9 +211,9 @@ export const CalculationsGetSchema = z.object({
   limit: z.coerce.number().finite().int().min(1).max(50).default(20),
 });
 
-export const CalculationInputSchema = z.record(z.union([z.string(), z.number()]));
+export const CalculationInputSchema = z.record(z.string(), z.union([z.string(), z.number()]));
 
-export const CalculationResultSchema = z.record(z.union([z.string(), z.number()]));
+export const CalculationResultSchema = z.record(z.string(), z.union([z.string(), z.number()]));
 
 export const CalculationsPostSchema = z.object({
   calculatorSlug: SlugSchema,

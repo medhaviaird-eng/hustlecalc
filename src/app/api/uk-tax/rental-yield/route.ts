@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
+import { validateBody } from "@/lib/api-validation";
+import { RentalYieldSchema } from "@/lib/api-schemas";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 // POST /api/uk-tax/rental-yield — rental property yield and tax analysis
 export async function POST(req: NextRequest) {
@@ -22,32 +20,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: {
-    propertyValue?: unknown; monthlyRent?: unknown; mortgageType?: unknown;
-    depositPercent?: unknown; interestRate?: unknown; mortgageTermYears?: unknown;
-    voidWeeks?: unknown; annualMaintenance?: unknown; annualInsurance?: unknown;
-    annualManagementFee?: unknown; otherAnnualCosts?: unknown; incomeTaxBand?: unknown;
-  };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const validated = await validateBody(req, RentalYieldSchema);
+  if ("error" in validated) return validated.error;
 
-  const propertyValue = clamp(Number(body.propertyValue ?? 250000), 0, 100_000_000);
-  const monthlyRent = clamp(Number(body.monthlyRent ?? 1200), 0, 1_000_000);
-  const mortgageType = ["none", "repayment", "interest_only"].includes(body.mortgageType as string)
-    ? (body.mortgageType as string) : "repayment";
-  const depositPercent = clamp(Number(body.depositPercent ?? 25), 0, 100);
-  const interestRate = clamp(Number(body.interestRate ?? 5.5), 0, 30);
-  const mortgageTermYears = clamp(Math.floor(Number(body.mortgageTermYears ?? 25)), 1, 40);
-  const voidWeeks = clamp(Math.floor(Number(body.voidWeeks ?? 2)), 0, 52);
-  const annualMaintenance = clamp(Number(body.annualMaintenance ?? 1500), 0, 1_000_000);
-  const annualInsurance = clamp(Number(body.annualInsurance ?? 300), 0, 1_000_000);
-  const annualManagementFee = clamp(Number(body.annualManagementFee ?? 10), 0, 100);
-  const otherAnnualCosts = clamp(Number(body.otherAnnualCosts ?? 0), 0, 1_000_000);
-  const incomeTaxBand = ["basic", "higher", "additional"].includes(body.incomeTaxBand as string)
-    ? (body.incomeTaxBand as string) : "basic";
+  const {
+    propertyValue, monthlyRent, mortgageType, depositPercent, interestRate,
+    mortgageTermYears, voidWeeks, annualMaintenance, annualInsurance,
+    annualManagementFee, otherAnnualCosts, incomeTaxBand,
+  } = validated.data;
 
   const deposit = propertyValue * (depositPercent / 100);
   const loanAmount = propertyValue - deposit;

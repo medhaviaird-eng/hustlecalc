@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
+import { validateBody } from '@/lib/api-validation'
+import { StripeVerifySchema } from '@/lib/api-schemas'
 import { checkRateLimit, getRateLimitKey } from '@/lib/rateLimit'
 import { corsHeaders, handleCors, securityHeaders } from '@/lib/cors'
 
@@ -20,17 +22,16 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  const validated = await validateBody(req, StripeVerifySchema);
+  if ("error" in validated) return validated.error;
+
+  const { sessionId } = validated.data;
+
+  if (!stripe) {
+    return NextResponse.json({ verified: false, error: 'Stripe not configured' }, { status: 500, headers: { ...corsHeaders(req), ...securityHeaders() } })
+  }
+
   try {
-    const { sessionId } = await req.json()
-
-    if (!sessionId) {
-      return NextResponse.json({ verified: false, error: 'Session ID required' }, { status: 400, headers: { ...corsHeaders(req), ...securityHeaders() } })
-    }
-
-    if (!stripe) {
-      return NextResponse.json({ verified: false, error: 'Stripe not configured' }, { status: 500, headers: { ...corsHeaders(req), ...securityHeaders() } })
-    }
-
     const session = await stripe.checkout.sessions.retrieve(sessionId)
 
     if (session.payment_status === 'paid' && session.status === 'complete') {

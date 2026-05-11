@@ -76,9 +76,12 @@ export function checkRateLimit(
 
 export function getRateLimitKey(req: Request): string {
   const headers = req.headers;
-  return (
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    headers.get("x-real-ip") ??
-    "unknown"
-  );
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) {
+    const firstIp = forwarded.split(",")[0].trim();
+    if (firstIp) {
+      return firstIp;
+    }
+  }
+  return headers.get("x-real-ip") ?? "unknown";
 }

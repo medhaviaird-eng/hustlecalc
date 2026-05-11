@@ -15,7 +15,7 @@ interface FetchOptions {
  * Makes an HTTP request and returns a structured response.
  * Works with supertest-style conventions for easy assertions.
  */
-export async function buildRequest(base: string) {
+export function buildRequest(base: string) {
   return async function request(
     path: string,
     options: FetchOptions = {}
