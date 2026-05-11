@@ -8,8 +8,9 @@ cd "$PROJECT_DIR"
 
 echo "Building GrindStack..."
 
-# Delegate to npm run build which runs prebuild.js → creates pages/ → next build
-# Capture output to temp file to avoid large variable memory pressure
+rm -rf .next
+
+# Capture output to temp file to avoid memory pressure from large variable
 node_modules/.bin/next build --no-lint > /tmp/build-out.txt 2>&1; ec=$?
 cat /tmp/build-out.txt
 
