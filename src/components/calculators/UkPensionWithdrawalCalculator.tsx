@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -306,24 +306,6 @@ export function UkPensionWithdrawalCalculator() {
   const [country, setCountry] = useState<Country>("england");
   const [lumpSumTaken, setLumpSumTaken] = useState(true);
 
-  const [marginalRateApi, setMarginalRateApi] = useState<number | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    fetch(`/api/uk-tax/marginal-rate?income=${annualWithdrawal + STATE_PENSION_ANNUAL}&country=${country}`, {
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.marginalRate) setMarginalRateApi(data.marginalRate); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-
-    return () => controller.abort();
-  }, [annualWithdrawal, country]);
-
   // Computed values
   const taxFreeLumpSum = lumpSumTaken ? pensionFund * 0.25 : 0;
   const remainingAfterUFPLS = pensionFund - taxFreeLumpSum;
@@ -374,7 +356,7 @@ export function UkPensionWithdrawalCalculator() {
     annuityData.reduce((sum, d) => sum + d.netAnnual, 0) +
     (lumpSumTaken ? taxFreeLumpSum : 0);
 
-  const marginalRate = marginalRateApi ?? getMarginalRate(
+  const marginalRate = getMarginalRate(
     annualWithdrawal + STATE_PENSION_ANNUAL,
     country as keyof typeof getMarginalRate
   );
