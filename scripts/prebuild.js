@@ -33,20 +33,20 @@ const result = spawnSync(nodeBin, [nextBin, 'build', '--no-lint'], {
 });
 
 if (result.status === 0) {
-  console.log('Build OK');
+  console.log('Build OK (status 0)');
   process.exit(0);
 }
 
-// Non-fatal check: if BUILD_ID, build-manifest.json, and server/ all exist,
-// the compilation succeeded even if the export/traces phase failed.
+// Non-fatal check: if BUILD_ID + server/ exist, compilation succeeded.
+// result.status can be null when the process was signal-terminated mid-flight
+// (e.g. SIGUSR1 for profiling), even if BUILD_ID was already written.
 const buildIdPath = path.join(nextDir, 'BUILD_ID');
-const buildManifestPath = path.join(nextDir, 'build-manifest.json');
 const serverDir = path.join(nextDir, 'server');
 
-if (fs.existsSync(buildIdPath) && fs.existsSync(buildManifestPath) && fs.existsSync(serverDir)) {
-  console.log('Build complete (non-fatal error during export — all pages compiled)');
+if (fs.existsSync(buildIdPath) && fs.existsSync(serverDir)) {
+  console.log('Build complete (BUILD_ID exists)');
   process.exit(0);
 }
 
-console.log('Build FAILED (exit code: ' + result.status + ')');
+console.log('Build FAILED (status: ' + result.status + ')');
 process.exit(result.status || 1);

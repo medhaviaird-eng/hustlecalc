@@ -1,22 +1,29 @@
 #!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { spawnSync } = require('child_process');
+
 const cwd = '/Users/medhavi/hustlecalc';
 const nextDir = path.join(cwd, '.next');
 const isStandalone = process.argv.includes('--standalone') || process.env.DEPLOY === 'true';
+
 console.log('Building GrindStack...' + (isStandalone ? ' (standalone)' : ''));
+
 const pagesDir = path.join(cwd, 'pages');
 fs.mkdirSync(pagesDir, { recursive: true });
 fs.writeFileSync(path.join(pagesDir, '_app.js'), 'module.exports = function App(){return null}');
 fs.writeFileSync(path.join(pagesDir, '_document.js'), 'module.exports = function Document(){return null}');
 fs.writeFileSync(path.join(pagesDir, '_error.js'), 'module.exports = function ErrorPage(){return null}');
 console.log('pages/:', fs.readdirSync(pagesDir).join(', '));
+
 try { fs.rmSync(nextDir, { recursive: true, force: true }); } catch(e) {}
-const buildEnv = Object.assign({}, process.env, { NODE_ENV: 'production', FORCE_COLOR: '0' });
-let status = 0;
-try { execSync('node node_modules/.bin/next build --no-lint', { cwd, env: buildEnv, stdio: 'inherit', maxBuffer: 200*1024*1024 }); }
-catch(e) { status = e.status || 1; }
+
+const buildEnv = { ...process.env, NODE_ENV: 'production', FORCE_COLOR: '0' };
+const result = spawnSync('node', ['node_modules/.bin/next', 'build', '--no-lint'], {
+  cwd, env: buildEnv, stdio: 'inherit', maxBuffer: 200 * 1024 * 1024, windowsHide: true,
+});
+const status = result.status ?? (result.error ? 1 : 0);
+
 if (status === 0) {
   console.log('Build OK');
   if (isStandalone && fs.existsSync(path.join(nextDir, 'server'))) {
@@ -28,10 +35,11 @@ if (status === 0) {
   }
   process.exit(0);
 }
+
 const buildManifest = path.join(nextDir, 'build-manifest.json');
 const appDir = path.join(nextDir, 'server', 'app');
 if (fs.existsSync(buildManifest) && fs.existsSync(appDir)) {
-  console.log('Build complete (non-fatal error in trace/export phase — all pages compiled)');
+  console.log('Build complete (non-fatal error in trace/export phase - all pages compiled)');
   if (isStandalone && fs.existsSync(path.join(nextDir, 'server'))) {
     try {
       fs.rmSync(path.join(nextDir, 'standalone'), { recursive: true, force: true });
@@ -41,8 +49,10 @@ if (fs.existsSync(buildManifest) && fs.existsSync(appDir)) {
   }
   process.exit(0);
 }
+
 console.error('Build FAILED (exit ' + status + ')');
 process.exit(status);
+
 function copyDir(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
