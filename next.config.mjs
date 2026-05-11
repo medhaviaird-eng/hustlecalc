@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
   output: process.env.DEPLOY === 'true' ? 'standalone' : undefined,
   typescript: {
     ignoreBuildErrors: true,
