@@ -22,7 +22,8 @@ console.log('Running build...');
 
 const buildEnv = { ...process.env, NODE_ENV: 'production', FORCE_COLOR: '0' };
 
-const result = spawnSync('node', ['node_modules/.bin/next', 'build', '--no-lint'], {
+const nextBin = '/opt/homebrew/Cellar/node@20/20.20.2/bin/node';
+const result = spawnSync(nextBin, ['node_modules/.bin/next', 'build', '--no-lint'], {
   cwd,
   env: buildEnv,
   stdio: 'inherit',
