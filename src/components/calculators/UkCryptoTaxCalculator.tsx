@@ -32,6 +32,7 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
     grossGain: number; remainingExemption: number; taxableGain: number;
     cgt: number; netAfterTax: number; cgtRate: number;
   } | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const annualExemption = CGT_RATES.annualExemption;
@@ -61,6 +62,7 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    setIsLoading(true);
     fetch("/api/uk-tax/crypto-cgt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -69,7 +71,8 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
     })
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
-      .catch((err) => { if (err.name === "AbortError") return; });
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
     return () => controller.abort();
   }, [disposalProceeds, costBasis, annualGainUsed, incomeTaxBand]);
 
@@ -136,7 +139,14 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
             </div>
             <div>
               <p className="text-xs uppercase tracking-widest text-secondary mb-1">Crypto Assets</p>
-              <h2 className="font-serif text-2xl text-primary mb-1">Crypto Tax Calculator</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-serif text-2xl text-primary">Crypto Tax Calculator</h2>
+                {isLoading && (
+                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                    syncing
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-secondary leading-relaxed">Estimate your UK capital gains tax on cryptocurrency</p>
             </div>
           </div>

@@ -17,12 +17,14 @@ export function UkMarriageAllowanceCalculator() {
   const [country, setCountry] = useState<Country>("england");
 
   const [maApiResult, setMaApiResult] = useState<MarriageAllowanceResult | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    setIsLoading(true);
     fetch("/api/uk-tax/marriage-allowance", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -31,7 +33,8 @@ export function UkMarriageAllowanceCalculator() {
     })
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setMaApiResult(data); })
-      .catch((err) => { if (err.name === "AbortError") return; });
+      .catch((err) => { if (err.name === "AbortError") return; })
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
     return () => controller.abort();
   }, [lowerEarner, higherEarner, country]);
 
@@ -64,7 +67,14 @@ export function UkMarriageAllowanceCalculator() {
               <div className="flex items-center gap-2 mb-1">
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-100 text-xs font-medium text-rose-700 uppercase tracking-wider">Tax Saving</span>
               </div>
-              <h2 className="font-serif text-2xl md:text-3xl text-primary">Marriage Allowance Calculator</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-serif text-2xl md:text-3xl text-primary">Marriage Allowance Calculator</h2>
+                {isLoading && (
+                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                    syncing
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-secondary mt-1">Check if you can transfer £1,260 of unused personal allowance</p>
             </div>
           </div>
