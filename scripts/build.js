@@ -27,11 +27,8 @@ const status = result.status ?? (result.error ? 1 : 0);
 if (status === 0) {
   console.log('Build OK');
   if (isStandalone && fs.existsSync(path.join(nextDir, 'server'))) {
-    try {
-      fs.rmSync(path.join(nextDir, 'standalone'), { recursive: true, force: true });
-      copyDir(path.join(nextDir, 'server'), path.join(nextDir, 'standalone'));
-      console.log('Standalone output at .next/standalone/');
-    } catch(e) { console.error('Standalone copy failed:', e.message); }
+    try { fs.rmSync(path.join(nextDir, 'standalone'), { recursive: true, force: true }); copyDir(path.join(nextDir, 'server'), path.join(nextDir, 'standalone')); console.log('Standalone output at .next/standalone/'); }
+    catch(e) { console.error('Standalone copy failed:', e.message); }
   }
   process.exit(0);
 }
@@ -41,11 +38,8 @@ const appDir = path.join(nextDir, 'server', 'app');
 if (fs.existsSync(buildManifest) && fs.existsSync(appDir)) {
   console.log('Build complete (non-fatal error in trace/export phase - all pages compiled)');
   if (isStandalone && fs.existsSync(path.join(nextDir, 'server'))) {
-    try {
-      fs.rmSync(path.join(nextDir, 'standalone'), { recursive: true, force: true });
-      copyDir(path.join(nextDir, 'server'), path.join(nextDir, 'standalone'));
-      console.log('Standalone output at .next/standalone/');
-    } catch(e) { console.error('Standalone copy failed:', e.message); }
+    try { fs.rmSync(path.join(nextDir, 'standalone'), { recursive: true, force: true }); copyDir(path.join(nextDir, 'server'), path.join(nextDir, 'standalone')); console.log('Standalone output at .next/standalone/'); }
+    catch(e) { console.error('Standalone copy failed:', e.message); }
   }
   process.exit(0);
 }
