@@ -1,7 +1,7 @@
 // src/app/tools/uk/pension-salary-sacrifice-calculator/page.tsx
 import type { Metadata } from "next";
 import { UkPensionSacrificeCalculator } from "@/components/calculators/UkPensionSacrificeCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Pension Salary Sacrifice Calculator — GrindStack",

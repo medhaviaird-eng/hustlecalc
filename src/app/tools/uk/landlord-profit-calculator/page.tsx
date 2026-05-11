@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { UkLandlordProfitCalculator } from "@/components/calculators/UkLandlordProfitCalculator";
 import { PremiumGate } from "@/components/PremiumGate";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Landlord Profit Calculator — GrindStack",

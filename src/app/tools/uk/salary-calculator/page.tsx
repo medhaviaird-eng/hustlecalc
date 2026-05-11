@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkSalaryHourlyCalculator } from "@/components/calculators/UkSalaryHourlyCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Salary Calculator — Real Hourly Rate — GrindStack",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkSavingsInterestTaxCalculator } from "@/components/calculators/UkSavingsInterestTaxCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Savings Interest Tax Calculator — GrindStack",

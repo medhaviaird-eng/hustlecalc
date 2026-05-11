@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkChildcareVoucherComparison } from "@/components/calculators/UkChildcareVoucherComparison";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 const faqItems = [
   {

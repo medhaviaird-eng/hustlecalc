@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkEnergyBillsCalculator } from "@/components/calculators/UkEnergyBillsCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 import { RelatedTools } from "@/components/RelatedTools";
 
 export const metadata: Metadata = {

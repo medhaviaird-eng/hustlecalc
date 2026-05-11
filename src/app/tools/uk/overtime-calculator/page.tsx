@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkOvertimeCalculator } from "@/components/calculators/UkOvertimeCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Overtime Calculator — GrindStack",

@@ -1,7 +1,7 @@
 // src/app/tools/uk/bonus-calculator/page.tsx
 import type { Metadata } from "next";
 import { UkBonusCalculator } from "@/components/calculators/UkBonusCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Bonus Tax Calculator — GrindStack",

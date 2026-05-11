@@ -1,7 +1,7 @@
 // src/app/tools/uk/salary-sacrifice-optimizer/page.tsx
 import type { Metadata } from "next";
 import { UkSalarySacrificeOptimizer } from "@/components/calculators/UkSalarySacrificeOptimizer";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Salary Sacrifice Optimizer — GrindStack",

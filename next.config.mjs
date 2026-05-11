@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: process.env.DEPLOY === 'true' ? 'standalone' : undefined,
+  // Output: standalone only for non-Vercel deployments; Vercel handles SSR natively
+  // output: process.env.DEPLOY === 'true' ? 'standalone' : undefined,
   typescript: {
     ignoreBuildErrors: false,
   },

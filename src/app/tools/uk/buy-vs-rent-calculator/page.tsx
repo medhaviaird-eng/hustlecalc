@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkBuyVsRentCalculator } from "@/components/calculators/UkBuyVsRentCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "Buy vs. Rent Calculator (UK) — GrindStack",

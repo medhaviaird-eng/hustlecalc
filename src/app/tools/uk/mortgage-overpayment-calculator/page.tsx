@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkMortgageOverpaymentCalculator } from "@/components/calculators/UkMortgageOverpaymentCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Mortgage Overpayment Calculator — GrindStack",

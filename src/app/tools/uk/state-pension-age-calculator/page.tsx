@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkStatePensionAgeCalculator } from "@/components/calculators/UkStatePensionAgeCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK State Pension Age Calculator — GrindStack",

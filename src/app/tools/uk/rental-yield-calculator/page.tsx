@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkRentalYieldCalculator } from "@/components/calculators/UkRentalYieldCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Rental Yield Calculator — GrindStack",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkMortgageAffordabilityCalculator } from "@/components/calculators/UkMortgageAffordabilityCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Mortgage Affordability Calculator — GrindStack",

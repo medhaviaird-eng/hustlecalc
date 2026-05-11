@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkFreeTrialTracker } from "@/components/calculators/UkFreeTrialTracker";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Free Trial Tracker — GrindStack",

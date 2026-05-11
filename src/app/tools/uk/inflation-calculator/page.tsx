@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkInflationCalculator } from "@/components/calculators/UkInflationCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 const faqItems = [
   {

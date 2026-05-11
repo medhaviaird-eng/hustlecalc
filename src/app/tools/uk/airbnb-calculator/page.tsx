@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkAirbnbCalculator } from "@/components/calculators/UkAirbnbCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "Airbnb Calculator (UK) — GrindStack",

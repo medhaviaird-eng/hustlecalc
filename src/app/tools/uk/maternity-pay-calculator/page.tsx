@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkMaternityPayCalculator } from "@/components/calculators/UkMaternityPayCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Maternity Pay Calculator — GrindStack",

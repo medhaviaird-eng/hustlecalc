@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkNationalInsuranceCreditsCalculator } from "@/components/calculators/UkNationalInsuranceCreditsCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK National Insurance Credits Calculator — GrindStack",

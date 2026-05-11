@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkEmergencyFundCalculator } from "@/components/calculators/UkEmergencyFundCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Emergency Fund Calculator — GrindStack",

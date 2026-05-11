@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkTakeHomePayCalculator } from "@/components/calculators/UkTakeHomePayCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Take-Home Pay Calculator — GrindStack",

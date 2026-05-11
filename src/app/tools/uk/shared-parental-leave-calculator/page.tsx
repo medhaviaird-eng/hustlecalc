@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 import { UkSharedParentalLeaveCalculator } from "@/components/calculators/UkSharedParentalLeaveCalculator";
 
 export const metadata: Metadata = {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkCreditCardPayoffCalculator } from "@/components/calculators/UkCreditCardPayoffCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Credit Card Payoff Calculator — GrindStack",

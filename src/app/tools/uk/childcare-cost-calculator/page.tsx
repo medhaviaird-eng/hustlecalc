@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkChildcareCostCalculator } from "@/components/calculators/UkChildcareCostCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Childcare Cost Calculator — GrindStack",

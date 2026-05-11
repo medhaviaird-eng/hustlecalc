@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkRemittanceCalculator } from "@/components/calculators/UkRemittanceCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK International Transfer & Remittance Calculator — GrindStack",

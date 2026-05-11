@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkPensionWithdrawalCalculator } from "@/components/calculators/UkPensionWithdrawalCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Pension Withdrawal Calculator — GrindStack",

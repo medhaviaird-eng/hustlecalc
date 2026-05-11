@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkIsaCalculator } from "@/components/calculators/UkIsaCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK ISA Calculator — GrindStack",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UkCapitalGainsTaxCalculator } from "@/components/calculators/UkCapitalGainsTaxCalculator";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Capital Gains Tax Calculator — GrindStack",
