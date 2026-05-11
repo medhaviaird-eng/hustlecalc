@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { CalculatorSchemaMarkup } from "@/components/structured-data/CalculatorSchemaMarkup";
-import { UkSoleTraderVsLimitedCalculator } from "@/components/calculators/UkSoleTraderVsLimitedCalculator";
 import { CalculatorSchema } from "@/components/structured-data/CalculatorSchemaMarkup";
+import { UkSoleTraderVsLimitedCalculator } from "@/components/calculators/UkSoleTraderVsLimitedCalculator";
 
 export const metadata: Metadata = {
   title: "UK Sole Trader vs Limited Company Calculator — GrindStack",
@@ -30,11 +29,7 @@ export default function SoleTraderVsLimitedPage() {
 
   return (
     <main className="max-w-[1100px] mx-auto px-6 py-12">
-<<<<<<< Updated upstream
-      <CalculatorSchemaMarkup metadata={{ name: "UK Sole Trader vs Limited Company Calculator", description: "Compare your take-home pay and tax efficiency as a sole trader versus operating through a UK limited company.", url: "/tools/uk/sole-trader-vs-limited-company-calculator", category: "UK Finance" }} />
-=======
       <CalculatorSchema metadata={{ name: "UK Sole Trader vs Limited Company Calculator", description: "Compare your take-home pay and tax efficiency as a sole trader versus operating through a UK limited company.", url: "/tools/uk/sole-trader-vs-limited-company-calculator", category: "UK Finance" }} />
->>>>>>> Stashed changes
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
