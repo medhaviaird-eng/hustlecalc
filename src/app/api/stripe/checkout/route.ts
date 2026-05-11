@@ -52,6 +52,7 @@ export async function GET(request: NextRequest) {
       subscription_data: {
         metadata: {
           source: 'grindstack_pro',
+          userId: new URL(request.url).searchParams.get('userId') ?? 'anonymous',
         },
       },
     })
