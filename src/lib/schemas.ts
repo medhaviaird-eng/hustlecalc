@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 /**
  * Escapes HTML special characters to prevent XSS when content is rendered.
+ * Also neutralizes javascript: and data: protocols.
  */
 function escapeHtml(str: string): string {
   const htmlEscapes: Record<string, string> = {
@@ -11,7 +12,9 @@ function escapeHtml(str: string): string {
     '"': '&quot;',
     "'": '&#39;',
   };
-  return String(str).replace(/[&<>"']/g, (chr) => htmlEscapes[chr]);
+  // Neutralize dangerous protocols before HTML escaping
+  const neutralized = String(str).replace(/(javascript|data):/gi, '_proto_');
+  return neutralized.replace(/[&<>"']/g, (chr) => htmlEscapes[chr]);
 }
 
 /**

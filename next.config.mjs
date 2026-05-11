@@ -2,18 +2,11 @@
 const nextConfig = {
   output: process.env.DEPLOY === 'true' ? 'standalone' : undefined,
   experimental: {
-    // Tree-shake and code-split recharts for smaller bundle
     optimizePackageImports: ["recharts"],
   },
-  // Note: standalone output is set to true when DEPLOY=true env var is set.
-  // Without it, Next.js App Router renders all pages including /404 and /500
-  // as static pages, which triggers the '<Html> should not be imported' error
-  // when it uses the Pages Router _error component that imports Html.
   async headers() {
     return [
       {
-        // Embed routes — allow framing from same origin only (partner sites use /widget/ for dynamic framing)
-        // MUST come before /(.*) — Next.js applies first matching source
         source: '/embed/:slug*',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -63,9 +56,6 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Content-Security-Policy',
-            // No external CDNs — all assets bundled or self-hosted
-            // 'unsafe-inline' required for JSON-LD <script> blocks (statically generated FAQ schema)
-            // 'strict-dynamic' not used — Next.js handles nonce generation per request
             value: [
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://plausible.io",
@@ -79,7 +69,6 @@ const nextConfig = {
             ].join('; '),
           },
           {
-            // Restrict browser features we don't use — calculators don't need camera, mic, geolocation, etc.
             key: 'Permissions-Policy',
             value: [
               "camera=()",

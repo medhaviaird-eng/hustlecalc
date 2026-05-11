@@ -25,7 +25,9 @@ const SAFE_KEY_REGEX = /^[a-zA-Z0-9_-]+$/;
 const MAX_VALUE_LENGTH = 500;
 
 // Precompiled regex for dangerous patterns
-const DANGEROUS_PATTERN_REGEX = /<(script|data:|javascript:|vbscript:)/i;
+const DANGEROUS_PATTERN_REGEX = /<(script|javascript:|data:|vbscript:)/i;
+// Regex for dangerous protocols at the start of values (case-insensitive)
+const DANGEROUS_PROTOCOL_REGEX = /^(javascript:|data:|vbscript:)/i;
 
 /**
  * Encodes a key-value object into a URLSearchParams string.
