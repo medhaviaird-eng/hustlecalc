@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -16,35 +16,13 @@ export function UkMarriageAllowanceCalculator() {
   const [higherEarner, setHigherEarner] = useState(35000);
   const [country, setCountry] = useState<Country>("england");
 
-  const [maApiResult, setMaApiResult] = useState<MarriageAllowanceResult | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-    fetch("/api/uk-tax/marriage-allowance", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lowerEarnerIncome: lowerEarner, higherEarnerIncome: higherEarner, country }),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then(data => { if (!controller.signal.aborted) setMaApiResult(data); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-    return () => controller.abort();
-  }, [lowerEarner, higherEarner, country]);
-
   const higherEarnerUpperLimit = country === "scotland"
     ? SCOTTISH_TAX_BANDS.higherRate.threshold
     : UK_INCOME_TAX_BANDS.basicRate.threshold + UK_INCOME_TAX_BANDS.personalAllowance;
 
   const result: MarriageAllowanceResult = useMemo(() => {
-    return maApiResult ?? computeMarriageAllowance(lowerEarner, higherEarner, country);
-  }, [maApiResult, lowerEarner, higherEarner, country]);
+    return computeMarriageAllowance(lowerEarner, higherEarner, country);
+  }, [lowerEarner, higherEarner, country]);
 
   const resultsSummary = `Lower earner: ${formatGBP(lowerEarner)} | Higher earner: ${formatGBP(higherEarner)} | Country: ${country} | Eligible: ${result.eligible ? "Yes" : "No"} | Tax saving: ${result.eligible ? formatGBP(result.taxSaving) : "£0"}`;
 
@@ -69,11 +47,6 @@ export function UkMarriageAllowanceCalculator() {
               </div>
               <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl md:text-3xl text-primary">Marriage Allowance Calculator</h2>
-                {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                    syncing
-                  </span>
-                )}
               </div>
               <p className="text-sm text-secondary mt-1">Check if you can transfer £1,260 of unused personal allowance</p>
             </div>

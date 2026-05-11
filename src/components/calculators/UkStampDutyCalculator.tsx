@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { SelectField } from "@/components/ui/SelectField";
@@ -83,13 +83,6 @@ export function UkStampDutyCalculator() {
   const [isAdditionalProperty, setIsAdditionalProperty] = useState(false);
   const [country, setCountry] = useState<Country>("england");
 
-  // API result state
-  const [apiResult, setApiResult] = useState<{
-    stampDuty: number; effectiveRate: number; breakdown: { label: string; amount: number }[];
-  } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-
   const surcharge = isAdditionalProperty ? NI_SDLT_RATES.surchargeRate : 0;
 
   let stampDuty = 0;
@@ -153,31 +146,11 @@ export function UkStampDutyCalculator() {
 
   const monthlyMortgage = propertyPrice * 0.95 / 300; // Approx 95% LTV, 25yr term at 5%
 
-  // Use API result when available, fall back to client computation
-  const displayStampDuty = apiResult?.stampDuty ?? stampDuty;
-  const displayEffectiveRate = apiResult?.effectiveRate ?? effectiveRate;
-  const displayBreakdown = apiResult?.breakdown ?? breakdown;
+  const displayStampDuty = stampDuty;
+  const displayEffectiveRate = effectiveRate;
+  const displayBreakdown = breakdown;
 
   const resultsSummary = `Price: ${formatGBP(propertyPrice)} | ${country} | ${isFirstTimeBuyer ? "First-time buyer" : "Not first-time buyer"} | Stamp duty: ${formatGBP(Math.round(displayStampDuty))}`;
-
-  // API call for server-side computation and rate limiting
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-    fetch("/api/uk-tax/stamp-duty", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ propertyPrice, isFirstTimeBuyer, isAdditionalProperty, country }),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
-      .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-    return () => controller.abort();
-  }, [propertyPrice, isFirstTimeBuyer, isAdditionalProperty, country]);
 
   return (
     <>
@@ -200,11 +173,6 @@ export function UkStampDutyCalculator() {
               <p className="text-xs uppercase tracking-widest text-secondary mb-1">Property Purchase</p>
               <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl text-primary">Stamp Duty Calculator</h2>
-                {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                    syncing
-                  </span>
-                )}
               </div>
               <p className="text-sm text-secondary leading-relaxed">Calculate SDLT, LBTT, or WLT for UK property purchases</p>
             </div>

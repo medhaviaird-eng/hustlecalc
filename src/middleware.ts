@@ -65,7 +65,11 @@ export function middleware(req: NextRequest) {
       if (!/^[a-zA-Z0-9.-]+$/.test(d)) return false;
       return true;
     }
-    const safeDomain = isSafeDomain(embedDomain) ? embedDomain : "";
+    const safeDomain =
+      isSafeDomain(embedDomain) &&
+      (ALLOWED_EMBED_DOMAINS.length === 0 || ALLOWED_EMBED_DOMAINS.includes(embedDomain))
+        ? embedDomain
+        : "";
 
     const frameAncestors = safeDomain
       ? `'self' https://${safeDomain} https://*.${safeDomain}`
