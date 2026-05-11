@@ -143,6 +143,7 @@ function estimateMonthlyTax(grossMonthly: number, personalAllowance: number): nu
 export function UkTaxCodeChecker() {
   const [taxCodeInput, setTaxCodeInput] = useState("1257L");
   const [grossAnnual, setGrossAnnual] = useState(35000);
+  const [isLoading, setIsLoading] = useState(false);
 
   // API result states
   const [enginePAApi, setEnginePAApi] = useState<number | null>(null);
@@ -159,11 +160,13 @@ export function UkTaxCodeChecker() {
     paAbortRef.current?.abort();
     const controller = new AbortController();
     paAbortRef.current = controller;
+    setIsLoading(true);
     fetch(`/api/uk-tax/personal-allowance?grossAnnual=${grossAnnual}&country=england`, {
       signal: controller.signal,
     })
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setEnginePAApi(data.personalAllowance); })
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
   }, [grossAnnual]);
@@ -174,6 +177,7 @@ export function UkTaxCodeChecker() {
     const taxable = Math.max(0, grossAnnual - effectivePA);
     const controller = new AbortController();
     taxAbortRef.current = controller;
+    setIsLoading(true);
     fetch("/api/uk-tax/income-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -182,6 +186,7 @@ export function UkTaxCodeChecker() {
     })
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setAnnualTaxApi(data.incomeTax); })
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
   }, [grossAnnual, taxCodeInput]);
@@ -191,6 +196,7 @@ export function UkTaxCodeChecker() {
     engineTaxAbortRef.current?.abort();
     const controller = new AbortController();
     engineTaxAbortRef.current = controller;
+    setIsLoading(true);
     fetch("/api/uk-tax/income-tax", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -199,6 +205,7 @@ export function UkTaxCodeChecker() {
     })
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setEngineTaxApi(data.incomeTax); })
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
   }, [grossAnnual]);
@@ -208,9 +215,11 @@ export function UkTaxCodeChecker() {
     bandsAbortRef.current?.abort();
     const controller = new AbortController();
     bandsAbortRef.current = controller;
+    setIsLoading(true);
     fetch(`/api/uk-tax/bands?income=${grossAnnual}&country=england`, { signal: controller.signal })
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then(data => { if (!controller.signal.aborted) setBandsApi(data.bands); })
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); })
       .catch((err) => { if (err.name === "AbortError") return; });
     return () => controller.abort();
   }, [grossAnnual]);
@@ -431,7 +440,14 @@ export function UkTaxCodeChecker() {
         </div>
         <div>
           <p className="text-xs uppercase tracking-widest text-secondary mb-1">PAYE</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Tax Code Checker</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-serif text-2xl text-primary mb-1">Tax Code Checker</h2>
+            {isLoading && (
+              <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                syncing
+              </span>
+            )}
+          </div>
           <p className="text-sm text-secondary leading-relaxed">Understand what your UK tax code means and how it affects your pay</p>
         </div>
       </div>
