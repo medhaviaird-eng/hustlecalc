@@ -66,7 +66,10 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    return NextResponse.redirect(session.url)
+    return NextResponse.json(
+      { url: session.url },
+      { status: 200, headers: { ...corsHeaders(request), ...securityHeaders() } }
+    )
   } catch (error) {
     console.error('Stripe checkout error:', error)
     return NextResponse.json(
