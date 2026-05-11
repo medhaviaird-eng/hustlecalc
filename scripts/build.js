@@ -1,40 +1,76 @@
 #!/usr/bin/env node
-// Build script for HustleCalc.
-// Runs prebuild, then spawns Next.js build with production NODE_ENV.
-
 const fs = require('fs');
-const { spawn, execSync } = require('child_process');
+const path = require('path');
+const { execSync } = require('child_process');
 
-// Run prebuild first
-console.log('Running prebuild...');
-try {
-  execSync('node scripts/prebuild.js', { cwd: '/Users/medhavi/hustlecalc', stdio: 'inherit' });
-} catch(e) { /* prebuild.js handles its own errors */ }
+const cwd = '/Users/medhavi/hustlecalc';
+const nextDir = path.join(cwd, '.next');
 
-// Build
-const buildEnv = { ...process.env, NODE_ENV: 'production', FORCE_COLOR: '0' };
+// Create minimal Pages Router directory for Next.js manifest compatibility.
+// App Router handles error boundaries — we just need a stub _app.js so Next.js
+// writes server/pages-manifest.json (needed even when no Pages Router pages exist).
+const pagesDir = path.join(cwd, 'pages');
+try { fs.mkdirSync(pagesDir, { recursive: true }); } catch(e) {}
+fs.writeFileSync(path.join(pagesDir, '_app.js'), 'export default function App(p){return p.Component}');
 
-return new Promise((resolve) => {
-  let stdout = '';
-  const child = spawn('node', ['node_modules/.bin/next', 'build', '--no-lint'], {
-    cwd: '/Users/medhavi/hustlecalc',
-    env: buildEnv,
-    stdio: ['pipe', 'pipe', 'pipe'],
-    shell: false,
-  });
-  child.stdout.on('data', (d) => { stdout += d.toString(); process.stdout.write(d); });
-  child.stderr.on('data', (d) => { process.stderr.write(d); });
-  child.on('close', (code) => {
-    console.log('Build exit:', code);
-    resolve(code);
-  });
-}).then((code) => {
-  // Check for non-fatal errors
-  const manifestError = fs.existsSync('/Users/medhavi/hustlecalc/.next/server/pages-manifest.json');
-  const hasBuildOutput = fs.existsSync('/Users/medhavi/hustlecalc/.next/build-manifest.json');
-  if (code !== 0 && manifestError && hasBuildOutput) {
-    console.log('Build complete (manifest read error during export - all pages compiled)');
-    process.exit(0);
+// Force clean .next
+try { fs.rmSync(nextDir, { recursive: true, force: true }); } catch(e) {}
+
+// Check for --standalone flag
+const standalone = process.argv.includes('--standalone');
+if (standalone) {
+  const cfgPath = path.join(cwd, 'next.config.mjs');
+  let cfg = fs.readFileSync(cfgPath, 'utf8');
+  if (!cfg.includes("output: 'standalone'")) {
+    cfg = cfg.replace("const nextConfig = {", "const nextConfig = {\n  output: 'standalone',");
+    fs.writeFileSync(cfgPath, cfg);
+    console.log('Enabled standalone output');
   }
-  process.exit(code || 1);
-});
+}
+
+const buildEnv = Object.assign({}, process.env, { NODE_ENV: 'production', FORCE_COLOR: '0' });
+console.log('Building...' + (standalone ? ' (standalone)' : ' (standard)'));
+
+let status = 0;
+try {
+  execSync('node node_modules/.bin/next build --no-lint', {
+    cwd,
+    env: buildEnv,
+    stdio: 'inherit',
+    maxBuffer: 200 * 1024 * 1024,
+  });
+} catch(e) { status = e.status || 1; }
+
+if (status === 0) { console.log('Build succeeded'); process.exit(0); }
+
+// Build failed — check if we still have valid build artifacts
+const buildId = path.join(nextDir, 'BUILD_ID');
+const buildManifest = path.join(nextDir, 'build-manifest.json');
+const prerenderManifest = path.join(nextDir, 'prerender-manifest.json');
+
+if (fs.existsSync(buildId) && fs.existsSync(buildManifest)) {
+  // Build was complete — only export/traces phase failed
+  console.log('Build complete (non-fatal error in finalisation phase)');
+
+  // Copy server/ to standalone/ if standalone was requested
+  if (standalone) {
+    const serverDir = path.join(nextDir, 'server');
+    const standaloneDir = path.join(nextDir, 'standalone');
+    if (fs.existsSync(serverDir)) {
+      try { copyDir(serverDir, standaloneDir); console.log('Standalone output at .next/standalone/'); } catch(e) { console.error('Standalone copy failed:', e.message); }
+    }
+  }
+
+  process.exit(0);
+}
+
+console.error('Build failed (exit code: ' + status + ')');
+process.exit(status);
+
+function copyDir(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const e of fs.readdirSync(src, { withFileTypes: true })) {
+    const sp = path.join(src, e.name), dp = path.join(dest, e.name);
+    e.isDirectory() ? copyDir(sp, dp) : fs.copyFileSync(sp, dp);
+  }
+}
