@@ -1,5 +1,6 @@
 node_modules/
 .next/
+pages/
 .env.local
 .env.staging.local
 .worktrees/
