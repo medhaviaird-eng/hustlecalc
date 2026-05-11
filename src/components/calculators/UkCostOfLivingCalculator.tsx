@@ -52,6 +52,7 @@ export function UkCostOfLivingCalculator() {
   const [years, setYears] = useState(5);
   const [compareCity, setCompareCity] = useState("Manchester");
   const [baseCity, setBaseCity] = useState("London");
+  const [isLoading, setIsLoading] = useState(false);
 
   type UkTaxApiResult = ReturnType<typeof computeFullUkTaxBreakdown>;
   const [taxApiResult, setTaxApiResult] = useState<UkTaxApiResult | null>(null);
@@ -61,6 +62,7 @@ export function UkCostOfLivingCalculator() {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    setIsLoading(true);
 
     const payload = {
       grossAnnual: salary,
@@ -83,7 +85,7 @@ export function UkCostOfLivingCalculator() {
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then((data) => { if (data.result) setTaxApiResult(data.result); })
       .catch((err) => { if (err.name === "AbortError") return; })
-      .finally(() => { if (!controller.signal.aborted) {} });
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
 
     return () => controller.abort();
   }, [salary]);
@@ -161,7 +163,14 @@ export function UkCostOfLivingCalculator() {
             </div>
             <div>
               <p className="text-xs uppercase tracking-widest text-secondary mb-1">Regional Analysis</p>
-              <h2 className="font-serif text-2xl text-primary mb-1">Cost of Living Calculator</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-serif text-2xl text-primary mb-1">Cost of Living Calculator</h2>
+                {isLoading && (
+                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                    syncing
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-secondary leading-relaxed">Compare purchasing power across UK regions</p>
             </div>
           </div>

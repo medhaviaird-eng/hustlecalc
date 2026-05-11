@@ -46,6 +46,7 @@ export function UkLifetimeIsaDecisionCalculator() {
   const [growthRate, setGrowthRate] = useState(5.0);
   const [goal, setGoal] = useState<Goal>("first_home");
   const [alreadyContributed, setAlreadyContributed] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
 
   // API result state
   const [apiResult, setApiResult] = useState<{
@@ -68,6 +69,7 @@ export function UkLifetimeIsaDecisionCalculator() {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    setIsLoading(true);
     fetch("/api/uk-tax/lifetime-isa", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -76,7 +78,7 @@ export function UkLifetimeIsaDecisionCalculator() {
     })
       .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
       .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
-      .catch((err) => { if (err.name === "AbortError") return; });
+      .catch((err) => { if (err.name === "AbortError") return; }).finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
     return () => controller.abort();
   }, [annualContribution, years, growthRate, goal, alreadyContributed]);
 
@@ -112,7 +114,14 @@ export function UkLifetimeIsaDecisionCalculator() {
             </div>
             <div>
               <p className="text-xs uppercase tracking-widest text-secondary mb-1">Savings & Investments</p>
-              <h2 className="font-serif text-2xl text-primary mb-1">Lifetime ISA (LISA) Decision Calculator</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-serif text-2xl text-primary mb-1">Lifetime ISA (LISA) Decision Calculator</h2>
+                {isLoading && (
+                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                    syncing
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-secondary leading-relaxed">Compare house purchase vs retirement savings, see the 25% government bonus and withdrawal penalties</p>
             </div>
           </div>
