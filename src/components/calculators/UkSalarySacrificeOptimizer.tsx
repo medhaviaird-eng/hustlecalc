@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo } from "react";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
@@ -48,27 +48,8 @@ export function UkSalarySacrificeOptimizer() {
   // Yearly projection
   const [projectionYears, setProjectionYears] = useState(5);
 
-  // API state for marginal rate
-  const [marginalRateApi, setMarginalRateApi] = useState<number | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    fetch(`/api/uk-tax/marginal-rate?income=${grossAnnual - pensionContribution}&country=england`, {
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (data.marginalRate) setMarginalRateApi(data.marginalRate); })
-      .catch((err) => { if (err.name === "AbortError") return; });
-
-    return () => controller.abort();
-  }, [grossAnnual, pensionContribution]);
-
-  // Calculate marginal rate (prefer API result, fallback to client computation)
-  const marginalRate = marginalRateApi ?? getMarginalRate(grossAnnual - pensionContribution, "england");
+  // Calculate marginal rate using client-side computation
+  const marginalRate = getMarginalRate(grossAnnual - pensionContribution, "england");
 
   // ===== PENSION CALCULATIONS =====
   const pensionTaxSaving = pensionContribution * marginalRate;
