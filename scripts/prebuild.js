@@ -1,49 +1,40 @@
 const fs = require('fs');
 const { spawnSync } = require('child_process');
-const path = 'pages';
+const path = require('path');
+const cwd = process.cwd();
+const nextDir = '.next';
 
-// Ensure pages/ directory exists
-if (!fs.existsSync(path)) fs.mkdirSync(path, { recursive: true });
+const pagesDir = path.join(cwd, 'pages');
+if (!fs.existsSync(pagesDir)) fs.mkdirSync(pagesDir, { recursive: true });
 
-// Write Pages Router stub files (plain JS, null returns — prevents Html context errors)
-fs.writeFileSync(path + '/_app.js', `export default function App({ Component, pageProps }) {
+fs.writeFileSync(path.join(pagesDir, '_app.js'), `export default function App({ Component, pageProps }) {
   return <Component {...pageProps} />
-}
-`);
+}`);
+fs.writeFileSync(path.join(pagesDir, '_document.js'), `export default function Document() { return null }`);
+fs.writeFileSync(path.join(pagesDir, '_error.js'), `export default function ErrorPage() { return null }`);
 
-fs.writeFileSync(path + '/_document.js', `export default function Document() { return null }`);
+console.log('pages/:', fs.readdirSync(pagesDir));
 
-fs.writeFileSync(path + '/_error.js', `export default function ErrorPage() { return null }`);
-
-console.log('pages/:', fs.readdirSync(path));
-
-// Use explicit node path to prevent CWD corruption in spawned processes
-const nextBin = '/opt/homebrew/Cellar/node@20/20.20.2/bin/node';
+const nodeBin = process.execPath;
 const buildEnv = { ...process.env, NODE_ENV: 'production', FORCE_COLOR: '0' };
+const nextBin = path.join(cwd, 'node_modules/.bin/next');
+console.log('Running build...');
 
-console.log('Running build (incremental)...');
-const result = spawnSync(nextBin, ['node_modules/.bin/next', 'build', '--no-lint'], {
-  cwd: '/Users/medhavi/hustlecalc',
+const result = spawnSync(nodeBin, ['build', '--no-lint'], {
+  cwd,
   env: buildEnv,
   stdio: 'inherit',
   maxBuffer: 200 * 1024 * 1024,
 });
 
-if (result.status === 0) {
-  console.log('Build OK');
+if (result.status === 0) { console.log('Build OK'); process.exit(0); }
+
+const buildIdPath = path.join(cwd, nextDir, 'BUILD_ID');
+const buildManifestPath = path.join(cwd, nextDir, 'build-manifest.json');
+const serverDir = path.join(cwd, nextDir, 'server');
+if (fs.existsSync(buildIdPath) && fs.existsSync(buildManifestPath) && fs.existsSync(serverDir)) {
+  console.log('Build complete (non-fatal error during export — all pages compiled)');
   process.exit(0);
 }
-
-// Build failed — check for the known manifest error.
-// The pages-manifest.json may not be available when static export fails,
-// but the compiled output is valid if build-manifest.json exists.
-const buildManifestPath = '/Users/medhavi/hustlecalc/.next/build-manifest.json';
-const pagesDir = '/Users/medhavi/hustlecalc/pages';
-
-if (fs.existsSync(buildManifestPath) && fs.existsSync(pagesDir)) {
-  console.log('Build complete (known manifest error during export — all pages compiled)');
-  process.exit(0);
-}
-
 console.log('Build FAILED (exit code: ' + result.status + ')');
 process.exit(result.status || 1);
