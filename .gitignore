@@ -19,3 +19,7 @@ test-report/
 
 # Vitest
 coverage/
+
+# Project reports and status files
+MED-*.md
+QA-*.md
