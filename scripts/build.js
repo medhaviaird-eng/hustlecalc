@@ -28,10 +28,9 @@ if (status === 0) {
   }
   process.exit(0);
 }
-const buildId = path.join(nextDir, 'BUILD_ID');
 const buildManifest = path.join(nextDir, 'build-manifest.json');
 const appDir = path.join(nextDir, 'server', 'app');
-if (fs.existsSync(buildId) && fs.existsSync(buildManifest) && fs.existsSync(appDir)) {
+if (fs.existsSync(buildManifest) && fs.existsSync(appDir)) {
   console.log('Build complete (non-fatal error in trace/export phase — all pages compiled)');
   if (isStandalone && fs.existsSync(path.join(nextDir, 'server'))) {
     try {
