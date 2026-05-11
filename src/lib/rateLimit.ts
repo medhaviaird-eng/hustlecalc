@@ -83,5 +83,20 @@ export function getRateLimitKey(req: Request): string {
       return firstIp;
     }
   }
-  return headers.get("x-real-ip") ?? "unknown";
+  const realIp = headers.get("x-real-ip");
+  if (realIp) {
+    return realIp;
+  }
+  // No IP headers — use a hash of User-Agent + Accept-Language
+  // to avoid a shared "unknown" bucket while remaining hard to spoof
+  const ua = headers.get("user-agent") ?? "";
+  const al = headers.get("accept-language") ?? "";
+  let hash = 0;
+  for (let i = 0; i < ua.length; i++) {
+    hash = (hash * 31 + ua.charCodeAt(i)) & 0xffffffff;
+  }
+  for (let i = 0; i < al.length; i++) {
+    hash = (hash * 33 + al.charCodeAt(i)) & 0xffffffff;
+  }
+  return `ua:${hash.toString(16)}`;
 }

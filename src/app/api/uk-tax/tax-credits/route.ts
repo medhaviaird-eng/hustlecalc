@@ -50,7 +50,6 @@ export async function POST(req: NextRequest) {
   const childcareAmount = childcareCostsMap[childcareCostsRaw] ?? 0;
   const hoursPerWeek = clamp(Math.floor(Number(body.hoursPerWeek ?? 35)), 0, 80);
 
-  const CHILDCARE_AMOUNTS: Record<string, number> = { none: 0, low: 6000, medium: 12000, high: 18000 };
   const childcareEligibleAmount = childcareAmount;
 
   // Working Tax Credit calculation

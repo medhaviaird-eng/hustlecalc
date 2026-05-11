@@ -36,8 +36,8 @@ export async function POST(req: NextRequest) {
   // Filter to valid tax years that exist in CLASS3_NI_RATES
   const validYears = Object.keys(CLASS3_NI_RATES);
   const gapYears: string[] = rawGapYears
-    .filter((y): y is string => typeof y === "string" && validYears.includes(y))
-    .slice(0, 35);
+    .slice(0, 35)
+    .filter((y): y is string => typeof y === "string" && validYears.includes(y));
 
   const projectedYears = currentQualifyingYears + gapYears.length;
   const fullWeeklyPension = STATE_PENSION.fullNewStatePension;

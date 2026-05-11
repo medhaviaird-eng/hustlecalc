@@ -38,13 +38,13 @@ export async function POST(req: NextRequest) {
 
   const rawYears = Array.isArray(body.years) ? body.years : [];
   const years: YearEntry[] = rawYears
+    .slice(0, 10)
     .filter((y): y is YearEntry =>
       y !== null && typeof y === "object" &&
       typeof y.year === "string" &&
       typeof y.gains === "number" &&
       typeof y.losses === "number"
-    )
-    .slice(0, 10);
+    );
 
   const projectedGain = clamp(Number(body.projectedGain ?? 0), 0, 100_000_000);
   const cgtRate = [0.10, 0.18, 0.20, 0.24, 0.28].includes(Number(body.cgtRate))
