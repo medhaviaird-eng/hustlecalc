@@ -19,10 +19,8 @@ console.log('pages/:', fs.readdirSync(pagesDir).join(', '));
 try { fs.rmSync(nextDir, { recursive: true, force: true }); } catch(e) {}
 
 const buildEnv = { ...process.env, NODE_ENV: 'production', FORCE_COLOR: '0' };
-const result = spawnSync('node', ['node_modules/.bin/next', 'build', '--no-lint'], {
-  cwd, env: buildEnv, stdio: 'inherit', maxBuffer: 200 * 1024 * 1024, windowsHide: true,
-});
-const status = result.status ?? (result.error ? 1 : 0);
+let buildStatus = 0;
+try { require('child_process').execSync('node node_modules/.bin/next build --no-lint', { cwd, env: buildEnv, stdio: 'inherit', maxBuffer: 200 * 1024 * 1024 }); } catch(e) { buildStatus = e.status || 1; }
 
 if (status === 0) {
   console.log('Build OK');
