@@ -429,8 +429,8 @@ export default function HomePage() {
       >
         <Link href="/" aria-label="GrindStack home" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M14 3L25.258 23H2.742L14 3Z" fill="#0F4C5C" />
-            <path d="M14 10L20.258 21H7.742L14 10Z" fill="#C9A84C" />
+            <path d="M14 3L25.258 23H2.742L14 3Z" fill="var(--color-primary)" />
+            <path d="M14 10L20.258 21H7.742L14 10Z" fill="var(--color-accent)" />
           </svg>
           <span className="font-serif" style={{ fontSize: '18px', color: 'var(--color-text-primary)' }}>
             GrindStack
