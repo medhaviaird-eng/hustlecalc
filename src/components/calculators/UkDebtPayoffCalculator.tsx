@@ -209,7 +209,7 @@ export function UkDebtPayoffCalculator() {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isBetter ? "text-green-600" : "text-primary"}>
                   {isBetter ? <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /> : <><circle cx="12" cy="12" r="10" /><path d="M8 12h8M12 8v8" /></>}
                 </svg>
-                <p className="text-xs uppercase tracking-wider font-medium" style={{ color: isBetter ? "#15803d" : undefined }}>
+                <p className={`text-xs uppercase tracking-wider font-medium ${isBetter ? "text-green-600" : "text-primary"}`}>
                   {label}
                 </p>
               </div>
