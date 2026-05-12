@@ -157,9 +157,9 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
   const overBudget = Math.max(0, total - netMonthly);
 
   const BREAKDOWN_ITEMS = [
-    { label: "Needs", amount: needs, percent: needsPercent, target: 50, color: "#0F4C5C" },
-    { label: "Wants", amount: wants, percent: wantsPercent, target: 30, color: "#C9A84C" },
-    { label: "Savings", amount: savings, percent: savingsPercent, target: 20, color: "#4A7C59" },
+    { label: "Needs", amount: needs, percent: needsPercent, target: 50, color: "var(--color-primary)" },
+    { label: "Wants", amount: wants, percent: wantsPercent, target: 30, color: "var(--color-budget-wants)" },
+    { label: "Savings", amount: savings, percent: savingsPercent, target: 20, color: "var(--color-safe)" },
   ];
 
   const FOCUS_ITEMS: string[] = [];

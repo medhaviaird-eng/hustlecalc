@@ -23,6 +23,7 @@
   --color-cost-low:   #4A7C59;
   --color-cost-mid:   #0F4C5C;
   --color-cost-high:  #C0392B;
+  --color-budget-wants: #C9A84C;
 
   --shadow-card:       0 4px 24px rgba(0,0,0,0.08);
   --shadow-subtle:     0 2px 8px rgba(0,0,0,0.04);
