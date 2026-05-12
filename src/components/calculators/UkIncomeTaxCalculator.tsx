@@ -201,7 +201,7 @@ export function UkIncomeTaxCalculator() {
 
                 {taxDifference !== 0 && (
                   <div className={`rounded-card p-3 ${taxDifference > 0 ? 'bg-error/5 border border-error/30' : 'bg-green-50 border border-green-400/40'}`}>
-                    <p className="text-xs font-medium" style={{ color: taxDifference > 0 ? 'var(--color-error)' : '#16a34a' }}>
+                    <p className={`text-xs font-medium ${taxDifference > 0 ? 'text-error' : 'text-success'}`}>
                       {taxDifference > 0
                         ? `You pay ${formatGBP(Math.round(taxDifference))} MORE tax in ${CURRENT_TAX_YEAR} due to frozen personal allowance`
                         : `You pay ${formatGBP(Math.round(Math.abs(taxDifference)))} LESS tax in ${CURRENT_TAX_YEAR}`
