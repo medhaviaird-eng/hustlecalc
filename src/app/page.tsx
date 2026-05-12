@@ -114,7 +114,7 @@ export default function HomePage() {
         style={{
           padding: '96px 24px 80px',
           textAlign: 'center',
-          maxWidth: '720px',
+          maxWidth: '900px',
           margin: '0 auto',
         }}
       >
@@ -245,7 +245,7 @@ export default function HomePage() {
         aria-labelledby="value-props-heading"
         style={{
           padding: '0 24px 80px',
-          maxWidth: '960px',
+          maxWidth: '1280px',
           margin: '0 auto',
         }}
       >
@@ -310,7 +310,7 @@ export default function HomePage() {
           borderBottom: '1px solid var(--color-border)',
         }}
       >
-        <div style={{ maxWidth: '960px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
           <h2
             id="categories-heading"
             className="font-serif"
@@ -418,7 +418,7 @@ export default function HomePage() {
       <footer
         style={{
           padding: '40px 24px',
-          maxWidth: '960px',
+          maxWidth: '1280px',
           margin: '0 auto',
           display: 'flex',
           flexDirection: 'column',

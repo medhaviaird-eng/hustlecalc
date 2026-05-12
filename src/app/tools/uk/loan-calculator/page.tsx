@@ -32,7 +32,7 @@ const faqItems = [
 
 export default function LoanCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Loan Calculator", description: "Calculate UK monthly loan payment, total interest, and total cost. Supports any loan amount, rate, and term.", url: "/tools/uk/loan-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

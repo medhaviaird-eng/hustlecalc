@@ -28,7 +28,7 @@ export default function CreditCardPayoffPage() {
   ];
 
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Credit Card Payoff Calculator", description: "See the true cost of minimum payments vs fixed payments vs balance transfer. Shows how much interest you're really paying.", url: "/tools/uk/credit-card-payoff-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

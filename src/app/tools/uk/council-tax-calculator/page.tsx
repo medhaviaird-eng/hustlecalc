@@ -32,7 +32,7 @@ export default function CouncilTaxPage() {
   ];
 
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Council Tax Calculator", description: "Estimate your council tax bill by band. Shows annual, monthly, and weekly costs with the 25% single person discount.", url: "/tools/uk/council-tax-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

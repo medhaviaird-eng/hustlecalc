@@ -40,7 +40,7 @@ export default function EnergyCalculatorPage() {
   ];
 
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Energy Bills Calculator", description: "Track how UK energy price cap changes affect your annual bills. Compare any period from 2019 to present, adjust for your usage.", url: "/tools/uk/energy-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

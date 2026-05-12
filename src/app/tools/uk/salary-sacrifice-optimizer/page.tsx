@@ -39,7 +39,7 @@ const faqItems = [
 
 export default function SalarySacrificeOptimizerPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Salary Sacrifice Optimizer", description: "Compare pension contributions, student loan repayments, and childcare vouchers. See the true net benefit of salary sacrifice schemes and optimize your take-home pay.", url: "/tools/uk/salary-sacrifice-optimizer", category: "UK Finance" }} />
       <script
         type="application/ld+json"

@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 
 export default function UkInflationCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-8">
+    <main className="max-w-[1400px] mx-auto px-6 py-8">
       <CalculatorSchemaMarkup metadata={{ name: "UK Inflation Calculator", description: "Calculate the future cost of today's money and see how inflation erodes purchasing power over time using UK CPI rates.", url: "/tools/uk/inflation-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

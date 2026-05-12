@@ -32,7 +32,7 @@ const faqItems = [
 
 export default function EmergencyFundPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Emergency Fund Calculator", description: "See how much you need saved for a financial cushion, how long your current savings would last, and how long it takes to build your target fund.", url: "/tools/uk/emergency-fund-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

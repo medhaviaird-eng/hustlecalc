@@ -28,7 +28,7 @@ const faqItems = [
 
 export default function BudgetCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Budget Calculator", description: "Apply the 50/30/20 rule to your UK income. See how your spending breaks down into needs, wants, and savings.", url: "/tools/uk/budget-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

@@ -30,7 +30,7 @@ export default function BonusCalculatorPage() {
   ];
 
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Bonus Tax Calculator", description: "See exactly how much of your bonus lands in your pocket after income tax and National Insurance. Includes employer NI cost.", url: "/tools/uk/bonus-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

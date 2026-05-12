@@ -33,7 +33,7 @@ const faqItems = [
 
 export default function PayRisePage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Pay Rise Calculator", description: "See exactly how much a pay rise adds to your monthly take-home after income tax and NI. Includes threshold-crossing warnings.", url: "/tools/uk/pay-rise-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

@@ -33,7 +33,7 @@ const faqItems = [
 
 export default function IncomeTaxCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

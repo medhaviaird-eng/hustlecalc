@@ -43,7 +43,7 @@ const faqItems = [
 
 export default function FireCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK FIRE Calculator", description: "Plan your path to UK financial independence. Projects your FIRE number using UK state pension, ISA bridge strategies, and UK tax-efficient withdrawal sequencing.", url: "/tools/uk/fire-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

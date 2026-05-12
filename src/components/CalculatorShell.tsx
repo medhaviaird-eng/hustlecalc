@@ -70,7 +70,7 @@ export function CalculatorShell({
 
       {/* Two-column layout: inputs (left) + results (right, sticky) */}
       {/* Mobile: single column stacked. md+: 55/45 split. lg+: sticky results column. */}
-      <div className="grid grid-cols-1 md:grid-cols-[55%_45%] gap-8 md:gap-10 lg:gap-12 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-10 items-start max-w-[1400px] mx-auto">
         {/* Left: Inputs */}
         <div className={`flex flex-col gap-${leftGap}`}>{left}</div>
 

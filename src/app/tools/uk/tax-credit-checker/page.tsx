@@ -33,7 +33,7 @@ const faqItems = [
 
 export default function TaxCreditCheckerPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Tax Credit Checker", description: "Check your eligibility for UK Working Tax Credit and Child Tax Credit including income thresholds.", url: "/tools/uk/tax-credit-checker", category: "UK Finance" }} />
       <script
         type="application/ld+json"

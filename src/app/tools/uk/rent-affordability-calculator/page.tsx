@@ -32,7 +32,7 @@ const faqItems = [
 
 export default function RentAffordabilityPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Rent Affordability Calculator", description: "See how much rent is safe at your salary level. Based on the 30-33% gross income rule with real UK take-home pay calculations.", url: "/tools/uk/rent-affordability-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

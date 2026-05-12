@@ -53,7 +53,7 @@ export default function PensionWithdrawalPage() {
   ];
 
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Pension Withdrawal Calculator", description: "Compare flexible drawdown vs annuity purchase for your UK pension. See tax implications, project fund value, and plan retirement income.", url: "/tools/uk/pension-withdrawal-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

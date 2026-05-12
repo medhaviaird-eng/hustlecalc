@@ -43,7 +43,7 @@ const faqItems = [
 
 export default function RemittanceCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK International Transfer & Remittance Calculator", description: "Compare the real cost of sending money abroad from the UK. See bank fees, Wise, Revolut, Remitly and Western Union side-by-side including hidden exchange rate spreads.", url: "/tools/uk/remittance-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

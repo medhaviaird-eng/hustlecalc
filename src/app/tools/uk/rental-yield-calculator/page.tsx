@@ -38,7 +38,7 @@ const faqItems = [
 
 export default function RentalYieldCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Rental Yield Calculator", description: "Calculate gross and net rental yield, cash-on-cash return, and ROI on UK buy-to-let properties. Considers void periods, mortgage costs, maintenance, and tax.", url: "/tools/uk/rental-yield-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

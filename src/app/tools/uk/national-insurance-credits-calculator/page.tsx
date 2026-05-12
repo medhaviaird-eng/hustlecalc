@@ -33,7 +33,7 @@ const faqItems = [
 
 export default function NICreditsCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK National Insurance Credits Calculator", description: "Check your NI record for gaps and see how to fill them. Calculate the cost of voluntary NI contributions to protect your State Pension.", url: "/tools/uk/national-insurance-credits-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

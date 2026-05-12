@@ -28,7 +28,7 @@ const faqItems = [
 
 export default function MarriageAllowancePage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Marriage Allowance Calculator", description: "Check if you qualify for Marriage Allowance — transferring £1,260 of your Personal Allowance to your spouse. Shows eligibility and annual tax saving.", url: "/tools/uk/marriage-allowance-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

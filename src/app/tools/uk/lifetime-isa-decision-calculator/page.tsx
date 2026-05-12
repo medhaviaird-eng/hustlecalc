@@ -32,7 +32,7 @@ const faqItems = [
 
 export default function LifetimeIsaDecisionPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Lifetime ISA (LISA) Decision Calculator", description: "Compare using your Lifetime ISA for a first home vs retirement. Calculate the 25% government bonus, withdrawal penalties, and LISA vs pension comparison.", url: "/tools/uk/lifetime-isa-decision-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

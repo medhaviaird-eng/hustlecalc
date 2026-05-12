@@ -28,7 +28,7 @@ export default function CostOfLivingPage() {
   ];
 
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Cost of Living Calculator", description: "Compare purchasing power across UK regions. See how far your salary goes in London vs the North East, and what's the real cost difference.", url: "/tools/uk/cost-of-living-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

@@ -28,7 +28,7 @@ export default function SoleTraderVsLimitedPage() {
   ];
 
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Sole Trader vs Limited Company Calculator", description: "Compare your take-home pay and tax efficiency as a sole trader versus operating through a UK limited company.", url: "/tools/uk/sole-trader-vs-limited-company-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

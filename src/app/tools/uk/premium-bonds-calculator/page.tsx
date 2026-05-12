@@ -32,7 +32,7 @@ const faqItems = [
 
 export default function PremiumBondsPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Premium Bonds Calculator", description: "Calculate your odds of winning with NS&I Premium Bonds. See expected annual prize, monthly win probability, and comparison to regular savings.", url: "/tools/uk/premium-bonds-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

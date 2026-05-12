@@ -134,7 +134,7 @@ const categories = [
 
 export default function UkHubPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       {/* UK badge */}
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">

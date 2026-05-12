@@ -38,7 +38,7 @@ const faqItems = [
 
 export default function EmergencyTaxCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Emergency Tax Calculator", description: "Calculate tax under emergency PAYE codes (BR, D0, Week1/Month1). See how much you may be over or under-deducted.", url: "/tools/uk/emergency-tax-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

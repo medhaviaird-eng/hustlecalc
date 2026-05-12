@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SubscriptionCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Subscription Calculator", description: "Track and calculate the annual cost of your UK subscriptions including streaming, software, and membership services.", url: "/tools/uk/subscription-calculator", category: "UK Finance" }} />
       <div className="mb-4">
         <span className="text-xs font-medium uppercase tracking-widest text-secondary">

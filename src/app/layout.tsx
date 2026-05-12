@@ -80,7 +80,7 @@ export default function RootLayout({
           style={{ borderBottom: '1px solid var(--color-border)' }}
         >
           <nav
-            className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between"
+            className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between"
             aria-label="Main navigation"
           >
             {/* Logo */}

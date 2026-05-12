@@ -43,7 +43,7 @@ const faqItems = [
 
 export default function MaternityPayCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Maternity Pay Calculator", description: "Calculate Statutory Maternity Pay (SMP): 6 weeks at 90% earnings + 33 weeks at the flat rate. Compare with self-employed SSP and freelance Maternity Allowance.", url: "/tools/uk/maternity-pay-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"

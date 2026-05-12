@@ -42,6 +42,9 @@ const config: Config = {
       },
       maxWidth: {
         calc: '960px',
+        container: '1280px',
+        calculator: '1400px',
+        wide: '1536px',
       },
       boxShadow: {
         card: '0 4px 24px rgba(0,0,0,0.08)',

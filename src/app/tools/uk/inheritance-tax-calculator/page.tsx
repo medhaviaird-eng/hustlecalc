@@ -33,7 +33,7 @@ const faqItems = [
 
 export default function InheritanceTaxCalculatorPage() {
   return (
-    <main className="max-w-[1100px] mx-auto px-6 py-12">
+    <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Inheritance Tax Calculator", description: "Calculate potential Inheritance Tax (IHT) liability on your estate including nil-rate band, residence nil-rate band, tapered gifts, and charity exemptions.", url: "/tools/uk/inheritance-tax-calculator", category: "UK Finance" }} />
       <script
         type="application/ld+json"
