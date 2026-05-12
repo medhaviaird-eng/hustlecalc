@@ -308,7 +308,7 @@ export function Match401kCalculator() {
               className="h-full rounded-full transition-all duration-500"
               style={{
                 width: `${Math.min(100, (contribPct / Math.max(maxMatchPct, contribPct)) * 100)}%`,
-                backgroundColor: isMissingMatch ? "#E07B39" : "#4A7C59",
+                backgroundColor: isMissingMatch ? "var(--color-stretch)" : "var(--color-safe)",
               }}
             />
           </div>

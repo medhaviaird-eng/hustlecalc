@@ -90,9 +90,9 @@ function computeFederalTax(taxableIncome: number, filingStatus: string): number 
 }
 
 function getEffectiveColor(rate: number): string {
-  if (rate < 0.25) return "#4A7C59";
-  if (rate < 0.35) return "#E07B39";
-  return "#C0392B";
+  if (rate < 0.25) return "var(--color-safe)";
+  if (rate < 0.35) return "var(--color-stretch)";
+  return "var(--color-error)";
 }
 
 export function FreelanceTaxCalculator() {
