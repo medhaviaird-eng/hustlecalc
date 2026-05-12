@@ -8,6 +8,17 @@ const ALLOWED_EMBED_DOMAINS = (
   .map((d) => d.trim())
   .filter(Boolean);
 
+const CSP_BASE_EMBED = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://plausible.io",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https:",
+  "font-src 'self'",
+  "connect-src 'self' https://plausible.io",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
 const CSP_BASE = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -22,7 +33,6 @@ const CSP_BASE = [
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Inject correlation ID for all requests if not present
   if (!req.headers.has(CORRELATION_ID_HEADER)) {
     req.headers.set(CORRELATION_ID_HEADER, generateCorrelationId());
   }
@@ -33,7 +43,6 @@ export function middleware(req: NextRequest) {
     response.headers.set("X-XSS-Protection", "1; mode=block");
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
-    response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
     response.headers.set("Cross-Origin-Resource-Policy", "same-origin");
     response.headers.set("X-Correlation-ID", correlationId);
     response.headers.set(
@@ -43,25 +52,29 @@ export function middleware(req: NextRequest) {
     return response;
   };
 
+  // Handle /embed/[slug] — partner embeddable pages (COEP required for cross-origin isolation)
+  if (pathname.startsWith("/embed/")) {
+    const correlationId = req.headers.get(CORRELATION_ID_HEADER) ?? generateCorrelationId();
+    const response = NextResponse.next();
+    response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+    response.headers.set(
+      "Content-Security-Policy",
+      [CSP_BASE_EMBED, "frame-ancestors 'self'"].join("; ")
+    );
+    response.headers.set("X-Frame-Options", "SAMEORIGIN");
+    return addSecurityHeaders(response, correlationId);
+  }
+
   // Handle /widget/[slug] — allow framing from the domain specified in ?embed= query param
   if (pathname.startsWith("/widget/")) {
     const embedDomain = req.nextUrl.searchParams.get("embed") ?? "";
 
-    // Validate embed domain: must look like a registered domain (not an IP, not bare hostname)
-    // Reject IPs (digits-only or IPv6), require at least one dot with a valid TLD-like suffix
-    // Note: ASCII-only restriction prevents IDN homograph attacks (e.g. Cyrillic раурау.com)
-    // Lookalike ASCII typosquatting (e.g. g00gle.com) is not covered — add to allowlist to block
     function isSafeDomain(d: string): boolean {
       if (!d || d.length > 253) return false;
-      // Reject IPs: bare digits with dots, or anything with colons (IPv6)
       if (/^[\d.]+$/.test(d) || d.includes(":")) return false;
-      // Must start with a letter or number
       if (!/^[a-zA-Z0-9]/.test(d)) return false;
-      // Must have at least one dot, and not start or end with dot/hyphen
       if (!d.includes(".") || /^[.-]|[.-]$/.test(d)) return false;
-      // No consecutive dots
       if (/\.\./.test(d)) return false;
-      // Alphanumeric, dots, hyphens only — ASCII-only blocks IDN homograph attacks
       if (!/^[a-zA-Z0-9.-]+$/.test(d)) return false;
       return true;
     }
@@ -87,20 +100,14 @@ export function middleware(req: NextRequest) {
   }
 
   // Apply global security headers to all other routes
-  // (embed pages get 'self' frame-ancestors via next.config.mjs)
-  // (/widget/ handled above)
-  if (!pathname.startsWith("/embed/")) {
-    const correlationId = req.headers.get(CORRELATION_ID_HEADER) ?? generateCorrelationId();
-    const response = NextResponse.next();
-    response.headers.set(
-      "Content-Security-Policy",
-      [CSP_BASE, "frame-ancestors 'none'"].join("; ")
-    );
-    response.headers.set("X-Frame-Options", "DENY");
-    return addSecurityHeaders(response, correlationId);
-  }
-
-  return NextResponse.next();
+  const correlationId = req.headers.get(CORRELATION_ID_HEADER) ?? generateCorrelationId();
+  const response = NextResponse.next();
+  response.headers.set(
+    "Content-Security-Policy",
+    [CSP_BASE, "frame-ancestors 'none'"].join("; ")
+  );
+  response.headers.set("X-Frame-Options", "DENY");
+  return addSecurityHeaders(response, correlationId);
 }
 
 export const config = {
