@@ -352,7 +352,7 @@ export function UkTakeHomePayCalculator() {
 
             {prevYearResultWithDiff.netDifference !== 0 && (
               <div className={`rounded-card p-3 ${prevYearResultWithDiff.netDifference > 0 ? "bg-error/5 border border-error/30" : "bg-green-50 border border-green-400/40"}`}>
-                <p className="text-xs font-medium" style={{ color: prevYearResultWithDiff.netDifference > 0 ? "var(--color-error)" : "#16a34a" }}>
+                <p className={`text-xs font-medium ${prevYearResultWithDiff.netDifference > 0 ? 'text-error' : 'text-success'}`}>
                   {prevYearResultWithDiff.netDifference > 0
                     ? `You take home ${formatGBP(Math.round(Math.abs(prevYearResultWithDiff.netDifference)))} LESS per year in 2024-25`
                     : `You take home ${formatGBP(Math.round(Math.abs(prevYearResultWithDiff.netDifference)))} MORE per year in 2024-25`

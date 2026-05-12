@@ -30,10 +30,10 @@ const RENT_TIER_RATIOS = {
 } as const;
 
 const NET_RENT_TIERS = [
-  { label: "Net Conservative (30%)", ratio: RENT_TIER_RATIOS.CONSERVATIVE, color: "#4A7C59" },
-  { label: "Net Safe (33%)", ratio: RENT_TIER_RATIOS.SAFE, color: "#0F4C5C" },
-  { label: "Net Stretch (40%)", ratio: RENT_TIER_RATIOS.STRETCH, color: "#E07B39" },
-  { label: "Net Danger (50%+)", ratio: RENT_TIER_RATIOS.DANGER, color: "#C0392B" },
+  { label: "Net Conservative (30%)", ratio: RENT_TIER_RATIOS.CONSERVATIVE, color: "var(--color-safe)" },
+  { label: "Net Safe (33%)", ratio: RENT_TIER_RATIOS.SAFE, color: "var(--color-primary)" },
+  { label: "Net Stretch (40%)", ratio: RENT_TIER_RATIOS.STRETCH, color: "var(--color-stretch)" },
+  { label: "Net Danger (50%+)", ratio: RENT_TIER_RATIOS.DANGER, color: "var(--color-error)" },
 ] as const;
 
 export function UkRentAffordabilityCalculator() {

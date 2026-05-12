@@ -263,7 +263,7 @@ export function UkCostOfLivingCalculator() {
                   <span className={`text-xs ${r.name === compareRegion ? "font-semibold text-primary" : "text-secondary"}`}>{r.name}</span>
                   <div className="flex items-center gap-2">
                     <div className="w-16 bg-primary/10 rounded-full h-1.5">
-                      <div className="h-1.5 rounded-full" style={{ width: `${r.costIndex}%`, backgroundColor: r.costIndex > 120 ? "#C0392B" : r.costIndex < 90 ? "#4A7C59" : "#0F4C5C" }} />
+                      <div className="h-1.5 rounded-full" style={{ width: `${r.costIndex}%`, backgroundColor: r.costIndex > 120 ? "var(--color-cost-high)" : r.costIndex < 90 ? "var(--color-cost-low)" : "var(--color-cost-mid)" }} />
                     </div>
                     <span className="text-xs text-secondary tabular-nums w-8 text-right">{r.costIndex}</span>
                   </div>
