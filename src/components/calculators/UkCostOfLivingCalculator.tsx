@@ -71,7 +71,15 @@ export function UkCostOfLivingCalculator() {
   const base = REGIONS.find(r => r.name === baseRegion) ?? REGIONS[0];
   const compare = REGIONS.find(r => r.name === compareRegion) ?? REGIONS[1];
 
-  const taxBreakdown = taxApiResult as UkTaxApiResult;
+  if (!taxApiResult) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <div className="h-8 w-8 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+      </div>
+    );
+  }
+
+  const taxBreakdown = taxApiResult;
 
   const baseNetMonthly = taxBreakdown.netMonthly;
   const baseRent = baseNetMonthly * 0.30;

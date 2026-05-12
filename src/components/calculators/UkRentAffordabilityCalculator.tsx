@@ -64,7 +64,15 @@ export function UkRentAffordabilityCalculator() {
     setTaxApiResult(computeFullUkTaxBreakdown(payload));
   }, [safeGrossAnnual, safeCountry]);
 
-  const taxResult = taxApiResult as UkTaxApiResult;
+  if (!taxApiResult) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <div className="h-8 w-8 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+      </div>
+    );
+  }
+
+  const taxResult = taxApiResult;
 
   const netMonthly = taxResult.netMonthly;
   const grossMonthly = safeGrossAnnual / 12;
