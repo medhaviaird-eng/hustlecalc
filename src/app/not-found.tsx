@@ -44,7 +44,7 @@ export default function NotFound() {
       <div style={{ marginTop: 32 }}>
         <Link
           href="/"
-          style={{ color: '#0F4C5C', textDecoration: 'underline' }}
+          style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}
         >
           ← Back to home
         </Link>

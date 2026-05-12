@@ -24,6 +24,7 @@
   --color-cost-mid:   #0F4C5C;
   --color-cost-high:  #C0392B;
   --color-budget-wants: #C9A84C;
+  --color-special:    #8B5CF6;
 
   --shadow-card:       0 4px 24px rgba(0,0,0,0.08);
   --shadow-subtle:     0 2px 8px rgba(0,0,0,0.04);
@@ -44,6 +45,15 @@
   --color-success:     #48BB78;
   --color-warning:     #ECC94B;
   --color-error:       #FC8181;
+  --color-safe:        #68A078;
+  --color-stretch:     #ED8833;
+  --color-cost-low:    #68A078;
+  --color-cost-mid:    #3D9DB8;
+  --color-cost-high:   #FC8181;
+  --color-budget-wants: #E8C36A;
+  --color-special:     #A78BFA;
+  --color-primary-8:   rgba(61,157,184,0.12);
+  --color-success-10:  rgba(72,187,120,0.15);
 
   --shadow-card:       0 4px 24px rgba(0,0,0,0.4);
   --shadow-subtle:     0 2px 8px rgba(0,0,0,0.3);

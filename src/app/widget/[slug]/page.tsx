@@ -105,7 +105,7 @@ export default function WidgetPage({ params, searchParams }: WidgetPageProps) {
       }}>
         <a
           href={fullCalcUrl}
-          style={{ color: "#0F4C5C", textDecoration: "underline" }}
+          style={{ color: "var(--color-primary)", textDecoration: "underline" }}
           target="_blank"
           rel="noopener noreferrer"
         >

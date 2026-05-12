@@ -70,7 +70,7 @@ const categories = [
     label: 'Special Tools',
     description: 'One-of-a-kind calculators for side hustles, business finances, and specific life goals.',
     tools: ['Side Hustle Break-Even', 'SaaS Pricing Tool', 'Rent vs. Buy Evaluator'],
-    accent: '#8B5CF6',
+    accent: 'var(--color-special)',
   },
 ]
 

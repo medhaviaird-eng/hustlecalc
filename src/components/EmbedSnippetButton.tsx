@@ -24,7 +24,7 @@ export function EmbedSnippetButton({ embedUrl, calculatorName }: EmbedSnippetBut
         fontFamily: "'DM Sans', system-ui, sans-serif",
         fontSize: "11px",
         padding: "4px 10px",
-        backgroundColor: "#0F4C5C",
+        backgroundColor: "var(--color-primary)",
         color: "white",
         border: "none",
         borderRadius: "6px",

@@ -91,8 +91,8 @@ export default function RootLayout({
               style={{ textDecoration: 'none' }}
             >
               <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M14 3L25.258 23H2.742L14 3Z" fill="#0F4C5C" />
-                <path d="M14 10L20.258 21H7.742L14 10Z" fill="#C9A84C" />
+                <path d="M14 3L25.258 23H2.742L14 3Z" fill="var(--color-primary)" />
+                <path d="M14 10L20.258 21H7.742L14 10Z" fill="var(--color-accent)" />
               </svg>
               <span
                 className="font-serif"

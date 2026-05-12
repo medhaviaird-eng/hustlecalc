@@ -82,7 +82,7 @@ export default function EmbedPage({ params }: EmbedPageProps) {
         Powered by{" "}
         <a
           href="https://grindstack.io"
-          style={{ color: "#0F4C5C", textDecoration: "underline" }}
+          style={{ color: "var(--color-primary)", textDecoration: "underline" }}
         >
           GrindStack
         </a>
