@@ -90,7 +90,15 @@ export function UkAffordabilityCalculator() {
     { label: "5× income", mult: 5, note: "Maximum stretch" },
   ];
 
-  const taxBreakdown = apiResult as UkTaxApiResult;
+  if (!apiResult) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <div className="h-8 w-8 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+      </div>
+    );
+  }
+
+  const taxBreakdown = apiResult;
 
   const netMonthlyIncome = taxBreakdown.netMonthly;
   const safeOutgoings = Math.max(0, monthlyOutgoings);

@@ -169,11 +169,19 @@ export function UkOvertimeCalculator() {
   // Effective extra hourly rate (net / hours)
   const totalOTHoursAnnual = standardOTHoursPerYear + bhOTHoursPerYear;
 
+  if (!baseApiResult || !withOTApiResult) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <div className="h-8 w-8 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+      </div>
+    );
+  }
+
   // Tax impact: simulate adding OT to salary
-  const baseTax = baseApiResult as ReturnType<typeof computeFullUkTaxBreakdown>;
+  const baseTax = baseApiResult;
 
   const withOTGross = grossAnnual + totalGrossOT;
-  const withOTTax = withOTApiResult as ReturnType<typeof computeFullUkTaxBreakdown>;
+  const withOTTax = withOTApiResult;
 
   const netOTIncome = withOTTax.netAnnual - baseTax.netAnnual;
   const effectiveNetHourlyOTRate = totalOTHoursAnnual > 0 ? netOTIncome / totalOTHoursAnnual : 0;

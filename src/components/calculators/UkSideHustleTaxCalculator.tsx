@@ -78,8 +78,16 @@ export function UkSideHustleTaxCalculator() {
   // Calculate side hustle tax using marginal rate approach
   const sideTax = taxableProfit * getMarginalRate(totalIncome, country);
 
+  if (!mainEmploymentTaxResult) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <div className="h-8 w-8 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+      </div>
+    );
+  }
+
   // Main employment tax breakdown (for context in TaxBreakdownChart)
-  const mainEmploymentTax = mainEmploymentTaxResult as UkTaxApiResult;
+  const mainEmploymentTax = mainEmploymentTaxResult;
 
   // Class 4 NIC
   const class4Lower = Math.max(0, Math.min(taxableProfit, CLASS4_NI_BANDS.upperProfitLimit) - CLASS4_NI_BANDS.lowerProfitLimit);
