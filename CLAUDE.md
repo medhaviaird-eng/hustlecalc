@@ -17,14 +17,16 @@ src/
     api-validation.ts
     cors.ts          # CORS headers + security headers
     rateLimit.ts     # In-memory rate limiter
-    cache.ts        # In-memory TTL cache with LRU eviction
-  middleware.ts      # CSP, security headers, embed domain validation
+    cache.ts         # In-memory TTL cache with LRU eviction
+middleware.ts        # CSP, security headers, embed domain validation (PROJECT ROOT!)
 scripts/
   build.js          # Node build script (standalone output)
   build.sh          # Shell wrapper for CI
 ```
 
 ## Key Rules
+
+- **Middleware Location**: Next.js 14 requires `middleware.ts` at PROJECT ROOT, not `src/middleware.ts`
 
 - **Never fetch from `/api/uk-tax/*` AND compute client-side simultaneously** — pick one. Use the client-side engine (`uk-tax-engine.ts`) where it covers the calculation.
 - **`computeFullUkTaxBreakdown()`** — main client-side tax function; handles income tax, NI, student loan for all UK countries.
