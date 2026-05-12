@@ -34,6 +34,9 @@ const config: Config = {
         '2xl': '32px',
         '3xl': '48px',
         '4xl': '64px',
+        'heading-1': 'clamp(32px, 5vw, 48px)',
+        'heading-2': 'clamp(24px, 3vw, 32px)',
+        'heading-3': '20px',
       },
       spacing: {
         '4.5': '18px',
@@ -68,11 +71,16 @@ const config: Config = {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
         },
+        'hover-lift': {
+          '0%': { transform: 'translateY(0)' },
+          '100%': { transform: 'translateY(-2px)' },
+        },
       },
       animation: {
         'count-up': 'count-up 800ms ease-out forwards',
         'slide-up': 'slide-up 400ms ease-out forwards',
         'fade-in': 'fade-in 300ms ease-out forwards',
+        'hover-lift': 'hover-lift 200ms ease-out forwards',
       },
     },
   },

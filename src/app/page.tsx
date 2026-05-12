@@ -191,9 +191,9 @@ export default function HomePage() {
             <div
               style={{
                 padding: '16px 20px',
-                backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                backgroundColor: 'var(--color-success-10)',
                 borderRadius: '8px',
-                color: '#27AE60',
+                color: 'var(--color-success)',
                 fontSize: '15px',
                 fontWeight: 500,
               }}
@@ -230,7 +230,7 @@ export default function HomePage() {
                 {status === 'loading' ? 'Joining...' : 'Join the Waitlist'}
               </button>
               {status === 'error' && message && (
-                <p style={{ color: '#C0392B', fontSize: '13px' }}>{message}</p>
+                <p style={{ color: 'var(--color-error)', fontSize: '13px' }}>{message}</p>
               )}
             </form>
           )}
@@ -264,7 +264,7 @@ export default function HomePage() {
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  backgroundColor: 'rgba(15,76,92,0.08)',
+                  backgroundColor: 'var(--color-primary-8)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

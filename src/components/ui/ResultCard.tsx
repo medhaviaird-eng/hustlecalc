@@ -48,7 +48,7 @@ export function ResultCard({
   return (
     <div
       className={cn(
-        "rounded-card p-6 text-center",
+        "rounded-card p-6 text-center transition-all duration-200 hover:shadow-card hover:scale-[1.01]",
         variantClasses[variant],
         className
       )}

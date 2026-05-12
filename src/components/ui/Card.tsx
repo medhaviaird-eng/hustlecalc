@@ -22,7 +22,7 @@ export function Card({ variant = "default", className, children, ...props }: Car
   return (
     <div
       className={cn(
-        "bg-surface rounded-card p-6",
+        "bg-surface rounded-card p-6 transition-all duration-200 hover:shadow-card hover:scale-[1.01]",
         variantClasses[variant],
         className
       )}
