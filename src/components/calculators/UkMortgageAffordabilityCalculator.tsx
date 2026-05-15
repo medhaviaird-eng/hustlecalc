@@ -226,8 +226,8 @@ export function UkMortgageAffordabilityCalculator() {
   const whatThisMeansRows = [
     { label: "Max purchase price", value: formatGBP(Math.round(maxPurchasePrice)) },
     { label: "Monthly payment", value: formatGBP2(monthlyPayment) },
-    { label: "Income spent on mortgage", value: `${incomeSpentPercent.toFixed(1)}%`, color: incomeSpentPercent > 30 ? "text-red-600" : "text-green-700" },
-    { label: "Total interest paid", value: formatGBP(Math.round(totalInterest)), color: "text-red-600" },
+    { label: "Income spent on mortgage", value: `${incomeSpentPercent.toFixed(1)}%`, color: incomeSpentPercent > 30 ? "text-error" : "text-success" },
+    { label: "Total interest paid", value: formatGBP(Math.round(totalInterest)), color: "text-error" },
   ];
 
   const incomeMultiples = [5.5, 5, 4.5, 4, 3.5, 3].map((mult) => {
@@ -289,13 +289,13 @@ export function UkMortgageAffordabilityCalculator() {
       {viewMode === "single" && (
         <CalculatorShell
           header={
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-              <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-warning/10 border border-primary/15 p-6">
+              <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-              <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+              <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
               <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
               <div className="relative flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-warning flex items-center justify-center shadow-lg shadow-primary/20">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                     <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
                     <polyline points="9 22 9 12 15 12 15 22"/>
@@ -380,13 +380,13 @@ export function UkMortgageAffordabilityCalculator() {
                 )}
               </div>
 
-              <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
+              <div className="bg-info/10 border border-info/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg className="w-4 h-4 text-info mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 16v-4M12 8h.01"/>
                   </svg>
-                  <div className="text-xs text-blue-900 space-y-1">
+                  <div className="text-xs text-info space-y-1">
                     <p><strong>Affordability explained:</strong> Lenders calculate how much you can borrow based on income multiples (typically 4-5.5x). They also check if mortgage payments exceed 30% of your gross monthly income.</p>
                     <p className="mt-2"><strong>Deposit matters:</strong> A larger deposit means a smaller loan-to-value (LTV) ratio, which can secure better interest rates and avoid lender stress test requirements.</p>
                   </div>
@@ -434,7 +434,7 @@ export function UkMortgageAffordabilityCalculator() {
                     <span className="text-sm text-secondary">{mult}x income</span>
                     <div className="text-right">
                       <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(mortgage))}</span>
-                      <span className={`text-xs ml-2 ${affordable ? "text-green-600" : "text-amber-600"}`}>{formatGBP2(monthly)}/mo</span>
+                      <span className={`text-xs ml-2 ${affordable ? "text-success" : "text-warning"}`}>{formatGBP2(monthly)}/mo</span>
                     </div>
                   </div>
                 ))}
@@ -486,19 +486,19 @@ export function UkMortgageAffordabilityCalculator() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-primary/5 rounded-lg">
                 <p className="text-xs text-secondary mb-1">Mortgage Difference</p>
-                <p className={`font-serif text-xl font-bold ${compareMaxMortgage > maxMortgage ? "text-green-700" : "text-red-600"}`}>
+                <p className={`font-serif text-xl font-bold ${compareMaxMortgage > maxMortgage ? "text-success" : "text-error"}`}>
                   {compareMaxMortgage > maxMortgage ? "+" : ""}{formatGBP(Math.round(compareMaxMortgage - maxMortgage))}
                 </p>
               </div>
               <div className="text-center p-4 bg-primary/5 rounded-lg">
                 <p className="text-xs text-secondary mb-1">Monthly Difference</p>
-                <p className={`font-serif text-xl font-bold ${compareMonthlyPayment < monthlyPayment ? "text-green-700" : "text-red-600"}`}>
+                <p className={`font-serif text-xl font-bold ${compareMonthlyPayment < monthlyPayment ? "text-success" : "text-error"}`}>
                   {compareMonthlyPayment < monthlyPayment ? "+" : ""}{formatGBP2(compareMonthlyPayment - monthlyPayment)}
                 </p>
               </div>
               <div className="text-center p-4 bg-primary/5 rounded-lg">
                 <p className="text-xs text-secondary mb-1">Total Interest Difference</p>
-                <p className={`font-serif text-xl font-bold ${compareTotalInterest < totalInterest ? "text-green-700" : "text-red-600"}`}>
+                <p className={`font-serif text-xl font-bold ${compareTotalInterest < totalInterest ? "text-success" : "text-error"}`}>
                   {compareTotalInterest < totalInterest ? "+" : ""}{formatGBP(Math.round(compareTotalInterest - totalInterest))}
                 </p>
               </div>
