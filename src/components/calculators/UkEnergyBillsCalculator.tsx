@@ -244,10 +244,10 @@ export function UkEnergyBillsCalculator() {
                 </p>
               </div>
               <div className="flex items-center gap-3 mb-3">
-                <span className={`text-lg font-semibold ${costDifference > 0 ? 'text-red-600' : costDifference < 0 ? 'text-green-600' : 'text-primary'}`}>
+                <span className={`text-lg font-semibold ${costDifference > 0 ? 'text-error' : costDifference < 0 ? 'text-success' : 'text-primary'}`}>
                   {costDifference > 0 ? '+' : ''}{Math.abs(Math.round(costDifference)).toLocaleString()}/yr
                 </span>
-                <span className={`text-xs px-2 py-0.5 rounded-full ${costDifference > 0 ? 'bg-red-100 text-red-700' : costDifference < 0 ? 'bg-green-100 text-green-700' : 'bg-surface text-secondary'}`}>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${costDifference > 0 ? 'bg-error/10 text-error' : costDifference < 0 ? 'bg-success/10 text-success' : 'bg-surface text-secondary'}`}>
                   {percentChange > 0 ? '+' : ''}{percentChange.toFixed(1)}%
                 </span>
               </div>

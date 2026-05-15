@@ -172,8 +172,8 @@ export function UkInflationCalculator() {
               Show historical comparison
             </label>
           </div>
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4 hover:bg-amber-100/50 transition-colors">
-            <p className="text-xs text-amber-900 leading-relaxed">
+          <div className="bg-warning/10 border border-warning/30 rounded-card p-4 hover:bg-warning/20 transition-colors">
+            <p className="text-xs text-warning leading-relaxed">
               <strong>Understanding inflation:</strong> Inflation measures how quickly prices rise over time. At 3% inflation, something costing £100 today will cost £103 next year. This means your money buys less in the future.
             </p>
           </div>
@@ -201,8 +201,8 @@ export function UkInflationCalculator() {
             {[
               { label: "Today's value", value: formatGBP0(amount) },
               { label: `In ${years} years`, value: formatGBP0(Math.round(futurePurchasingPower)) },
-              { label: "Purchasing power lost", value: `-${formatGBP0(Math.round(lostPurchasingPower))}`, color: "text-red-600" },
-              { label: "Value lost", value: `${percentageLost.toFixed(1)}%`, color: "text-red-600" },
+              { label: "Purchasing power lost", value: `-${formatGBP0(Math.round(lostPurchasingPower))}`, color: "text-error" },
+              { label: "Value lost", value: `${percentageLost.toFixed(1)}%`, color: "text-error" },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
                 <span className="text-sm text-secondary">{label}</span>

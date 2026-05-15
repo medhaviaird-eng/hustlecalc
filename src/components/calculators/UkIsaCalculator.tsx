@@ -229,7 +229,7 @@ export function UkIsaCalculator() {
       <CalculatorActions calculatorName="ISA Growth" resultsSummary={resultsSummary} />
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
         <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
+        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-success/10 rounded-full blur-2xl" />
         <div className="relative flex items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
             <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -304,8 +304,8 @@ export function UkIsaCalculator() {
               formatValue={(v) => `${v} years`}
             />
 
-            <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-              <p className="text-xs text-amber-900 leading-relaxed">
+            <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Note:</strong> Growth rates are illustrative estimates, not guaranteed. Stocks & Shares ISAs can go down as well as up. Past performance is not a reliable indicator of future results.
               </p>
             </div>
@@ -337,7 +337,7 @@ export function UkIsaCalculator() {
               {isaType === "lifetime" && (
                 <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                   <span className="text-sm text-secondary">LISA bonus (25%)</span>
-                  <span className="text-sm font-semibold text-green-700 tabular-nums">+{formatGBP(Math.round(lisaBonusFuture))}</span>
+                  <span className="text-sm font-semibold text-success tabular-nums">+{formatGBP(Math.round(lisaBonusFuture))}</span>
                 </div>
               )}
               <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
@@ -421,11 +421,11 @@ export function UkIsaCalculator() {
               Current
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 bg-emerald-500 rounded" />
+              <span className="w-3 h-3 bg-success rounded" />
               Double
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 bg-amber-500 rounded" />
+              <span className="w-3 h-3 bg-warning rounded" />
               Half
             </span>
           </div>

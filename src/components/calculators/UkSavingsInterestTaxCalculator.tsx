@@ -84,9 +84,9 @@ export function UkSavingsInterestTaxCalculator() {
     <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-green-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-green-500/10 rounded-full blur-3xl" />
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
           <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-green-500/30 rounded-full" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-success/30 rounded-full" />
           <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
           <div className="relative flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-green-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -101,7 +101,7 @@ export function UkSavingsInterestTaxCalculator() {
               <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl text-primary mb-1">Savings Interest Tax Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                     syncing
                   </span>
                 )}
@@ -144,31 +144,31 @@ export function UkSavingsInterestTaxCalculator() {
             </select>
           </div>
           {incomeTaxBand !== "basic" && (
-            <div className="bg-amber-50 border border-amber-200/60 rounded-xl p-4 hover:shadow-md hover:border-amber-300/80 transition-all duration-300">
+            <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 hover:shadow-md hover:border-warning/50 transition-all duration-300">
               <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-amber-100/60 flex items-center justify-center flex-shrink-0">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600">
+                <div className="w-7 h-7 rounded-lg bg-warning/20 flex items-center justify-center flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
                 </div>
-                <p className="text-xs text-amber-900 leading-relaxed">
+                <p className="text-xs text-warning leading-relaxed">
                   <strong>Higher rate PSA:</strong> Your PSA is only £{psaLimit.toLocaleString()}. Every £1 of interest above that is taxed at {BAND_LABELS[incomeTaxBand]}. Consider moving savings to ISAs to avoid tax.
                 </p>
               </div>
             </div>
           )}
           {taxableInterest > 0 && (
-            <div className="bg-red-50 border border-red-200/60 rounded-xl p-4 hover:shadow-md hover:border-red-300/80 transition-all duration-300">
+            <div className="bg-error/10 border border-error/30 rounded-xl p-4 hover:shadow-md hover:border-error/50 transition-all duration-300">
               <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-red-100/60 flex items-center justify-center flex-shrink-0">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600">
+                <div className="w-7 h-7 rounded-lg bg-error/20 flex items-center justify-center flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error">
                     <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                     <line x1="12" y1="9" x2="12" y2="13"/>
                     <line x1="12" y1="17" x2="12.01" y2="17"/>
                   </svg>
                 </div>
-                <p className="text-xs text-red-800 leading-relaxed">
+                <p className="text-xs text-error leading-relaxed">
                   <strong>Taxable:</strong> {formatGBP(Math.round(grossInterest))} interest exceeds your £{psaLimit.toLocaleString()} PSA. HMRC will tax {formatGBP(Math.round(taxableInterest))} at {BAND_LABELS[incomeTaxBand]}. Consider moving to ISAs.
                 </p>
               </div>
@@ -202,24 +202,24 @@ export function UkSavingsInterestTaxCalculator() {
             </div>
             <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
               <span className="text-sm text-secondary">PSA limit ({BAND_LABELS[incomeTaxBand]})</span>
-              <span className="text-sm font-semibold text-green-600 tabular-nums">-{formatGBP(psaLimit)} tax-free</span>
+              <span className="text-sm font-semibold text-success tabular-nums">-{formatGBP(psaLimit)} tax-free</span>
             </div>
             <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
               <span className="text-sm text-secondary">Taxable at {BAND_LABELS[incomeTaxBand]}</span>
-              <span className="text-sm font-semibold text-red-500 tabular-nums">{formatGBP(Math.round(taxableInterest))}</span>
+              <span className="text-sm font-semibold text-error tabular-nums">{formatGBP(Math.round(taxableInterest))}</span>
             </div>
             <div className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
               <span className="text-sm text-secondary">Tax owed</span>
-              <span className="text-sm font-semibold text-red-500 tabular-nums">-{formatGBP(Math.round(taxOnInterest))}</span>
+              <span className="text-sm font-semibold text-error tabular-nums">-{formatGBP(Math.round(taxOnInterest))}</span>
             </div>
             <div className="border-t border-primary/10 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
               <span className="text-sm font-semibold text-primary">Net interest</span>
-              <span className="text-sm font-bold text-green-600 tabular-nums">{formatGBP(Math.round(netInterest))}</span>
+              <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(netInterest))}</span>
             </div>
           </div>
-          <div className="rounded-xl border border-green-200/50 bg-gradient-to-b from-green-50/50 to-green-100/30 p-5 text-center hover:shadow-md hover:border-green-300/60 transition-all duration-300">
-            <p className="text-xs uppercase tracking-wider text-green-700 font-medium mb-2">Net APY vs Gross</p>
-            <p className="font-serif text-3xl text-green-700">{netAPY.toFixed(2)}%</p>
+          <div className="rounded-xl border border-success/40 bg-success/10 p-5 text-center hover:shadow-md hover:border-success/60 transition-all duration-300">
+            <p className="text-xs uppercase tracking-wider text-success font-medium mb-2">Net APY vs Gross</p>
+            <p className="font-serif text-3xl text-success">{netAPY.toFixed(2)}%</p>
             <p className="text-xs text-secondary mt-2">vs {annualRate}% gross — you effectively lose {effectiveRate.toFixed(1)}% of interest to tax</p>
           </div>
         </>

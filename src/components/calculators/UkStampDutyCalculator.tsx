@@ -196,7 +196,7 @@ export function UkStampDutyCalculator() {
             step={5000}
             formatValue={(v) => formatGBP(v)}
           />
-          <div className="flex items-center gap-4 hover:shadow-md hover:border-amber-300 transition-all duration-200 p-2 rounded-lg border border-transparent">
+          <div className="flex items-center gap-4 hover:shadow-md hover:border-warning/40 transition-all duration-200 p-2 rounded-lg border border-transparent">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -216,13 +216,13 @@ export function UkStampDutyCalculator() {
               <span className="text-sm text-primary">Additional property</span>
             </label>
           </div>
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
+          <div className="bg-warning/10 border border-warning/30 rounded-card p-4 hover:bg-warning/20 hover:border-warning/50 hover:shadow-md transition-all duration-300">
             <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v4M12 16h.01" />
               </svg>
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>2024-25 rates:</strong> England & NI: nil rate up to {formatGBP(NI_SDLT_RATES.nilRateThreshold)}, then 2%/5%/10%/12%. Scotland (LBTT): nil rate up to {formatGBP(LBTT_RATES.nilRateThreshold)}. Wales (WLT): nil rate up to {formatGBP(WLT_RATES.nilRateThreshold)}. Additional property: 3% surcharge across all UK nations.
                 {isFirstTimeBuyer && propertyPrice <= 625000 && ` First-time buyer relief: nil rate up to ${formatGBP(NI_SDLT_RATES.firstTimeBuyerThreshold)} for properties up to ${formatGBP(625000)}.`}
               </p>
@@ -278,8 +278,8 @@ export function UkStampDutyCalculator() {
           )}
 
           {isFirstTimeBuyer && propertyPrice > 625000 && country !== "scotland" && country !== "wales" && (
-            <div className="bg-amber-50 border border-amber-200 rounded-card p-4">
-              <p className="text-xs text-amber-900">
+            <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
+              <p className="text-xs text-warning">
                 <strong>First-time buyer relief:</strong> Not available above {formatGBP(625000)}. Standard rates apply from {formatGBP(625001)}.
               </p>
             </div>

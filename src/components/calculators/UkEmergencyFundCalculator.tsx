@@ -26,9 +26,9 @@ export function UkEmergencyFundCalculator() {
     <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
           <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
           <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
           <div className="relative flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -85,8 +85,8 @@ export function UkEmergencyFundCalculator() {
             step={1}
             formatValue={(v) => `${v} months`}
           />
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4 hover:bg-amber-100/50 transition-colors">
-            <p className="text-xs text-amber-900 leading-relaxed">
+          <div className="bg-warning/10 border border-warning/40 rounded-card p-4 hover:bg-warning/20 transition-colors">
+            <p className="text-xs text-warning leading-relaxed">
               <strong>3 / 6 / 12 month rule:</strong> 3 months is a minimum (job loss could last 3-6 months). 6 months is standard for most people. 12 months is recommended for freelancers, self-employed, or single-income households with dependents.
             </p>
           </div>
@@ -179,9 +179,9 @@ export function UkEmergencyFundCalculator() {
               <div className="relative w-full bg-primary/10 rounded-full h-5 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    currentMonths >= 6 ? 'bg-green-500' :
-                    currentMonths >= 3 ? 'bg-amber-500' :
-                    currentMonths >= 1 ? 'bg-orange-500' : 'bg-red-500'
+                    currentMonths >= 6 ? 'bg-success' :
+                    currentMonths >= 3 ? 'bg-warning' :
+                    currentMonths >= 1 ? 'bg-orange-500' : 'bg-error'
                   }`}
                   style={{ width: `${Math.min(100, (currentMonths / 12) * 100)}%` }}
                 />
@@ -192,15 +192,15 @@ export function UkEmergencyFundCalculator() {
               </div>
             </div>
             <p className={`font-serif text-3xl font-bold ${
-              currentMonths >= 6 ? 'text-green-600' :
-              currentMonths >= 3 ? 'text-amber-600' :
-              currentMonths >= 1 ? 'text-orange-600' : 'text-red-600'
+              currentMonths >= 6 ? 'text-success' :
+              currentMonths >= 3 ? 'text-warning' :
+              currentMonths >= 1 ? 'text-orange-500' : 'text-error'
             }`}>{currentMonths.toFixed(1)} months</p>
             <p className="text-xs text-secondary mt-1">of expenses covered by current savings</p>
             <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium mt-3 ${
-              currentMonths >= 6 ? 'bg-green-100 text-green-700' :
-              currentMonths >= 3 ? 'bg-amber-100 text-amber-700' :
-              currentMonths >= 1 ? 'bg-orange-100 text-orange-700' : 'bg-red-100 text-red-700'
+              currentMonths >= 6 ? 'bg-success/20 text-success' :
+              currentMonths >= 3 ? 'bg-warning/20 text-warning' :
+              currentMonths >= 1 ? 'bg-orange-100 text-orange-700' : 'bg-error/20 text-error'
             }`}>
               {currentMonths >= 6 ? (
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -213,9 +213,9 @@ export function UkEmergencyFundCalculator() {
             </div>
             <div className="flex justify-center gap-3 mt-3">
               {[
-                { threshold: 3, label: "3mo", color: "bg-red-100" },
-                { threshold: 6, label: "6mo", color: "bg-amber-100" },
-                { threshold: 12, label: "12mo", color: "bg-green-100" },
+                { threshold: 3, label: "3mo", color: "bg-error/20" },
+                { threshold: 6, label: "6mo", color: "bg-warning/20" },
+                { threshold: 12, label: "12mo", color: "bg-success/20" },
               ].map(({ threshold, label, color }) => (
                 <span
                   key={threshold}

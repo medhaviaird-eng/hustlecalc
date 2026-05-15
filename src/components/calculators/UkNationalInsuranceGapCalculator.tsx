@@ -125,7 +125,7 @@ export function UkNationalInsuranceGapCalculator() {
           <div className="flex items-center gap-2">
             <h2 className="font-serif text-2xl text-primary mb-1">National Insurance Gap Calculator</h2>
             {isLoading && (
-              <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+              <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                 syncing
               </span>
             )}
@@ -214,38 +214,38 @@ export function UkNationalInsuranceGapCalculator() {
         />
       </div>
 
-      <div className="bg-blue-50/80 border border-blue-200/60 rounded-card p-4">
+      <div className="bg-info/10 border border-info/30 rounded-card p-4">
         <div className="flex items-start gap-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600 mt-0.5 flex-shrink-0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info mt-0.5 flex-shrink-0">
             <circle cx="12" cy="12" r="10"/>
             <path d="M12 8v4M12 16h.01"/>
           </svg>
-          <p className="text-xs text-blue-900 leading-relaxed">
+          <p className="text-xs text-info leading-relaxed">
             <strong>How NI gaps work:</strong> You earn a qualifying year automatically if you earn £6,725+ in employment (paying Class 1 NICs) or make Class 2/3 voluntary contributions. Gaps can happen when you were low-paid, self-employed without contributions, or living abroad.
           </p>
         </div>
       </div>
 
-      <div className="bg-emerald-50/80 border border-emerald-200/60 rounded-card p-4">
+      <div className="bg-success/10 border border-success/20 rounded-card p-4">
         <div className="flex items-start gap-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-emerald-600 mt-0.5 flex-shrink-0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success mt-0.5 flex-shrink-0">
             <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
             <polyline points="22 4 12 14.01 9 11.01"/>
           </svg>
-          <p className="text-xs text-emerald-800 leading-relaxed">
+          <p className="text-xs text-success leading-relaxed">
             <strong>2024-25 State Pension:</strong> {formatGBP(FULL_STATE_PENSION_ANNUAL)}/year ({formatGBP(FULL_STATE_PENSION_WEEKLY)}/week). This increases each year by whichever is higher: CPI inflation, average earnings growth, or 2.5%.
           </p>
         </div>
       </div>
 
       {currentQualifyingYears >= QUALIFYING_YEARS_FOR_FULL && (
-        <div className="bg-emerald-50/80 border border-emerald-200/60 rounded-card p-4">
+        <div className="bg-success/10 border border-success/20 rounded-card p-4">
           <div className="flex items-start gap-2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-emerald-600 mt-0.5 flex-shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success mt-0.5 flex-shrink-0">
               <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
               <polyline points="22 4 12 14.01 9 11.01"/>
             </svg>
-            <p className="text-xs text-emerald-800 leading-relaxed">
+            <p className="text-xs text-success leading-relaxed">
               <strong>Full pension achieved!</strong> You already have {QUALIFYING_YEARS_FOR_FULL} qualifying years. You can still make voluntary contributions to increase your pension above the full rate.
             </p>
           </div>
@@ -291,8 +291,8 @@ export function UkNationalInsuranceGapCalculator() {
       )}
 
       {displayYearsCanFill > 0 && displayBreakEvenYears !== null && Number.isFinite(displayBreakEvenYears) && displayBreakEvenYears >= 30 && (
-        <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4">
-          <p className="text-xs text-amber-900 leading-relaxed">
+        <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
+          <p className="text-xs text-warning leading-relaxed">
             <strong>Note:</strong> The break-even period ({displayBreakEvenYears.toFixed(1)} years) is longer than typical retirement. However, filling gaps also protects your qualifying years record.
           </p>
         </div>
@@ -327,12 +327,12 @@ export function UkNationalInsuranceGapCalculator() {
           {costRows.map(({ label, value }) => (
             <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
               <span className="text-sm text-secondary">{label}</span>
-              <span className={`text-sm font-semibold tabular-nums ${value.startsWith("+") ? "text-green-700" : "text-primary"}`}>{value}</span>
+              <span className={`text-sm font-semibold tabular-nums ${value.startsWith("+") ? "text-success" : "text-primary"}`}>{value}</span>
             </div>
           ))}
           <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
             <span className="text-sm font-semibold text-primary">Net lifetime gain</span>
-            <span className="text-sm font-bold text-green-700 tabular-nums">
+            <span className="text-sm font-bold text-success tabular-nums">
               {formatGBP(Math.round(displayPensionIncreaseFromFill * 10 - displayTotalNetCostAll))}
             </span>
           </div>

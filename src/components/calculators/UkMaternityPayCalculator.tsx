@@ -289,7 +289,7 @@ export function UkMaternityPayCalculator() {
           {savedScenarios.map((s) => (
             <div key={s.name} className="flex items-center gap-1 rounded-full border border-primary/20 bg-surface px-2.5 py-1 group">
               <button onClick={() => loadScenario(s)} className="text-xs text-primary font-medium hover:text-primary/70 transition-colors">{s.name}</button>
-              <button onClick={() => deleteScenario(s.name)} className="text-secondary opacity-0 group-hover:opacity-100 transition-opacity text-xs hover:text-red-600">×</button>
+              <button onClick={() => deleteScenario(s.name)} className="text-secondary opacity-0 group-hover:opacity-100 transition-opacity text-xs hover:text-error">×</button>
             </div>
           ))}
         </div>
@@ -297,8 +297,8 @@ export function UkMaternityPayCalculator() {
 
       {/* Case Mode Banner */}
       {caseMode !== "expected" && (
-        <div className={`rounded-card p-4 border ${caseMode === "best" ? "bg-green-50/80 border-green-200/60" : "bg-red-50/80 border-red-200/60"}`}>
-          <p className={`text-xs font-medium ${caseMode === "best" ? "text-green-900" : "text-red-800"}`}>
+        <div className={`rounded-card p-4 border ${caseMode === "best" ? "bg-success/10 border-success/20" : "bg-error/10 border-error/20"}`}>
+          <p className={`text-xs font-medium ${caseMode === "best" ? "text-success" : "text-error"}`}>
             {caseMode === "best" ? "Best Case: Full 90% pay maintained throughout (e.g., employer tops up pay)." : "Worst Case: Flat rate applies from week 1 (e.g., employer pay cuts or earnings near threshold)."}
           </p>
         </div>
@@ -366,13 +366,13 @@ export function UkMaternityPayCalculator() {
               />
 
               {!eligible && (
-                <div className="bg-red-50 border border-red-300 rounded-card p-4">
+                <div className="bg-error/10 border border-error/30 rounded-card p-4">
                   <div className="flex items-start gap-2">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error mt-0.5 flex-shrink-0">
                       <circle cx="12" cy="12" r="10" />
                       <path d="M12 8v4M12 16h.01" />
                     </svg>
-                    <p className="text-xs text-red-800 leading-relaxed">
+                    <p className="text-xs text-error leading-relaxed">
                       <strong>Not eligible for SMP:</strong> You need to earn at least £123/week (2024-25 rate) for 8 consecutive weeks within the 15-week period before the due date. Check Maternity Allowance if self-employed or freelance.
                     </p>
                   </div>
@@ -390,13 +390,13 @@ export function UkMaternityPayCalculator() {
               />
 
               {validatedWeeks > 26 && (
-                <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
+                <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
                   <div className="flex items-start gap-2">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                       <circle cx="12" cy="12" r="10" />
                       <path d="M12 8v4M12 16h.01" />
                     </svg>
-                    <p className="text-xs text-amber-900 leading-relaxed">
+                    <p className="text-xs text-warning leading-relaxed">
                       <strong>Weeks 27-52 are unpaid.</strong> SMP covers 39 weeks total. You may be eligible for Extended Unpaid Parental Leave or shared parental leave.
                     </p>
                   </div>
@@ -476,7 +476,7 @@ export function UkMaternityPayCalculator() {
                     {smpBreakdownRows.map(({ label, value }) => (
                       <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                         <span className="text-sm text-secondary">{label}</span>
-                        <span className={`text-sm font-semibold tabular-nums ${value === 0 ? "text-red-400" : "text-primary"}`}>{formatGBP2(value)}</span>
+                        <span className={`text-sm font-semibold tabular-nums ${value === 0 ? "text-error/60" : "text-primary"}`}>{formatGBP2(value)}</span>
                       </div>
                     ))}
                     <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
@@ -504,7 +504,7 @@ export function UkMaternityPayCalculator() {
                     {netCostRows.map(({ label, value }) => (
                       <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                         <span className="text-sm text-secondary">{label}</span>
-                        <span className={`text-sm font-semibold tabular-nums ${value < 0 ? "text-green-700" : "text-primary"}`}>{formatGBP2(Math.abs(value))}</span>
+                        <span className={`text-sm font-semibold tabular-nums ${value < 0 ? "text-success" : "text-primary"}`}>{formatGBP2(Math.abs(value))}</span>
                       </div>
                     ))}
                     <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
@@ -538,7 +538,7 @@ export function UkMaternityPayCalculator() {
                               <div className="text-right">
                                 {actualPay > 0 ? (
                                   <>
-                                    <span className={`text-xs font-semibold block ${color === "green" ? "text-green-700" : "text-amber-700"}`}>
+                                    <span className={`text-xs font-semibold block ${color === "green" ? "text-success" : "text-warning"}`}>
                                       SMP: {formatGBP2(smpPay)}/wk
                                     </span>
                                     <span className="text-xs text-secondary">vs {formatGBP2(actualPay)}/wk normal</span>
@@ -550,16 +550,16 @@ export function UkMaternityPayCalculator() {
                             </div>
                             <div className="flex gap-1 h-3 rounded-full overflow-hidden">
                               <div
-                                className={`h-full rounded-l-full ${color === "green" ? "bg-green-400" : color === "amber" ? "bg-amber-400" : "bg-red-300"}`}
+                                className={`h-full rounded-l-full ${color === "green" ? "bg-success" : color === "amber" ? "bg-warning" : "bg-error/40"}`}
                                 style={{ width: barMax > 0 ? `${(smpPay / barMax) * 100}%` : "0%" }}
                               />
                               {gap > 0 && (
                                 <div
-                                  className="h-full bg-red-300 rounded-r-full flex items-center justify-end pr-1"
+                                  className="h-full bg-error/40 rounded-r-full flex items-center justify-end pr-1"
                                   style={{ width: barMax > 0 ? `${(gap / barMax) * 100}%` : "0%" }}
                                 >
                                   {gap > 0 && barMax > 0 && (gap / barMax) * 100 > 12 && (
-                                    <span className="text-[8px] text-red-700 font-medium whitespace-nowrap">-{formatGBP2(gap)}</span>
+                                    <span className="text-[8px] text-error font-medium whitespace-nowrap">-{formatGBP2(gap)}</span>
                                   )}
                                 </div>
                               )}
@@ -581,8 +581,8 @@ export function UkMaternityPayCalculator() {
                 </>
               ) : inputs.employmentStatus === "self_employed" ? (
                 <>
-                  <div className="bg-red-50 border border-red-300 rounded-card p-4">
-                    <p className="text-xs text-red-800 leading-relaxed">
+                  <div className="bg-error/10 border border-error/30 rounded-card p-4">
+                    <p className="text-xs text-error leading-relaxed">
                       <strong>Self-employed: No SMP eligibility.</strong> You pay Class 2 NICs (voluntary) and Class 3 (voluntary) — neither qualifies for SMP. You can check Maternity Allowance if you have sufficient NICs.
                     </p>
                   </div>
@@ -591,8 +591,8 @@ export function UkMaternityPayCalculator() {
                 </>
               ) : (
                 <>
-                  <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-                    <p className="text-xs text-amber-900 leading-relaxed">
+                  <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
+                    <p className="text-xs text-warning leading-relaxed">
                       <strong>Freelancer / contractor:</strong> No SMP eligibility as a self-employed worker. Maternity Allowance may be available if you have paid enough Class 2 NICs.
                     </p>
                   </div>
@@ -601,8 +601,8 @@ export function UkMaternityPayCalculator() {
               )}
 
               {inputs.partnerAlsoClaiming && (
-                <div className="bg-green-50 border border-green-300 rounded-card p-4">
-                  <p className="text-xs text-green-900 leading-relaxed">
+                <div className="bg-success/10 border border-success/30 rounded-card p-4">
+                  <p className="text-xs text-success leading-relaxed">
                     <strong>Shared claim:</strong> Partners who both qualify can split SMP/MA claims, or one partner can claim while the other takes Shared Parental Leave. This may increase total household income during the leave period.
                   </p>
                 </div>
@@ -664,7 +664,7 @@ export function UkMaternityPayCalculator() {
             </div>
             <div className="border-t border-primary/10 mt-3 pt-3 flex items-center justify-center gap-2">
               <span className="text-xs text-secondary">Difference:</span>
-              <span className={`text-xs font-semibold ${smpCalc.smpTotal >= scenarioBResult.smpTotal ? "text-green-700" : "text-red-700"}`}>
+              <span className={`text-xs font-semibold ${smpCalc.smpTotal >= scenarioBResult.smpTotal ? "text-success" : "text-error"}`}>
                 {smpCalc.smpTotal >= scenarioBResult.smpTotal ? "+" : ""}{formatGBP2(smpCalc.smpTotal - scenarioBResult.smpTotal)}
               </span>
             </div>
@@ -677,7 +677,7 @@ export function UkMaternityPayCalculator() {
               { label: "Weeks 7-39 (Flat)", valA: smpCalc.smpFromFlat, valB: scenarioBResult.smpFromFlat, color: "amber" },
             ] as const).map(({ label, valA, valB, color }) => {
               const max = Math.max(valA, valB, 1);
-              const barColor = color === "green" ? "bg-green-400" : "bg-amber-400";
+              const barColor = color === "green" ? "bg-success" : "bg-warning";
               return (
                 <div key={label} className="mb-3 last:mb-0">
                   <div className="flex items-center justify-between mb-1">
@@ -689,14 +689,14 @@ export function UkMaternityPayCalculator() {
                   </div>
                   <div className="flex gap-1 h-4 rounded-full overflow-hidden">
                     <div className={`${barColor} rounded-l-full`} style={{ width: `${max > 0 ? (valA / max) * 100 : 0}%` }} />
-                    <div className="bg-blue-400" style={{ width: `${max > 0 ? (valB / max) * 100 : 0}%` }} />
+                    <div className="bg-info" style={{ width: `${max > 0 ? (valB / max) * 100 : 0}%` }} />
                   </div>
                 </div>
               );
             })}
             <div className="flex gap-2 mt-2 pt-2 border-t border-primary/10">
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full bg-green-400"/><span className="text-xs text-secondary">Scenario A</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full bg-blue-400"/><span className="text-xs text-secondary">Scenario B</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full bg-success"/><span className="text-xs text-secondary">Scenario A</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full bg-info"/><span className="text-xs text-secondary">Scenario B</span></div>
             </div>
           </div>
         </div>

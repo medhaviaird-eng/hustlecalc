@@ -176,15 +176,15 @@ export function UkRemittanceCalculator() {
               variant="primary"
             />
             {savings > 0.01 && (
-              <div className="rounded-card border border-green-300 bg-green-50 p-5 flex flex-col gap-2 hover:bg-green-100/50 transition-colors duration-200">
+              <div className="rounded-card border border-success/40 bg-success/10 p-5 flex flex-col gap-2 hover:bg-success/20 transition-colors duration-200">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-green-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="w-4 h-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-green-900 font-medium">Savings vs worst option</p>
+                  <p className="text-xs uppercase tracking-wider text-success font-medium">Savings vs worst option</p>
                 </div>
-                <p className="text-xl font-bold text-green-900 tabular-nums">{formatGBP2(savings)}</p>
-                <p className="text-xs text-green-700">
+                <p className="text-xl font-bold text-success tabular-nums">{formatGBP2(savings)}</p>
+                <p className="text-xs text-success">
                   {best.opt.label} saves {formatGBP2(savings)} compared to {worst.opt.label}
                 </p>
               </div>
@@ -216,13 +216,13 @@ export function UkRemittanceCalculator() {
             {results.map((r, i) => {
               const isBest = r.opt.provider === best.opt.provider && r.opt.spreadPct === best.opt.spreadPct;
               return (
-                <tr key={i} className={`${isBest ? "bg-green-50" : "border-t border-primary/10"} hover:bg-primary/5 transition-colors duration-150`}>
+                <tr key={i} className={`${isBest ? "bg-success/10" : "border-t border-primary/10"} hover:bg-primary/5 transition-colors duration-150`}>
                   <td className="px-4 py-3 font-medium text-primary">{isBest && <span className="mr-1">★</span>}{r.opt.label}</td>
                   <td className="px-4 py-3 text-right tabular-nums text-secondary">{r.effectiveRate.toFixed(4)}</td>
                   <td className="px-4 py-3 text-right tabular-nums text-secondary">{r.flatFeeGBP > 0 ? formatGBP2(r.flatFeeGBP) : "—"}</td>
                   <td className="px-4 py-3 text-right tabular-nums text-secondary">{r.spreadCostGBP > 0.01 ? formatGBP2(r.spreadCostGBP) : "—"}</td>
                   <td className="px-4 py-3 text-right font-semibold text-primary tabular-nums">{sym}{r.destinationAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                  <td className={`px-4 py-3 text-right tabular-nums font-semibold ${isBest ? "text-green-700" : "text-red-600"}`}>{formatGBP2(r.totalCostGBP)}</td>
+                  <td className={`px-4 py-3 text-right tabular-nums font-semibold ${isBest ? "text-success" : "text-error"}`}>{formatGBP2(r.totalCostGBP)}</td>
                 </tr>
               );
             })}
@@ -231,8 +231,8 @@ export function UkRemittanceCalculator() {
       </div>
 
       {/* Info box */}
-      <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-        <p className="text-xs text-amber-900 leading-relaxed">
+      <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
+        <p className="text-xs text-warning leading-relaxed">
           <strong>Wise:</strong> charges a transparent flat fee and uses the mid-market rate — no hidden spread. Usually the cheapest for most transfers. Wise is regulated by the FCA.
           <br /><br />
           <strong>Revolut:</strong> free tier (£500/month) uses the mid-market rate. Above that, a spread is applied (0.5% standard, 1% above £1,000/month). The effective rate depends on your subscription tier and transfer volume.

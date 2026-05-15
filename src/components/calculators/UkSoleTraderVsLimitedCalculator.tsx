@@ -99,8 +99,8 @@ export function UkSoleTraderVsLimitedCalculator() {
             formatValue={(v) => `${v}%`}
             helper="25% standard rate, 19% small profits rate (under £50k)"
           />
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-            <p className="text-xs text-amber-900 leading-relaxed">
+          <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
+            <p className="text-xs text-warning leading-relaxed">
               <strong>Corp tax note:</strong> 25% on profits over £250k, 19% on profits under £50k, marginal relief in between. Simplified here — use 25% for most owner-directors.
             </p>
           </div>
@@ -109,8 +109,8 @@ export function UkSoleTraderVsLimitedCalculator() {
       right={
         <>
           {profitTooLowForLtd && (
-            <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-              <p className="text-xs text-amber-900 leading-relaxed">
+            <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Note:</strong> Profit of {formatGBP(profit)} is below the salary threshold ({formatGBP(salary)}). Ltd comparison requires profit above {formatGBP(salary)} to pay a salary. Showing sole trader scenario only.
               </p>
             </div>
@@ -123,16 +123,16 @@ export function UkSoleTraderVsLimitedCalculator() {
           />
 
           {/* Sole Trader */}
-          <div className={`rounded-card border p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors ${winner === "Sole Trader" ? "border-green-400 bg-green-50" : "border-primary/20 bg-surface"}`}>
+          <div className={`rounded-card border p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors ${winner === "Sole Trader" ? "border-success/50 bg-success/10" : "border-primary/20 bg-surface"}`}>
             <div className="flex items-center gap-2">
               {winner === "Sole Trader" && (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
                   <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
                   <polyline points="22 4 12 14.01 9 11.01" />
                 </svg>
               )}
               <p className="text-xs uppercase tracking-wider font-medium text-primary">Sole Trader</p>
-              {winner === "Sole Trader" && <span className="text-xs bg-green-600 text-white px-2 py-0.5 rounded">Better</span>}
+              {winner === "Sole Trader" && <span className="text-xs bg-success text-white px-2 py-0.5 rounded">Better</span>}
             </div>
             <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
               <span className="text-sm text-secondary">Income tax</span>
@@ -144,25 +144,25 @@ export function UkSoleTraderVsLimitedCalculator() {
             </div>
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Total tax</span>
-              <span className="text-sm font-bold text-red-600 tabular-nums">{formatGBP(Math.round(soleTotalTax))}</span>
+              <span className="text-sm font-bold text-error tabular-nums">{formatGBP(Math.round(soleTotalTax))}</span>
             </div>
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Annual take-home</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(soleTakeHome))}</span>
+              <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(soleTakeHome))}</span>
             </div>
           </div>
 
           {/* Limited Company */}
-          <div className={`rounded-card border p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors ${winner === "Limited Company" ? "border-green-400 bg-green-50" : "border-primary/20 bg-surface"}`}>
+          <div className={`rounded-card border p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors ${winner === "Limited Company" ? "border-success/50 bg-success/10" : "border-primary/20 bg-surface"}`}>
             <div className="flex items-center gap-2">
               {winner === "Limited Company" && (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
                   <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
                   <polyline points="22 4 12 14.01 9 11.01" />
                 </svg>
               )}
               <p className="text-xs uppercase tracking-wider font-medium text-primary">Limited Company</p>
-              {winner === "Limited Company" && <span className="text-xs bg-green-600 text-white px-2 py-0.5 rounded">Better</span>}
+              {winner === "Limited Company" && <span className="text-xs bg-success text-white px-2 py-0.5 rounded">Better</span>}
             </div>
             <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
               <span className="text-sm text-secondary">Corporation tax ({corpTaxRate}%)</span>
@@ -174,11 +174,11 @@ export function UkSoleTraderVsLimitedCalculator() {
             </div>
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Total tax</span>
-              <span className="text-sm font-bold text-red-600 tabular-nums">{formatGBP(Math.round(ltdTotalTax))}</span>
+              <span className="text-sm font-bold text-error tabular-nums">{formatGBP(Math.round(ltdTotalTax))}</span>
             </div>
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Annual take-home</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(ltdTakeHome))}</span>
+              <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(ltdTakeHome))}</span>
             </div>
           </div>
 

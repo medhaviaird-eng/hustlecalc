@@ -219,7 +219,7 @@ export function UkDebtPayoffPriorityCalculator() {
                 </div>
                 <div className="flex gap-2">
                   {debts.length > 1 && (
-                    <button onClick={() => removeDebt(debts.length - 1)} className="text-xs text-red-600 underline hover:no-underline hover:bg-red-50 px-2 py-1 rounded transition-colors">
+                    <button onClick={() => removeDebt(debts.length - 1)} className="text-xs text-error underline hover:no-underline hover:bg-error/10 px-2 py-1 rounded transition-colors">
                       Remove last
                     </button>
                   )}
@@ -248,7 +248,7 @@ export function UkDebtPayoffPriorityCalculator() {
                       <span className="absolute left-2 top-1/2 -translate-y-1/2 text-sm text-secondary">£</span>
                       <input type="number" value={d.minimumPayment || ''} onChange={e => updateDebt(i, 'minimumPayment', e.target.value)} className="w-full pl-6 pr-2 py-1 text-sm border border-primary/20 rounded bg-surface text-primary hover:border-primary/40 transition-colors" placeholder="0" />
                     </div>
-                    <button onClick={() => removeDebt(i)} className="text-secondary hover:text-red-600 transition-colors p-1" aria-label="Remove debt">
+                    <button onClick={() => removeDebt(i)} className="text-secondary hover:text-error transition-colors p-1" aria-label="Remove debt">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
                     </button>
                   </div>
@@ -322,8 +322,8 @@ export function UkDebtPayoffPriorityCalculator() {
               )}
             </div>
 
-            <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-2xl p-4">
-              <p className="text-xs text-amber-900 leading-relaxed">
+            <div className="bg-gradient-to-r from-warning/10 to-warning/5 border border-warning/40 rounded-2xl p-4">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Which strategy is best?</strong> Avalanche (highest APR first) saves the most money mathematically. Snowball (smallest balance first) provides psychological wins that keep you motivated. Consolidation can simplify payments but may cost more overall.
               </p>
             </div>
@@ -354,7 +354,7 @@ export function UkDebtPayoffPriorityCalculator() {
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold text-primary">{key}</span>
                     {bestByInterest.strategy.includes(key) && (
-                      <span className="text-xs bg-green-600 text-white px-2 py-0.5 rounded-full shadow-sm">Best</span>
+                      <span className="text-xs bg-success text-white px-2 py-0.5 rounded-full shadow-sm">Best</span>
                     )}
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-xs">
@@ -386,7 +386,7 @@ export function UkDebtPayoffPriorityCalculator() {
 
               <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
                 <span className="text-sm text-secondary">Avalanche vs Snowball</span>
-                <span className={`text-sm font-semibold tabular-nums ${snowball.totalInterest < avalanche.totalInterest ? 'text-green-600' : 'text-primary'}`}>
+                <span className={`text-sm font-semibold tabular-nums ${snowball.totalInterest < avalanche.totalInterest ? 'text-success' : 'text-primary'}`}>
                   {snowball.totalInterest < avalanche.totalInterest ? 'Snowball saves' : 'Avalanche saves'} {formatGBP0(Math.abs(snowball.totalInterest - avalanche.totalInterest))}
                 </span>
               </div>
@@ -394,7 +394,7 @@ export function UkDebtPayoffPriorityCalculator() {
               {consolidation && (
                 <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
                   <span className="text-sm text-secondary">Avalanche vs Consolidation</span>
-                  <span className={`text-sm font-semibold tabular-nums ${avalanche.totalInterest < consolidation.totalInterest ? 'text-green-600' : 'text-primary'}`}>
+                  <span className={`text-sm font-semibold tabular-nums ${avalanche.totalInterest < consolidation.totalInterest ? 'text-success' : 'text-primary'}`}>
                     {avalanche.totalInterest < consolidation.totalInterest ? 'Avalanche saves' : 'Consolidation saves'} {formatGBP0(Math.abs(avalanche.totalInterest - consolidation.totalInterest))}
                   </span>
                 </div>
@@ -409,7 +409,7 @@ export function UkDebtPayoffPriorityCalculator() {
                     {strategies.map((s, i) => (
                       <div
                         key={i}
-                        className={`h-full ${i === 0 ? 'bg-blue-500' : i === 1 ? 'bg-amber-500' : 'bg-green-500'}`}
+                        className={`h-full ${i === 0 ? 'bg-info' : i === 1 ? 'bg-warning' : 'bg-success'}`}
                         style={{ width: `${(s.totalInterest / (strategies[strategies.length - 1].totalInterest * 1.5)) * 100}%` }}
                       />
                     ))}

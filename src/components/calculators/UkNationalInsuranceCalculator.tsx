@@ -187,7 +187,7 @@ export function UkNationalInsuranceCalculator() {
     <>
       {/* Decorative gradient header */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-        <div className="absolute -top-8 -right-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl" />
+        <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
         <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
         <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
         <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
@@ -305,15 +305,15 @@ export function UkNationalInsuranceCalculator() {
               )}
             </div>
 
-            <div className="bg-gradient-to-r from-amber-50 to-amber-100/50 border border-amber-200/50 rounded-xl p-4 hover:shadow-md hover:border-amber-300/60 transition-all duration-300">
+            <div className="bg-gradient-to-r from-warning/10 to-warning/20 border border-warning/30 rounded-xl p-4 hover:shadow-md hover:border-warning/40 transition-all duration-300">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-amber-100/60 flex items-center justify-center flex-shrink-0">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600">
+                <div className="w-8 h-8 rounded-lg bg-warning/20 flex items-center justify-center flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
                 </div>
-                <p className="text-xs text-amber-900 leading-relaxed">
+                <p className="text-xs text-warning leading-relaxed">
                   <strong>2024-25 NI rates:</strong> No NI on first £{primaryThreshold.toLocaleString()}.
                   {(NI_BANDS.rate * 100).toFixed(0)}% on £{primaryThreshold.toLocaleString()}–£{upperEarningsLimit.toLocaleString()}.
                   {(NI_BANDS.upperRate * 100).toFixed(0)}% above £{upperEarningsLimit.toLocaleString()}.
@@ -322,32 +322,32 @@ export function UkNationalInsuranceCalculator() {
             </div>
 
             {viewMode === "comparison" && (
-              <div className="bg-gradient-to-r from-blue-50 to-blue-100/50 border border-blue-200/50 rounded-xl p-4">
+              <div className="bg-gradient-to-r from-info/10 to-info/20 border border-info/30 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-6 h-6 rounded bg-blue-100 flex items-center justify-center">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
+                  <div className="w-6 h-6 rounded bg-info/20 flex items-center justify-center">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
                       <path d="M18 20V10M12 20V4M6 20v-6" />
                     </svg>
                   </div>
-                  <p className="text-xs text-blue-900 font-medium uppercase tracking-wider">Comparison Summary</p>
+                  <p className="text-xs text-info font-medium uppercase tracking-wider">Comparison Summary</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-xs text-blue-600 mb-0.5">Salary A</p>
-                    <p className="text-sm font-bold text-blue-900">£{grossAnnual.toLocaleString()}</p>
-                    <p className="text-xs text-blue-700">NI: {formatGBP(Math.round(ni))}</p>
-                    <p className="text-xs text-blue-500">{(ni / grossAnnual * 100).toFixed(1)}% effective</p>
+                    <p className="text-xs text-info mb-0.5">Salary A</p>
+                    <p className="text-sm font-bold text-info">£{grossAnnual.toLocaleString()}</p>
+                    <p className="text-xs text-info">NI: {formatGBP(Math.round(ni))}</p>
+                    <p className="text-xs text-info">{(ni / grossAnnual * 100).toFixed(1)}% effective</p>
                   </div>
                   <div>
-                    <p className="text-xs text-blue-600 mb-0.5">Salary B</p>
-                    <p className="text-sm font-bold text-blue-900">£{compareSalary.toLocaleString()}</p>
-                    <p className="text-xs text-blue-700">NI: {formatGBP(Math.round(compareNI))}</p>
-                    <p className="text-xs text-blue-500">{(compareNI / compareSalary * 100).toFixed(1)}% effective</p>
+                    <p className="text-xs text-info mb-0.5">Salary B</p>
+                    <p className="text-sm font-bold text-info">£{compareSalary.toLocaleString()}</p>
+                    <p className="text-xs text-info">NI: {formatGBP(Math.round(compareNI))}</p>
+                    <p className="text-xs text-info">{(compareNI / compareSalary * 100).toFixed(1)}% effective</p>
                   </div>
                 </div>
                 <div className="border-t border-blue-200 mt-3 pt-2.5 flex items-center justify-between">
-                  <span className="text-xs text-blue-700 font-medium">NI difference</span>
-                  <span className="text-sm font-bold text-blue-900">
+                  <span className="text-xs text-info font-medium">NI difference</span>
+                  <span className="text-sm font-bold text-info">
                     {formatGBP(Math.round(Math.abs(ni - compareNI)))} {ni > compareNI ? "more" : "less"} at higher salary
                   </span>
                 </div>
@@ -373,7 +373,7 @@ export function UkNationalInsuranceCalculator() {
                     >
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-secondary group-hover:text-primary transition-colors">{label}</span>
-                        {note && <span className="text-xs text-amber-600">({note})</span>}
+                        {note && <span className="text-xs text-warning">({note})</span>}
                       </div>
                       <div className="text-right">
                         <span className="text-sm font-semibold text-primary tabular-nums">£{sNI.toFixed(0)}</span>
@@ -415,7 +415,7 @@ export function UkNationalInsuranceCalculator() {
               ) : niBands.length === 0 ? (
                 <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
                   <span className="text-sm text-secondary">No NI payable</span>
-                  <span className="text-sm font-semibold text-green-600 tabular-nums">
+                  <span className="text-sm font-semibold text-success tabular-nums">
                     {formatGBP(0)}
                   </span>
                 </div>
@@ -469,34 +469,34 @@ export function UkNationalInsuranceCalculator() {
             {viewMode === "comparison" && (
               <div className="rounded-2xl border border-blue-200/60 bg-gradient-to-br from-blue-50/70 to-blue-100/30 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-blue-500/10 hover:border-blue-300/60 hover:scale-[1.01] transition-all duration-300">
                 <div className="flex items-center gap-2 pb-2 border-b border-blue-200/60">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
                     <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18"/>
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-blue-700 font-medium">
+                  <p className="text-xs uppercase tracking-wider text-info font-medium">
                     Compare — £{compareSalary.toLocaleString()}
                   </p>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-blue-700">Annual NI</span>
-                  <span className="text-sm font-semibold text-blue-900 tabular-nums">
+                  <span className="text-sm text-info">Annual NI</span>
+                  <span className="text-sm font-semibold text-info tabular-nums">
                     {formatGBP(Math.round(compareNI))}
                   </span>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-blue-700">Monthly NI</span>
-                  <span className="text-sm font-semibold text-blue-900 tabular-nums">
+                  <span className="text-sm text-info">Monthly NI</span>
+                  <span className="text-sm font-semibold text-info tabular-nums">
                     {formatGBP2(compareMonthlyNI)}
                   </span>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-blue-700">Weekly NI</span>
-                  <span className="text-sm font-semibold text-blue-900 tabular-nums">
+                  <span className="text-sm text-info">Weekly NI</span>
+                  <span className="text-sm font-semibold text-info tabular-nums">
                     {formatGBP2(compareWeeklyNI)}
                   </span>
                 </div>
                 <div className="border-t border-blue-200 pt-3 flex items-start justify-between gap-3">
-                  <span className="text-sm font-semibold text-blue-900">NI difference</span>
-                  <span className="text-sm font-bold text-blue-900 tabular-nums">
+                  <span className="text-sm font-semibold text-info">NI difference</span>
+                  <span className="text-sm font-bold text-info tabular-nums">
                     {formatGBP(Math.round(Math.abs(ni - compareNI)))} {ni > compareNI ? "more" : "less"}
                   </span>
                 </div>

@@ -114,7 +114,7 @@ export function UkAffordabilityCalculator() {
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-success/10 rounded-full blur-2xl" />
           <div className="relative flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
               <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -196,13 +196,13 @@ export function UkAffordabilityCalculator() {
                 const monthly = calcMonthlyPayment(amount, rate, term);
                 const affordable = monthly <= netMonthly * 0.35;
                 return (
-                  <div key={label} className={`flex items-center justify-between gap-3 p-3 rounded-card transition-colors hover:bg-primary/5 ${affordable ? "bg-green-50 border border-green-300" : "bg-amber-50 border border-amber-300"}`}>
+                  <div key={label} className={`flex items-center justify-between gap-3 p-3 rounded-card transition-colors hover:bg-primary/5 ${affordable ? "bg-success/10 border border-success/30" : "bg-warning/10 border border-warning/30"}`}>
                     <div>
-                      <p className={`text-sm font-semibold ${affordable ? "text-green-900" : "text-amber-900"}`}>{label}</p>
+                      <p className={`text-sm font-semibold ${affordable ? "text-success" : "text-warning"}`}>{label}</p>
                       <p className="text-xs text-secondary">{note}</p>
                     </div>
                     <div className="text-right">
-                      <p className={`text-sm font-semibold ${affordable ? "text-green-900" : "text-amber-900"} tabular-nums`}>{formatGBP(Math.round(amount))}</p>
+                      <p className={`text-sm font-semibold ${affordable ? "text-success" : "text-warning"} tabular-nums`}>{formatGBP(Math.round(amount))}</p>
                       <p className="text-xs text-secondary">{formatGBP2(monthly)}/mo</p>
                     </div>
                   </div>
@@ -272,7 +272,7 @@ export function UkAffordabilityCalculator() {
                   {scenarios.map(({ label, amount, interestSaved, timeSaved, newMonthlyPayment }) => {
                     const overpaymentAffordable = newMonthlyPayment <= netMonthly * 0.35;
                     return (
-                      <div key={label} className={`p-3 rounded-card transition-colors ${overpaymentAffordable ? "bg-green-50/50 border border-green-200" : "bg-amber-50/50 border border-amber-200"}`}>
+                      <div key={label} className={`p-3 rounded-card transition-colors ${overpaymentAffordable ? "bg-success/10 border border-success/30" : "bg-warning/10 border border-warning/30"}`}>
                         <div className="flex items-center justify-between mb-2">
                           <span className="text-xs font-semibold text-primary">{label}</span>
                           <span className="text-xs text-secondary">{formatGBP(Math.round(amount))}</span>
@@ -280,11 +280,11 @@ export function UkAffordabilityCalculator() {
                         <div className="grid grid-cols-3 gap-2 text-[10px]">
                           <div>
                             <span className="text-secondary">Interest saved</span>
-                            <p className="font-semibold text-green-700 tabular-nums">{formatGBP(Math.round(interestSaved))}</p>
+                            <p className="font-semibold text-success tabular-nums">{formatGBP(Math.round(interestSaved))}</p>
                           </div>
                           <div>
                             <span className="text-secondary">Time saved</span>
-                            <p className="font-semibold text-green-700 tabular-nums">{timeSaved > 0 ? `${Math.round(timeSaved / 12)}y ${timeSaved % 12}m` : '-'}</p>
+                            <p className="font-semibold text-success tabular-nums">{timeSaved > 0 ? `${Math.round(timeSaved / 12)}y ${timeSaved % 12}m` : '-'}</p>
                           </div>
                           <div>
                             <span className="text-secondary">New payment</span>

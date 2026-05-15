@@ -204,12 +204,12 @@ export function UkDebtPayoffCalculator() {
             { label: "Avalanche (highest APR first)", strategy: "avalanche" as const, isBetter: avalancheBetter, result: avalanche },
             { label: "Snowball (smallest balance first)", strategy: "snowball" as const, isBetter: !avalancheBetter, result: snowball },
           ].map(({ label, isBetter, result }) => (
-            <div key={label} className={`rounded-card border p-5 flex flex-col gap-3 transition-colors ${isBetter ? "border-green-400 bg-green-50" : "border-primary/20 bg-surface hover:bg-primary/5"}`}>
+            <div key={label} className={`rounded-card border p-5 flex flex-col gap-3 transition-colors ${isBetter ? "border-success/40 bg-success/10" : "border-primary/20 bg-surface hover:bg-primary/5"}`}>
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isBetter ? "text-green-600" : "text-primary"}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isBetter ? "text-success" : "text-primary"}>
                   {isBetter ? <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /> : <><circle cx="12" cy="12" r="10" /><path d="M8 12h8M12 8v8" /></>}
                 </svg>
-                <p className={`text-xs uppercase tracking-wider font-medium ${isBetter ? "text-green-600" : "text-primary"}`}>
+                <p className={`text-xs uppercase tracking-wider font-medium ${isBetter ? "text-success" : "text-primary"}`}>
                   {label}
                 </p>
               </div>

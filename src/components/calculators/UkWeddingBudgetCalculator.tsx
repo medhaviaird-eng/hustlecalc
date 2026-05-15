@@ -449,7 +449,7 @@ export function UkWeddingBudgetCalculator() {
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-semibold text-primary">{formatGBP(regionalBudget)}</span>
                   {!isCurrent && (
-                    <span className={`text-xs font-medium ${diff > 0 ? "text-green-600" : "text-red-600"}`}>
+                    <span className={`text-xs font-medium ${diff > 0 ? "text-success" : "text-error"}`}>
                       {diff > 0 ? `+${formatGBP2(diff)}` : formatGBP2(diff)}
                     </span>
                   )}

@@ -178,7 +178,7 @@ export function UkTaxCreditChecker() {
           <div className="flex items-center gap-2">
             <h2 className="font-serif text-2xl text-primary">Tax Credit Checker</h2>
             {isLoading && (
-              <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+              <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                 syncing
               </span>
             )}
@@ -260,15 +260,15 @@ export function UkTaxCreditChecker() {
         </div>
       </div>
 
-      <div className="bg-gradient-to-r from-amber-50/80 to-amber-50/40 border border-amber-200/60 rounded-xl p-5 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300">
+      <div className="bg-gradient-to-r from-warning/10 to-warning/10 border border-warning/30 rounded-xl p-5 hover:shadow-lg hover:shadow-warning/10 transition-all duration-300">
         <div className="flex items-start gap-3">
-          <svg className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-5 h-5 text-warning mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div>
-            <p className="text-sm font-semibold text-amber-900 mb-1">Estimate Only</p>
-            <p className="text-xs text-amber-700 leading-relaxed">
-              Tax credit amounts shown are estimates based on 2024-25 rates. Use the official <a href="https://www.gov.uk/tax-credits-calculator" target="_blank" rel="noopener noreferrer" className="underline font-medium hover:text-amber-900">HMRC tax credits calculator</a> for precise figures.
+            <p className="text-sm font-semibold text-warning mb-1">Estimate Only</p>
+            <p className="text-xs text-warning leading-relaxed">
+              Tax credit amounts shown are estimates based on 2024-25 rates. Use the official <a href="https://www.gov.uk/tax-credits-calculator" target="_blank" rel="noopener noreferrer" className="underline font-medium hover:text-warning">HMRC tax credits calculator</a> for precise figures.
             </p>
           </div>
         </div>
@@ -301,14 +301,14 @@ export function UkTaxCreditChecker() {
       {isAboveThreshold && (
         <div className="rounded-xl border border-red-200/60 bg-gradient-to-br from-red-50/80 to-red-50/40 p-5 hover:shadow-lg hover:shadow-red-500/10 transition-all duration-300">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-              <svg className="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-8 h-8 rounded-full bg-error/20 flex items-center justify-center flex-shrink-0">
+              <svg className="w-4 h-4 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div>
-              <p className="text-sm font-semibold text-red-800">Income Above Threshold</p>
-              <p className="text-xs text-red-700 mt-1 leading-relaxed">
+              <p className="text-sm font-semibold text-error">Income Above Threshold</p>
+              <p className="text-xs text-error mt-1 leading-relaxed">
                 At {formatGBP(inputs.annualIncome)}/year, your income exceeds the 100% taper threshold ({formatGBP(WORKING_TAX_CREDIT.secondThreshold)}). You may not qualify for tax credits.
               </p>
             </div>
@@ -335,7 +335,7 @@ export function UkTaxCreditChecker() {
         {inputs.hoursPerWeek >= 30 && (
           <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
             <span className="text-sm text-secondary">30+ hours element</span>
-            <span className="text-sm font-semibold text-green-700 tabular-nums">
+            <span className="text-sm font-semibold text-success tabular-nums">
               +{formatGBP(WORKING_TAX_CREDIT.hoursElement)}
             </span>
           </div>
@@ -343,7 +343,7 @@ export function UkTaxCreditChecker() {
         {inputs.isLoneParent && (
           <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
             <span className="text-sm text-secondary">Lone parent element</span>
-            <span className="text-sm font-semibold text-green-700 tabular-nums">
+            <span className="text-sm font-semibold text-success tabular-nums">
               +{formatGBP(WORKING_TAX_CREDIT.loneParentElement)}
             </span>
           </div>
@@ -351,7 +351,7 @@ export function UkTaxCreditChecker() {
         {inputs.isDisabled && (
           <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
             <span className="text-sm text-secondary">Disability element</span>
-            <span className="text-sm font-semibold text-green-700 tabular-nums">
+            <span className="text-sm font-semibold text-success tabular-nums">
               +{formatGBP(WORKING_TAX_CREDIT.disabilityElement)}
             </span>
           </div>
@@ -359,7 +359,7 @@ export function UkTaxCreditChecker() {
         {inputs.isSeverelyDisabled && (
           <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
             <span className="text-sm text-secondary">Severe disability</span>
-            <span className="text-sm font-semibold text-green-700 tabular-nums">
+            <span className="text-sm font-semibold text-success tabular-nums">
               +{formatGBP(WORKING_TAX_CREDIT.severeDisabilityElement)}
             </span>
           </div>
@@ -367,7 +367,7 @@ export function UkTaxCreditChecker() {
         {childcareElement > 0 && (
           <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
             <span className="text-sm text-secondary">Childcare element (70%)</span>
-            <span className="text-sm font-semibold text-green-700 tabular-nums">
+            <span className="text-sm font-semibold text-success tabular-nums">
               +{formatGBP(Math.round(childcareElement))}
             </span>
           </div>
@@ -399,7 +399,7 @@ export function UkTaxCreditChecker() {
           </div>
           <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
             <span className="text-sm text-secondary">Children ({numChildren})</span>
-            <span className="text-sm font-semibold text-green-700 tabular-nums">
+            <span className="text-sm font-semibold text-success tabular-nums">
               +{formatGBP(numChildren * CHILD_TAX_CREDIT.childElement)}
             </span>
           </div>

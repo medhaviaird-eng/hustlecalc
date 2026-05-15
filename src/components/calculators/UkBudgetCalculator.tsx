@@ -303,7 +303,7 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                 <p className="text-xs uppercase tracking-wider text-primary font-medium">What to Focus On</p>
               </div>
               {FOCUS_ITEMS.map((msg) => (
-                <p key={msg} className="text-xs text-amber-900">{msg}</p>
+                <p key={msg} className="text-xs text-warning">{msg}</p>
               ))}
             </div>
 
@@ -338,8 +338,8 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
       <div className="border-t border-primary/10 pt-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-700">
+            <div className="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
                 <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
               </svg>
             </div>
@@ -393,17 +393,17 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
             const remaining = Math.max(0, goal.targetAmount - goal.currentAmount);
             const isComplete = progress >= 100;
             return (
-              <div key={goal.id} className={`rounded-card border p-4 ${isComplete ? 'border-green-300 bg-green-50' : 'border-primary/20 bg-surface'}`}>
+              <div key={goal.id} className={`rounded-card border p-4 ${isComplete ? 'border-success/30 bg-success/10' : 'border-primary/20 bg-surface'}`}>
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div>
-                    <h4 className={`text-sm font-semibold ${isComplete ? 'text-green-900' : 'text-primary'}`}>{goal.name}</h4>
+                    <h4 className={`text-sm font-semibold ${isComplete ? 'text-success' : 'text-primary'}`}>{goal.name}</h4>
                     <p className="text-xs text-secondary">
                       {isComplete ? 'Goal reached!' : `${formatGBP(remaining)} to go`}
                     </p>
                   </div>
                   <button
                     onClick={() => removeGoal(goal.id)}
-                    className="text-secondary hover:text-red-600 transition-colors p-1"
+                    className="text-secondary hover:text-error transition-colors p-1"
                     aria-label="Remove goal"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -414,17 +414,17 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className={isComplete ? 'text-green-700' : 'text-secondary'}>{formatGBP(goal.currentAmount)}</span>
-                      <span className={isComplete ? 'text-green-700' : 'text-secondary'}>{formatGBP(goal.targetAmount)}</span>
+                      <span className={isComplete ? 'text-success' : 'text-secondary'}>{formatGBP(goal.currentAmount)}</span>
+                      <span className={isComplete ? 'text-success' : 'text-secondary'}>{formatGBP(goal.targetAmount)}</span>
                     </div>
                     <div className="w-full bg-primary/10 rounded-full h-2">
                       <div
-                        className={`h-2 rounded-full transition-all ${isComplete ? 'bg-green-500' : 'bg-primary'}`}
+                        className={`h-2 rounded-full transition-all ${isComplete ? 'bg-success' : 'bg-primary'}`}
                         style={{ width: `${progress}%` }}
                       />
                     </div>
                   </div>
-                  <span className={`text-xs font-semibold w-12 text-right ${isComplete ? 'text-green-700' : 'text-primary'}`}>
+                  <span className={`text-xs font-semibold w-12 text-right ${isComplete ? 'text-success' : 'text-primary'}`}>
                     {progress.toFixed(0)}%
                   </span>
                 </div>
@@ -451,8 +451,8 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
       <div className="border-t border-primary/10 pt-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-700">
+            <div className="w-8 h-8 rounded-full bg-warning/10 flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
                 <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
               </svg>
             </div>
@@ -487,7 +487,7 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                   {whatIfScenarios.length > 1 && (
                     <button
                       onClick={(e) => { e.stopPropagation(); removeScenario(scenario.id); }}
-                      className="hover:text-red-400 transition-colors"
+                      className="hover:text-error transition-colors"
                       aria-label="Remove scenario"
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -523,9 +523,9 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                     <h4 className="text-sm font-semibold text-primary">Editing: {scenario.name}</h4>
                     <div className="text-xs text-secondary">
                       Surplus: {scenarioTotal <= netMonthly ? (
-                        <span className="text-green-600 font-semibold">{formatGBP(netMonthly - scenarioTotal)}</span>
+                        <span className="text-success font-semibold">{formatGBP(netMonthly - scenarioTotal)}</span>
                       ) : (
-                        <span className="text-red-600 font-semibold">{formatGBP(scenarioTotal - netMonthly)} deficit</span>
+                        <span className="text-error font-semibold">{formatGBP(scenarioTotal - netMonthly)} deficit</span>
                       )}
                     </div>
                   </div>
@@ -557,13 +557,13 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                         <p className="text-xs text-secondary">Needs</p>
                         <p className="text-sm font-semibold text-primary">{scenarioNeedsPercent.toFixed(0)}%</p>
                       </div>
-                      <div className="bg-amber-50 rounded-lg p-2">
+                      <div className="bg-warning/10 rounded-lg p-2">
                         <p className="text-xs text-secondary">Wants</p>
-                        <p className="text-sm font-semibold text-amber-700">{scenarioWantsPercent.toFixed(0)}%</p>
+                        <p className="text-sm font-semibold text-warning">{scenarioWantsPercent.toFixed(0)}%</p>
                       </div>
-                      <div className="bg-green-50 rounded-lg p-2">
+                      <div className="bg-success/10 rounded-lg p-2">
                         <p className="text-xs text-secondary">Savings</p>
-                        <p className="text-sm font-semibold text-green-700">{scenarioSavingsPercent.toFixed(0)}%</p>
+                        <p className="text-sm font-semibold text-success">{scenarioSavingsPercent.toFixed(0)}%</p>
                       </div>
                     </div>
                   </div>
@@ -584,8 +584,8 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                 <tbody>
                   {[
                     { label: "Needs", key: "needs", color: "text-primary" },
-                    { label: "Wants", key: "wants", color: "text-amber-700" },
-                    { label: "Savings", key: "savings", color: "text-green-700" },
+                    { label: "Wants", key: "wants", color: "text-warning" },
+                    { label: "Savings", key: "savings", color: "text-success" },
                     { label: "Surplus/Deficit", key: "surplus", color: "text-primary" },
                   ].map(({ label, key, color }) => (
                     <tr key={key} className="border-b border-primary/10">
@@ -660,7 +660,7 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                       className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
                       placeholder="0"
                     />
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded ${actual <= budget ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded ${actual <= budget ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}>
                       {actual <= budget ? '✓' : '↑'}
                     </span>
                   </div>
@@ -679,7 +679,7 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                     className="flex-1 px-3 py-2 text-sm border border-primary/20 rounded-lg focus:outline-none focus:border-primary"
                     placeholder="0"
                   />
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualSavings >= savings ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                  <span className={`text-xs font-medium px-2 py-0.5 rounded ${actualSavings >= savings ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}>
                     {actualSavings >= savings ? '✓' : '↓'}
                   </span>
                 </div>
@@ -706,9 +706,9 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                       { label: "Savings Variance", value: varianceSavings, actual: actualSavings },
                       { label: "Total Variance", value: varianceTotal, actual: actualTotal },
                     ].map(({ label, value, actual }) => (
-                      <div key={label} className={`rounded-lg p-3 text-center ${label === "Total Variance" ? (value <= 0 ? 'bg-green-50' : 'bg-red-50') : 'bg-primary/5'}`}>
+                      <div key={label} className={`rounded-lg p-3 text-center ${label === "Total Variance" ? (value <= 0 ? 'bg-success/10' : 'bg-error/10') : 'bg-primary/5'}`}>
                         <p className="text-xs text-secondary mb-1">{label}</p>
-                        <p className={`text-sm font-semibold ${(label === "Savings Variance" ? value >= 0 : value <= 0) ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`text-sm font-semibold ${(label === "Savings Variance" ? value >= 0 : value <= 0) ? 'text-success' : 'text-error'}`}>
                           {value >= 0 ? '+' : ''}{formatGBP(value)}
                         </p>
                         <p className="text-xs text-secondary">Actual: {formatGBP(actual)}</p>

@@ -188,11 +188,11 @@ export function UkSalarySacrificeOptimizer() {
       />
       <div className="flex items-start justify-between gap-3 bg-primary/5 rounded-lg p-3">
         <span className="text-xs text-secondary">Tax relief at {(taxBandInfo[taxBand as keyof typeof taxBandInfo]?.rate ?? 0.20) * 100}%</span>
-        <span className="text-xs font-semibold text-green-700">+{formatGBP(Math.round(pensionTaxSaving))}/yr</span>
+        <span className="text-xs font-semibold text-success">+{formatGBP(Math.round(pensionTaxSaving))}/yr</span>
       </div>
       <div className="flex items-start justify-between gap-3 bg-primary/5 rounded-lg p-3">
         <span className="text-xs text-secondary">NI savings</span>
-        <span className="text-xs font-semibold text-green-700">+{formatGBP(Math.round(pensionNISaving))}/yr</span>
+        <span className="text-xs font-semibold text-success">+{formatGBP(Math.round(pensionNISaving))}/yr</span>
       </div>
     </div>
   );
@@ -244,18 +244,18 @@ export function UkSalarySacrificeOptimizer() {
               setStudentLoanBalance(validateCurrency(Number(raw) || 0));
             }}
           />
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-xs text-blue-900">
+          <div className="bg-info/10 border border-info/30 rounded-lg p-3">
+            <p className="text-xs text-info">
               <strong>Threshold:</strong> {studentLoanThresholdLabels[studentLoanPlan as keyof typeof studentLoanThresholdLabels]}/year
             </p>
-            <p className="text-xs text-blue-900 mt-1">
+            <p className="text-xs text-info mt-1">
               <strong>Repayment:</strong> {studentLoanRepaymentLabels[studentLoanPlan as keyof typeof studentLoanRepaymentLabels]} of income above threshold
             </p>
           </div>
           {pensionContribution > 0 && (
-            <div className="flex items-start justify-between gap-3 bg-green-50 border border-green-200 rounded-lg p-3">
-              <span className="text-xs text-green-900">NI/loan saving from sacrifice</span>
-              <span className="text-xs font-semibold text-green-700">+{formatGBP(Math.round(studentLoanMonthlySaving * 12))}/yr</span>
+            <div className="flex items-start justify-between gap-3 bg-success/10 border border-success/30 rounded-lg p-3">
+              <span className="text-xs text-success">NI/loan saving from sacrifice</span>
+              <span className="text-xs font-semibold text-success">+{formatGBP(Math.round(studentLoanMonthlySaving * 12))}/yr</span>
             </div>
           )}
         </>
@@ -304,7 +304,7 @@ export function UkSalarySacrificeOptimizer() {
       {annualChildcareCost > 0 && (
         <div className="flex items-start justify-between gap-3 bg-primary/5 rounded-lg p-3">
           <span className="text-xs text-secondary">Total childcare benefit</span>
-          <span className="text-xs font-semibold text-green-700">+{formatGBP(Math.round(childcareTotalBenefit))}/yr</span>
+          <span className="text-xs font-semibold text-success">+{formatGBP(Math.round(childcareTotalBenefit))}/yr</span>
         </div>
       )}
     </div>
@@ -321,9 +321,9 @@ export function UkSalarySacrificeOptimizer() {
 
   const monthlyBreakdownItems = [
     { label: "Gross monthly", value: monthlyGross, color: "text-primary" },
-    { label: "Pension contribution", value: -monthlyPension, color: "text-red-600" },
-    { label: "Student loan", value: -monthlyStudentLoan, color: "text-red-600" },
-    { label: "Childcare costs", value: -monthlyChildcare, color: "text-red-600" },
+    { label: "Pension contribution", value: -monthlyPension, color: "text-error" },
+    { label: "Student loan", value: -monthlyStudentLoan, color: "text-error" },
+    { label: "Childcare costs", value: -monthlyChildcare, color: "text-error" },
   ];
 
   const savingsBreakdownCard = (
@@ -339,19 +339,19 @@ export function UkSalarySacrificeOptimizer() {
       {savingsBreakdownItems.map((item, i) => (
         <div key={i} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all">
           <span className="text-sm text-secondary">{item.label}</span>
-          <span className="text-sm font-semibold text-green-700 tabular-nums">+{formatGBP(Math.round(item.value))}</span>
+          <span className="text-sm font-semibold text-success tabular-nums">+{formatGBP(Math.round(item.value))}</span>
         </div>
       ))}
       {tfcTopUp > 0 && (
         <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all">
           <span className="text-sm text-secondary">Tax-Free Childcare top-up</span>
-          <span className="text-sm font-semibold text-green-700 tabular-nums">+{formatGBP(Math.round(tfcTopUp))}</span>
+          <span className="text-sm font-semibold text-success tabular-nums">+{formatGBP(Math.round(tfcTopUp))}</span>
         </div>
       )}
 
       <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
         <span className="text-sm font-semibold text-primary">Total annual benefit</span>
-        <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(totalTaxNISaving))}</span>
+        <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(totalTaxNISaving))}</span>
       </div>
     </div>
   );
@@ -376,12 +376,12 @@ export function UkSalarySacrificeOptimizer() {
       {tfcTopUp > 0 && (
         <div className="flex items-start justify-between gap-3">
           <span className="text-sm text-secondary">TFC top-up (monthly)</span>
-          <span className="text-sm font-semibold text-green-700 tabular-nums">+{formatGBP2(tfcTopUp / 12)}</span>
+          <span className="text-sm font-semibold text-success tabular-nums">+{formatGBP2(tfcTopUp / 12)}</span>
         </div>
       )}
       <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
         <span className="text-sm font-semibold text-primary">Net monthly</span>
-        <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP2(Math.round(monthlyNet))}</span>
+        <span className="text-sm font-bold text-success tabular-nums">{formatGBP2(Math.round(monthlyNet))}</span>
       </div>
     </div>
   );

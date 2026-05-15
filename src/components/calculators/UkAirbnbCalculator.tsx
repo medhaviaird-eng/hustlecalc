@@ -238,12 +238,12 @@ export function UkAirbnbCalculator() {
               </div>
               {[
                 { label: `Gross revenue (${calcDaysBooked} nights)`, value: formatGBP(Math.round(grossRevenue)), color: "text-primary" },
-                { label: `Management fee (${managementFeePct}%)`, value: `-${formatGBP(Math.round(managementFee))}`, color: "text-red-600" },
-                { label: `Cleaning (~${Math.round(calcDaysBooked / 2.5)} cleans)`, value: `-${formatGBP(Math.round(cleaningTotal))}`, color: "text-red-600" },
+                { label: `Management fee (${managementFeePct}%)`, value: `-${formatGBP(Math.round(managementFee))}`, color: "text-error" },
+                { label: `Cleaning (~${Math.round(calcDaysBooked / 2.5)} cleans)`, value: `-${formatGBP(Math.round(cleaningTotal))}`, color: "text-error" },
                 { label: "Net after variable costs", value: formatGBP(Math.round(netRevenueBeforeFixed)), color: "text-primary", bold: true },
-                { label: "Council tax", value: `-${formatGBP(councilTax)}`, color: "text-red-600" },
-                { label: "Insurance", value: `-${formatGBP(insurance)}`, color: "text-red-600" },
-                { label: "Maintenance", value: `-${formatGBP(maintenance)}`, color: "text-red-600" },
+                { label: "Council tax", value: `-${formatGBP(councilTax)}`, color: "text-error" },
+                { label: "Insurance", value: `-${formatGBP(insurance)}`, color: "text-error" },
+                { label: "Maintenance", value: `-${formatGBP(maintenance)}`, color: "text-error" },
               ].map(({ label, value, color, bold }) => (
                 <div key={label} className={`flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
                   <span className="text-sm text-secondary">{label}</span>
@@ -252,7 +252,7 @@ export function UkAirbnbCalculator() {
               ))}
               <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
                 <span className="text-sm font-semibold text-primary">Net annual income</span>
-                <span className={`text-sm font-bold tabular-nums ${netIncomeAfterFixed >= 0 ? "text-green-700" : "text-red-600"}`}>
+                <span className={`text-sm font-bold tabular-nums ${netIncomeAfterFixed >= 0 ? "text-success" : "text-error"}`}>
                   {formatGBP(Math.round(netIncomeAfterFixed))}
                 </span>
               </div>
@@ -304,22 +304,22 @@ export function UkAirbnbCalculator() {
               ))}
               <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
                 <span className="text-sm font-semibold text-primary">Short-let advantage</span>
-                <span className={`text-sm font-bold tabular-nums ${shortLetWins ? "text-green-700" : "text-red-600"}`}>
+                <span className={`text-sm font-bold tabular-nums ${shortLetWins ? "text-success" : "text-error"}`}>
                   {shortLetWins ? "+" : ""}{formatGBP(Math.round(shortLetAdvantage))}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-xl border border-amber-200/60 bg-gradient-to-br from-amber-50/50 to-orange-50/30 p-4 flex flex-col gap-2 hover:border-amber-300 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+            <div className="rounded-xl border border-warning/40 bg-warning/10 p-4 flex flex-col gap-2 hover:border-warning/60 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
               <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-amber-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10"/>
                   <line x1="12" y1="8" x2="12" y2="12"/>
                   <line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
-                <p className="text-xs font-semibold text-amber-900 uppercase tracking-wider">Tax treatment note</p>
+                <p className="text-xs font-semibold text-warning uppercase tracking-wider">Tax treatment note</p>
               </div>
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Furnished Holiday Let (FHL):</strong> Qualifies for plant &amp; machinery capital allowances. Mortgage interest attracts a 20% tax credit. <strong>Standard AST:</strong> Mortgage interest also attracts a 20% tax credit, but no FHL capital allowances. Tax treatment depends on your income bracket and whether you use a company structure.
               </p>
             </div>
@@ -343,7 +343,7 @@ export function UkAirbnbCalculator() {
               Net Income
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 bg-red-400 rounded" />
+              <span className="w-3 h-3 bg-error/50 rounded" />
               Costs
             </span>
           </div>
@@ -357,11 +357,11 @@ export function UkAirbnbCalculator() {
             <span>Short-let net: {formatGBP(Math.round(netIncomeAfterFixed))}/yr</span>
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <span className="w-3 h-3 bg-emerald-500 rounded" />
+            <span className="w-3 h-3 bg-success rounded" />
             <span>Long-let net: {formatGBP(Math.round(longLetRent * 12))}/yr</span>
           </div>
         </div>
-        <p className={`text-sm font-semibold ${shortLetWins ? 'text-green-600' : 'text-red-600'}`}>
+        <p className={`text-sm font-semibold ${shortLetWins ? 'text-success' : 'text-error'}`}>
           {shortLetWins ? `Short-let earns ${formatGBP(Math.round(shortLetAdvantage))} more per year` : `Long-let earns ${formatGBP(Math.round(Math.abs(shortLetAdvantage)))} more per year`}
         </p>
       </div>

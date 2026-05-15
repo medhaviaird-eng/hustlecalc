@@ -304,14 +304,14 @@ export function UkSelfEmployedTaxCalculator() {
       </div>
 
       {/* Save Scenario Section */}
-      <div className="bg-green-50 border border-green-200 rounded-card p-4">
+      <div className="bg-success/10 border border-success/30 rounded-card p-4">
         <div className="flex items-center gap-2 mb-2">
-          <svg className="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg className="w-4 h-4 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
             <polyline points="17 21 17 13 7 13 7 21"/>
             <polyline points="7 3 7 8 15 8"/>
           </svg>
-          <p className="text-xs uppercase tracking-wider text-green-700 font-semibold">Save Scenario</p>
+          <p className="text-xs uppercase tracking-wider text-success font-semibold">Save Scenario</p>
         </div>
         <div className="flex gap-2">
           <input
@@ -319,17 +319,17 @@ export function UkSelfEmployedTaxCalculator() {
             value={scenarioName}
             onChange={(e) => setScenarioName(e.target.value)}
             placeholder="e.g., Year 1, Client A..."
-            className="flex-1 px-3 py-2 text-sm border border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="flex-1 px-3 py-2 text-sm border border-success/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-success focus:border-transparent"
           />
           <button
             onClick={handleSaveScenario}
             disabled={!scenarioName.trim()}
-            className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-4 py-2 bg-success text-white text-sm font-medium rounded-lg hover:bg-success disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Save
           </button>
         </div>
-        <p className="text-xs text-green-600 mt-2">Save your current inputs to compare later</p>
+        <p className="text-xs text-success mt-2">Save your current inputs to compare later</p>
       </div>
     </>
   );
@@ -386,7 +386,7 @@ export function UkSelfEmployedTaxCalculator() {
         ))}
         <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-accent/10 -mx-2 px-2 py-1.5 rounded">
           <span className="text-sm font-semibold text-primary">Total tax</span>
-          <span className="text-sm font-bold text-red-600 tabular-nums">{formatGBP(Math.round(result.totalTax))}</span>
+          <span className="text-sm font-bold text-error tabular-nums">{formatGBP(Math.round(result.totalTax))}</span>
         </div>
       </div>
 

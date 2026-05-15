@@ -205,8 +205,8 @@ export function UkCreditCardPayoffCalculator() {
             formatValue={(v) => `£${v}/month`}
             helper={`Minimum payment: ${formatGBP2(minPayment)} (2% or £25 whichever is higher)`}
           />
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4 hover:bg-amber-100/50 transition-colors">
-            <p className="text-xs text-amber-900">
+          <div className="bg-warning/10 border border-warning/40 rounded-card p-4 hover:bg-warning/20 transition-colors">
+            <p className="text-xs text-warning">
               <strong>Balance transfer tip:</strong> A 0% balance transfer (3% fee = {formatGBP(Math.round(transferFee))}) vs {formatGBP(minimumResult.totalInterest)} interest with minimums means you could save {formatGBP(Math.round(transferSavings))}.
             </p>
           </div>
@@ -286,7 +286,7 @@ export function UkCreditCardPayoffCalculator() {
                 />
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className={`rounded-card border p-4 ${multiCardResults.snowball.totalInterest <= multiCardResults.avalanche.totalInterest ? 'border-green-400 bg-green-50' : 'border-primary/20 bg-surface'}`}>
+                  <div className={`rounded-card border p-4 ${multiCardResults.snowball.totalInterest <= multiCardResults.avalanche.totalInterest ? 'border-success/40 bg-success/10' : 'border-primary/20 bg-surface'}`}>
                     <div className="flex items-center gap-2 mb-1">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
                         <circle cx="12" cy="12" r="10" />
@@ -329,7 +329,7 @@ export function UkCreditCardPayoffCalculator() {
                         {multiCardResults.snowball.timeline.slice(0, 12).map((t, i) => (
                           <div
                             key={i}
-                            className={`flex-1 rounded-sm transition-all ${t.paidOff ? 'bg-green-500' : 'bg-primary/50'}`}
+                            className={`flex-1 rounded-sm transition-all ${t.paidOff ? 'bg-success' : 'bg-primary/50'}`}
                             style={{ height: `${Math.max(15, ((balance - t.balance) / balance) * 100)}%` }}
                             title={`Month ${t.month}: ${formatGBP2(t.balance)}`}
                           />
@@ -343,7 +343,7 @@ export function UkCreditCardPayoffCalculator() {
                         {multiCardResults.avalanche.timeline.slice(0, 12).map((t, i) => (
                           <div
                             key={i}
-                            className={`flex-1 rounded-sm transition-all ${t.paidOff ? 'bg-green-500' : 'bg-accent/60'}`}
+                            className={`flex-1 rounded-sm transition-all ${t.paidOff ? 'bg-success' : 'bg-accent/60'}`}
                             style={{ height: `${Math.max(15, ((balance - t.balance) / balance) * 100)}%` }}
                             title={`Month ${t.month}: ${formatGBP2(t.balance)}`}
                           />

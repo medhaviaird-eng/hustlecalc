@@ -200,7 +200,7 @@ export function UkLoanCalculator() {
                   style={{ width: `${(loanAmount / totalCost) * 100}%` }}
                 />
                 <div
-                  className="bg-amber-400 h-3 transition-all duration-500 ease-out"
+                  className="bg-warning h-3 transition-all duration-500 ease-out"
                   style={{ width: `${(totalInterest / totalCost) * 100}%` }}
                 />
               </div>
@@ -222,26 +222,26 @@ export function UkLoanCalculator() {
                   <span className="text-secondary w-6">M{s.month}</span>
                   <div className="flex-1 flex gap-1">
                     <div className="bg-primary/30 h-1.5 rounded-full flex-1" style={{ width: `${(s.principal / monthlyPayment) * 100}%` }} title="Principal" />
-                    <div className="bg-amber-400 h-1.5 rounded-full flex-1" style={{ width: `${(s.interest / monthlyPayment) * 100}%` }} title="Interest" />
+                    <div className="bg-warning h-1.5 rounded-full flex-1" style={{ width: `${(s.interest / monthlyPayment) * 100}%` }} title="Interest" />
                   </div>
                   <span className="text-primary tabular-nums w-16 text-right">{formatGBP2(s.balance)}</span>
                 </div>
               ))}
               <p className="text-xs text-secondary mt-2">
                 <span className="inline-block w-3 h-1.5 bg-primary/30 rounded-sm mr-1"></span>Principal
-                <span className="inline-block w-3 h-1.5 bg-amber-400 rounded-sm mr-1 ml-3"></span>Interest
+                <span className="inline-block w-3 h-1.5 bg-warning rounded-sm mr-1 ml-3"></span>Interest
               </p>
             </div>
           </div>
 
           {extraMonthly > 0 && early && (
-            <div className="rounded-2xl border border-green-300 bg-gradient-to-br from-green-50 to-green-50/50 p-5 flex flex-col gap-3 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+            <div className="rounded-2xl border border-success/30 bg-gradient-to-br from-success/10 to-success/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                   <path d="M9 12l2 2 4-4"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-green-900 font-medium">Early Repayment Impact</p>
+                <p className="text-xs uppercase tracking-wider text-success font-medium">Early Repayment Impact</p>
               </div>
               {[
                 { label: "New payoff date", value: early.payoffDate },
@@ -250,8 +250,8 @@ export function UkLoanCalculator() {
                 { label: "Total interest (with extra payments)", value: formatGBP(Math.round(early.totalInterestPaid)) },
               ].map(({ label, value }) => (
                 <div key={label} className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-green-900">{label}</span>
-                  <span className="text-sm font-bold text-green-900 tabular-nums">{value}</span>
+                  <span className="text-sm text-success">{label}</span>
+                  <span className="text-sm font-bold text-success tabular-nums">{value}</span>
                 </div>
               ))}
             </div>

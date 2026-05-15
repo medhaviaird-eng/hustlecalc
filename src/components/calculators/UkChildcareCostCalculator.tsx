@@ -242,8 +242,8 @@ Support: ${formatGBP(result.totalSupport)}/year
   const scenarioPanels = scenarioMode !== "single" ? (
     <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${scenarioMode === "best" ? "bg-green-100" : scenarioMode === "worst" ? "bg-red-100" : "bg-amber-100"}`}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={scenarioMode === "best" ? "text-green-700" : scenarioMode === "worst" ? "text-red-700" : "text-amber-700"}>
+        <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${scenarioMode === "best" ? "bg-success/20" : scenarioMode === "worst" ? "bg-error/20" : "bg-warning/20"}`}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={scenarioMode === "best" ? "text-success" : scenarioMode === "worst" ? "text-error" : "text-warning"}>
             {scenarioMode === "best" ? <><polyline points="20 6 9 17 4 12"/></> : scenarioMode === "worst" ? <><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></> : <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></>}
           </svg>
         </div>
@@ -253,9 +253,9 @@ Support: ${formatGBP(result.totalSupport)}/year
       </div>
       <div className="grid grid-cols-3 gap-4">
         {[
-          { key: "best", label: "Best Case", cost: scenarios.best.annualNetCost, note: "TFC + 30h + vouchers", bg: "bg-green-50 border-green-200", text: "text-green-900", subtext: "text-green-600" },
-          { key: "expected", label: "Expected", cost: scenarios.expected.annualNetCost, note: "TFC + partial vouchers", bg: "bg-amber-50 border-amber-200", text: "text-amber-900", subtext: "text-amber-600" },
-          { key: "worst", label: "Worst Case", cost: scenarios.worst.annualNetCost, note: "No support", bg: "bg-red-50 border-red-200", text: "text-red-800", subtext: "text-red-600" },
+          { key: "best", label: "Best Case", cost: scenarios.best.annualNetCost, note: "TFC + 30h + vouchers", bg: "bg-success/10 border-success/30", text: "text-success", subtext: "text-success" },
+          { key: "expected", label: "Expected", cost: scenarios.expected.annualNetCost, note: "TFC + partial vouchers", bg: "bg-warning/10 border-warning/30", text: "text-warning", subtext: "text-warning" },
+          { key: "worst", label: "Worst Case", cost: scenarios.worst.annualNetCost, note: "No support", bg: "bg-error/10 border-error/30", text: "text-error", subtext: "text-error" },
         ].map(({ key, label, cost, note, bg, text, subtext }) => (
           <div key={key} className={`${bg} border rounded-lg p-3`}>
             <p className={`text-xs font-medium mb-1 ${text}`}>{label}</p>
@@ -265,7 +265,7 @@ Support: ${formatGBP(result.totalSupport)}/year
         ))}
       </div>
       <div className="flex gap-4 text-xs text-secondary">
-        <span>Saving vs worst case: <strong className="text-green-700">{formatGBP(scenarios.worst.annualNetCost - scenarios.best.annualNetCost)}/yr</strong></span>
+        <span>Saving vs worst case: <strong className="text-success">{formatGBP(scenarios.worst.annualNetCost - scenarios.best.annualNetCost)}/yr</strong></span>
         <span>Expected range: <strong>{formatGBP(scenarios.best.annualNetCost)} - {formatGBP(scenarios.worst.annualNetCost)}</strong></span>
       </div>
     </div>
@@ -472,7 +472,7 @@ Support: ${formatGBP(result.totalSupport)}/year
                         <p className="text-sm font-medium text-primary truncate">{s.label}</p>
                         <p className="text-xs text-secondary">{s.inputs.numChildren} child(ren) · {s.inputs.region}</p>
                       </div>
-                      <button onClick={() => deleteScenario(s.id)} className="text-red-500 hover:text-red-700 p-1">
+                      <button onClick={() => deleteScenario(s.id)} className="text-error hover:text-error p-1">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                       </button>
                     </div>
@@ -482,23 +482,23 @@ Support: ${formatGBP(result.totalSupport)}/year
             )}
 
             {inputs.childAge >= 3 && !inputs.eligible30Hours && (
-              <div className="bg-green-50 border border-green-300 rounded-card p-4">
-                <p className="text-xs text-green-900 leading-relaxed">
+              <div className="bg-success/10 border border-success/40 rounded-card p-4">
+                <p className="text-xs text-success leading-relaxed">
                   <strong>15 free hours:</strong> Your child (age 3-4) qualifies for 15 free hours/week in England.
                   {inputs.region === "london" ? " London's higher nursery rates mean the saving is more valuable." : " Combined with Tax-Free Childcare, this covers most part-time nursery needs."}
                 </p>
               </div>
             )}
             {inputs.eligible30Hours && (
-              <div className="bg-green-50 border border-green-300 rounded-card p-4">
-                <p className="text-xs text-green-900 leading-relaxed">
+              <div className="bg-success/10 border border-success/40 rounded-card p-4">
+                <p className="text-xs text-success leading-relaxed">
                   <strong>30 free hours active:</strong> {formatGBP(result.freeHoursSaving)}/week saving. Note: only applies during term-time; some providers charge a top-up fee during holidays.
                 </p>
               </div>
             )}
             {inputs.childAge < 3 && (
-              <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-                <p className="text-xs text-amber-900 leading-relaxed">
+              <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
+                <p className="text-xs text-warning leading-relaxed">
                   <strong>Free hours:</strong> Available for children aged 3-4 in England. Under 3s may qualify for 15 free hours if the parent is working 16h+/week.
                 </p>
               </div>
@@ -523,7 +523,7 @@ Support: ${formatGBP(result.totalSupport)}/year
                 </div>
                 <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5">
                   <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Difference</p>
-                  <p className={`font-serif text-2xl ${(result.annualNetCost - (compareResult?.annualNetCost ?? 0)) > 0 ? "text-red-600" : "text-green-700"}`}>
+                  <p className={`font-serif text-2xl ${(result.annualNetCost - (compareResult?.annualNetCost ?? 0)) > 0 ? "text-error" : "text-success"}`}>
                     {(result.annualNetCost - (compareResult?.annualNetCost ?? 0)) > 0 ? "+" : ""}{formatGBP(result.annualNetCost - (compareResult?.annualNetCost ?? 0))}/yr
                   </p>
                 </div>
@@ -569,12 +569,12 @@ Support: ${formatGBP(result.totalSupport)}/year
                   ].map(({ label, value }) => (
                     <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                       <span className="text-sm text-secondary">{label}</span>
-                      <span className="text-sm font-semibold text-green-700 tabular-nums">{formatGBP2(value)}/yr</span>
+                      <span className="text-sm font-semibold text-success tabular-nums">{formatGBP2(value)}/yr</span>
                     </div>
                   ))}
                   <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
                     <span className="text-sm font-semibold text-primary">Total support</span>
-                    <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP2(result.totalSupport)}/yr</span>
+                    <span className="text-sm font-bold text-success tabular-nums">{formatGBP2(result.totalSupport)}/yr</span>
                   </div>
                 </div>
 
@@ -592,7 +592,7 @@ Support: ${formatGBP(result.totalSupport)}/year
                   ].map(({ label, value }) => (
                     <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                       <span className="text-sm text-secondary">{label}</span>
-                      <span className={`text-sm font-semibold tabular-nums ${label === "Government support" ? "text-green-700" : "text-primary"}`}>{label === "Government support" ? `-${formatGBP2(result.totalSupport)}` : formatGBP2(result.annualGrossCost)}</span>
+                      <span className={`text-sm font-semibold tabular-nums ${label === "Government support" ? "text-success" : "text-primary"}`}>{label === "Government support" ? `-${formatGBP2(result.totalSupport)}` : formatGBP2(result.annualGrossCost)}</span>
                     </div>
                   ))}
                   <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
@@ -630,7 +630,7 @@ Support: ${formatGBP(result.totalSupport)}/year
               </div>
               <div className="flex gap-4 text-xs text-secondary">
                 <span className="flex items-center gap-1"><span className="w-3 h-3 bg-primary rounded" />Gross</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-3 bg-green-500 rounded" />Net</span>
+                <span className="flex items-center gap-1"><span className="w-3 h-3 bg-success rounded" />Net</span>
               </div>
             </div>
           </>

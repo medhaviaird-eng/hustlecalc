@@ -225,7 +225,7 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
 
   const plRows = [
     { label: "Gross rent", value: result.grossRentAnnual, color: "text-primary" },
-    { label: `Void loss (${inputs.voidWeeks} wks)`, value: -result.voidLoss, color: "text-red-600" },
+    { label: `Void loss (${inputs.voidWeeks} wks)`, value: -result.voidLoss, color: "text-error" },
     { label: "Mortgage payments", value: -result.mortgageAnnual, color: "text-primary" },
     { label: "Maintenance", value: -inputs.annualMaintenance, color: "text-primary" },
     { label: "Insurance", value: -inputs.insurance, color: "text-primary" },
@@ -235,7 +235,7 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
   const yieldRows = [
     { label: "Gross yield", value: `${result.grossYield.toFixed(2)}%` },
     { label: "Net yield (pre-tax)", value: `${(result.netProfit / inputs.propertyValue * 100).toFixed(2)}%` },
-    { label: "Net yield (after tax)", value: `${result.netYield.toFixed(2)}%`, color: "text-green-700" },
+    { label: "Net yield (after tax)", value: `${result.netYield.toFixed(2)}%`, color: "text-success" },
   ];
 
   const resultsSummary = `Property: ${formatGBP(inputs.propertyValue)} | Rent: ${formatGBP(inputs.monthlyRent)}/mo | Net profit: ${formatGBP(Math.round(result.netAfterTax))}/yr | Net yield: ${result.netYield.toFixed(2)}%`;
@@ -272,9 +272,9 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
           calculatorSlug={calculatorSlug}
           header={
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-              <div className="absolute -top-8 -right-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl" />
+              <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-              <div className="absolute top-4 right-4 w-2 h-2 bg-emerald-500/30 rounded-full" />
+              <div className="absolute top-4 right-4 w-2 h-2 bg-success/30 rounded-full" />
               <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
               <div className="relative flex items-center gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -439,11 +439,11 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
                 </div>
                 <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                   <span className="text-sm text-secondary">Tax at {(RATES[inputs.incomeTaxBand] * 100).toFixed(0)}%</span>
-                  <span className="text-sm font-semibold text-red-600 tabular-nums">-{formatGBP(Math.round(result.taxOnProfit))}</span>
+                  <span className="text-sm font-semibold text-error tabular-nums">-{formatGBP(Math.round(result.taxOnProfit))}</span>
                 </div>
                 <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
                   <span className="text-sm font-semibold text-primary">Net profit (after tax)</span>
-                  <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(result.netAfterTax))}</span>
+                  <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(result.netAfterTax))}</span>
                 </div>
               </div>
 
@@ -503,13 +503,13 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-primary/5 rounded-lg">
                 <p className="text-xs text-secondary mb-1">Profit Difference</p>
-                <p className={`font-serif text-xl font-bold ${compareResult.netAfterTax > result.netAfterTax ? "text-green-700" : "text-red-600"}`}>
+                <p className={`font-serif text-xl font-bold ${compareResult.netAfterTax > result.netAfterTax ? "text-success" : "text-error"}`}>
                   {compareResult.netAfterTax > result.netAfterTax ? "+" : ""}{formatGBP(Math.round(compareResult.netAfterTax - result.netAfterTax))}
                 </p>
               </div>
               <div className="text-center p-4 bg-primary/5 rounded-lg">
                 <p className="text-xs text-secondary mb-1">Yield Difference</p>
-                <p className={`font-serif text-xl font-bold ${compareResult.netYield > result.netYield ? "text-green-700" : "text-red-600"}`}>
+                <p className={`font-serif text-xl font-bold ${compareResult.netYield > result.netYield ? "text-success" : "text-error"}`}>
                   {compareResult.netYield > result.netYield ? "+" : ""}{(compareResult.netYield - result.netYield).toFixed(2)}%
                 </p>
               </div>
@@ -521,7 +521,7 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
               </div>
               <div className="text-center p-4 bg-primary/5 rounded-lg">
                 <p className="text-xs text-secondary mb-1">Annual Cash Flow</p>
-                <p className={`font-serif text-xl font-bold ${result.netAfterTax > 0 ? "text-green-700" : "text-red-600"}`}>
+                <p className={`font-serif text-xl font-bold ${result.netAfterTax > 0 ? "text-success" : "text-error"}`}>
                   {formatGBP(Math.round(result.netAfterTax))}
                 </p>
               </div>
@@ -595,24 +595,24 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
                           {cashFlow.map((y) => (
                             <tr key={y.year} className="hover:bg-primary/5">
                               <td className="py-1">{y.year}</td>
-                              <td className={`text-right tabular-nums ${y.netAfterTax >= 0 ? "text-green-700" : "text-red-600"}`}>{formatGBP(Math.round(y.netAfterTax))}</td>
-                              <td className="text-right tabular-nums text-red-600">-{formatGBP(Math.round(y.tax))}</td>
+                              <td className={`text-right tabular-nums ${y.netAfterTax >= 0 ? "text-success" : "text-error"}`}>{formatGBP(Math.round(y.netAfterTax))}</td>
+                              <td className="text-right tabular-nums text-error">-{formatGBP(Math.round(y.tax))}</td>
                             </tr>
                           ))}
                         </tbody>
                         <tfoot>
                           <tr className="border-t border-primary/10 font-semibold">
                             <td className="py-1">Total</td>
-                            <td className={`text-right tabular-nums ${cumulativeProfit >= 0 ? "text-green-700" : "text-red-600"}`}>{formatGBP(Math.round(cumulativeProfit))}</td>
-                            <td className="text-right tabular-nums text-red-600">-{formatGBP(Math.round(cashFlow.reduce((a, y) => a + y.tax, 0)))}</td>
+                            <td className={`text-right tabular-nums ${cumulativeProfit >= 0 ? "text-success" : "text-error"}`}>{formatGBP(Math.round(cumulativeProfit))}</td>
+                            <td className="text-right tabular-nums text-error">-{formatGBP(Math.round(cashFlow.reduce((a, y) => a + y.tax, 0)))}</td>
                           </tr>
                         </tfoot>
                       </table>
                     </div>
                   </div>
 
-                  <div className="bg-amber-50 border border-amber-300 rounded p-3">
-                    <p className="text-xs text-amber-900">
+                  <div className="bg-warning/10 border border-warning/40 rounded p-3">
+                    <p className="text-xs text-warning">
                       {type === "best" && "No voids, higher rent, lower maintenance"}
                       {type === "expected" && "Typical year with normal wear and occasional voids"}
                       {type === "worst" && "More voids, rent pressure, higher repairs needed"}
@@ -623,13 +623,13 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
             })}
           </div>
 
-          <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
+          <div className="bg-info/10 border border-info/30 rounded-card p-4">
             <div className="flex items-start gap-2">
-              <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg className="w-4 h-4 text-info mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 16v-4M12 8h.01"/>
               </svg>
-              <p className="text-xs text-blue-900 leading-relaxed">
+              <p className="text-xs text-info leading-relaxed">
                 <strong>Tax Tip:</strong> As a landlord, you can deduct mortgage interest (restricted to basic rate from 2020), maintenance, insurance, and letting fees from your rental income.
                 At {inputs.incomeTaxBand}, you pay {(RATES[inputs.incomeTaxBand] * 100).toFixed(0)}% tax on profits. Consider setting up a limited company for your rental properties to potentially reduce tax.
               </p>

@@ -151,7 +151,7 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
               <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl text-primary">Crypto Tax Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                     syncing
                   </span>
                 )}
@@ -197,14 +197,14 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
             helper={`Annual exemption: £${annualExemption.toLocaleString()}. ${remainingExemption > 0 ? `${formatGBP(remainingExemption)} remaining.` : "Fully used."}`}
           />
 
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4 hover:bg-amber-100/50 transition-colors">
+          <div className="bg-warning/10 border border-warning/40 rounded-card p-4 hover:bg-warning/20 transition-colors">
             <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                 <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                 <line x1="12" y1="9" x2="12" y2="13"/>
                 <line x1="12" y1="17" x2="12.01" y2="17"/>
               </svg>
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Cost basis note:</strong> Using FIFO (First In, First Out) vs Average Cost can significantly affect your gain. Consider speaking to a crypto-specialist accountant.
               </p>
             </div>
@@ -269,7 +269,7 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
                 <div className="border-t border-primary/10 pt-3 space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-secondary">Total gains:</span>
-                    <span className="font-medium text-green-600">{formatGBP(Math.round(totalGain))}</span>
+                    <span className="font-medium text-success">{formatGBP(Math.round(totalGain))}</span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-secondary">Total taxable:</span>
@@ -277,7 +277,7 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-secondary">Total CGT:</span>
-                    <span className="font-medium text-red-600">{formatGBP(Math.round(totalCGT))}</span>
+                    <span className="font-medium text-error">{formatGBP(Math.round(totalCGT))}</span>
                   </div>
                 </div>
               </>
@@ -310,7 +310,7 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
             {[
               { label: "Disposal proceeds", value: formatGBP(disposalProceeds) },
               { label: "Cost basis", value: `-${formatGBP(costBasis)}`, color: "text-primary" },
-              { label: grossGain < 0 ? "Loss" : "Gross gain", value: grossGain < 0 ? `-${formatGBP(Math.abs(grossGain))}` : formatGBP(grossGain), color: grossGain < 0 ? "text-red-600" : "text-primary" },
+              { label: grossGain < 0 ? "Loss" : "Gross gain", value: grossGain < 0 ? `-${formatGBP(Math.abs(grossGain))}` : formatGBP(grossGain), color: grossGain < 0 ? "text-error" : "text-primary" },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                 <span className="text-sm text-secondary">{label}</span>
@@ -320,9 +320,9 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
             {grossGain >= 0 && (
               <>
                 {[
-                  { label: "Annual exemption used", value: `-${formatGBP(Math.min(displayGrossGain, apiResult?.remainingExemption ?? remainingExemption))}`, color: "text-green-700" },
+                  { label: "Annual exemption used", value: `-${formatGBP(Math.min(displayGrossGain, apiResult?.remainingExemption ?? remainingExemption))}`, color: "text-success" },
                   { label: "Taxable gain", value: formatGBP(Math.round(displayTaxableGain)), bold: true },
-                  { label: `CGT at ${(displayCgtRate * 100).toFixed(0)}%`, value: formatGBP(Math.round(displayCgt)), color: "text-red-600", bold: true },
+                  { label: `CGT at ${(displayCgtRate * 100).toFixed(0)}%`, value: formatGBP(Math.round(displayCgt)), color: "text-error", bold: true },
                 ].map(({ label, value, color, bold }) => (
                   <div key={label} className={`flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
                     <span className="text-sm text-secondary">{label}</span>
@@ -333,7 +333,7 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
             )}
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Net after tax</span>
-              <span className={`text-sm font-bold tabular-nums ${displayGrossGain < 0 ? 'text-red-600' : 'text-green-700'}`}>
+              <span className={`text-sm font-bold tabular-nums ${displayGrossGain < 0 ? 'text-error' : 'text-success'}`}>
                 {displayGrossGain < 0 ? `-${formatGBP(Math.abs(disposalProceeds - costBasis))}` : formatGBP(Math.round(displayNetAfterTax))}
               </span>
             </div>

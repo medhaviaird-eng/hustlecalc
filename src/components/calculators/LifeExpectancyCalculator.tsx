@@ -208,12 +208,12 @@ export function LifeExpectancyCalculator() {
   const left = (
     <>
       {/* Disclaimer banner */}
-      <div className="bg-amber-50 border border-amber-200 rounded-card p-4 flex items-start gap-3">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5" aria-hidden="true">
-          <path d="M9 2L16 15H2L9 2Z" stroke="#D97706" strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M9 7v4M9 13.5v.5" stroke="#D97706" strokeWidth="1.5" strokeLinecap="round" />
+      <div className="bg-warning/10 border border-warning/30 rounded-card p-4 flex items-start gap-3">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5 text-warning" aria-hidden="true">
+          <path d="M9 2L16 15H2L9 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M9 7v4M9 13.5v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
-        <p className="text-sm text-amber-900 leading-relaxed">
+        <p className="text-sm text-warning leading-relaxed">
           <strong>Estimate only — not medical advice.</strong> This calculator uses simplified
           actuarial factors and does not constitute personalised health or longevity guidance.
           Consult a qualified medical or financial professional for individualised advice.
@@ -396,7 +396,7 @@ export function LifeExpectancyCalculator() {
                     </p>
                   )}
                   {yearsAway === 0 && milestone.highlight && (
-                    <p className="text-xs font-medium text-green-600 mt-1">You are here</p>
+                    <p className="text-xs font-medium text-success mt-1">You are here</p>
                   )}
                   {milestone.age !== null && milestone.age <= inputs.currentAge && (
                     <p className="text-xs font-medium text-secondary mt-1">Reached</p>
@@ -477,8 +477,8 @@ export function LifeExpectancyCalculator() {
                   adj.value === "No impact" || adj.value === "+0 yrs"
                     ? "text-secondary"
                     : adj.value.startsWith("+")
-                    ? "text-green-600"
-                    : "text-red-500"
+                    ? "text-success"
+                    : "text-error"
                 }`}
               >
                 {adj.value}

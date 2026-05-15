@@ -239,34 +239,34 @@ export function UkSubscriptionCalculator() {
             </div>
 
             {unusedSubscriptions.length > 0 && (
-              <div className="rounded-xl border border-amber-300/60 bg-gradient-to-br from-amber-50/50 to-orange-50/30 p-5 flex flex-col gap-3 hover:border-amber-400 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+              <div className="rounded-xl border border-warning/40 bg-gradient-to-br from-warning/10 to-warning/5 p-5 flex flex-col gap-3 hover:border-warning/60 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
                 <div className="flex items-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
                     <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                     <line x1="12" y1="9" x2="12" y2="13" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-amber-900 font-medium">
+                  <p className="text-xs uppercase tracking-wider text-warning font-medium">
                     Unused Subscriptions
                   </p>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-amber-900">
+                  <span className="text-sm text-warning">
                     {unusedSubscriptions.length} subscription{unusedSubscriptions.length > 1 ? "s" : ""} not used in 60+ days
                   </span>
-                  <span className="text-sm font-bold text-amber-700 tabular-nums">
+                  <span className="text-sm font-bold text-warning tabular-nums">
                     {formatGBP(potentialSavings)}/mo
                   </span>
                 </div>
-                <div className="border-t border-amber-200 pt-2 flex items-start justify-between gap-3">
-                  <span className="text-xs text-amber-900">Potential annual savings</span>
-                  <span className="text-sm font-bold text-amber-700 tabular-nums">
+                <div className="border-t border-warning/40 pt-2 flex items-start justify-between gap-3">
+                  <span className="text-xs text-warning">Potential annual savings</span>
+                  <span className="text-sm font-bold text-warning tabular-nums">
                     {formatGBP(Math.round(potentialAnnualSavings))}/yr
                   </span>
                 </div>
                 <ul className="flex flex-col gap-1 mt-1">
                   {unusedSubscriptions.map((sub) => (
-                    <li key={sub.id} className="flex items-center justify-between text-xs text-amber-700">
+                    <li key={sub.id} className="flex items-center justify-between text-xs text-warning">
                       <span>{sub.name}</span>
                       <span className="tabular-nums">£{sub.monthlyCost.toFixed(2)}/mo</span>
                     </li>
@@ -427,7 +427,7 @@ export function UkSubscriptionCalculator() {
                   key={sub.id}
                   className={`rounded-card border p-4 flex items-center justify-between gap-4 transition-colors hover:bg-primary/5 ${
                     isUnused
-                      ? "border-amber-300 bg-amber-50"
+                      ? "border-warning/40 bg-warning/10"
                       : "border-primary/20 bg-surface"
                   }`}
                 >
@@ -442,11 +442,11 @@ export function UkSubscriptionCalculator() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs text-secondary">{CATEGORY_LABELS[sub.category]}</span>
                         {isUnused ? (
-                          <span className="text-xs font-medium text-amber-700">
+                          <span className="text-xs font-medium text-warning">
                             Unused {daysSince} days
                           </span>
                         ) : (
-                          <span className="text-xs text-green-700">
+                          <span className="text-xs text-success">
                             Last used {daysSince} days ago
                           </span>
                         )}
@@ -468,7 +468,7 @@ export function UkSubscriptionCalculator() {
                     <button
                       onClick={() => removeSubscription(sub.id)}
                       aria-label={`Remove ${sub.name}`}
-                      className="text-secondary hover:text-red-600 transition-colors p-1"
+                      className="text-secondary hover:text-error transition-colors p-1"
                     >
                       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M3 4h10M6 4V3h4v1M5 4v9h6V4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

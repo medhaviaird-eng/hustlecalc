@@ -166,12 +166,12 @@ export function UkChildcareVoucherComparison() {
           />
 
           {employerVoucherWeekly > voucherExemption.weekly && (
-            <div className="bg-amber-50/80 border border-amber-300/60 rounded-card p-4 hover:shadow-md hover:bg-amber-50 transition-all">
+            <div className="bg-warning/10 border border-warning/30 rounded-card p-4 hover:shadow-md hover:bg-warning/10 transition-all">
               <div className="flex items-start gap-2">
-                <svg className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="w-4 h-4 text-warning mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                <p className="text-xs text-amber-900 leading-relaxed">
+                <p className="text-xs text-warning leading-relaxed">
                   <strong>Above exemption:</strong> The first {formatGBP(voucherExemption.weekly * 52)}/year is tax and NI-free. Amounts above this are treated as taxable income and attract full tax and NI — consider limiting to the exemption amount.
                 </p>
               </div>
@@ -225,7 +225,7 @@ export function UkChildcareVoucherComparison() {
       }
       right={
         <>
-          <div className={`rounded-card border p-5 text-center transition-all ${bestScheme === "both" ? "border-green-400/60 bg-gradient-to-br from-green-50 to-green-50/50 shadow-md hover:shadow-lg hover:border-green-400" : "border-primary/20 bg-surface shadow-sm hover:shadow-lg hover:border-primary/30"}`}>
+          <div className={`rounded-card border p-5 text-center transition-all ${bestScheme === "both" ? "border-success/60 bg-success/10 shadow-md hover:shadow-lg hover:border-success/60" : "border-primary/20 bg-surface shadow-sm hover:shadow-lg hover:border-primary/30"}`}>
             <p className="text-xs uppercase tracking-wider text-primary font-medium mb-1">Recommended Strategy</p>
             <p className="font-serif text-2xl text-primary mb-1">{bestSchemeLabel}</p>
             <p className="text-sm text-secondary">Save {formatGBP(Math.round(bestSchemeSaving))}/year</p>
@@ -244,13 +244,13 @@ export function UkChildcareVoucherComparison() {
               { scheme: "tfc_only" as SchemeOption, label: "Tax-Free Childcare", sublabel: "20% government top-up on eligible costs", saving: tfcTotalAnnualSaving, detail: `${formatGBP(Math.round(tfcTopUp))} on ${formatGBP(Math.round(tfcEligibleCost))} eligible spend` },
               { scheme: "both" as SchemeOption, label: "Both Schemes Combined", sublabel: "Vouchers + TFC on remaining costs", saving: combinedTotalAnnualSaving, detail: `Vouchers: ${formatGBP(Math.round(annualVoucherBenefit))} · TFC on remainder: ${formatGBP(Math.round(tfcTopUpCombined))}` },
             ].map(({ scheme, label, sublabel, saving, detail }) => (
-              <div key={scheme} className={`rounded-card p-3 border transition-all ${bestScheme === scheme ? "border-green-400 bg-green-50 shadow-md" : "border-primary/10 bg-primary/5 hover:border-primary/30 hover:shadow-sm"}`}>
+              <div key={scheme} className={`rounded-card p-3 border transition-all ${bestScheme === scheme ? "border-success/40 bg-success/10 shadow-md" : "border-primary/10 bg-primary/5 hover:border-primary/30 hover:shadow-sm"}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold text-primary">{label}</p>
                     <p className="text-xs text-secondary">{sublabel}</p>
                   </div>
-                  <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(saving))}</span>
+                  <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(saving))}</span>
                 </div>
                 <div className="mt-1 text-xs text-secondary"><span>{detail}</span></div>
               </div>
@@ -281,16 +281,16 @@ export function UkChildcareVoucherComparison() {
             ].map(({ label, value, bold }) => (
               <div key={label} className={`flex items-start justify-between gap-3 group ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
                 <span className="text-sm text-secondary group-hover:text-primary transition-colors">{label}</span>
-                <span className={`text-sm font-semibold tabular-nums ${bold ? "font-bold text-green-700" : "text-primary"}`}>{formatGBP(Math.round(value))}</span>
+                <span className={`text-sm font-semibold tabular-nums ${bold ? "font-bold text-success" : "text-primary"}`}>{formatGBP(Math.round(value))}</span>
               </div>
             ))}
             {totalBoth5yr > totalTfc5yr + 500 && totalBoth5yr > totalVouchers5yr + 500 && (
-              <div className="bg-green-50 border border-green-300 rounded-card p-3 mt-1 shadow-sm">
+              <div className="bg-success/10 border border-success/40 rounded-card p-3 mt-1 shadow-sm">
                 <div className="flex items-start gap-2">
-                  <svg className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="w-4 h-4 text-success mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <p className="text-xs text-green-900">
+                  <p className="text-xs text-success">
                     <strong>Using both schemes</strong> saves an extra {formatGBP(Math.round(Math.max(0, totalBoth5yr - Math.max(totalVouchers5yr, totalTfc5yr))))} over {yearsToCompare} years vs. the next best option.
                   </p>
                 </div>

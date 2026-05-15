@@ -160,9 +160,9 @@ const PHASE_LABEL: Record<string, string> = {
 };
 
 const PHASE_COLOR: Record<string, string> = {
-  accumulation: "bg-blue-500",
-  early_retirement: "bg-purple-500",
-  state_pension: "bg-green-500",
+  accumulation: "bg-info",
+  early_retirement: "bg-[var(--color-purple)]",
+  state_pension: "bg-success",
 };
 
 export function UkFireCalculator() {
@@ -218,13 +218,13 @@ export function UkFireCalculator() {
       <CalculatorActions calculatorName="UK FIRE Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-            <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-warning/10 border border-primary/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
             <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-            <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
             <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
             <div className="relative flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-warning flex items-center justify-center shadow-lg shadow-primary/20">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <path d="M12 2L2 7l10 5 10-5-10-5z" />
                   <path d="M2 17l10 5 10-5" />
@@ -346,8 +346,8 @@ export function UkFireCalculator() {
                   formatValue={(v) => `${v}%`}
                 />
               ))}
-              <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-3">
-                <p className="text-xs text-amber-900">
+              <div className="bg-warning/10 border border-warning/30 rounded-card p-3">
+                <p className="text-xs text-warning">
                   <strong>UK State Pension Age:</strong> Estimated {statePensionAge} based on your current age. New State Pension is {formatGBP(STATE_PENSION.fullNewStatePension)}/week ({formatGBP(STATE_PENSION.fullNewStatePension * 52)}/year). Pension access is currently age 55 (rising to 57 from April 2028).
                 </p>
               </div>
@@ -361,9 +361,9 @@ export function UkFireCalculator() {
               </div>
               <div className="space-y-2 text-xs text-secondary">
                 {[
-                  { color: "bg-blue-500", label: "Accumulation", desc: "Saving and investing. ISA and pension contributions grow tax-efficiently." },
-                  { color: "bg-purple-500", label: "ISA Bridge (55-57+)", desc: "Withdraw from ISA first. Pension locked until age 55 (57 from 2028). ISA is tax-free and flexible." },
-                  { color: "bg-green-500", label: "State Pension", desc: `From age ${statePensionAge}, receive ${formatGBP(STATE_PENSION.fullNewStatePension)}/week. Top-up private pension withdrawals with state pension.` },
+                  { color: "bg-info", label: "Accumulation", desc: "Saving and investing. ISA and pension contributions grow tax-efficiently." },
+                  { color: "bg-[var(--color-purple)]", label: "ISA Bridge (55-57+)", desc: "Withdraw from ISA first. Pension locked until age 55 (57 from 2028). ISA is tax-free and flexible." },
+                  { color: "bg-success", label: "State Pension", desc: `From age ${statePensionAge}, receive ${formatGBP(STATE_PENSION.fullNewStatePension)}/week. Top-up private pension withdrawals with state pension.` },
                 ].map(({ color, label, desc }) => (
                   <div key={label} className="flex items-start gap-2">
                     <div className={`w-2 h-2 rounded-full ${color} mt-1.5 flex-shrink-0`}/>
@@ -437,8 +437,8 @@ export function UkFireCalculator() {
               </div>
               {[
                 { label: `Projected net worth at ${inputs.targetRetirementAge}`, value: formatGBP(Math.round(netWorthAtRetirement)) },
-                { label: `Passive income (${Math.round(inputs.investmentReturn * 100)}%)`, value: `${formatGBP(Math.round(passiveIncomeAtRetirement))}/yr`, color: "text-green-700" },
-                { label: `State pension (from ${statePensionAge})`, value: `${formatGBP(Math.round(statePensionAnnual))}/yr`, color: "text-green-700" },
+                { label: `Passive income (${Math.round(inputs.investmentReturn * 100)}%)`, value: `${formatGBP(Math.round(passiveIncomeAtRetirement))}/yr`, color: "text-success" },
+                { label: `State pension (from ${statePensionAge})`, value: `${formatGBP(Math.round(statePensionAnnual))}/yr`, color: "text-success" },
               ].map(({ label, value, color }) => (
                 <div key={label} className="flex items-start justify-between gap-3">
                   <span className="text-sm text-secondary">{label}</span>
@@ -447,7 +447,7 @@ export function UkFireCalculator() {
               ))}
               <div className="border-t border-accent/20 pt-3 flex items-start justify-between gap-3">
                 <span className="text-sm font-semibold text-primary">Total retirement income</span>
-                <span className="text-sm font-bold text-green-700 tabular-nums">
+                <span className="text-sm font-bold text-success tabular-nums">
                   {formatGBP(Math.round(passiveIncomeAtRetirement + (inputs.targetRetirementAge >= statePensionAge ? statePensionAnnual : 0)))}/yr
                 </span>
               </div>
@@ -463,7 +463,7 @@ export function UkFireCalculator() {
                 { label: "ISA accessible", value: "Age 18+ (anytime)" },
                 { label: "Pension accessible", value: "Age 55 (57 from 2028)" },
                 { label: "State pension age", value: `Age ${statePensionAge}` },
-                { label: "25% tax-free pension lump", value: formatGBP(Math.round(netWorthAtRetirement * 0.25)), color: "text-green-700" },
+                { label: "25% tax-free pension lump", value: formatGBP(Math.round(netWorthAtRetirement * 0.25)), color: "text-success" },
               ].map(({ label, value, color }) => (
                 <div key={label} className="flex items-start justify-between gap-3">
                   <span className="text-sm text-secondary">{label}</span>
@@ -506,7 +506,7 @@ export function UkFireCalculator() {
                     <td className="text-right py-2 px-3 text-primary tabular-nums">{formatGBP(Math.round(r.pension))}</td>
                     <td className="text-right py-2 px-3 text-primary tabular-nums">{formatGBP(Math.round(r.other))}</td>
                     <td className="text-right py-2 px-3 font-semibold text-primary tabular-nums">{formatGBP(Math.round(r.totalAssets))}</td>
-                    <td className="text-right py-2 px-3 text-green-700 tabular-nums">{formatGBP(Math.round(r.passiveIncome))}</td>
+                    <td className="text-right py-2 px-3 text-success tabular-nums">{formatGBP(Math.round(r.passiveIncome))}</td>
                     <td className="py-2 px-3">
                       <span className={`inline-block px-1.5 py-0.5 rounded text-white text-xs ${PHASE_COLOR[r.phase] ?? "bg-gray-400"}`}>
                         {PHASE_LABEL[r.phase] ?? r.phase}

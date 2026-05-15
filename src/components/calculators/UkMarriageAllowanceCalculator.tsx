@@ -93,27 +93,27 @@ export function UkMarriageAllowanceCalculator() {
             />
           </div>
           {!result.eligible && (
-            <div className="bg-amber-50/80 border border-amber-200/60 rounded-xl p-4 flex flex-col gap-2 hover:shadow-md transition-shadow">
+            <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 flex flex-col gap-2 hover:shadow-md transition-shadow">
               {!result.lowerEarnerQualifies && (
-                <p className="text-xs text-amber-900">
+                <p className="text-xs text-warning">
                   <strong>Lower earner doesn't qualify:</strong> Income is above {formatGBP(MARRIAGE_ALLOWANCE.lowerEarnerUpperLimit)}. Marriage Allowance requires the lower earner to have unused personal allowance.
                 </p>
               )}
               {!result.higherEarnerQualifies && (
-                <p className="text-xs text-amber-900">
+                <p className="text-xs text-warning">
                   <strong>Higher earner doesn't qualify:</strong> Must be in the basic rate band (under {formatGBP(higherEarnerUpperLimit)} for {country === 'scotland' ? 'Scotland' : 'England & Wales'}) to claim Marriage Allowance. At {formatGBP(result.higherEarnerIncome)}, they're in a different band.
                 </p>
               )}
             </div>
           )}
-          <div className="bg-gradient-to-r from-rose-50/60 to-primary/5 border border-rose-200/40 rounded-xl p-4 hover:shadow-md transition-shadow">
+          <div className="bg-gradient-to-r from-warning/10 to-primary/5 border border-warning/30 rounded-xl p-4 hover:shadow-md transition-shadow">
             <div className="flex items-start gap-3">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-rose-500 mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="8" x2="12" y2="12" />
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Marriage Allowance:</strong> A lower earner can transfer {formatGBP(MARRIAGE_ALLOWANCE.transferAmount)} of their unused personal allowance to their spouse/civil partner. The higher earner gets a {(MARRIAGE_ALLOWANCE.taxReductionRate * 100).toFixed(0)}% tax reduction = {formatGBP(MARRIAGE_ALLOWANCE.maxTaxSaving)}/year. Only available to married couples or civil partners.
               </p>
             </div>
@@ -132,27 +132,27 @@ export function UkMarriageAllowanceCalculator() {
           </div>
 
           {result.eligible ? (
-            <div className="rounded-2xl border border-green-300/60 bg-gradient-to-br from-green-50/80 to-green-50/40 p-5 flex flex-col gap-3 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
-              <div className="flex items-center gap-2 pb-2 border-b border-green-200/50">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+            <div className="rounded-2xl border border-success/30 bg-gradient-to-br from-success/10 to-success/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+              <div className="flex items-center gap-2 pb-2 border-b border-success/20">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
                   <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
                   <polyline points="22 4 12 14.01 9 11.01" />
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-green-900 font-medium">You're Eligible</p>
+                <p className="text-xs uppercase tracking-wider text-success font-medium">You're Eligible</p>
               </div>
-              <div className="flex items-start justify-between gap-3 group hover:bg-green-100/40 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
+              <div className="flex items-start justify-between gap-3 group hover:bg-success/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
                 <span className="text-sm text-secondary">PA transferred</span>
                 <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(MARRIAGE_ALLOWANCE.transferAmount)}</span>
               </div>
-              <div className="flex items-start justify-between gap-3 group hover:bg-green-100/40 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
+              <div className="flex items-start justify-between gap-3 group hover:bg-success/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
                 <span className="text-sm text-secondary">Tax saving ({(MARRIAGE_ALLOWANCE.taxReductionRate * 100).toFixed(0)}%)</span>
-                <span className="text-sm font-semibold text-green-700 tabular-nums">-{formatGBP(result.taxSaving)}</span>
+                <span className="text-sm font-semibold text-success tabular-nums">-{formatGBP(result.taxSaving)}</span>
               </div>
-              <div className="flex items-start justify-between gap-3 group hover:bg-green-100/40 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
+              <div className="flex items-start justify-between gap-3 group hover:bg-success/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
                 <span className="text-sm text-secondary">Monthly saving</span>
-                <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(result.monthlySaving)}/month</span>
+                <span className="text-sm font-bold text-success tabular-nums">{formatGBP(result.monthlySaving)}/month</span>
               </div>
-              <p className="text-xs text-secondary leading-relaxed mt-2 border-t border-green-200/50 pt-3">
+              <p className="text-xs text-secondary leading-relaxed mt-2 border-t border-success/20 pt-3">
                 Apply via HMRC's Personal Tax Account. Takes effect after current tax year.
               </p>
             </div>

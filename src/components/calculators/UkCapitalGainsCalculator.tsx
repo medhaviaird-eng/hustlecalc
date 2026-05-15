@@ -95,7 +95,7 @@ export function UkCapitalGainsCalculator() {
               <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl text-primary mb-1">Capital Gains Tax Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                     syncing
                   </span>
                 )}
@@ -155,8 +155,8 @@ export function UkCapitalGainsCalculator() {
             helper={`Annual exemption: £${annualExemption.toLocaleString()}. ${clientRemainingExemption > 0 ? `${formatGBP(clientRemainingExemption)} remaining.` : "Fully used."}`}
           />
           {isProperty && (
-            <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-              <p className="text-xs text-amber-900 leading-relaxed">
+            <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Private Residence Relief:</strong> If this was your main home, you may qualify for full or partial PRR, significantly reducing or eliminating CGT. Consult a tax adviser.
               </p>
             </div>
@@ -197,7 +197,7 @@ export function UkCapitalGainsCalculator() {
             </div>
             <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
               <span className="text-sm text-secondary">Annual exemption used</span>
-              <span className="text-sm font-semibold text-green-700 tabular-nums">-{formatGBP(Math.min(displayGrossGain, apiResult?.remainingExemption ?? clientRemainingExemption))}</span>
+              <span className="text-sm font-semibold text-success tabular-nums">-{formatGBP(Math.min(displayGrossGain, apiResult?.remainingExemption ?? clientRemainingExemption))}</span>
             </div>
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Taxable gain</span>
@@ -209,11 +209,11 @@ export function UkCapitalGainsCalculator() {
             </div>
             <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
               <span className="text-sm text-secondary">CGT owed</span>
-              <span className="text-sm font-bold text-red-600 tabular-nums">{formatGBP(Math.round(displayCgt))}</span>
+              <span className="text-sm font-bold text-error tabular-nums">{formatGBP(Math.round(displayCgt))}</span>
             </div>
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Net after CGT</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(displayNetProceeds))}</span>
+              <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(displayNetProceeds))}</span>
             </div>
           </div>
         </>

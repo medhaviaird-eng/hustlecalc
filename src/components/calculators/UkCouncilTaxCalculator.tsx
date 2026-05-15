@@ -296,8 +296,8 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
           {scenarioMode !== "single" && (
             <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-lg transition-all duration-300">
               <div className="flex items-center gap-2">
-                <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${scenarioMode === "best" ? "bg-green-100" : scenarioMode === "worst" ? "bg-red-100" : "bg-amber-100"}`}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={scenarioMode === "best" ? "text-green-700" : scenarioMode === "worst" ? "text-red-700" : "text-amber-700"}>
+                <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${scenarioMode === "best" ? "bg-success/10" : scenarioMode === "worst" ? "bg-error/10" : "bg-warning/10"}`}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={scenarioMode === "best" ? "text-success" : scenarioMode === "worst" ? "text-error" : "text-warning"}>
                     {scenarioMode === "best" ? <polyline points="20 6 9 17 4 12"/> : scenarioMode === "worst" ? <><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></> : <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>}
                   </svg>
                 </div>
@@ -307,19 +307,19 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
               </div>
               <div className="grid grid-cols-3 gap-4">
                 {[
-                  { label: "Best Case", value: scenarioResults.best.annual, note: "Single + 2nd adult discount", bg: "from-green-50 to-green-100/50", border: "border-green-200", text: "text-green" },
-                  { label: "Expected", value: scenarioResults.expected.annual, note: "Single occupier only", bg: "from-amber-50 to-amber-100/50", border: "border-amber-200", text: "text-amber" },
-                  { label: "Worst Case", value: scenarioResults.worst.annual, note: "No discounts", bg: "from-red-50 to-red-100/50", border: "border-red-200", text: "text-red" },
-                ].map(({ label, value, note, bg, border, text }) => (
-                  <div key={label} className={`bg-gradient-to-br ${bg} border ${border} rounded-xl p-3 hover:shadow-md hover:scale-[1.02] transition-all duration-200`}>
-                    <p className={`text-xs ${text}-700 font-medium mb-1`}>{label}</p>
-                    <p className={`font-serif text-xl ${text}-800`}>{formatGBP0(value)}</p>
-                    <p className={`text-xs ${text}-600`}>{note}</p>
+                  { label: "Best Case", value: scenarioResults.best.annual, note: "Single + 2nd adult discount", bg: "bg-success/10", border: "border-success/40", textColor: "text-success" },
+                  { label: "Expected", value: scenarioResults.expected.annual, note: "Single occupier only", bg: "bg-warning/10", border: "border-warning/40", textColor: "text-warning" },
+                  { label: "Worst Case", value: scenarioResults.worst.annual, note: "No discounts", bg: "bg-error/10", border: "border-error/40", textColor: "text-error" },
+                ].map(({ label, value, note, bg, border, textColor }) => (
+                  <div key={label} className={`${bg} border ${border} rounded-xl p-3 hover:shadow-md hover:scale-[1.02] transition-all duration-200`}>
+                    <p className={`text-xs ${textColor} font-medium mb-1`}>{label}</p>
+                    <p className={`font-serif text-xl ${textColor}`}>{formatGBP0(value)}</p>
+                    <p className={`text-xs ${textColor}`}>{note}</p>
                   </div>
                 ))}
               </div>
               <div className="flex gap-4 text-xs text-secondary">
-                <span>Saving vs worst case: <strong className="text-green-700">{formatGBP0(scenarioDiff.bestVsWorst)}/yr</strong></span>
+                <span>Saving vs worst case: <strong className="text-success">{formatGBP0(scenarioDiff.bestVsWorst)}/yr</strong></span>
                 <span>Expected range: <strong>{formatGBP0(scenarioResults.best.annual)} - {formatGBP0(scenarioResults.worst.annual)}</strong></span>
               </div>
             </div>
@@ -422,7 +422,7 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
                       <p className="text-sm font-medium text-primary truncate">{s.label}</p>
                       <p className="text-xs text-secondary">Band {s.band} · {LOCAL_AUTHORITIES[s.localAuthority]?.label.split(" ")[0] ?? s.localAuthority}</p>
                     </div>
-                    <button onClick={(e) => { e.stopPropagation(); deleteScenario(s.id); }} className="text-red-400 hover:text-red-600 p-1 hover:bg-red-50 rounded transition-colors">
+                    <button onClick={(e) => { e.stopPropagation(); deleteScenario(s.id); }} className="text-error/60 hover:text-error p-1 hover:bg-error/10 rounded transition-colors">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                   </div>
@@ -431,13 +431,13 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
             </div>
           )}
 
-          <div className="bg-gradient-to-r from-amber-50/80 to-amber-50/40 border border-amber-300/60 rounded-xl p-4 hover:shadow-md transition-shadow">
+          <div className="bg-warning/10 border border-warning/40 rounded-xl p-4 hover:shadow-md transition-shadow">
             <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 8v4M12 16h.01"/>
               </svg>
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Bands explained:</strong> Band A (lowest value, up to £40k) to Band H (£320k+). Your band is on your property listing from 1991. Check on gov.uk/council-tax-bands. These figures are UK averages — your actual bill varies by local authority.
               </p>
             </div>
@@ -476,7 +476,7 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
                   </svg>
                   <p className="text-xs uppercase tracking-wider text-primary font-medium">Difference</p>
                 </div>
-                <p className={`font-serif text-2xl ${(result.annual - (compareResult?.annual ?? 0)) > 0 ? "text-red-600" : "text-green-700"}`}>
+                <p className={`font-serif text-2xl ${(result.annual - (compareResult?.annual ?? 0)) > 0 ? "text-error" : "text-success"}`}>
                   {(result.annual - (compareResult?.annual ?? 0)) > 0 ? "+" : ""}{formatGBP0(result.annual - (compareResult?.annual ?? 0))}/yr
                 </p>
               </div>
@@ -602,8 +602,8 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
                 <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
               </div>
             ))}
-            <div className="bg-amber-50/70 border border-amber-200/70 rounded-lg p-2.5 mt-1">
-              <p className="text-xs text-amber-900">
+            <div className="bg-warning/10 border border-warning/20 rounded-lg p-2.5 mt-1">
+              <p className="text-xs text-warning">
                 <strong>Tip:</strong> Paying over 12 months instead of 10 means spreading the same annual cost — but some councils charge more for 12 payments.
               </p>
             </div>

@@ -98,19 +98,19 @@ export function UkStudentLoanCalculator() {
   if (plan === "none") {
     return (
       <div className="flex flex-col gap-6 max-w-xl">
-        <div className="relative overflow-hidden rounded-card border border-green-200/60 bg-gradient-to-br from-green-50/50 to-green-100/30 p-6">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-green-200/30 rounded-full -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-12 h-12 bg-green-200/30 rounded-full translate-y-1/2 -translate-x-1/2" />
+        <div className="relative overflow-hidden rounded-card border border-success/20 bg-gradient-to-br from-success/10 to-success/5 p-6">
+          <div className="absolute top-0 right-0 w-20 h-20 bg-success/20 rounded-full -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-12 h-12 bg-success/20 rounded-full translate-y-1/2 -translate-x-1/2" />
           <div className="relative flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center shadow-sm border border-green-200/50">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-700">
+            <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center shadow-sm border border-success/20">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-success">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                 <polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
             </div>
             <div>
-              <p className="text-sm text-green-900 font-semibold">No student loan selected</p>
-              <p className="text-xs text-green-700 mt-0.5">Select a loan plan below to see repayment estimates.</p>
+              <p className="text-sm text-success font-semibold">No student loan selected</p>
+              <p className="text-xs text-success/80 mt-0.5">Select a loan plan below to see repayment estimates.</p>
             </div>
           </div>
         </div>
@@ -139,10 +139,10 @@ export function UkStudentLoanCalculator() {
   const resultsSummary = `Plan: ${plan}, Salary: ${formatGBP(grossAnnual)}, Loan: ${formatGBP(loanAmount)}, Monthly repayment: ${formatGBP(Math.round(current.monthlyRepayment))}, Total paid: ${formatGBP(Math.round(current.totalPaid))}, Years to repay: ${current.yearsToRepay}`;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-warning/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
       <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
       <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
       <div className="relative flex items-center gap-4">
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -213,7 +213,7 @@ export function UkStudentLoanCalculator() {
     <div className="rounded-card border border-accent/40 bg-gradient-to-br from-accent/5 to-accent/10 p-5 hover:shadow-md hover:border-accent/60 transition-all duration-300">
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs uppercase tracking-wider text-primary font-medium">Compare (B)</p>
-        <span className={`text-sm font-semibold ${compare.monthlyRepayment < current.monthlyRepayment ? 'text-green-600' : compare.monthlyRepayment > current.monthlyRepayment ? 'text-red-600' : 'text-primary'}`}>
+        <span className={`text-sm font-semibold ${compare.monthlyRepayment < current.monthlyRepayment ? 'text-success' : compare.monthlyRepayment > current.monthlyRepayment ? 'text-error' : 'text-primary'}`}>
           {formatGBP(Math.round(compare.monthlyRepayment))}/mo
         </span>
       </div>
@@ -235,7 +235,7 @@ export function UkStudentLoanCalculator() {
         {
           label: "Difference",
           value: `${compare.totalPaid < current.totalPaid ? '-' : compare.totalPaid > current.totalPaid ? '+' : ''}${formatGBP(Math.abs(Math.round(compare.totalPaid - current.totalPaid)))}`,
-          className: compare.totalPaid < current.totalPaid ? 'text-green-700' : compare.totalPaid > current.totalPaid ? 'text-red-700' : 'text-primary',
+          className: compare.totalPaid < current.totalPaid ? 'text-success' : compare.totalPaid > current.totalPaid ? 'text-error' : 'text-primary',
         },
       ].map((row) => (
         <div key={row.label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">

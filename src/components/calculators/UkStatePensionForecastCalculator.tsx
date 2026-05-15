@@ -77,9 +77,9 @@ export function UkStatePensionForecastCalculator() {
 
   const header = (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl" />
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
       <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-emerald-500/30 rounded-full" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-success/30 rounded-full" />
       <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
       <div className="relative flex items-center gap-4">
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -177,7 +177,7 @@ export function UkStatePensionForecastCalculator() {
         </div>
       </div>
 
-      <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
+      <div className="bg-warning/10 border border-warning/30 rounded-card p-4 hover:bg-warning/20 hover:border-warning/50 hover:shadow-md transition-all duration-300">
         <div className="flex items-start gap-2">
           <svg
             width="16"
@@ -186,12 +186,12 @@ export function UkStatePensionForecastCalculator() {
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
-            className="text-amber-600 mt-0.5 flex-shrink-0"
+            className="text-warning mt-0.5 flex-shrink-0"
           >
             <circle cx="12" cy="12" r="10" />
             <path d="M12 8v4M12 16h.01" />
           </svg>
-          <p className="text-xs text-amber-900 leading-relaxed">
+          <p className="text-xs text-warning leading-relaxed">
             <strong>2024-25:</strong> Full state pension {formatGBP(FULL_PENSION_WEEKLY)}/week (
             {formatGBP(FULL_PENSION_ANNUAL)}/yr) requires {MAX_QUALIFYING_YEARS} qualifying years. NI
             years can be checked at gov.uk/check-state-pension. Contracted-out years (SERPS/S2P)
@@ -286,7 +286,7 @@ export function UkStatePensionForecastCalculator() {
       </div>
 
       {gapToFull > 0 && (
-        <div className="rounded-card border border-amber-200/60 bg-gradient-to-br from-amber-50/70 to-amber-100/30 p-5">
+        <div className="rounded-card border border-warning/40 bg-warning/10 p-5">
           <div className="flex items-center gap-2 mb-2">
             <svg
               width="14"
@@ -295,17 +295,17 @@ export function UkStatePensionForecastCalculator() {
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className="text-amber-600"
+              className="text-warning"
             >
               <circle cx="12" cy="12" r="10" />
               <path d="M12 8v4M12 16h.01" />
             </svg>
-            <p className="text-xs uppercase tracking-wider text-amber-700 font-medium">
+            <p className="text-xs uppercase tracking-wider text-warning font-medium">
               Gap to Full Pension
             </p>
           </div>
-          <p className="text-xl font-bold text-amber-900">{formatGBP(Math.round(gapToFull))}/yr</p>
-          <p className="text-xs text-amber-700 mt-1">
+          <p className="text-xl font-bold text-warning">{formatGBP(Math.round(gapToFull))}/yr</p>
+          <p className="text-xs text-warning mt-1">
             Missing ~{shortfallYears} qualifying year{shortfallYears !== 1 ? "s" : ""}.
             Voluntary NI (Class 3): ~{formatGBP(Math.round(voluntaryContribCost))} to fill{" "}
             {Math.min(shortfallYears, MAX_QUALIFYING_YEARS - currentQualifyingYears)} gap year
@@ -315,9 +315,9 @@ export function UkStatePensionForecastCalculator() {
       )}
 
       {adjustedPension >= FULL_PENSION_ANNUAL * 0.99 && (
-        <div className="rounded-card border border-green-200/60 bg-gradient-to-br from-green-50/70 to-green-100/30 p-5">
-          <p className="text-sm font-semibold text-green-900">Full state pension projected</p>
-          <p className="text-xs text-green-700 mt-1">
+        <div className="rounded-card border border-success/40 bg-success/10 p-5">
+          <p className="text-sm font-semibold text-success">Full state pension projected</p>
+          <p className="text-xs text-success mt-1">
             You are on track for the full {formatGBP(FULL_PENSION_ANNUAL)}/year state pension.
           </p>
         </div>

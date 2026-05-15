@@ -178,15 +178,15 @@ export function UkFreeTrialTracker() {
 
       {/* Warning banners */}
       {expiringVerySoonTrials.length > 0 && (
-        <div className="bg-red-50 border border-red-300 rounded-card p-4 flex items-start gap-3">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
+        <div className="bg-error/10 border border-error/40 rounded-card p-4 flex items-start gap-3">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error mt-0.5 flex-shrink-0">
             <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
           </svg>
           <div>
-            <p className="text-sm font-semibold text-red-800">Trials expiring within 3 days!</p>
+            <p className="text-sm font-semibold text-error">Trials expiring within 3 days!</p>
             <ul className="mt-1 flex flex-col gap-0.5">
               {expiringVerySoonTrials.map((t) => (
-                <li key={t.id} className="text-xs text-red-700">
+                <li key={t.id} className="text-xs text-error">
                   {CATEGORY_EMOJIS[t.category]} {t.name} — expires in {t.daysRemaining} day{t.daysRemaining !== 1 ? "s" : ""} ({getEndDate(t.startDate, t.trialDays)})
                 </li>
               ))}
@@ -196,15 +196,15 @@ export function UkFreeTrialTracker() {
       )}
 
       {expiringSoonTrials.length > 0 && (
-        <div className="bg-amber-50 border border-amber-300 rounded-card p-4 flex items-start gap-3">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+        <div className="bg-warning/10 border border-warning/40 rounded-card p-4 flex items-start gap-3">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
             <circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" />
           </svg>
           <div>
-            <p className="text-sm font-semibold text-amber-900">Trials expiring within 7 days</p>
+            <p className="text-sm font-semibold text-warning">Trials expiring within 7 days</p>
             <ul className="mt-1 flex flex-col gap-0.5">
               {expiringSoonTrials.map((t) => (
-                <li key={t.id} className="text-xs text-amber-700">
+                <li key={t.id} className="text-xs text-warning">
                   {CATEGORY_EMOJIS[t.category]} {t.name} — expires in {t.daysRemaining} days ({getEndDate(t.startDate, t.trialDays)})
                 </li>
               ))}
@@ -214,15 +214,15 @@ export function UkFreeTrialTracker() {
       )}
 
       {expiredTrials.length > 0 && (
-        <div className="bg-red-100 border border-red-400 rounded-card p-4 flex items-start gap-3">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-700 mt-0.5 flex-shrink-0">
+        <div className="bg-error/20 border border-error/50 rounded-card p-4 flex items-start gap-3">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error mt-0.5 flex-shrink-0">
             <circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" />
           </svg>
           <div>
-            <p className="text-sm font-semibold text-red-900">Expired trials — check if you&apos;ve been charged</p>
+            <p className="text-sm font-semibold text-error">Expired trials — check if you&apos;ve been charged</p>
             <ul className="mt-1 flex flex-col gap-0.5">
               {expiredTrials.map((t) => (
-                <li key={t.id} className="text-xs text-red-800">
+                <li key={t.id} className="text-xs text-error">
                   {CATEGORY_EMOJIS[t.category]} {t.name} — trial ended, now paying {formatGBP(t.monthlyCost)}/mo
                 </li>
               ))}
@@ -321,8 +321,8 @@ export function UkFreeTrialTracker() {
                   key={trial.id}
                   className={`rounded-xl border p-4 flex items-center justify-between gap-4 transition-all duration-200 hover:shadow-lg hover:scale-[1.01] ${
                     isCancelled ? "border-secondary/20 bg-secondary/5 opacity-60"
-                    : isExpired ? "border-red-300 bg-gradient-to-br from-red-50 to-red-50/50"
-                    : isAtRisk ? "border-amber-300 bg-gradient-to-br from-amber-50 to-amber-50/50"
+                    : isExpired ? "border-error/40 bg-error/10"
+                    : isAtRisk ? "border-warning/40 bg-warning/10"
                     : "border-primary/20 bg-gradient-to-br from-surface to-primary/5"
                   }`}
                 >
@@ -334,9 +334,9 @@ export function UkFreeTrialTracker() {
                         <span className="text-xs text-secondary capitalize">{trial.category}</span>
                         {!isCancelled ? (
                           isExpired ? (
-                            <span className="text-xs font-medium text-red-700">Expired — paying {formatGBP(trial.monthlyCost)}/mo</span>
+                            <span className="text-xs font-medium text-error">Expired — paying {formatGBP(trial.monthlyCost)}/mo</span>
                           ) : (
-                            <span className={`text-xs font-medium ${trial.daysRemaining <= 3 ? "text-red-700" : trial.daysRemaining <= 7 ? "text-amber-700" : "text-green-700"}`}>
+                            <span className={`text-xs font-medium ${trial.daysRemaining <= 3 ? "text-error" : trial.daysRemaining <= 7 ? "text-warning" : "text-success"}`}>
                               {trial.daysRemaining} day{trial.daysRemaining !== 1 ? "s" : ""} left
                             </span>
                           )
@@ -370,7 +370,7 @@ export function UkFreeTrialTracker() {
                       <button
                         onClick={() => markCancelled(trial.id)}
                         title="Mark as cancelled"
-                        className="text-xs px-3 py-1.5 rounded-full border border-green-400 text-green-700 bg-green-50 hover:bg-green-100 hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-200"
+                        className="text-xs px-3 py-1.5 rounded-full border border-success/50 text-success bg-success/10 hover:bg-success/20 hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-200"
                       >
                         Cancelled
                       </button>
@@ -379,7 +379,7 @@ export function UkFreeTrialTracker() {
                     <button
                       onClick={() => removeTrial(trial.id)}
                       aria-label={`Remove ${trial.name}`}
-                      className="text-secondary hover:text-red-600 hover:scale-110 active:scale-95 transition-all duration-200 p-1"
+                      className="text-secondary hover:text-error hover:scale-110 active:scale-95 transition-all duration-200 p-1"
                     >
                       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M3 4h10M6 4V3h4v1M5 4v9h6V4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -413,54 +413,54 @@ export function UkFreeTrialTracker() {
         left={
           <>
             {expiringVerySoonTrials.length > 0 && (
-              <div className="flex flex-col gap-1.5 hover:bg-red-50 p-3 -mx-3 rounded-card transition-colors">
+              <div className="flex flex-col gap-1.5 hover:bg-error/10 p-3 -mx-3 rounded-card transition-colors">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium text-red-700">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                  <span className="flex items-center gap-2 text-sm font-medium text-error">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
                     Expiring within 3 days
                   </span>
-                  <span className="text-sm font-bold text-red-700 tabular-nums">{formatGBP(expiringVerySoonTrials.reduce((s, t) => s + t.monthlyCost, 0))}/mo</span>
+                  <span className="text-sm font-bold text-error tabular-nums">{formatGBP(expiringVerySoonTrials.reduce((s, t) => s + t.monthlyCost, 0))}/mo</span>
                 </div>
-                <p className="text-xs text-red-600">{expiringVerySoonTrials.map((t) => t.name).join(", ")}</p>
+                <p className="text-xs text-error">{expiringVerySoonTrials.map((t) => t.name).join(", ")}</p>
               </div>
             )}
 
             {expiringSoonTrials.length > 0 && (
-              <div className="flex flex-col gap-1.5 hover:bg-amber-50 p-3 -mx-3 rounded-card transition-colors">
+              <div className="flex flex-col gap-1.5 hover:bg-warning/10 p-3 -mx-3 rounded-card transition-colors">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium text-amber-700">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+                  <span className="flex items-center gap-2 text-sm font-medium text-warning">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
                     Expiring within 7 days
                   </span>
-                  <span className="text-sm font-bold text-amber-700 tabular-nums">{formatGBP(expiringSoonTrials.reduce((s, t) => s + t.monthlyCost, 0))}/mo</span>
+                  <span className="text-sm font-bold text-warning tabular-nums">{formatGBP(expiringSoonTrials.reduce((s, t) => s + t.monthlyCost, 0))}/mo</span>
                 </div>
-                <p className="text-xs text-amber-600">{expiringSoonTrials.map((t) => t.name).join(", ")}</p>
+                <p className="text-xs text-warning">{expiringSoonTrials.map((t) => t.name).join(", ")}</p>
               </div>
             )}
 
             {safeTrials.length > 0 && (
               <div className="flex flex-col gap-1.5 hover:bg-primary/5 p-3 -mx-3 rounded-card transition-colors">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium text-green-700">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                  <span className="flex items-center gap-2 text-sm font-medium text-success">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
                     More than 7 days remaining
                   </span>
-                  <span className="text-sm font-semibold text-green-700 tabular-nums">{formatGBP(safeTrials.reduce((s, t) => s + t.monthlyCost, 0))}/mo</span>
+                  <span className="text-sm font-semibold text-success tabular-nums">{formatGBP(safeTrials.reduce((s, t) => s + t.monthlyCost, 0))}/mo</span>
                 </div>
-                <p className="text-xs text-green-600">{safeTrials.map((t) => `${t.name} (${t.daysRemaining}d)`).join(", ")}</p>
+                <p className="text-xs text-success">{safeTrials.map((t) => `${t.name} (${t.daysRemaining}d)`).join(", ")}</p>
               </div>
             )}
 
             {expiredTrials.length > 0 && (
-              <div className="flex flex-col gap-1.5 hover:bg-red-100 p-3 -mx-3 rounded-card transition-colors">
+              <div className="flex flex-col gap-1.5 hover:bg-error/20 p-3 -mx-3 rounded-card transition-colors">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium text-red-800">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-700"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>
+                  <span className="flex items-center gap-2 text-sm font-medium text-error">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>
                     Already expired — now being charged
                   </span>
-                  <span className="text-sm font-bold text-red-800 tabular-nums">{formatGBP(expiredTrials.reduce((s, t) => s + t.monthlyCost, 0))}/mo</span>
+                  <span className="text-sm font-bold text-error tabular-nums">{formatGBP(expiredTrials.reduce((s, t) => s + t.monthlyCost, 0))}/mo</span>
                 </div>
-                <p className="text-xs text-red-700">{expiredTrials.map((t) => t.name).join(", ")} — cancel now to stop charges</p>
+                <p className="text-xs text-error">{expiredTrials.map((t) => t.name).join(", ")} — cancel now to stop charges</p>
               </div>
             )}
 
@@ -526,14 +526,14 @@ export function UkFreeTrialTracker() {
             </div>
 
             {trialData.filter((t) => !t.isExpired && !t.cancelled).length > 0 && (
-              <div className="rounded-card border border-amber-300 bg-amber-50 p-5 flex flex-col gap-2">
-                <p className="text-xs uppercase tracking-wider text-amber-900 font-medium">Nudge</p>
+              <div className="rounded-card border border-warning/40 bg-warning/10 p-5 flex flex-col gap-2">
+                <p className="text-xs uppercase tracking-wider text-warning font-medium">Nudge</p>
                 {expiringVerySoonTrials.length + expiringSoonTrials.length > 0 ? (
-                  <p className="text-xs text-amber-900 leading-relaxed">
+                  <p className="text-xs text-warning leading-relaxed">
                     <strong>{expiringVerySoonTrials.length + expiringSoonTrials.length} trial{expiringVerySoonTrials.length + expiringSoonTrials.length !== 1 ? "s" : ""}</strong> expiring within 7 days. Set a calendar reminder or cancel now.
                   </p>
                 ) : (
-                  <p className="text-xs text-amber-700 leading-relaxed">
+                  <p className="text-xs text-warning leading-relaxed">
                     All your active trials have more than 7 days remaining — you&apos;re safe for now.
                   </p>
                 )}

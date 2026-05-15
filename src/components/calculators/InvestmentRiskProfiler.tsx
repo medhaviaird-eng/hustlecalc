@@ -432,10 +432,10 @@ export function InvestmentRiskProfiler() {
       <div
         className={`rounded-card border p-5 ${
           savingsRate >= 0.2
-            ? "border-green-400/30 bg-green-50/50"
+            ? "border-success/30 bg-success/10"
             : savingsRate >= 0.1
-            ? "border-yellow-400/30 bg-yellow-50/50"
-            : "border-red-400/30 bg-red-50/50"
+            ? "border-warning/30 bg-warning/10"
+            : "border-error/30 bg-error/10"
         }`}
       >
         <p className="text-xs uppercase tracking-wider text-primary font-medium mb-1.5">

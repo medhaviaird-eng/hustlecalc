@@ -123,15 +123,15 @@ export function UkEmergencyTaxCalculator() {
 
   const annualVsCorrectRows = [
     { label: "Annual gross salary", value: formatGBP(Math.round(annualGross)), color: "text-primary" },
-    { label: "Emergency tax (annual)", value: `-${formatGBP(Math.round(emergencyTaxAmt))}`, color: "text-red-500" },
-    { label: "Correct tax (annual)", value: `-${formatGBP(Math.round(correctTaxAmt))}`, color: "text-green-600" },
-    { label: "Difference", value: `${difference > 0 ? `+${formatGBP(Math.round(Math.abs(difference)))} refund` : `-${formatGBP(Math.round(Math.abs(difference)))} owed`}`, color: difference > 0 ? "text-green-600" : "text-red-500", bold: true },
+    { label: "Emergency tax (annual)", value: `-${formatGBP(Math.round(emergencyTaxAmt))}`, color: "text-error" },
+    { label: "Correct tax (annual)", value: `-${formatGBP(Math.round(correctTaxAmt))}`, color: "text-success" },
+    { label: "Difference", value: `${difference > 0 ? `+${formatGBP(Math.round(Math.abs(difference)))} refund` : `-${formatGBP(Math.round(Math.abs(difference)))} owed`}`, color: difference > 0 ? "text-success" : "text-error", bold: true },
   ];
 
   const frequencyRows = [
     { label: "Gross this period", value: formatGBP(grossPay), color: "text-primary" },
-    { label: "Tax this period", value: `-${formatGBP2(emergencyTaxAmt / periodsPerYear)}`, color: "text-red-500" },
-    { label: "Net this period", value: formatGBP2(grossPay - emergencyTaxAmt / periodsPerYear), color: "text-green-600" },
+    { label: "Tax this period", value: `-${formatGBP2(emergencyTaxAmt / periodsPerYear)}`, color: "text-error" },
+    { label: "Net this period", value: formatGBP2(grossPay - emergencyTaxAmt / periodsPerYear), color: "text-success" },
   ];
 
   return (
@@ -197,15 +197,15 @@ export function UkEmergencyTaxCalculator() {
               </label>
             </div>
 
-            <div className="bg-gradient-to-r from-blue-50 to-blue-100/40 border border-blue-200/50 rounded-xl p-4 hover:shadow-md hover:border-blue-300/60 transition-all duration-300">
+            <div className="bg-gradient-to-r from-info/10 to-info/20 border border-info/30 rounded-xl p-4 hover:shadow-md hover:border-info/50 transition-all duration-300">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-blue-100/60 flex items-center justify-center flex-shrink-0">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
+                <div className="w-8 h-8 rounded-lg bg-info/20 flex items-center justify-center flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
                 </div>
-                <p className="text-xs text-blue-900 leading-relaxed">
+                <p className="text-xs text-info leading-relaxed">
                   <strong>Emergency codes:</strong> BR, D0, D1, 0T, NT are emergency (non-cumulative) codes.
                   Your employer does not track your cumulative tax to date — each pay period is treated as
                   if it&apos;s your only income. If you had a previous employer, you may have over or underpaid
@@ -215,15 +215,15 @@ export function UkEmergencyTaxCalculator() {
             </div>
 
             {isOverpaid && !isZeroPay && (
-              <div className="bg-gradient-to-r from-green-50 to-green-100/40 border border-green-200/50 rounded-xl p-4 hover:shadow-md hover:border-green-300/60 transition-all duration-300">
+              <div className="bg-gradient-to-r from-success/10 to-success/20 border border-success/30 rounded-xl p-4 hover:shadow-md hover:border-success/50 transition-all duration-300">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-green-100/60 flex items-center justify-center flex-shrink-0">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                  <div className="w-8 h-8 rounded-lg bg-success/20 flex items-center justify-center flex-shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
                       <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
                       <polyline points="22 4 12 14.01 9 11.01"/>
                     </svg>
                   </div>
-                  <p className="text-xs text-green-900 leading-relaxed">
+                  <p className="text-xs text-success leading-relaxed">
                     <strong>Possible over-deduction:</strong> At this code you&apos;re paying more tax than
                     the correct amount based on your annual salary. You should receive a refund when HMRC
                     issues your corrected tax code (usually within weeks of a P46 form).
@@ -233,16 +233,16 @@ export function UkEmergencyTaxCalculator() {
             )}
 
             {!isOverpaid && difference !== 0 && !isZeroPay && (
-              <div className="bg-gradient-to-r from-amber-50 to-amber-100/40 border border-amber-200/50 rounded-xl p-4 hover:shadow-md hover:border-amber-300/60 transition-all duration-300">
+              <div className="bg-gradient-to-r from-warning/10 to-warning/20 border border-warning/30 rounded-xl p-4 hover:shadow-md hover:border-warning/50 transition-all duration-300">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-amber-100/60 flex items-center justify-center flex-shrink-0">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600">
+                  <div className="w-8 h-8 rounded-lg bg-warning/20 flex items-center justify-center flex-shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
                       <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                       <line x1="12" y1="9" x2="12" y2="13"/>
                       <line x1="12" y1="17" x2="12.01" y2="17"/>
                     </svg>
                   </div>
-                  <p className="text-xs text-amber-900 leading-relaxed">
+                  <p className="text-xs text-warning leading-relaxed">
                     <strong>Possible under-deduction:</strong> Your code is deducting less tax than the
                     correct amount. This may be corrected in future periods or require a payment to HMRC.
                   </p>
@@ -318,17 +318,17 @@ export function UkEmergencyTaxCalculator() {
             </div>
 
             {!isZeroPay && (
-              <div className="rounded-xl border border-amber-200/50 bg-gradient-to-r from-amber-50 to-amber-100/40 p-5 flex flex-col gap-3">
+              <div className="rounded-xl border border-warning/40 bg-warning/10 p-5 flex flex-col gap-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-amber-100/60 flex items-center justify-center">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600">
+                  <div className="w-7 h-7 rounded-lg bg-warning/20 flex items-center justify-center">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
                       <circle cx="12" cy="12" r="10" />
                       <path d="M12 8v4M12 16h.01" />
                     </svg>
                   </div>
-                  <p className="text-xs uppercase tracking-wider text-amber-700 font-medium">Cumulative Adjustment Estimate</p>
+                  <p className="text-xs uppercase tracking-wider text-warning font-medium">Cumulative Adjustment Estimate</p>
                 </div>
-                <p className="text-xs text-amber-900 leading-relaxed">
+                <p className="text-xs text-warning leading-relaxed">
                   If this code persists for the full year, you may be over/underpaid by approximately
                   <strong className="ml-1">{formatGBP(Math.round(Math.abs(difference)))}</strong>.
                   This resolves when HMRC issues a cumulative correct code or via a P46 form.
@@ -352,14 +352,14 @@ export function UkEmergencyTaxCalculator() {
           {[
             {
               title: "Week 1 / Month 1 Basis",
-              icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
-              bgClass: "bg-blue-100/60",
+              icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+              bgClass: "bg-info/20",
               desc: "Each pay period is taxed as if it&apos;s your only job. Your employer calculates tax using the standard PA (£12,570/yr) and basic rate band (£37,700) for that single period. Good if you started mid-year with no previous income — you won&apos;t overpay. But if you had earnings already, you may underpay.",
             },
             {
               title: "Non-Cumulative Codes (BR, D0, 0T)",
-              icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
-              bgClass: "bg-amber-100/60",
+              icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+              bgClass: "bg-warning/20",
               desc: "Employer ignores how much you&apos;ve already earned this year. Tax is applied fresh each period — typically because another job or pension is using your full personal allowance. BR means basic rate (20%) with no PA. D0 means higher rate (40%) with no PA. Results are rarely exactly right — reconciliation needed at year end.",
             },
           ].map(({ title, icon, bgClass, desc }) => (

@@ -87,12 +87,12 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
   const projectionRows = [
     { label: "Projected gain", value: formatGBP(projectedGain) },
     ...(displayLossesUsedNow > 0 ? [
-      { label: "Less: losses used", value: `-${formatGBP(displayLossesUsedNow)}`, color: "text-green-600" },
+      { label: "Less: losses used", value: `-${formatGBP(displayLossesUsedNow)}`, color: "text-success" },
       { label: "Gain after losses", value: formatGBP(displayGainAfterLosses) },
     ] : []),
     { label: `Less: annual exemption (${formatGBP(ANNUAL_EXEMPTION)})`, value: `-${formatGBP(ANNUAL_EXEMPTION)}`, color: "text-secondary" },
     { label: "Taxable gain", value: formatGBP(displayTaxableGain), bold: true },
-    { label: `CGT at ${Math.round(cgtRate * 100)}%`, value: formatGBP(Math.round(displayCgtDue)), color: "text-red-600", bold: true },
+    { label: `CGT at ${Math.round(cgtRate * 100)}%`, value: formatGBP(Math.round(displayCgtDue)), color: "text-error", bold: true },
   ];
 
   return (
@@ -116,7 +116,7 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
               <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl text-primary">Loss Carryforward Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                     syncing
                   </span>
                 )}
@@ -206,13 +206,13 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
             </div>
           </div>
 
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
+          <div className="bg-warning/10 border border-warning/30 rounded-card p-4 hover:bg-warning/20 hover:border-warning/40 hover:shadow-md transition-all duration-300">
             <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v4M12 16h.01" />
               </svg>
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>2024-25 CGT:</strong> Annual exemption of {formatGBP(ANNUAL_EXEMPTION)} per year. Losses can be carried forward indefinitely to offset future gains. Property gains (outside PPR) attract higher rates: basic {Math.round((CGT_RATES.basicRate + CGT_RATES.propertyAdditional) * 100)}%, higher {Math.round((CGT_RATES.higherRate + CGT_RATES.propertyAdditional) * 100)}%.
               </p>
             </div>
@@ -245,28 +245,28 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
 
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Net after tax</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(netAfterTax))}</span>
+              <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(netAfterTax))}</span>
             </div>
           </div>
 
           {remainingLossesAfterUse > 0 && (
-            <div className="rounded-card border border-green-200/60 bg-gradient-to-br from-green-50/70 to-green-100/30 p-5">
+            <div className="rounded-card border border-success/40 bg-success/10 p-5">
               <div className="flex items-center gap-2 mb-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-green-700 font-medium">Unused Losses</p>
+                <p className="text-xs uppercase tracking-wider text-success font-medium">Unused Losses</p>
               </div>
-              <p className="text-2xl font-bold text-green-900">{formatGBP(remainingLossesAfterUse)}</p>
-              <p className="text-xs text-green-700 mt-1">Carried forward to future years</p>
+              <p className="text-2xl font-bold text-success">{formatGBP(remainingLossesAfterUse)}</p>
+              <p className="text-xs text-success mt-1">Carried forward to future years</p>
             </div>
           )}
 
           {lossesUsedNow > 0 && (
             <div className="rounded-card border border-primary/10 bg-surface p-4">
               <p className="text-xs text-secondary mb-1">Without loss carryforward, CGT would be:</p>
-              <p className="text-lg font-bold text-red-600 tabular-nums">{formatGBP(cgtWithoutLosses)}</p>
-              <p className="text-xs text-green-700 mt-1">Loss carryforward saves: {formatGBP(displayLossSavings)}</p>
+              <p className="text-lg font-bold text-error tabular-nums">{formatGBP(cgtWithoutLosses)}</p>
+              <p className="text-xs text-success mt-1">Loss carryforward saves: {formatGBP(displayLossSavings)}</p>
             </div>
           )}
         </>

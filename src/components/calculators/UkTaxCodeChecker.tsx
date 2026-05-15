@@ -211,28 +211,28 @@ export function UkTaxCodeChecker() {
       />
 
       {codeDef && (
-        <div className="bg-blue-50 border border-blue-300 rounded-card p-5">
+        <div className="bg-info/10 border border-info/30 rounded-card p-5">
           <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono font-bold text-lg text-blue-900 bg-blue-100 px-2 py-1 rounded">
+            <span className="font-mono font-bold text-lg text-info bg-info/20 px-2 py-1 rounded">
               {codeDef.code}
             </span>
-            <span className="text-sm font-semibold text-blue-900">{codeDef.label}</span>
+            <span className="text-sm font-semibold text-info">{codeDef.label}</span>
           </div>
-          <p className="text-xs text-blue-900 leading-relaxed">{codeDef.description}</p>
+          <p className="text-xs text-info leading-relaxed">{codeDef.description}</p>
         </div>
       )}
 
       {isEmergency && (
-        <div className="bg-red-50 border border-red-300 rounded-card p-4">
-          <p className="text-xs text-red-800 leading-relaxed">
+        <div className="bg-error/10 border border-error/30 rounded-card p-4">
+          <p className="text-xs text-error leading-relaxed">
             <strong>Emergency / Non-cumulative code:</strong> This code does not use the standard personal allowance structure. Tax is deducted without full cumulative accounting — may result in over or underpayment. Check with HMRC if you see this code.
           </p>
         </div>
       )}
 
       {parsed.suffix === "" && parsed.base > 0 && (
-        <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
-          <p className="text-xs text-blue-900 leading-relaxed">
+        <div className="bg-info/10 border border-info/30 rounded-card p-4">
+          <p className="text-xs text-info leading-relaxed">
             <strong>Standard numeric code ({parsed.base}):</strong> Your tax-free allowance is £{parsed.base.toLocaleString()} per year ({(parsed.base / 12).toFixed(0)}/month). Remaining income is taxed at 20%, 40%, and 45%.
           </p>
         </div>
@@ -256,16 +256,16 @@ export function UkTaxCodeChecker() {
       />
 
       {effectivePA < STANDARD_PA && grossAnnual <= 100000 && (
-        <div className="rounded-card border border-amber-300 bg-amber-50 p-4">
-          <p className="text-xs text-amber-900 leading-relaxed">
+        <div className="rounded-card border border-warning/30 bg-warning/10 p-4">
+          <p className="text-xs text-warning leading-relaxed">
             <strong>PA shortfall:</strong> Your code uses £{formatGBP(effectivePA)} PA but you could be entitled to £{formatGBP(STANDARD_PA)}. Check HMRC if this doesn&apos;t match your circumstances.
           </p>
         </div>
       )}
 
       {grossAnnual > 100000 && (
-        <div className="rounded-card border border-amber-300 bg-amber-50 p-4">
-          <p className="text-xs text-amber-900 leading-relaxed">
+        <div className="rounded-card border border-warning/30 bg-warning/10 p-4">
+          <p className="text-xs text-warning leading-relaxed">
             <strong>PA taper applies:</strong> Income over £100,000 reduces your personal allowance by £1 for every £2 over. Your engine-calculated PA is {formatGBP(enginePA)}, not the full {formatGBP(STANDARD_PA)}.
           </p>
         </div>
@@ -326,11 +326,11 @@ export function UkTaxCodeChecker() {
         </div>
         <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
           <span className="text-sm text-secondary">Your PA at this code</span>
-          <span className="text-sm font-semibold text-green-700 tabular-nums">{formatGBP(effectivePA)}</span>
+          <span className="text-sm font-semibold text-success tabular-nums">{formatGBP(effectivePA)}</span>
         </div>
         <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
           <span className="text-sm text-secondary">PA taper reduction</span>
-          <span className="text-sm font-semibold text-red-600 tabular-nums">
+          <span className="text-sm font-semibold text-error tabular-nums">
             {grossAnnual > 100000 ? `-${formatGBP(enginePA < effectivePA ? 0 : Math.max(0, effectivePA - enginePA))}` : "—"}
           </span>
         </div>
@@ -343,13 +343,13 @@ export function UkTaxCodeChecker() {
   );
 
   const headerContent = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-warning/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
       <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
       <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-warning flex items-center justify-center shadow-lg shadow-primary/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
             <polyline points="14 2 14 8 20 8" />

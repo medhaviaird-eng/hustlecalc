@@ -136,7 +136,7 @@ export function UkDividendTaxCalculator() {
               <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl text-primary mb-1">Dividend Tax Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                     syncing
                   </span>
                 )}
@@ -167,13 +167,13 @@ export function UkDividendTaxCalculator() {
               { value: "additional", label: "Additional rate (45%)" },
             ]}
           />
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
+          <div className="bg-warning/10 border border-warning/30 rounded-card p-4 hover:bg-warning/20 hover:border-warning/40 hover:shadow-md transition-all duration-300">
             <div className="flex items-start gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 8v4M12 16h.01"/>
               </svg>
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>2024-25 rates:</strong> £500 dividend allowance. Basic rate: 8%. Higher rate: 33%. Additional rate: 39%. These are the dividend ordinary rates (the 1.25% Health and Social Care Levy was abolished from January 2024).
               </p>
             </div>
@@ -259,9 +259,9 @@ export function UkDividendTaxCalculator() {
             </div>
             {[
               { label: "Gross dividend", value: formatGBP(dividendAmount), color: "text-primary" },
-              { label: "Dividend allowance", value: `-${formatGBP(allowance)}`, color: "text-green-700" },
+              { label: "Dividend allowance", value: `-${formatGBP(allowance)}`, color: "text-success" },
               { label: "Taxable amount", value: formatGBP(Math.round(afterAllowanceVal)), color: "text-primary" },
-              { label: `Dividend tax (${rateLabels[incomeTaxBand]})`, value: `-${formatGBP(Math.round(tax))}`, color: "text-red-600" },
+              { label: `Dividend tax (${rateLabels[incomeTaxBand]})`, value: `-${formatGBP(Math.round(tax))}`, color: "text-error" },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/10 p-2 -mx-2 rounded-lg transition-all duration-200">
                 <span className="text-sm text-secondary">{label}</span>
@@ -270,7 +270,7 @@ export function UkDividendTaxCalculator() {
             ))}
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Net dividend</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(net))}</span>
+              <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(net))}</span>
             </div>
             <div className="flex items-start justify-between gap-3 hover:bg-primary/10 p-2 -mx-2 rounded-lg transition-all duration-200">
               <span className="text-sm text-secondary">Effective rate</span>

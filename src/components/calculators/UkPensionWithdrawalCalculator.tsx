@@ -259,8 +259,8 @@ function ComparisonRow({ label, value, variant = "default" }: ComparisonRowDef) 
   const valueColor = {
     default: "text-primary",
     highlight: "text-primary",
-    red: "text-red-600",
-    green: "text-green-700",
+    red: "text-error",
+    green: "text-success",
   }[variant] ?? "text-primary";
 
   return (
@@ -481,27 +481,27 @@ export function UkPensionWithdrawalCalculator() {
       </SectionCard>
 
       {/* Info box */}
-      <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-2xl p-4 hover:shadow-md transition-all duration-300">
+      <div className="bg-warning/10 border border-warning/40 rounded-2xl p-4 hover:shadow-md transition-all duration-300">
         <div className="flex items-start gap-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
             <circle cx="12" cy="12" r="10" />
             <path d="M12 8v4M12 16h.01" />
           </svg>
-          <p className="text-xs text-amber-900 leading-relaxed">
+          <p className="text-xs text-warning leading-relaxed">
             <strong>2024/25 UK Rules:</strong> You can access your pension from age 55 (rising to 57 from 6 April 2028). The first 25% is tax-free; the remainder is taxed as income. State Pension ({formatGBP(STATE_PENSION_ANNUAL)}/yr) is included in income calculations for tax purposes.
           </p>
         </div>
       </div>
 
       {drawdownFinalFund <= 0 && retirementDuration > 0 && (
-        <div className="bg-red-50 border border-red-300 rounded-card p-4 hover:bg-red-100/50 transition-colors">
+        <div className="bg-error/10 border border-error/30 rounded-card p-4 hover:bg-error/20 transition-colors">
           <div className="flex items-start gap-2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error mt-0.5 flex-shrink-0">
               <circle cx="12" cy="12" r="10" />
               <line x1="15" y1="9" x2="9" y2="15" />
               <line x1="9" y1="9" x2="15" y2="15" />
             </svg>
-            <p className="text-xs text-red-800 leading-relaxed">
+            <p className="text-xs text-error leading-relaxed">
               <strong>Fund depleted:</strong> At your current withdrawal rate, the pension fund runs out before the end of retirement. Consider reducing annual withdrawals or increasing growth assumptions.
             </p>
           </div>
@@ -584,8 +584,8 @@ export function UkPensionWithdrawalCalculator() {
         <SectionLabel icon={<HomeIcon />}>State Pension (2024/25)</SectionLabel>
         <ComparisonRow label="Annual State Pension" value={formatGBP(STATE_PENSION_ANNUAL)} />
         <ComparisonRow label="Weekly" value={formatGBP2(STATE_PENSION_ANNUAL / 52)} />
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-          <p className="text-xs text-blue-900">
+        <div className="bg-info/10 border border-info/20 rounded-lg p-3">
+          <p className="text-xs text-info">
             <strong>Note:</strong> State Pension is included in your total income for tax calculations. Your pension withdrawals stack on top for tax purposes.
           </p>
         </div>

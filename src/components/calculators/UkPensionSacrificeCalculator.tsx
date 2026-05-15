@@ -192,9 +192,9 @@ export function UkPensionSacrificeCalculator() {
   // Repeated breakdown row data for single view
   const savingsBreakdownRows: { label: string; value: string; className?: string }[] = [
     { label: "Gross contribution", value: formatGBP(contributionAnnual) },
-    { label: "Income tax saved", value: `-${formatGBP(Math.round(taxSaving))}`, className: "text-green-700" },
-    { label: "NI saved (you)", value: `-${formatGBP(Math.round(niSavingAmt))}`, className: "text-green-700" },
-    ...(isSalarySacrifice && niSaving > 0 ? [{ label: "Employer NI saved", value: `-${formatGBP(Math.round(niSaving))}`, className: "text-green-700" }] : []),
+    { label: "Income tax saved", value: `-${formatGBP(Math.round(taxSaving))}`, className: "text-success" },
+    { label: "NI saved (you)", value: `-${formatGBP(Math.round(niSavingAmt))}`, className: "text-success" },
+    ...(isSalarySacrifice && niSaving > 0 ? [{ label: "Employer NI saved", value: `-${formatGBP(Math.round(niSaving))}`, className: "text-success" }] : []),
   ];
 
   const takeHomeRows: { label: string; value: string; isBold?: boolean }[] = [
@@ -302,7 +302,7 @@ export function UkPensionSacrificeCalculator() {
           {savedScenarios.map((s) => (
             <div key={s.name} className="flex items-center gap-1 rounded-full border border-primary/20 bg-surface px-2.5 py-1 group">
               <button onClick={() => loadScenario(s)} className="text-xs text-primary font-medium hover:text-primary/70 transition-colors">{s.name}</button>
-              <button onClick={() => deleteScenario(s.name)} className="text-secondary opacity-0 group-hover:opacity-100 transition-opacity text-xs hover:text-red-600">×</button>
+              <button onClick={() => deleteScenario(s.name)} className="text-secondary opacity-0 group-hover:opacity-100 transition-opacity text-xs hover:text-error">×</button>
             </div>
           ))}
         </div>
@@ -374,14 +374,14 @@ export function UkPensionSacrificeCalculator() {
             </div>
 
             {isHighIncome && (
-              <div className="bg-gradient-to-r from-green-50/80 to-green-50/50 border border-green-200/60 rounded-card p-4 hover:shadow-md transition-all duration-300">
+              <div className="bg-gradient-to-r from-success/10 to-success/5 border border-success/20 rounded-card p-4 hover:shadow-md transition-all duration-300">
                 <div className="flex items-start gap-2">
-                  <svg className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="w-4 h-4 text-success mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <div>
-                    <p className="text-xs text-green-900 font-medium">Pension more valuable at this income</p>
-                    <p className="text-xs text-green-700 mt-1">Personal allowance tapers above £100,000. Pension contributions reduce taxable income, potentially restoring your PA.</p>
+                    <p className="text-xs text-success font-medium">Pension more valuable at this income</p>
+                    <p className="text-xs text-success/80 mt-1">Personal allowance tapers above £100,000. Pension contributions reduce taxable income, potentially restoring your PA.</p>
                   </div>
                 </div>
               </div>
@@ -464,7 +464,7 @@ export function UkPensionSacrificeCalculator() {
                 </div>
                 <div className="border-t border-primary/10 mt-3 pt-3 flex items-center justify-center gap-2">
                   <span className="text-xs text-secondary">Difference:</span>
-                  <span className={`text-xs font-semibold ${scenarioBRealCost <= realCost ? "text-green-700" : "text-red-700"}`}>
+                  <span className={`text-xs font-semibold ${scenarioBRealCost <= realCost ? "text-success" : "text-error"}`}>
                     {scenarioBRealCost <= realCost ? "Saved" : "Cost"} {formatGBP(Math.abs(scenarioBRealCost - realCost))}/yr
                   </span>
                 </div>

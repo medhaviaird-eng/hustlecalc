@@ -167,7 +167,7 @@ export function UkBuyVsRentCalculator() {
                 <div className="flex items-center gap-2">
                   <h2 className="font-serif text-2xl text-primary mb-1">Buy vs Rent Calculator</h2>
                   {isLoading && (
-                    <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                    <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                       syncing
                     </span>
                   )}
@@ -307,7 +307,7 @@ export function UkBuyVsRentCalculator() {
               {[
                 { label: "Buying total cost", value: formatGBP(Math.round(totalBuyCost)) },
                 { label: "Renting total cost", value: formatGBP(Math.round(totalRentCost)) },
-                { label: "Difference", value: `${buyWins ? "" : "+"}${formatGBP(Math.round(savings))}`, color: buyWins ? "text-green-700" : "text-red-600" },
+                { label: "Difference", value: `${buyWins ? "" : "+"}${formatGBP(Math.round(savings))}`, color: buyWins ? "text-success" : "text-error" },
               ].map(({ label, value, color }) => (
                 <div key={label} className={`flex items-start justify-between gap-3 ${label === "Difference" ? "border-t border-primary/10 pt-3" : ""}`}>
                   <span className="text-sm text-secondary">{label}</span>
@@ -321,10 +321,10 @@ export function UkBuyVsRentCalculator() {
               {[
                 { label: "Loan amount", value: formatGBP(Math.round(loanAmt)) },
                 { label: "Monthly mortgage", value: `${formatGBP2(monthlyPayment)}/mo` },
-                { label: "Upfront costs (SDLT + deposit)", value: formatGBP(Math.round(stampDuty + depositAmt)), color: "text-red-600" },
-                { label: "Total mortgage interest (10yr)", value: formatGBP(Math.round(totalInterestPaid)), color: "text-red-600" },
+                { label: "Upfront costs (SDLT + deposit)", value: formatGBP(Math.round(stampDuty + depositAmt)), color: "text-error" },
+                { label: "Total mortgage interest (10yr)", value: formatGBP(Math.round(totalInterestPaid)), color: "text-error" },
                 { label: "Property value (yr 10)", value: formatGBP(Math.round(lastYear.propertyValue)) },
-                { label: "Equity at yr 10", value: formatGBP(Math.round(lastYear.equity)), color: "text-green-700" },
+                { label: "Equity at yr 10", value: formatGBP(Math.round(lastYear.equity)), color: "text-success" },
                 { label: "Mortgage outstanding (yr 10)", value: formatGBP(Math.round(lastYear.outstandingMortgage)) },
               ].map(({ label, value, color }) => (
                 <div key={label} className="flex items-start justify-between gap-3">
@@ -378,7 +378,7 @@ export function UkBuyVsRentCalculator() {
                   <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.interestPaid))}</td>
                   <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.maintenanceCost))}</td>
                   <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.propertyValue))}</td>
-                  <td className="text-right px-4 py-3 text-green-700 font-semibold tabular-nums">{formatGBP(Math.round(yr.equity))}</td>
+                  <td className="text-right px-4 py-3 text-success font-semibold tabular-nums">{formatGBP(Math.round(yr.equity))}</td>
                   <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.rentCost))}</td>
                   <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.cumulativeBuyCost))}</td>
                   <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.cumulativeRentCost))}</td>

@@ -116,8 +116,8 @@ export function UkCostOfLivingCalculator() {
   const projectionRows = [
     { label: "Future salary", value: `${formatGBP2(futureSalary / 12)}/mo` },
     { label: "Future purchasing power", value: `${formatGBP2(futurePurchasingPower / 12)}/mo` },
-    { label: "Real salary growth", value: `${realSalaryGrowth >= 0 ? "+" : ""}${realSalaryGrowth.toFixed(1)}%/yr`, color: realSalaryGrowth >= 0 ? "text-green-700" : "text-red-600" },
-    { label: "Purchasing power change", value: `${purchasingPowerChange >= 0 ? "+" : ""}${purchasingPowerChange.toFixed(1)}%`, color: purchasingPowerChange >= 0 ? "text-green-700" : "text-red-600" },
+    { label: "Real salary growth", value: `${realSalaryGrowth >= 0 ? "+" : ""}${realSalaryGrowth.toFixed(1)}%/yr`, color: realSalaryGrowth >= 0 ? "text-success" : "text-error" },
+    { label: "Purchasing power change", value: `${purchasingPowerChange >= 0 ? "+" : ""}${purchasingPowerChange.toFixed(1)}%`, color: purchasingPowerChange >= 0 ? "text-success" : "text-error" },
   ];
 
   const resultsSummary = `Salary: £${salary.toLocaleString()} | Net: ${formatGBP2(taxBreakdown.netMonthly)}/mo | Annual Diff: ${formatGBP2(Math.abs(annualDiff))} (${compareCity} vs ${baseCity})`;
@@ -196,8 +196,8 @@ export function UkCostOfLivingCalculator() {
             formatValue={(v) => `${v} ${v === 1 ? "year" : "years"}`}
           />
 
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
-            <p className="text-xs text-amber-900 leading-relaxed">
+          <div className="bg-warning/10 border border-warning/30 rounded-card p-4 hover:bg-warning/20 hover:border-warning/40 hover:shadow-md transition-all duration-300">
+            <p className="text-xs text-warning leading-relaxed">
               <strong>Cost indices:</strong> UK average = 100. London is 35% above average. North East is 18% below. Rent varies more than general cost of living. Inflation assumed at 2.5% (Bank of England target).
             </p>
           </div>
@@ -308,7 +308,7 @@ export function UkCostOfLivingCalculator() {
                   <div key={label} className="flex flex-col gap-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-secondary">{label}</span>
-                      <span className={`text-xs tabular-nums ${diff > 0 ? "text-red-500" : diff < 0 ? "text-green-600" : "text-secondary"}`}>
+                      <span className={`text-xs tabular-nums ${diff > 0 ? "text-error" : diff < 0 ? "text-success" : "text-secondary"}`}>
                         {formatGBP2(baseVal)} vs {formatGBP2(compareVal)} ({diff > 0 ? "+" : ""}{formatGBP2(diff)})
                       </span>
                     </div>
@@ -322,7 +322,7 @@ export function UkCostOfLivingCalculator() {
             </div>
             <div className="border-t border-accent/20 pt-3 flex items-center justify-between">
               <span className="text-xs font-medium text-primary">Annual difference</span>
-              <span className={`text-sm font-bold tabular-nums ${annualDiff > 0 ? "text-green-600" : "text-red-500"}`}>
+              <span className={`text-sm font-bold tabular-nums ${annualDiff > 0 ? "text-success" : "text-error"}`}>
                 {annualDiff > 0 ? "Save" : "Spend"} {formatGBP2(Math.abs(annualDiff))}/yr in {compareCity}
               </span>
             </div>

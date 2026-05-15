@@ -103,7 +103,7 @@ export function UkNationalInsuranceCreditsCalculator() {
                 <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl text-primary">National Insurance Credits Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                     syncing
                   </span>
                 )}
@@ -132,14 +132,14 @@ export function UkNationalInsuranceCreditsCalculator() {
               placeholder="Select a tax year..."
             />
             {gapYears.length > 0 && (
-              <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 border border-amber-300 rounded-2xl p-4 hover:shadow-md transition-all duration-200">
-                <p className="text-xs text-amber-900 font-medium mb-2">Gap years to fill:</p>
+              <div className="bg-gradient-to-br from-warning/10 to-warning/20 border border-warning/40 rounded-2xl p-4 hover:shadow-md transition-all duration-200">
+                <p className="text-xs text-warning font-medium mb-2">Gap years to fill:</p>
                 <div className="flex flex-wrap gap-2">
                   {gapYears.map((year) => (
                     <button
                       key={year}
                       onClick={() => removeGapYear(year)}
-                      className="inline-flex items-center gap-1.5 bg-amber-200 text-amber-900 text-xs px-3 py-1.5 rounded-full hover:bg-amber-300 hover:scale-105 active:scale-95 transition-all duration-150 shadow-sm"
+                      className="inline-flex items-center gap-1.5 bg-warning/30 text-warning text-xs px-3 py-1.5 rounded-full hover:bg-warning/50 hover:scale-105 active:scale-95 transition-all duration-150 shadow-sm"
                     >
                       {year}
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -149,17 +149,17 @@ export function UkNationalInsuranceCreditsCalculator() {
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-amber-700 mt-2">
+                <p className="text-xs text-warning mt-2">
                   Class 3 voluntary NI: ~{formatGBP(CLASS3_NI_RATES[gapYears[0] as keyof typeof CLASS3_NI_RATES] * 52)} per year per gap year
                 </p>
               </div>
             )}
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100/50 border border-blue-200 rounded-2xl p-4 hover:shadow-md hover:border-blue-300 transition-all duration-200">
+            <div className="bg-gradient-to-br from-info/10 to-info/20 border border-info/40 rounded-2xl p-4 hover:shadow-md hover:border-blue-300 transition-all duration-200">
               <div className="flex items-start gap-2">
-                <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="w-4 h-4 text-info mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <p className="text-xs text-blue-900 leading-relaxed">
+                <p className="text-xs text-info leading-relaxed">
                   <strong>How NI credits work:</strong> You need 35 qualifying years to get the full new State Pension ({formatGBP(FULL_STATE_PENSION_WEEKLY)}/week in 2026-27). Each year of NI contributions or credits counts as one qualifying year. Gap years can be filled by making Class 3 voluntary contributions ({formatGBP(CLASS3_NI_RATES["2024-25"] * 52)}/year — 2024-25 rate, updated annually).
                 </p>
               </div>
@@ -190,21 +190,21 @@ export function UkNationalInsuranceCreditsCalculator() {
               ))}
             </div>
             {gapYears.length > 0 && (
-              <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50 to-amber-100/50 p-5 hover:shadow-md transition-all duration-200">
-                <p className="text-xs uppercase tracking-wider text-amber-900 font-medium mb-3">Cost to Fill Gaps</p>
+              <div className="rounded-2xl border border-warning/40 bg-gradient-to-br from-warning/10 to-warning/20 p-5 hover:shadow-md transition-all duration-200">
+                <p className="text-xs uppercase tracking-wider text-warning font-medium mb-3">Cost to Fill Gaps</p>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-amber-700">Per year (Class 3)</span>
-                  <span className="text-sm font-semibold text-amber-900 tabular-nums">
+                  <span className="text-sm text-warning">Per year (Class 3)</span>
+                  <span className="text-sm font-semibold text-warning tabular-nums">
                     {formatGBP(apiResult?.costPerYear ?? CLASS3_NI_RATES[gapYears[0] as keyof typeof CLASS3_NI_RATES] * 52)}
                   </span>
                 </div>
                 <div className="flex items-start justify-between gap-3 mt-1">
-                  <span className="text-sm text-amber-700">Total ({gapYears.length} year{gapYears.length > 1 ? "s" : ""})</span>
-                  <span className="text-sm font-bold text-amber-900 tabular-nums">
+                  <span className="text-sm text-warning">Total ({gapYears.length} year{gapYears.length > 1 ? "s" : ""})</span>
+                  <span className="text-sm font-bold text-warning tabular-nums">
                     {formatGBP(apiResult?.totalCost ?? gapYears.reduce((sum, year) => sum + CLASS3_NI_RATES[year as keyof typeof CLASS3_NI_RATES] * 52, 0))}
                   </span>
                 </div>
-                <p className="text-xs text-amber-700 mt-3 leading-relaxed">
+                <p className="text-xs text-warning mt-3 leading-relaxed">
                   Filling {gapYears.length} gap year{gapYears.length > 1 ? "s" : ""} would add ~{formatGBP(apiResult?.pensionIncreaseFromFill ?? gapYears.length * displayWeeklyIncreasePerGapYear)}/week to your State Pension
                 </p>
               </div>

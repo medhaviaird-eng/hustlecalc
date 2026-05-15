@@ -180,7 +180,7 @@ export function UkCarFinanceCalculator() {
 
             {showEarlySettlement && (
               <>
-                <div className="bg-amber-50 border border-amber-200 rounded p-3 text-xs text-amber-900">
+                <div className="bg-warning/10 border border-warning/30 rounded p-3 text-xs text-warning">
                   Most HP agreements allow early settlement. The amount owed is the remaining balance plus a settlement fee (typically 1-2 months interest, max 18 days interest).
                 </div>
                 <SliderInput
@@ -194,9 +194,9 @@ export function UkCarFinanceCalculator() {
                 />
                 {[
                   { label: "Remaining balance", value: formatGBP(Math.round(hpRemainingBalance)) },
-                  { label: "Settlement fee (1%)", value: formatGBP(Math.round(hpSettlementFee)), color: "text-amber-600" },
+                  { label: "Settlement fee (1%)", value: formatGBP(Math.round(hpSettlementFee)), color: "text-warning" },
                   { label: "Total settlement cost", value: formatGBP(Math.round(hpEarlySettlementCost)), bold: true },
-                  { label: "Saved vs completing contract", value: formatGBP(Math.round(hpSavedBySettling)), color: "text-green-600" },
+                  { label: "Saved vs completing contract", value: formatGBP(Math.round(hpSavedBySettling)), color: "text-success" },
                 ].map(({ label, value, color, bold }) => (
                   <div key={label} className={`flex justify-between text-sm ${bold ? 'font-semibold border-t border-primary/10 pt-3' : ''}`}>
                     <span className="text-secondary">{label}</span>
@@ -213,7 +213,7 @@ export function UkCarFinanceCalculator() {
       }
       right={
         <>
-          <div className="rounded-2xl bg-gradient-to-br from-green-600 via-green-600/95 to-green-600/90 p-6 shadow-xl shadow-green-600/20 hover:shadow-2xl hover:shadow-green-600/25 hover:scale-[1.02] transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-success via-success/95 to-success/90 p-6 shadow-xl shadow-success/20 hover:shadow-2xl hover:shadow-success/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Cheapest Option"
               value={formatGBP2(Math.min(hpTotal, pcpTotalHandback, leaseTotal))}
@@ -222,15 +222,15 @@ export function UkCarFinanceCalculator() {
             />
           </div>
 
-          <div className="rounded-2xl border-l-4 border-green-500/30 bg-gradient-to-br from-green-50/80 via-surface to-green-50/40 p-5 flex flex-col gap-3 hover:border-green-500/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+          <div className="rounded-2xl border-l-4 border-success/30 bg-gradient-to-br from-success/10 via-surface to-success/10 p-5 flex flex-col gap-3 hover:border-success/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center shadow-sm">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-success to-success/80 flex items-center justify-center shadow-sm">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                   <path d="M9 12l2 2 4-4"/>
                 </svg>
               </div>
-              <p className="text-xs uppercase tracking-wider text-green-700 font-semibold">Hire Purchase</p>
+              <p className="text-xs uppercase tracking-wider text-success font-semibold">Hire Purchase</p>
             </div>
             {[
               { label: "Monthly payment", value: formatGBP2(hpMonthly) },
@@ -242,8 +242,8 @@ export function UkCarFinanceCalculator() {
                 <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
               </div>
             ))}
-            <p className="text-xs text-green-700 mt-1 flex items-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+            <p className="text-xs text-success mt-1 flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               You own the car at end
@@ -258,7 +258,7 @@ export function UkCarFinanceCalculator() {
                   <path d="M12 8v4M12 16h.01"/>
                 </svg>
               </div>
-              <p className="text-xs uppercase tracking-wider text-amber-700 font-semibold">PCP</p>
+              <p className="text-xs uppercase tracking-wider text-warning font-semibold">PCP</p>
             </div>
             {[
               { label: "Monthly payment", value: formatGBP2(pcpMonthly) },
@@ -271,8 +271,8 @@ export function UkCarFinanceCalculator() {
                 <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
               </div>
             ))}
-            <p className="text-xs text-amber-700 mt-1 flex items-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600">
+            <p className="text-xs text-warning mt-1 flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               Return = no ownership. Pay GFV = you own it.
@@ -288,7 +288,7 @@ export function UkCarFinanceCalculator() {
                   <circle cx="17" cy="17" r="2"/>
                 </svg>
               </div>
-              <p className="text-xs uppercase tracking-wider text-blue-700 font-semibold">Leasing</p>
+              <p className="text-xs uppercase tracking-wider text-info font-semibold">Leasing</p>
             </div>
             {[
               { label: "Monthly payment", value: formatGBP2(leaseMonthly) },
@@ -299,8 +299,8 @@ export function UkCarFinanceCalculator() {
                 <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
               </div>
             ))}
-            <p className="text-xs text-blue-700 mt-1 flex items-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
+            <p className="text-xs text-info mt-1 flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               Return car at end. No ownership. Mileage limits apply.

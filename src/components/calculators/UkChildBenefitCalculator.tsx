@@ -99,7 +99,7 @@ export function UkChildBenefitCalculator() {
               <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl text-primary mb-1">Child Benefit Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                     syncing
                   </span>
                 )}
@@ -130,26 +130,26 @@ export function UkChildBenefitCalculator() {
             }}
             helper="The higher earner's income. If you're the only earner, this is your income."
           />
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
+          <div className="bg-warning/10 border border-warning/20 rounded-card p-4 hover:bg-warning/20 hover:border-warning/40 hover:shadow-md transition-all duration-300">
             <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v4M12 16h.01" />
               </svg>
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>2024-25 Child Benefit:</strong> {formatGBP(firstChildRate)}/yr for first child, {formatGBP(additionalChildRate)}/yr for each additional child. The "tax charge" (HCTC taper) claws back {Math.round(hctcRate * 100)}% of child benefit for every £100 your income exceeds {formatGBP(hctcThreshold)} — fully clawed back at {formatGBP(hctcCutoff)}+.
               </p>
             </div>
           </div>
           {householdIncome > hctcCutoff && (
-            <div className="bg-red-50/80 border border-red-200/60 rounded-card p-4 hover:bg-red-100 hover:border-red-400 hover:shadow-md transition-all duration-300">
+            <div className="bg-error/10 border border-error/20 rounded-card p-4 hover:bg-error/20 hover:border-error/40 hover:shadow-md transition-all duration-300">
               <div className="flex items-start gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error mt-0.5 flex-shrink-0">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="15" y1="9" x2="9" y2="15" />
                   <line x1="9" y1="9" x2="15" y2="15" />
                 </svg>
-                <p className="text-xs text-red-800 leading-relaxed">
+                <p className="text-xs text-error leading-relaxed">
                   <strong>Full clawback:</strong> At {formatGBP(householdIncome)}/yr, HMRC will reclaim all {formatGBP(displayGrossBenefit)}/yr of child benefit through your tax return. You're effectively paying the charge to HMRC.
                 </p>
               </div>
@@ -195,12 +195,12 @@ export function UkChildBenefitCalculator() {
             {displayAnnualClawback > 0 && (
               <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                 <span className="text-sm text-secondary">HCTC clawback ({Math.round(displayClawbackPercentPerHundred)}%)</span>
-                <span className="text-sm font-semibold text-red-600 tabular-nums">-{formatGBP(Math.round(displayAnnualClawback))}</span>
+                <span className="text-sm font-semibold text-error tabular-nums">-{formatGBP(Math.round(displayAnnualClawback))}</span>
               </div>
             )}
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Net annual benefit</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP(Math.round(displayNetBenefit))}</span>
+              <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(displayNetBenefit))}</span>
             </div>
           </div>
           <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">

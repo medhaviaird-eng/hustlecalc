@@ -116,7 +116,7 @@ export function UkStatePensionAgeCalculator() {
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-primary">State Pension Age Calculator</h2>
               {isLoading && (
-                <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                   syncing
                 </span>
               )}
@@ -152,8 +152,8 @@ export function UkStatePensionAgeCalculator() {
             </select>
             <p className="text-xs text-secondary">Your month of birth</p>
           </div>
-          <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-            <p className="text-xs text-amber-900 leading-relaxed">
+          <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
+            <p className="text-xs text-warning leading-relaxed">
               <strong>UK State Pension Age (SPA)</strong> is gradually increasing. Those born after 1977 will see SPA rise to 69 by around 2044. Use HMRC&apos;s <a href="https://www.gov.uk/state-pension-age" target="_blank" rel="noopener noreferrer" className="underline">official checker</a> for your exact date.
             </p>
           </div>
@@ -183,9 +183,9 @@ export function UkStatePensionAgeCalculator() {
               variant="neutral"
             />
           ) : (
-            <div className="rounded-2xl border border-green-400 bg-gradient-to-br from-green-50 to-green-100 p-5 hover:shadow-lg transition-all">
-              <p className="text-sm font-semibold text-green-900">You have reached State Pension age!</p>
-              <p className="text-xs text-green-700 mt-1">You can now claim your UK state pension. Check your NI record at gov.uk.</p>
+            <div className="rounded-2xl border border-success/50 bg-gradient-to-br from-success/10 to-success/20 p-5 hover:shadow-lg transition-all">
+              <p className="text-sm font-semibold text-success">You have reached State Pension age!</p>
+              <p className="text-xs text-success/80 mt-1">You can now claim your UK state pension. Check your NI record at gov.uk.</p>
             </div>
           )}
 

@@ -148,7 +148,7 @@ export function UkInheritanceTaxCalculator() {
               <div className="flex items-center gap-2">
                 <h2 className="font-serif text-2xl text-primary mb-1">Inheritance Tax Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
                     syncing
                   </span>
                 )}
@@ -194,7 +194,7 @@ export function UkInheritanceTaxCalculator() {
             </div>
             {[
               { label: "Standard nil-rate band", value: formatGBP(nilRateBand) },
-              ...(inputs.spouseExemption ? [{ label: "Spouse exemption (transferred NRB)", value: `+${formatGBP(nilRateBand)}`, color: "text-green-700" }] : []),
+              ...(inputs.spouseExemption ? [{ label: "Spouse exemption (transferred NRB)", value: `+${formatGBP(nilRateBand)}`, color: "text-success" }] : []),
               { label: "Residence nil-rate band", value: formatGBP(Math.min(inputs.residenceNilRateBandUsed, residenceNilRateBand)) },
               { label: "Total nil-rate band", value: formatGBP(totalNilRateBand), bold: true },
             ].map(({ label, value, color, bold }) => (
@@ -298,10 +298,10 @@ export function UkInheritanceTaxCalculator() {
             </div>
             {[
               { label: "Gross estate", value: formatGBP(inputs.estateValue) },
-              { label: "Nil-rate band", value: `-${formatGBP(totalNilRateBand)}`, color: "text-green-700" },
-              ...(chargeableGifts > 0 ? [{ label: "Chargeable gifts (tapered)", value: `${formatGBP(chargeableGifts)} (taxed separately)`, color: "text-amber-600" }] : []),
-              ...(giftTax > 0 ? [{ label: "Gift tax (tapered)", value: `+${formatGBP(Math.round(giftTax))}`, color: "text-red-600" }] : []),
-              ...(charityAmount > 0 ? [{ label: "Charity deduction", value: `-${formatGBP(charityAmount)}`, color: "text-green-700" }] : []),
+              { label: "Nil-rate band", value: `-${formatGBP(totalNilRateBand)}`, color: "text-success" },
+              ...(chargeableGifts > 0 ? [{ label: "Chargeable gifts (tapered)", value: `${formatGBP(chargeableGifts)} (taxed separately)`, color: "text-warning" }] : []),
+              ...(giftTax > 0 ? [{ label: "Gift tax (tapered)", value: `+${formatGBP(Math.round(giftTax))}`, color: "text-error" }] : []),
+              ...(charityAmount > 0 ? [{ label: "Charity deduction", value: `-${formatGBP(charityAmount)}`, color: "text-success" }] : []),
               { label: "Taxable estate", value: formatGBP(Math.max(0, estateAfterCharity - totalNilRateBand)), bold: true },
             ].map(({ label, value, color, bold }) => (
               <div key={label} className={`flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200 ${bold ? 'border-t border-primary/10 pt-3' : ''}`}>
@@ -325,8 +325,8 @@ export function UkInheritanceTaxCalculator() {
               <span className="text-sm font-semibold text-primary">{usesReducedRate ? "No" : "Yes"}</span>
             </div>
             {usesReducedRate && (
-              <div className="bg-gradient-to-r from-green-50 to-green-100 border border-green-200 rounded-lg p-3">
-                <p className="text-xs text-green-900">
+              <div className="bg-success/10 border border-success/40 rounded-lg p-3">
+                <p className="text-xs text-success">
                   Reduced 36% rate applied because {inputs.charityPercentage}% goes to charity
                 </p>
               </div>
@@ -353,13 +353,13 @@ export function UkInheritanceTaxCalculator() {
             ))}
           </div>
 
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4">
+          <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
             <div className="flex items-start gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 8v4M12 16h.01"/>
               </svg>
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Note:</strong> The nil-rate band (£325,000) has been frozen since 2009 and will remain at this level until April 2028, meaning more estates are likely to fall into IHT.
               </p>
             </div>

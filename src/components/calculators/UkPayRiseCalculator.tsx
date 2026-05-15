@@ -101,39 +101,39 @@ export function UkPayRiseCalculator() {
             ]}
           />
           {(crossedHigherRate || crossedAdditional || lostPA) && (
-            <div className="bg-amber-50 border border-amber-300 rounded-card p-4 flex flex-col gap-2 hover:bg-amber-100/50 transition-colors">
+            <div className="bg-warning/10 border border-warning/30 rounded-card p-4 flex flex-col gap-2 hover:bg-warning/20 transition-colors">
               {crossedHigherRate && (
                 <div className="flex items-start gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                     <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                     <line x1="12" y1="9" x2="12" y2="13" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <p className="text-xs text-amber-900">
+                  <p className="text-xs text-warning">
                     <strong>40% band:</strong> Part of your raise taxed at 40% instead of 20%.
                   </p>
                 </div>
               )}
               {crossedAdditional && (
                 <div className="flex items-start gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                     <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                     <line x1="12" y1="9" x2="12" y2="13" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <p className="text-xs text-amber-900">
+                  <p className="text-xs text-warning">
                     <strong>45% band:</strong> Your raise crosses into the additional rate band.
                   </p>
                 </div>
               )}
               {lostPA && (
                 <div className="flex items-start gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                     <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                     <line x1="12" y1="9" x2="12" y2="13" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <p className="text-xs text-amber-900">
+                  <p className="text-xs text-warning">
                     <strong>Personal Allowance taper:</strong> Income above £100,000 reduces PA by £1 per £2 — costing an extra 20-60% on the portion of the raise above £100,000.
                   </p>
                 </div>
@@ -144,7 +144,7 @@ export function UkPayRiseCalculator() {
       }
       right={
         <>
-          <div className="rounded-2xl bg-gradient-to-br from-green-600 via-green-600/95 to-green-600/90 p-6 shadow-xl shadow-green-600/20 hover:shadow-2xl hover:shadow-green-600/25 hover:scale-[1.02] transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-success via-success/95 to-success/90 p-6 shadow-xl shadow-success/20 hover:shadow-2xl hover:shadow-success/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Net Monthly Gain"
               value={formatGBP2(netRiseMonthly)}
@@ -163,9 +163,9 @@ export function UkPayRiseCalculator() {
               <p className="text-xs uppercase tracking-wider text-primary font-medium">Rise Breakdown</p>
             </div>
             {[
-              { label: "Gross rise", value: `+${formatGBP(riseAmount)}`, color: "text-green-700" },
-              { label: "Additional tax", value: `-${formatGBP(Math.round(additionalTax))}`, color: "text-red-600" },
-              { label: "Additional NI", value: `-${formatGBP(Math.round(additionalNI))}`, color: "text-red-600" },
+              { label: "Gross rise", value: `+${formatGBP(riseAmount)}`, color: "text-success" },
+              { label: "Additional tax", value: `-${formatGBP(Math.round(additionalTax))}`, color: "text-error" },
+              { label: "Additional NI", value: `-${formatGBP(Math.round(additionalNI))}`, color: "text-error" },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
                 <span className="text-sm text-secondary">{label}</span>
@@ -174,11 +174,11 @@ export function UkPayRiseCalculator() {
             ))}
             <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
               <span className="text-sm font-semibold text-primary">Net annual gain</span>
-              <span className="text-sm font-bold text-green-700 tabular-nums">+{formatGBP(Math.round(netRiseAnnual))}</span>
+              <span className="text-sm font-bold text-success tabular-nums">+{formatGBP(Math.round(netRiseAnnual))}</span>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-br from-amber-500/20 via-amber-500/10 to-amber-500/5 border border-amber-300/40 p-6 shadow-md hover:shadow-xl hover:border-amber-400/60 hover:scale-[1.01] transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-warning/20 via-warning/10 to-warning/5 border border-warning/40 p-6 shadow-md hover:shadow-xl hover:border-warning/60 hover:scale-[1.01] transition-all duration-300">
             <ResultCard
               label="What You Keep"
               value={`${netRisePercent.toFixed(1)}%`}

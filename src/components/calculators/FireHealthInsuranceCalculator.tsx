@@ -294,23 +294,23 @@ export function FireHealthInsuranceCalculator() {
       {/* ACA Subsidy Estimate */}
       <div
         className={`animate-slide-up rounded-card p-5 text-center border transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 ${
-          acaEligible ? "border-green-500/40 bg-gradient-to-br from-green-50 to-green-100/50" : "border-primary/20 bg-surface"
+          acaEligible ? "border-success/40 bg-success/10" : "border-primary/20 bg-surface"
         }`}
         style={{ animationDelay: '200ms' }}
       >
         <p
           className={`text-xs uppercase tracking-wider font-medium mb-2 transition-colors duration-300 ${
-            acaEligible ? "text-green-700" : "text-primary"
+            acaEligible ? "text-success" : "text-primary"
           }`}
         >
           ACA Subsidy Estimate
         </p>
         {acaEligible ? (
           <>
-            <p className="font-serif text-3xl md:text-4xl animate-count-up leading-tight mb-2 text-green-700">
+            <p className="font-serif text-3xl md:text-4xl animate-count-up leading-tight mb-2 text-success">
               Potentially Eligible
             </p>
-            <p className="text-xs text-green-700 leading-relaxed">
+            <p className="text-xs text-success leading-relaxed">
               Enroll via your state marketplace to access subsidies. Actual subsidy depends on income, family size, and plan selection.
             </p>
           </>

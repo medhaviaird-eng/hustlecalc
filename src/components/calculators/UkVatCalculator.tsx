@@ -321,13 +321,13 @@ export function UkVatCalculator() {
                 )}
               </div>
 
-              <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
+              <div className="bg-info/10 border border-info/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg className="w-4 h-4 text-info mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 16v-4M12 8h.01"/>
                   </svg>
-                  <div className="text-xs text-blue-900 space-y-2">
+                  <div className="text-xs text-info space-y-2">
                     <p><strong>VAT Rate Reference:</strong></p>
                     <ul className="list-disc list-inside space-y-1">
                       <li><strong>20% Standard</strong> — Most goods and services</li>
@@ -371,11 +371,11 @@ export function UkVatCalculator() {
                 </div>
                 <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
                   <span className="text-sm text-secondary">VAT ({effectiveRate}%)</span>
-                  <span className="text-sm font-semibold text-red-600 tabular-nums">{formatGBP2(vatAmount)}</span>
+                  <span className="text-sm font-semibold text-error tabular-nums">{formatGBP2(vatAmount)}</span>
                 </div>
                 <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
                   <span className="text-sm font-semibold text-primary">{mode === "add" ? "Gross total" : "Net total"}</span>
-                  <span className="text-sm font-bold text-green-700 tabular-nums">{formatGBP2(mode === "add" ? grossAmount : netAmount)}</span>
+                  <span className="text-sm font-bold text-success tabular-nums">{formatGBP2(mode === "add" ? grossAmount : netAmount)}</span>
                 </div>
               </div>
 
@@ -510,19 +510,19 @@ export function UkVatCalculator() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-primary/5 rounded-lg">
                 <p className="text-xs text-secondary mb-1">VAT Difference</p>
-                <p className={`font-serif text-xl font-bold ${compareVatAmount > vatAmount ? "text-red-600" : "text-green-700"}`}>
+                <p className={`font-serif text-xl font-bold ${compareVatAmount > vatAmount ? "text-error" : "text-success"}`}>
                   {compareVatAmount > vatAmount ? "+" : ""}{formatGBP2(compareVatAmount - vatAmount)}
                 </p>
               </div>
               <div className="text-center p-4 bg-primary/5 rounded-lg">
                 <p className="text-xs text-secondary mb-1">Rate Difference</p>
-                <p className={`font-serif text-xl font-bold ${compareEffectiveRate > effectiveRate ? "text-red-600" : "text-green-700"}`}>
+                <p className={`font-serif text-xl font-bold ${compareEffectiveRate > effectiveRate ? "text-error" : "text-success"}`}>
                   {compareEffectiveRate > effectiveRate ? "+" : ""}{(compareEffectiveRate - effectiveRate).toFixed(1)}%
                 </p>
               </div>
               <div className="text-center p-4 bg-primary/5 rounded-lg">
                 <p className="text-xs text-secondary mb-1">Gross Difference</p>
-                <p className={`font-serif text-xl font-bold ${compareGrossAmount > grossAmount ? "text-red-600" : "text-green-700"}`}>
+                <p className={`font-serif text-xl font-bold ${compareGrossAmount > grossAmount ? "text-error" : "text-success"}`}>
                   {compareGrossAmount > grossAmount ? "+" : ""}{formatGBP2(compareGrossAmount - grossAmount)}
                 </p>
               </div>
@@ -573,7 +573,7 @@ export function UkVatCalculator() {
                     />
                     <button
                       onClick={() => setScenarios(scenarios.filter((_, i) => i !== idx))}
-                      className="text-xs text-red-500 hover:text-red-700"
+                      className="text-xs text-error hover:text-error"
                     >
                       Remove
                     </button>
@@ -628,11 +628,11 @@ export function UkVatCalculator() {
                   <div className="border-t border-primary/10 pt-3 space-y-2">
                     <div className="flex justify-between">
                       <span className="text-sm text-secondary">VAT ({rate}%)</span>
-                      <span className="text-sm font-semibold text-red-600">{formatGBP2(vat)}</span>
+                      <span className="text-sm font-semibold text-error">{formatGBP2(vat)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-secondary">{mode === "add" ? "Gross" : "Net"}</span>
-                      <span className="text-sm font-bold text-green-700">{formatGBP2(mode === "add" ? gross : net)}</span>
+                      <span className="text-sm font-bold text-success">{formatGBP2(mode === "add" ? gross : net)}</span>
                     </div>
                   </div>
                 </div>
@@ -676,8 +676,8 @@ export function UkVatCalculator() {
               />
               <div className="flex flex-col gap-2">
                 <p className="text-sm font-medium text-primary">Threshold Status (2024-25)</p>
-                <div className={`p-3 rounded-lg ${mustRegister ? "bg-red-50 border border-red-200" : "bg-green-50 border border-green-200"}`}>
-                  <p className={`text-sm font-semibold ${mustRegister ? "text-red-700" : "text-green-700"}`}>
+                <div className={`p-3 rounded-lg ${mustRegister ? "bg-error/10 border-error/40" : "bg-success/10 border-success/40"}`}>
+                  <p className={`text-sm font-semibold ${mustRegister ? "text-error" : "text-success"}`}>
                     {mustRegister
                       ? "Must register for VAT"
                       : voluntaryRegistration
@@ -694,7 +694,7 @@ export function UkVatCalculator() {
             </div>
 
             <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <p className="text-xs text-blue-900 space-y-1">
+              <p className="text-xs text-info space-y-1">
                 <strong>VAT Registration Thresholds:</strong>
                 {VAT_THRESHOLDS.map(t => (
                   <span key={t.year} className="block">{t.year}: £{formatNumber(t.threshold)} (async £{formatNumber(t.asyncThreshold)})</span>
