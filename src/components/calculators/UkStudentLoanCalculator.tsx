@@ -109,7 +109,7 @@ export function UkStudentLoanCalculator() {
               </svg>
             </div>
             <div>
-              <p className="text-sm text-green-800 font-semibold">No student loan selected</p>
+              <p className="text-sm text-green-900 font-semibold">No student loan selected</p>
               <p className="text-xs text-green-700 mt-0.5">Select a loan plan below to see repayment estimates.</p>
             </div>
           </div>

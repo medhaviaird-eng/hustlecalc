@@ -303,7 +303,7 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
                 <p className="text-xs uppercase tracking-wider text-primary font-medium">What to Focus On</p>
               </div>
               {FOCUS_ITEMS.map((msg) => (
-                <p key={msg} className="text-xs text-amber-800">{msg}</p>
+                <p key={msg} className="text-xs text-amber-900">{msg}</p>
               ))}
             </div>
 
@@ -396,7 +396,7 @@ ${goals.map(g => `• ${g.name}: ${formatGBP(g.currentAmount)} / ${formatGBP(g.t
               <div key={goal.id} className={`rounded-card border p-4 ${isComplete ? 'border-green-300 bg-green-50' : 'border-primary/20 bg-surface'}`}>
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div>
-                    <h4 className={`text-sm font-semibold ${isComplete ? 'text-green-800' : 'text-primary'}`}>{goal.name}</h4>
+                    <h4 className={`text-sm font-semibold ${isComplete ? 'text-green-900' : 'text-primary'}`}>{goal.name}</h4>
                     <p className="text-xs text-secondary">
                       {isComplete ? 'Goal reached!' : `${formatGBP(remaining)} to go`}
                     </p>

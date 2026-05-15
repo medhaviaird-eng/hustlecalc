@@ -63,8 +63,25 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${dmSans.variable} ${dmSerifDisplay.variable}`}>
-      <head />
+      <head>
+        {/* Prevent theme flash - apply theme before React hydrates */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function() {
+            try {
+              const theme = localStorage.getItem('theme');
+              if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+              } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+              }
+            } catch (e) {}
+          })();
+        `}} />
+      </head>
       <body className="antialiased">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-surface focus:text-text-primary">
+          Skip to main content
+        </a>
         <ThemeProvider>
         <PlausibleProvider>
         <ToastProvider>
@@ -75,10 +92,7 @@ export default function RootLayout({
           src="https://plausible.io/js/script.tagged-events.js"
           strategy="lazyOnload"
         />
-        <header
-          className="sticky top-0 z-50 bg-surface border-b border-border"
-          style={{ borderBottom: '1px solid var(--color-border)' }}
-        >
+        <header className="sticky top-0 z-50 bg-surface border-b border-border">
           <nav
             className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between"
             aria-label="Main navigation"
@@ -88,16 +102,12 @@ export default function RootLayout({
               href="/"
               className="flex items-center gap-2 no-underline"
               aria-label="GrindStack home"
-              style={{ textDecoration: 'none' }}
             >
               <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M14 3L25.258 23H2.742L14 3Z" fill="var(--color-primary)" />
                 <path d="M14 10L20.258 21H7.742L14 10Z" fill="var(--color-accent)" />
               </svg>
-              <span
-                className="font-serif"
-                style={{ fontSize: '20px', color: 'var(--color-text-primary)', letterSpacing: '-0.01em' }}
-              >
+              <span className="font-serif text-lg text-text-primary tracking-tight">
                 GrindStack
               </span>
             </Link>
@@ -108,16 +118,7 @@ export default function RootLayout({
                 <li key={href}>
                   <Link
                     href={href}
-                    className="nav-link"
-                    style={{
-                      padding: '6px 12px',
-                      borderRadius: '6px',
-                      fontSize: '14px',
-                      fontWeight: 500,
-                      color: 'var(--color-text-secondary)',
-                      textDecoration: 'none',
-                      fontFamily: 'var(--font-dm-sans), system-ui, sans-serif',
-                    }}
+                    className="nav-link px-3 py-1.5 rounded-md text-sm font-medium text-text-secondary no-underline font-sans"
                   >
                     {label}
                   </Link>
@@ -134,7 +135,7 @@ export default function RootLayout({
           </nav>
         </header>
 
-        <main>{children}</main>
+        <main id="main-content">{children}</main>
         </ErrorBoundary>
         </ToastProvider>
         </PlausibleProvider>

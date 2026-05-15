@@ -241,7 +241,7 @@ export function UkLoanCalculator() {
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                   <path d="M9 12l2 2 4-4"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-green-800 font-medium">Early Repayment Impact</p>
+                <p className="text-xs uppercase tracking-wider text-green-900 font-medium">Early Repayment Impact</p>
               </div>
               {[
                 { label: "New payoff date", value: early.payoffDate },
@@ -250,8 +250,8 @@ export function UkLoanCalculator() {
                 { label: "Total interest (with extra payments)", value: formatGBP(Math.round(early.totalInterestPaid)) },
               ].map(({ label, value }) => (
                 <div key={label} className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-green-800">{label}</span>
-                  <span className="text-sm font-bold text-green-800 tabular-nums">{value}</span>
+                  <span className="text-sm text-green-900">{label}</span>
+                  <span className="text-sm font-bold text-green-900 tabular-nums">{value}</span>
                 </div>
               ))}
             </div>

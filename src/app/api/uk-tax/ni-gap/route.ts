@@ -2,12 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { STATE_PENSION, CLASS3_NI_RATES } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { validateBody } from "@/lib/api-validation";
+import { NIGapSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 // POST /api/uk-tax/ni-gap — NI gap fill analysis
 export async function POST(req: NextRequest) {
@@ -23,24 +21,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: {
-    currentQualifyingYears?: unknown;
-    missingYears?: unknown;
-    taxBand?: unknown;
-    contributionType?: unknown;
-  };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, NIGapSchema);
+  if ("error" in parsed) return parsed.error;
 
-  const currentQualifyingYears = clamp(Math.floor(Number(body.currentQualifyingYears ?? 20)), 0, 35);
-  const missingYears = clamp(Math.floor(Number(body.missingYears ?? 5)), 0, 35);
-  const taxBand = ["basic", "higher", "additional"].includes(body.taxBand as string)
-    ? (body.taxBand as "basic" | "higher" | "additional")
-    : "basic";
-  const contributionType = body.contributionType === "class2" ? "class2" : "class3";
+  const { currentQualifyingYears, missingYears, taxBand, contributionType } = parsed.data;
 
   const FULL_STATE_PENSION_ANNUAL = STATE_PENSION.fullNewStatePension * 52;
   const QUALIFYING_YEARS_FOR_FULL = STATE_PENSION.qualifyingYearsForFull;

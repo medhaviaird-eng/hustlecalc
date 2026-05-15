@@ -180,7 +180,7 @@ export function UkCarFinanceCalculator() {
 
             {showEarlySettlement && (
               <>
-                <div className="bg-amber-50 border border-amber-200 rounded p-3 text-xs text-amber-800">
+                <div className="bg-amber-50 border border-amber-200 rounded p-3 text-xs text-amber-900">
                   Most HP agreements allow early settlement. The amount owed is the remaining balance plus a settlement fee (typically 1-2 months interest, max 18 days interest).
                 </div>
                 <SliderInput

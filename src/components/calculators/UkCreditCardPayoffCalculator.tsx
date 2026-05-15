@@ -206,7 +206,7 @@ export function UkCreditCardPayoffCalculator() {
             helper={`Minimum payment: ${formatGBP2(minPayment)} (2% or £25 whichever is higher)`}
           />
           <div className="bg-amber-50 border border-amber-300 rounded-card p-4 hover:bg-amber-100/50 transition-colors">
-            <p className="text-xs text-amber-800">
+            <p className="text-xs text-amber-900">
               <strong>Balance transfer tip:</strong> A 0% balance transfer (3% fee = {formatGBP(Math.round(transferFee))}) vs {formatGBP(minimumResult.totalInterest)} interest with minimums means you could save {formatGBP(Math.round(transferSavings))}.
             </p>
           </div>

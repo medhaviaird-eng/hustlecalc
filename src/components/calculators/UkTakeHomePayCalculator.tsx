@@ -222,13 +222,13 @@ export function UkTakeHomePayCalculator() {
   }
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-success/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
       <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-emerald-500/30 rounded-full" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-success/30 rounded-full" />
       <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-success flex items-center justify-center shadow-lg shadow-primary/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
           </svg>
@@ -339,7 +339,7 @@ export function UkTakeHomePayCalculator() {
                   <p className="text-xs text-secondary">NI: {formatGBP(Math.round(prevYearResultWithDiff.nationalInsurance))}</p>
                 </div>
               </div>
-              <div className={`rounded-card border p-4 ${prevYearResultWithDiff.netDifference > 0 ? "border-error bg-error/5" : prevYearResultWithDiff.netDifference < 0 ? "border-green-400 bg-green-50" : "border-primary/20 bg-surface"}`}>
+              <div className={`rounded-card border p-4 ${prevYearResultWithDiff.netDifference > 0 ? "border-error bg-error/5" : prevYearResultWithDiff.netDifference < 0 ? "border-success/40 bg-success/10" : "border-primary/20 bg-surface"}`}>
                 <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">2024-25</p>
                 <p className="font-serif text-xl text-primary">{formatGBP2(result.netMonthly)}</p>
                 <p className="text-xs text-secondary mt-1">/month</p>
@@ -351,7 +351,7 @@ export function UkTakeHomePayCalculator() {
             </div>
 
             {prevYearResultWithDiff.netDifference !== 0 && (
-              <div className={`rounded-card p-3 ${prevYearResultWithDiff.netDifference > 0 ? "bg-error/5 border border-error/30" : "bg-green-50 border border-green-400/40"}`}>
+              <div className={`rounded-card p-3 ${prevYearResultWithDiff.netDifference > 0 ? "bg-error/5 border border-error/30" : "bg-success/10 border border-success/40"}`}>
                 <p className={`text-xs font-medium ${prevYearResultWithDiff.netDifference > 0 ? 'text-error' : 'text-success'}`}>
                   {prevYearResultWithDiff.netDifference > 0
                     ? `You take home ${formatGBP(Math.round(Math.abs(prevYearResultWithDiff.netDifference)))} LESS per year in 2024-25`
@@ -414,7 +414,7 @@ export function UkTakeHomePayCalculator() {
         </button>
       </div>
       {savedLabel && (
-        <p className="text-xs text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2">
+        <p className="text-xs text-success bg-success/10 border border-success/40 rounded px-3 py-2">
           Saved: {savedLabel}
         </p>
       )}
@@ -436,7 +436,7 @@ export function UkTakeHomePayCalculator() {
             className={`flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded ${row.isHighlight ? "border-t border-primary/10 pt-3" : ""}`}
           >
             <span className={`text-sm ${row.isHighlight ? "font-semibold text-primary" : "text-secondary"}`}>{row.label}</span>
-            <span className={`text-sm font-semibold tabular-nums ${row.isHighlight ? "text-red-600" : row.isPension ? "text-green-700" : "text-primary"}`}>
+            <span className={`text-sm font-semibold tabular-nums ${row.isHighlight ? "text-error" : row.isPension ? "text-success" : "text-primary"}`}>
               {row.value}
             </span>
           </div>
@@ -483,7 +483,7 @@ export function UkTakeHomePayCalculator() {
         </p>
         <div className="flex items-start justify-between gap-3">
           <span className="text-sm text-secondary">Personal Allowance</span>
-          <span className="text-sm font-semibold text-green-700 tabular-nums">
+          <span className="text-sm font-semibold text-success tabular-nums">
             {formatGBP(result.personalAllowance)}/yr
           </span>
         </div>

@@ -323,7 +323,7 @@ export function UkDebtPayoffPriorityCalculator() {
             </div>
 
             <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-2xl p-4">
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>Which strategy is best?</strong> Avalanche (highest APR first) saves the most money mathematically. Snowball (smallest balance first) provides psychological wins that keep you motivated. Consolidation can simplify payments but may cost more overall.
               </p>
             </div>

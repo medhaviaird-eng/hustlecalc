@@ -188,9 +188,9 @@ export function HowLongWillMoneyLast() {
 
   // Risk badge colours
   const riskColour: Record<RiskLevel, string> = {
-    LOW: "bg-green-100 text-green-700",
-    MODERATE: "bg-yellow-100 text-yellow-700",
-    HIGH: "bg-red-100 text-red-700",
+    LOW: "bg-[var(--color-success)]/10 text-[var(--color-success)]",
+    MODERATE: "bg-[var(--color-warning)]/10 text-[var(--color-warning)]",
+    HIGH: "bg-[var(--color-error)]/10 text-[var(--color-error)]",
   };
 
   const riskLabel: Record<RiskLevel, string> = {
@@ -372,7 +372,7 @@ export function HowLongWillMoneyLast() {
                 <tr
                   key={row.year}
                   className={`border-b border-primary/8 ${
-                    row.balance <= 0 ? "bg-red-50 text-red-400" : row.year === 1 ? "bg-primary/5" : ""
+                    row.balance <= 0 ? "bg-[var(--color-error)]/10 text-[var(--color-error)]" : row.year === 1 ? "bg-primary/5" : ""
                   }`}
                 >
                   <td className="py-2 pr-4 text-secondary">{row.year}</td>
@@ -380,7 +380,7 @@ export function HowLongWillMoneyLast() {
                   <td className="py-2 pr-4 text-right text-primary">{formatCurrency(row.withdrawal)}</td>
                   <td
                     className={`py-2 text-right font-medium ${
-                      row.balance <= 0 ? "text-red-500" : "text-primary"
+                      row.balance <= 0 ? "text-[var(--color-error)]" : "text-primary"
                     }`}
                   >
                     {row.balance <= 0 ? "Depleted" : formatCurrency(row.balance)}

@@ -212,7 +212,7 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v4M12 16h.01" />
               </svg>
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>2024-25 CGT:</strong> Annual exemption of {formatGBP(ANNUAL_EXEMPTION)} per year. Losses can be carried forward indefinitely to offset future gains. Property gains (outside PPR) attract higher rates: basic {Math.round((CGT_RATES.basicRate + CGT_RATES.propertyAdditional) * 100)}%, higher {Math.round((CGT_RATES.higherRate + CGT_RATES.propertyAdditional) * 100)}%.
               </p>
             </div>
@@ -257,7 +257,7 @@ export function UkCapitalGainsLossCarryforwardCalculator() {
                 </svg>
                 <p className="text-xs uppercase tracking-wider text-green-700 font-medium">Unused Losses</p>
               </div>
-              <p className="text-2xl font-bold text-green-800">{formatGBP(remainingLossesAfterUse)}</p>
+              <p className="text-2xl font-bold text-green-900">{formatGBP(remainingLossesAfterUse)}</p>
               <p className="text-xs text-green-700 mt-1">Carried forward to future years</p>
             </div>
           )}

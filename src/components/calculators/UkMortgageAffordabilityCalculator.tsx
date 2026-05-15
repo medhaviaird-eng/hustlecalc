@@ -386,7 +386,7 @@ export function UkMortgageAffordabilityCalculator() {
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 16v-4M12 8h.01"/>
                   </svg>
-                  <div className="text-xs text-blue-800 space-y-1">
+                  <div className="text-xs text-blue-900 space-y-1">
                     <p><strong>Affordability explained:</strong> Lenders calculate how much you can borrow based on income multiples (typically 4-5.5x). They also check if mortgage payments exceed 30% of your gross monthly income.</p>
                     <p className="mt-2"><strong>Deposit matters:</strong> A larger deposit means a smaller loan-to-value (LTV) ratio, which can secure better interest rates and avoid lender stress test requirements.</p>
                   </div>

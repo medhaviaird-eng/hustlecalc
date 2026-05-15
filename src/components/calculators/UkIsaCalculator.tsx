@@ -305,7 +305,7 @@ export function UkIsaCalculator() {
             />
 
             <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>Note:</strong> Growth rates are illustrative estimates, not guaranteed. Stocks & Shares ISAs can go down as well as up. Past performance is not a reliable indicator of future results.
               </p>
             </div>

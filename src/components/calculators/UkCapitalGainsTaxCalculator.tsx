@@ -220,44 +220,47 @@ export function UkCapitalGainsTaxCalculator() {
                     />
                   )}
 
-                  <div className="flex items-center gap-3 p-3 bg-amber-50/50 border border-amber-200 rounded-lg">
-                    <input
-                      type="checkbox"
-                      id="hasLetPropertyElection"
-                      checked={hasLetPropertyElection}
-                      onChange={(e) => setHasLetPropertyElection(e.target.checked)}
-                      className="w-4 h-4 rounded border-amber-400 text-primary focus:ring-primary"
-                    />
-                    <label htmlFor="hasLetPropertyElection" className="text-sm text-amber-900 cursor-pointer">
-                      <strong>Let Property Election:</strong> Elected to treat property as main residence while letting
-                    </label>
-                  </div>
+                  <fieldset className="border-0 p-0 m-0">
+                    <legend className="sr-only">Property elections and options</legend>
+                    <div className="flex items-center gap-3 p-3 bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-lg hover:shadow-md hover:border-amber-300 transition-all duration-200">
+                      <input
+                        type="checkbox"
+                        id="hasLetPropertyElection"
+                        checked={hasLetPropertyElection}
+                        onChange={(e) => setHasLetPropertyElection(e.target.checked)}
+                        className="w-4 h-4 rounded border-[var(--color-warning)]/40 text-primary focus:ring-primary"
+                      />
+                      <label htmlFor="hasLetPropertyElection" className="text-sm text-[var(--color-warning)] cursor-pointer">
+                        <strong>Let Property Election:</strong> Elected to treat property as main residence while letting
+                      </label>
+                    </div>
 
-                  <div className="flex items-center gap-3 p-3 bg-blue-50/50 border border-blue-200 rounded-lg">
-                    <input
-                      type="checkbox"
-                      id="isRightToBuy"
-                      checked={isRightToBuy}
-                      onChange={(e) => setIsRightToBuy(e.target.checked)}
-                      className="w-4 h-4 rounded border-blue-400 text-primary focus:ring-primary"
-                    />
-                    <label htmlFor="isRightToBuy" className="text-sm text-blue-900 cursor-pointer">
-                      <strong>Right-to-Buy:</strong> Property purchased under right-to-buy scheme
-                    </label>
-                  </div>
+                    <div className="flex items-center gap-3 p-3 bg-[var(--color-blue-50)] border border-[var(--color-blue)]/30 rounded-lg hover:shadow-md hover:border-blue-400 transition-all duration-200">
+                      <input
+                        type="checkbox"
+                        id="isRightToBuy"
+                        checked={isRightToBuy}
+                        onChange={(e) => setIsRightToBuy(e.target.checked)}
+                        className="w-4 h-4 rounded border-[var(--color-blue)]/40 text-primary focus:ring-primary"
+                      />
+                      <label htmlFor="isRightToBuy" className="text-sm text-[var(--color-blue)] cursor-pointer">
+                        <strong>Right-to-Buy:</strong> Property purchased under right-to-buy scheme
+                      </label>
+                    </div>
 
-                  {isRightToBuy && (
-                    <InputField
-                      label="Right-to-buy discount received"
-                      prefix="£"
-                      value={rightToBuyDiscount > 0 ? rightToBuyDiscount.toString() : ""}
-                      onChange={(v) => {
-                        const raw = v.replace(/[^0-9]/g, "");
-                        setRightToBuyDiscount(validateCurrency(Number(raw) || 0));
-                      }}
-                      helper="The discount you received when buying (reduces the gain)"
-                    />
-                  )}
+                    {isRightToBuy && (
+                      <InputField
+                        label="Right-to-buy discount received"
+                        prefix="£"
+                        value={rightToBuyDiscount > 0 ? rightToBuyDiscount.toString() : ""}
+                        onChange={(v) => {
+                          const raw = v.replace(/[^0-9]/g, "");
+                          setRightToBuyDiscount(validateCurrency(Number(raw) || 0));
+                        }}
+                        helper="The discount you received when buying (reduces the gain)"
+                      />
+                    )}
+                  </fieldset>
                 </div>
               </div>
             )}
@@ -265,45 +268,47 @@ export function UkCapitalGainsTaxCalculator() {
             {assetType === "business" && (
               <div className="rounded-card border border-primary/20 bg-surface p-5">
                 <p className="text-xs uppercase tracking-wider text-primary font-medium mb-4">Business Asset Disposal Relief (BADR)</p>
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-3 p-3 bg-emerald-50/50 border border-emerald-200 rounded-lg">
-                    <input
-                      type="checkbox"
-                      id="claimsBADR"
-                      checked={claimsBADR}
-                      onChange={(e) => setClaimsBADR(e.target.checked)}
-                      className="w-4 h-4 rounded border-emerald-400 text-primary focus:ring-primary"
-                    />
-                    <label htmlFor="claimsBADR" className="text-sm text-emerald-900 cursor-pointer">
-                      <strong>Claim BADR (formerly Entrepreneurs' Relief):</strong> 10% CGT rate on qualifying business disposals
-                    </label>
-                  </div>
-
-                  {claimsBADR && (
-                    <div className="flex items-center gap-3 p-3 bg-emerald-50/50 border border-emerald-200 rounded-lg">
+                <fieldset className="border-0 p-0 m-0">
+                  <legend className="sr-only">BADR options</legend>
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-center gap-3 p-3 bg-[var(--color-emerald-50)] border border-[var(--color-emerald)]/30 rounded-lg hover:shadow-md hover:border-emerald-400 transition-all duration-200">
                       <input
                         type="checkbox"
-                        id="badgerQualifyingPeriod"
-                        checked={badgerQualifyingPeriod}
-                        onChange={(e) => setBadgerQualifyingPeriod(e.target.checked)}
-                        className="w-4 h-4 rounded border-emerald-400 text-primary focus:ring-primary"
+                        id="claimsBADR"
+                        checked={claimsBADR}
+                        onChange={(e) => setClaimsBADR(e.target.checked)}
+                        className="w-4 h-4 rounded border-[var(--color-emerald)]/40 text-primary focus:ring-primary"
                       />
-                      <label htmlFor="badgerQualifyingPeriod" className="text-sm text-emerald-900 cursor-pointer">
-                        Held qualifying business for 2+ years
+                      <label htmlFor="claimsBADR" className="text-sm text-[var(--color-emerald)] cursor-pointer">
+                        <strong>Claim BADR (formerly Entrepreneurs' Relief):</strong> 10% CGT rate on qualifying business disposals
                       </label>
                     </div>
-                  )}
 
-                  {!badgerQualifyingPeriod && claimsBADR && (
-                    <p className="text-xs text-amber-800 p-2 bg-amber-50 rounded border border-amber-200">
-                      BADR requires 2 years of qualifying ownership. You may not get the reduced rate.
-                    </p>
-                  )}
+                    {claimsBADR && (
+                      <div className="flex items-center gap-3 p-3 bg-[var(--color-emerald-50)] border border-[var(--color-emerald)]/30 rounded-lg hover:shadow-md hover:border-emerald-400 transition-all duration-200">
+                        <input
+                          type="checkbox"
+                          id="badgerQualifyingPeriod"
+                          checked={badgerQualifyingPeriod}
+                          onChange={(e) => setBadgerQualifyingPeriod(e.target.checked)}
+                          className="w-4 h-4 rounded border-[var(--color-emerald)]/40 text-primary focus:ring-primary"
+                        />
+                        <label htmlFor="badgerQualifyingPeriod" className="text-sm text-[var(--color-emerald)] cursor-pointer">
+                          Held qualifying business for 2+ years
+                        </label>
+                      </div>
+                    )}
 
-                  <p className="text-xs text-secondary leading-relaxed">
-                    BADR reduces CGT to 10% on qualifying business asset disposals, up to a lifetime limit of £1 million.
-                  </p>
-                </div>
+                    {!badgerQualifyingPeriod && claimsBADR && (
+                      <p className="text-xs text-[var(--color-warning)] p-2 bg-[var(--color-warning)]/10 rounded border border-[var(--color-warning)]/30">
+                        BADR requires 2 years of qualifying ownership. You may not get the reduced rate.
+                      </p>
+                    )}
+                  </div>
+                </fieldset>
+                <p className="text-xs text-secondary leading-relaxed mt-4">
+                  BADR reduces CGT to 10% on qualifying business asset disposals, up to a lifetime limit of £1 million.
+                </p>
               </div>
             )}
 
@@ -348,7 +353,7 @@ export function UkCapitalGainsTaxCalculator() {
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                     <polyline points="22 4 12 14.01 9 11.01"/>
                   </svg>
-                  <div className="text-xs text-green-800 leading-relaxed">
+                  <div className="text-xs text-green-900 leading-relaxed">
                     {displayPrrAmount > 0 && <p><strong>Private Residence Relief:</strong> {formatGBP(displayPrrAmount)} of your gain is sheltered from CGT.</p>}
                     {displayLettingRelief > 0 && <p className="mt-1"><strong>Letting Relief:</strong> Additional {formatGBP(displayLettingRelief)} relief applied.</p>}
                   </div>
@@ -364,7 +369,7 @@ export function UkCapitalGainsTaxCalculator() {
                     <line x1="12" y1="8" x2="12" y2="12"/>
                     <line x1="12" y1="16" x2="12.01" y2="16"/>
                   </svg>
-                  <p className="text-xs text-blue-800 leading-relaxed">
+                  <p className="text-xs text-blue-900 leading-relaxed">
                     <strong>Right-to-Buy:</strong> The {formatGBP(rightToBuyDiscount)} discount reduces your chargeable gain. The full gain calculation is still shown for transparency.
                   </p>
                 </div>
@@ -467,7 +472,7 @@ export function UkCapitalGainsTaxCalculator() {
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
-                  <p className="text-xs text-amber-800 leading-relaxed">
+                  <p className="text-xs text-amber-900 leading-relaxed">
                     <strong>Note:</strong> CGT on residential property is due within 60 days of completion. Use HMRC's CGT real-time service (CRTS) to report and pay.
                   </p>
                 </div>

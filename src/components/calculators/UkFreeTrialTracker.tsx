@@ -201,7 +201,7 @@ export function UkFreeTrialTracker() {
             <circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" />
           </svg>
           <div>
-            <p className="text-sm font-semibold text-amber-800">Trials expiring within 7 days</p>
+            <p className="text-sm font-semibold text-amber-900">Trials expiring within 7 days</p>
             <ul className="mt-1 flex flex-col gap-0.5">
               {expiringSoonTrials.map((t) => (
                 <li key={t.id} className="text-xs text-amber-700">
@@ -527,9 +527,9 @@ export function UkFreeTrialTracker() {
 
             {trialData.filter((t) => !t.isExpired && !t.cancelled).length > 0 && (
               <div className="rounded-card border border-amber-300 bg-amber-50 p-5 flex flex-col gap-2">
-                <p className="text-xs uppercase tracking-wider text-amber-800 font-medium">Nudge</p>
+                <p className="text-xs uppercase tracking-wider text-amber-900 font-medium">Nudge</p>
                 {expiringVerySoonTrials.length + expiringSoonTrials.length > 0 ? (
-                  <p className="text-xs text-amber-800 leading-relaxed">
+                  <p className="text-xs text-amber-900 leading-relaxed">
                     <strong>{expiringVerySoonTrials.length + expiringSoonTrials.length} trial{expiringVerySoonTrials.length + expiringSoonTrials.length !== 1 ? "s" : ""}</strong> expiring within 7 days. Set a calendar reminder or cancel now.
                   </p>
                 ) : (

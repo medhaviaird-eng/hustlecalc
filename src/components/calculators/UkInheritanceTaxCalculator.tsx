@@ -9,6 +9,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { INHERITANCE_TAX } from "@/lib/uk-tax-data";
 import { validateCurrency, clampNumber } from "@/lib/validation";
+import { TaxBreakdownChart, TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 const GIFT_TIMING_OPTIONS = [
@@ -88,6 +89,14 @@ export function UkInheritanceTaxCalculator() {
   // Use API result when available, fall back to client computation
   const displayTotalIHT = apiResult?.totalIHT ?? totalIHT;
   const displayEffectiveRate = apiResult?.effectiveRate ?? effectiveRate;
+
+  const ihtChartData: TaxBreakdownData = {
+    incomeTax: displayTotalIHT,
+    nationalInsurance: 0,
+    studentLoan: 0,
+    pension: 0,
+    netAnnual: Math.max(0, inputs.estateValue - displayTotalIHT),
+  };
 
   const resultsSummary = `Estate value: ${formatGBP(inputs.estateValue)} | Nil-rate band: ${formatGBP(totalNilRateBand)} | Taxable estate: ${formatGBP(Math.max(0, estateAfterCharity - totalNilRateBand))} | IHT: ${displayTotalIHT > 0 ? formatGBP(Math.round(displayTotalIHT)) : "Nil"}`;
 
@@ -276,6 +285,10 @@ export function UkInheritanceTaxCalculator() {
             />
           )}
 
+          {displayTotalIHT > 0 && (
+            <TaxBreakdownChart data={ihtChartData} grossAnnual={inputs.estateValue} />
+          )}
+
           <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
@@ -313,7 +326,7 @@ export function UkInheritanceTaxCalculator() {
             </div>
             {usesReducedRate && (
               <div className="bg-gradient-to-r from-green-50 to-green-100 border border-green-200 rounded-lg p-3">
-                <p className="text-xs text-green-800">
+                <p className="text-xs text-green-900">
                   Reduced 36% rate applied because {inputs.charityPercentage}% goes to charity
                 </p>
               </div>
@@ -346,7 +359,7 @@ export function UkInheritanceTaxCalculator() {
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 8v4M12 16h.01"/>
               </svg>
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>Note:</strong> The nil-rate band (£325,000) has been frozen since 2009 and will remain at this level until April 2028, meaning more estates are likely to fall into IHT.
               </p>
             </div>

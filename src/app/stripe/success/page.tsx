@@ -60,8 +60,8 @@ function SuccessContent() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
         <div className="w-full max-w-md">
           <div className="mb-6">
-            <div className="w-16 h-16 mx-auto bg-blue-100 rounded-full flex items-center justify-center animate-pulse">
-              <svg className="w-8 h-8 text-blue-600 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-16 h-16 mx-auto bg-info/10 rounded-full flex items-center justify-center animate-pulse">
+              <svg className="w-8 h-8 text-info animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </div>
@@ -82,8 +82,8 @@ function SuccessContent() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
         <div className="w-full max-w-md">
           <div className="mb-6">
-            <div className="w-16 h-16 mx-auto bg-red-100 rounded-full flex items-center justify-center">
-              <svg className="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-16 h-16 mx-auto bg-error/10 rounded-full flex items-center justify-center">
+              <svg className="w-8 h-8 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </div>
@@ -104,8 +104,8 @@ function SuccessContent() {
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
       <div className="w-full max-w-md">
         <div className="mb-6">
-          <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center">
-            <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="w-16 h-16 mx-auto bg-success/10 rounded-full flex items-center justify-center">
+            <svg className="w-8 h-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>

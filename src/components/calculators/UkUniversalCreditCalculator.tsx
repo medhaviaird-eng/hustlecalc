@@ -293,13 +293,13 @@ export function UkUniversalCreditCalculator() {
   }
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-warning/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
       <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
       <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-warning flex items-center justify-center shadow-lg shadow-primary/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M12 2L2 7l10 5 10-5-10-5z" />
             <path d="M2 17l10 5 10-5" />
@@ -394,7 +394,7 @@ export function UkUniversalCreditCalculator() {
                     <p className="text-xs uppercase tracking-wider text-primary font-medium">Child {i + 1}</p>
                     <button
                       onClick={() => removeChild(i)}
-                      className="text-xs text-red-600 hover:text-red-800 transition-colors"
+                      className="text-xs text-error hover:text-error/80 transition-colors"
                     >
                       Remove
                     </button>
@@ -550,32 +550,32 @@ export function UkUniversalCreditCalculator() {
         </div>
 
         {result.totalIncomeReduction > 0 && (
-          <div className="rounded-card border border-blue-200/60 bg-blue-50/50 p-5 flex flex-col gap-2 hover:shadow-md transition-all">
-            <p className="text-xs uppercase tracking-wider text-blue-800 font-medium mb-1">Income Reduction Applied</p>
+          <div className="rounded-card border border-info/40 bg-info/10 p-5 flex flex-col gap-2 hover:shadow-md transition-all">
+            <p className="text-xs uppercase tracking-wider text-info font-medium mb-1">Income Reduction Applied</p>
             <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-blue-700">Taper ({result.taperRate * 100}%)</span>
-              <span className="text-sm font-semibold text-blue-800 tabular-nums">
+              <span className="text-sm text-info">Taper ({result.taperRate * 100}%)</span>
+              <span className="text-sm font-semibold text-info tabular-nums">
                 -{formatGBP(Math.round(result.taperAmount))}
               </span>
             </div>
             {result.earningsAfterWorkAllowance > 0 && (
               <div className="flex items-start justify-between gap-3">
-                <span className="text-xs text-blue-600">
+                <span className="text-xs text-info">
                   Earnings after work allowance: {formatGBP(Math.round(result.earningsAfterWorkAllowance))}
                 </span>
               </div>
             )}
             {otherIncome > 0 && (
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-blue-700">Other income</span>
-                <span className="text-sm font-semibold text-blue-800 tabular-nums">
+                <span className="text-sm text-info">Other income</span>
+                <span className="text-sm font-semibold text-info tabular-nums">
                   -{formatGBP(otherIncome)}
                 </span>
               </div>
             )}
-            <div className="flex items-start justify-between gap-3 pt-1 border-t border-blue-200/40">
-              <span className="text-sm font-semibold text-blue-900">Total reduction</span>
-              <span className="text-sm font-bold text-blue-900 tabular-nums">
+            <div className="flex items-start justify-between gap-3 pt-1 border-t border-info/40">
+              <span className="text-sm font-semibold text-info">Total reduction</span>
+              <span className="text-sm font-bold text-info tabular-nums">
                 -{formatGBP(Math.round(result.totalIncomeReduction))}
               </span>
             </div>
@@ -652,9 +652,9 @@ export function UkUniversalCreditCalculator() {
         )}
 
         {result.ucEntitlement === 0 && result.totalBeforeIncome > 0 && (
-          <div className="rounded-card border border-green-200/60 bg-green-50/50 p-5 flex flex-col gap-2">
-            <p className="text-xs uppercase tracking-wider text-green-800 font-medium">Not Eligible for UC</p>
-            <p className="text-xs text-green-700 leading-relaxed">
+          <div className="rounded-card border border-success/40 bg-success/10 p-5 flex flex-col gap-2">
+            <p className="text-xs uppercase tracking-wider text-success font-medium">Not Eligible for UC</p>
+            <p className="text-xs text-success leading-relaxed">
               Your income is above the UC threshold. You may still be eligible for other benefits such as Working Tax Credit, Child Tax Credit, or Housing Benefit — use our other calculators to check.
             </p>
           </div>
@@ -675,13 +675,13 @@ export function UkUniversalCreditCalculator() {
         <CalculatorActions calculatorName="Universal Credit" resultsSummary={resultsSummary} />
         {/* Taper explanation banner — outside the shell */}
         {result.hasWorkAllowance && (
-          <div className="bg-blue-50 border border-blue-200/60 rounded-card p-4 flex items-start gap-3">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600 mt-0.5 flex-shrink-0">
+          <div className="bg-info/10 border border-info/40 rounded-card p-4 flex items-start gap-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info mt-0.5 flex-shrink-0">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            <div className="text-sm text-blue-800">
+            <div className="text-sm text-info">
               <strong>How the UC taper works:</strong> You keep £1 of UC for every £1 you earn above your work allowance of{" "}
               <strong>{formatGBP(result.workAllowance)}/month</strong>. After that, UC reduces by 55p per £1 earned. Other income reduces UC pound-for-pound.
             </div>

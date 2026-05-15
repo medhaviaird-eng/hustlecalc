@@ -109,7 +109,7 @@ export function UkPayRiseCalculator() {
                     <line x1="12" y1="9" x2="12" y2="13" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <p className="text-xs text-amber-800">
+                  <p className="text-xs text-amber-900">
                     <strong>40% band:</strong> Part of your raise taxed at 40% instead of 20%.
                   </p>
                 </div>
@@ -121,7 +121,7 @@ export function UkPayRiseCalculator() {
                     <line x1="12" y1="9" x2="12" y2="13" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <p className="text-xs text-amber-800">
+                  <p className="text-xs text-amber-900">
                     <strong>45% band:</strong> Your raise crosses into the additional rate band.
                   </p>
                 </div>
@@ -133,7 +133,7 @@ export function UkPayRiseCalculator() {
                     <line x1="12" y1="9" x2="12" y2="13" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <p className="text-xs text-amber-800">
+                  <p className="text-xs text-amber-900">
                     <strong>Personal Allowance taper:</strong> Income above £100,000 reduces PA by £1 per £2 — costing an extra 20-60% on the portion of the raise above £100,000.
                   </p>
                 </div>

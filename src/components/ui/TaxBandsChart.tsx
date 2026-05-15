@@ -4,14 +4,14 @@ import { formatGBP, TaxBandEntry } from "@/lib/uk-tax-engine";
 
 export type { TaxBandEntry };
 
-// Design system colors for tax bands (basic → higher → additional)
+// Design system colors for tax bands (basic → higher → additional) — CSS variables for dark mode
 const BAND_COLORS = [
-  "#27AE60", // basic rate — green
-  "#0F4C5C", // higher rate — primary
-  "#7B2D8B", // additional rate — purple
-  "#C9A84C", // top rate — accent
-  "#D97706", // intermediate (Scotland) — amber
-  "#3D9DB8", // starter (Scotland) — light teal
+  "var(--color-chart-band-basic)",      // basic rate — green
+  "var(--color-chart-band-higher)",     // higher rate — primary
+  "var(--color-chart-band-additional)", // additional rate — purple
+  "var(--color-chart-band-top)",        // top rate — accent
+  "var(--color-chart-band-intermediate)", // intermediate (Scotland) — amber
+  "var(--color-chart-band-starter)",    // starter (Scotland) — light teal
 ];
 
 interface TaxBandsChartProps {
@@ -36,7 +36,7 @@ export function TaxBandsChart({ bands, taxableIncome, personalAllowance, country
 
   // Personal allowance "free" segment
   const allowancePct = personalAllowance > 0
-    ? [{ name: "Personal Allowance", taxableInBand: personalAllowance, color: "#E2DDD8" as const }]
+    ? [{ name: "Personal Allowance", taxableInBand: personalAllowance, color: "var(--color-border)" as const }]
     : [];
 
   const tooltipFormatter = (value: number, name: string) => {
@@ -103,7 +103,7 @@ export function TaxBandsChart({ bands, taxableIncome, personalAllowance, country
           <div className="flex items-center gap-2">
             <span
               className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-              style={{ backgroundColor: "#E2DDD8" }}
+              style={{ backgroundColor: "var(--color-border)" }}
             />
             <span className="text-xs text-secondary">Personal Allowance</span>
             <span className="text-xs text-secondary/60">@ 0%</span>

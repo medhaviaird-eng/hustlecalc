@@ -17,7 +17,14 @@
   --color-success:     #27AE60;
   --color-success-10: rgba(39,174,96,0.10);
   --color-warning:     #D97706;
+  --color-warning-bg:   rgba(217,119,6,0.08);
+  --color-warning-border: rgba(217,119,6,0.3);
   --color-error:       #C0392B;
+  --color-error-bg:    rgba(192,57,43,0.08);
+  --color-error-border: rgba(192,57,43,0.3);
+  --color-info:        #1d4ed8;
+  --color-info-bg:     rgba(29,78,216,0.08);
+  --color-info-border: rgba(29,78,216,0.3);
   --color-safe:       #4A7C59;
   --color-stretch:    #E07B39;
   --color-cost-low:   #4A7C59;
@@ -25,12 +32,40 @@
   --color-cost-high:  #C0392B;
   --color-budget-wants: #C9A84C;
   --color-special:    #8B5CF6;
+  --color-purple:     #7c3aed;
+  --color-purple-50:  #f5f3ff;
+  --color-blue:       #1d4ed8;
+  --color-blue-50:    #eff6ff;
+  --color-orange:     #c2410c;
+  --color-orange-50:  #fff7ed;
+  --color-emerald:    #059669;
+  --color-emerald-50: #ecfdf5;
 
   --shadow-card:       0 4px 24px rgba(0,0,0,0.08);
   --shadow-subtle:     0 2px 8px rgba(0,0,0,0.04);
   --shadow-input:      0 0 0 3px rgba(15,76,92,0.10);
   --radius-card:       12px;
   --radius-input:      8px;
+
+  /* Chart colors — light mode */
+  --color-chart-net:  #27AE60;
+  --color-chart-ni:   #3D9DB8;
+  --color-chart-ss:   #D97706;
+  --color-chart-band-basic:    #27AE60;
+  --color-chart-band-higher:   #0F4C5C;
+  --color-chart-band-additional: #7B2D8B;
+  --color-chart-band-top:     #C9A84C;
+  --color-chart-band-intermediate: #D97706;
+  --color-chart-band-starter:  #3D9DB8;
+  --color-chart-pension: #C9A84C;
+  --color-chart-gross:  #1e3a5f;
+  --color-chart-free-hours: #22c55e;
+  --color-chart-tax-free: #3b82f6;
+  --color-chart-vouchers: #8b5cf6;
+  --color-chart-grid:  #e5e7eb;
+  --color-chart-text:  #6b7280;
+  --color-chart-double: #10b981;
+  --color-chart-half:  #f59e0b;
 }
 
 /* ── Dark mode tokens ───────────────────────────────────────── */
@@ -43,8 +78,17 @@
   --color-text-secondary:#9BA8B4;
   --color-border:      #2D3748;
   --color-success:     #48BB78;
+  --color-success-bg:  rgba(72,187,120,0.15);
+  --color-success-border: rgba(72,187,120,0.4);
   --color-warning:     #ECC94B;
+  --color-warning-bg:  rgba(236,201,75,0.15);
+  --color-warning-border: rgba(236,201,75,0.4);
   --color-error:       #FC8181;
+  --color-error-bg:    rgba(252,129,129,0.15);
+  --color-error-border: rgba(252,129,129,0.4);
+  --color-info:        #60a5fa;
+  --color-info-bg:     rgba(96,165,250,0.15);
+  --color-info-border: rgba(96,165,250,0.4);
   --color-safe:        #68A078;
   --color-stretch:     #ED8833;
   --color-cost-low:    #68A078;
@@ -52,6 +96,14 @@
   --color-cost-high:   #FC8181;
   --color-budget-wants: #E8C36A;
   --color-special:     #A78BFA;
+  --color-purple:      #a78bfa;
+  --color-purple-50:   rgba(167,139,250,0.15);
+  --color-blue:        #60a5fa;
+  --color-blue-50:     rgba(96,165,250,0.15);
+  --color-orange:      #fb923c;
+  --color-orange-50:   rgba(251,146,60,0.15);
+  --color-emerald:     #34d399;
+  --color-emerald-50:  rgba(52,211,153,0.15);
   --color-primary-8:   rgba(61,157,184,0.12);
   --color-success-10:  rgba(72,187,120,0.15);
 
@@ -65,6 +117,15 @@
   --color-chart-band-top:     #C9A84C;
   --color-chart-band-intermediate: #D97706;
   --color-chart-band-starter:  #3D9DB8;
+  --color-chart-pension: #E8C36A;
+  --color-chart-gross:  #60a5fa;
+  --color-chart-free-hours: #34d399;
+  --color-chart-tax-free: #60a5fa;
+  --color-chart-vouchers: #a78bfa;
+  --color-chart-grid:  #2D3748;
+  --color-chart-text:  #9BA8B4;
+  --color-chart-double: #34d399;
+  --color-chart-half:  #fb923c;
 
   --shadow-card:       0 4px 24px rgba(0,0,0,0.4);
   --shadow-subtle:     0 2px 8px rgba(0,0,0,0.3);
@@ -227,13 +288,40 @@ body {
   .bg-accent\/10 { background-color: rgba(201,168,76,0.10); }
   .hover\:bg-accent\/5:hover { background-color: rgba(201,168,76,0.05); }
   .text-success { color: var(--color-success); }
+  .bg-success { background-color: var(--color-success); }
+  .bg-success\/10 { background-color: var(--color-success-bg); }
+  .border-success\/40 { border-color: var(--color-success-border); }
+  .text-success\/70 { color: rgba(39,174,96,0.70); }
+  .bg-success\/5 { background-color: rgba(39,174,96,0.05); }
+  .hover\:text-success:hover { color: var(--color-success); }
+  .hover\:bg-success\/5:hover { background-color: rgba(39,174,96,0.05); }
+
+  .text-warning { color: var(--color-warning); }
+  .bg-warning { background-color: var(--color-warning); }
+  .bg-warning\/10 { background-color: var(--color-warning-bg); }
+  .border-warning\/40 { border-color: var(--color-warning-border); }
+  .text-warning\/70 { color: rgba(217,119,6,0.70); }
+  .hover\:text-warning:hover { color: var(--color-warning); }
+  .hover\:bg-warning\/5:hover { background-color: rgba(217,119,6,0.05); }
+
+  .text-error { color: var(--color-error); }
+  .bg-error { background-color: var(--color-error); }
+  .bg-error\/10 { background-color: var(--color-error-bg); }
+  .border-error\/40 { border-color: var(--color-error-border); }
+  .text-error\/70 { color: rgba(192,57,43,0.70); }
+  .hover\:text-error:hover { color: var(--color-error); }
+  .hover\:bg-error\/5:hover { background-color: rgba(192,57,43,0.05); }
+
+  .text-info { color: var(--color-info); }
+  .bg-info { background-color: var(--color-info); }
+  .bg-info\/10 { background-color: var(--color-info-bg); }
+  .border-info\/40 { border-color: var(--color-info-border); }
+  .hover\:text-info:hover { color: var(--color-info); }
+  .hover\:bg-info\/5:hover { background-color: rgba(29,78,216,0.05); }
+
   .hover\:text-primary\/80:hover { color: rgba(15,76,92,0.80); }
   .rounded-card { border-radius: var(--radius-card); }
   .rounded-input { border-radius: var(--radius-input); }
-  .border-green-500\/40 { border-color: rgba(34,197,94,0.40); }
-  .text-green-600 { color: #16a34a; }
-  .bg-green-50 { background-color: #f0fdf4; }
-  .bg-success\/10 { background-color: rgba(39,174,96,0.10); }
 
   .animate-count-up {
     animation: countUp 800ms ease-out forwards;

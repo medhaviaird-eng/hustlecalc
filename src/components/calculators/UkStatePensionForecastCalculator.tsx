@@ -191,7 +191,7 @@ export function UkStatePensionForecastCalculator() {
             <circle cx="12" cy="12" r="10" />
             <path d="M12 8v4M12 16h.01" />
           </svg>
-          <p className="text-xs text-amber-800 leading-relaxed">
+          <p className="text-xs text-amber-900 leading-relaxed">
             <strong>2024-25:</strong> Full state pension {formatGBP(FULL_PENSION_WEEKLY)}/week (
             {formatGBP(FULL_PENSION_ANNUAL)}/yr) requires {MAX_QUALIFYING_YEARS} qualifying years. NI
             years can be checked at gov.uk/check-state-pension. Contracted-out years (SERPS/S2P)
@@ -316,7 +316,7 @@ export function UkStatePensionForecastCalculator() {
 
       {adjustedPension >= FULL_PENSION_ANNUAL * 0.99 && (
         <div className="rounded-card border border-green-200/60 bg-gradient-to-br from-green-50/70 to-green-100/30 p-5">
-          <p className="text-sm font-semibold text-green-800">Full state pension projected</p>
+          <p className="text-sm font-semibold text-green-900">Full state pension projected</p>
           <p className="text-xs text-green-700 mt-1">
             You are on track for the full {formatGBP(FULL_PENSION_ANNUAL)}/year state pension.
           </p>

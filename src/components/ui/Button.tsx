@@ -17,7 +17,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   secondary:
     "border border-primary text-primary hover:bg-primary/5",
   ghost:
-    "text-primary hover:underline",
+    "text-primary hover:bg-primary/5",
   accent:
     "bg-accent text-black hover:bg-accent/90",
 };

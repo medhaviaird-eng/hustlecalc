@@ -2,19 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { INHERITANCE_TAX } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { validateBody } from "@/lib/api-validation";
+import { InheritanceSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
-
-function parseGiftTiming(t: unknown): keyof typeof INHERITANCE_TAX.taperThresholds | "none" {
-  const valid = ["none", "3_4", "4_5", "5_6", "6_7"] as const;
-  return valid.includes(t as typeof valid[number])
-    ? (t as typeof valid[number])
-    : "none";
-}
 
 // POST /api/uk-tax/inheritance — Inheritance Tax calculation
 // Body: { estateValue, giftsInLast7Years, giftTiming, annualGiftsFromIncome,
@@ -32,24 +23,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: {
-    estateValue?: unknown; giftsInLast7Years?: unknown; giftTiming?: unknown;
-    annualGiftsFromIncome?: unknown; charityPercentage?: unknown;
-    spouseExemption?: unknown; residenceNilRateBandUsed?: unknown;
-  };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, InheritanceSchema);
+  if ("error" in parsed) return parsed.error;
 
-  const estateValue = clamp(Number(body.estateValue ?? 0), 0, 100_000_000);
-  const giftsInLast7Years = clamp(Number(body.giftsInLast7Years ?? 0), 0, 10_000_000);
-  const giftTiming = parseGiftTiming(body.giftTiming);
-  const annualGiftsFromIncome = clamp(Number(body.annualGiftsFromIncome ?? 0), 0, 1_000_000);
-  const charityPercentage = clamp(Number(body.charityPercentage ?? 0), 0, 100);
-  const spouseExemption = Boolean(body.spouseExemption);
-  const residenceNilRateBandUsed = clamp(Number(body.residenceNilRateBandUsed ?? 0), 0, 1_000_000);
+  const {
+    estateValue, giftsInLast7Years, giftTiming, annualGiftsFromIncome,
+    charityPercentage, spouseExemption, residenceNilRateBandUsed,
+  } = parsed.data;
 
   // Nil-rate band
   const nilRateBand = INHERITANCE_TAX.nilRateBand;

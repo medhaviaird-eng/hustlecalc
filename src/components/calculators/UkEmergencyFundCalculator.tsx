@@ -86,7 +86,7 @@ export function UkEmergencyFundCalculator() {
             formatValue={(v) => `${v} months`}
           />
           <div className="bg-amber-50 border border-amber-300 rounded-card p-4 hover:bg-amber-100/50 transition-colors">
-            <p className="text-xs text-amber-800 leading-relaxed">
+            <p className="text-xs text-amber-900 leading-relaxed">
               <strong>3 / 6 / 12 month rule:</strong> 3 months is a minimum (job loss could last 3-6 months). 6 months is standard for most people. 12 months is recommended for freelancers, self-employed, or single-income households with dependents.
             </p>
           </div>

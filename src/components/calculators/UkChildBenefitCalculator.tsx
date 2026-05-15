@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
 import { CHILD_BENEFIT_RATES } from "@/lib/uk-tax-data";
+import { TaxBreakdownChart, TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 export function UkChildBenefitCalculator() {
@@ -48,6 +49,14 @@ export function UkChildBenefitCalculator() {
   const displayClawbackPercentPerHundred = apiResult ? (apiResult.annualClawback / Math.max(1, apiResult.grossBenefit)) * 100 : clawbackPercentPerHundred * 100;
 
   const resultsSummary = `Children: ${numChildren} | Income: ${formatGBP(householdIncome)} | Net benefit: ${formatGBP(Math.round(displayNetBenefit))}/yr`;
+
+  const childBenefitChartData: TaxBreakdownData = {
+    incomeTax: displayAnnualClawback,
+    nationalInsurance: 0,
+    studentLoan: 0,
+    pension: 0,
+    netAnnual: displayNetBenefit,
+  };
 
   // API call for server-side computation and rate limiting
   useEffect(() => {
@@ -127,7 +136,7 @@ export function UkChildBenefitCalculator() {
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v4M12 16h.01" />
               </svg>
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>2024-25 Child Benefit:</strong> {formatGBP(firstChildRate)}/yr for first child, {formatGBP(additionalChildRate)}/yr for each additional child. The "tax charge" (HCTC taper) claws back {Math.round(hctcRate * 100)}% of child benefit for every £100 your income exceeds {formatGBP(hctcThreshold)} — fully clawed back at {formatGBP(hctcCutoff)}+.
               </p>
             </div>
@@ -156,6 +165,9 @@ export function UkChildBenefitCalculator() {
             sublabel={displayNetBenefit < displayGrossBenefit ? `£${Math.round(displayGrossBenefit - displayNetBenefit)}/yr clawed back` : "Tax-free"}
             variant="primary"
           />
+          {displayAnnualClawback > 0 && (
+            <TaxBreakdownChart data={childBenefitChartData} grossAnnual={Math.round(displayGrossBenefit)} />
+          )}
           <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">

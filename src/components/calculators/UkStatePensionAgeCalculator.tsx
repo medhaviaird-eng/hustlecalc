@@ -153,7 +153,7 @@ export function UkStatePensionAgeCalculator() {
             <p className="text-xs text-secondary">Your month of birth</p>
           </div>
           <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-            <p className="text-xs text-amber-800 leading-relaxed">
+            <p className="text-xs text-amber-900 leading-relaxed">
               <strong>UK State Pension Age (SPA)</strong> is gradually increasing. Those born after 1977 will see SPA rise to 69 by around 2044. Use HMRC&apos;s <a href="https://www.gov.uk/state-pension-age" target="_blank" rel="noopener noreferrer" className="underline">official checker</a> for your exact date.
             </p>
           </div>
@@ -184,7 +184,7 @@ export function UkStatePensionAgeCalculator() {
             />
           ) : (
             <div className="rounded-2xl border border-green-400 bg-gradient-to-br from-green-50 to-green-100 p-5 hover:shadow-lg transition-all">
-              <p className="text-sm font-semibold text-green-800">You have reached State Pension age!</p>
+              <p className="text-sm font-semibold text-green-900">You have reached State Pension age!</p>
               <p className="text-xs text-green-700 mt-1">You can now claim your UK state pension. Check your NI record at gov.uk.</p>
             </div>
           )}

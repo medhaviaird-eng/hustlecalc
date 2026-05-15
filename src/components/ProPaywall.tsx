@@ -41,7 +41,7 @@ export function ProPaywall({ children }: { children: React.ReactNode }) {
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
       <div className="w-full max-w-md">
         <div className="mb-6">
-          <span className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-amber-100 text-amber-800 rounded-full">
+          <span className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-warning/10 text-warning rounded-full">
             Pro Calculator
           </span>
         </div>
@@ -87,25 +87,25 @@ export function ProPaywall({ children }: { children: React.ReactNode }) {
               <h3 className="font-semibold text-primary mb-3">What you get with Pro:</h3>
               <ul className="space-y-2 text-sm text-secondary">
                 <li className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   Access to 3 Pro calculators
                 </li>
                 <li className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   Unlimited calculations
                 </li>
                 <li className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   Screenshottable results
                 </li>
                 <li className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   Shareable URLs

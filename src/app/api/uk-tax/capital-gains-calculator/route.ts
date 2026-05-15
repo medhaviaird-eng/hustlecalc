@@ -33,12 +33,10 @@ import { CGT_RATES } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 import { getCache, createCacheKey } from "@/lib/cache";
+import { validateBody } from "@/lib/api-validation";
+import { CapitalGainsCalculatorSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 const cgtCache = getCache<ReturnType<typeof computeCGT>>("cgt", { defaultTtlMs: 5 * 60_000, maxEntries: 500 });
 
@@ -75,18 +73,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { proceeds?: unknown; cost?: unknown; assetType?: unknown; annualGainUsed?: unknown; incomeTaxBand?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, CapitalGainsCalculatorSchema);
+  if ("error" in parsed) return parsed.error;
 
-  const proceeds = clamp(Number(body.proceeds ?? 0), 0, 1_000_000_000);
-  const cost = clamp(Number(body.cost ?? 0), 0, 1_000_000_000);
-  const annualGainUsed = clamp(Number(body.annualGainUsed ?? 0), 0, CGT_RATES.annualExemption);
-  const assetType = ["shares", "property", "other"].includes(body.assetType as string) ? (body.assetType as string) : "shares";
-  const incomeTaxBand = ["basic", "higher", "additional"].includes(body.incomeTaxBand as string) ? (body.incomeTaxBand as string) : "basic";
+  const { proceeds, cost, assetType, annualGainUsed, incomeTaxBand } = parsed.data;
 
   const cacheKey = createCacheKey(proceeds, cost, assetType, annualGainUsed, incomeTaxBand);
   let result = cgtCache.get(cacheKey);

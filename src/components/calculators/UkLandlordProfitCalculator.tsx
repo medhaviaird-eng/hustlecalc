@@ -612,7 +612,7 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
                   </div>
 
                   <div className="bg-amber-50 border border-amber-300 rounded p-3">
-                    <p className="text-xs text-amber-800">
+                    <p className="text-xs text-amber-900">
                       {type === "best" && "No voids, higher rent, lower maintenance"}
                       {type === "expected" && "Typical year with normal wear and occasional voids"}
                       {type === "worst" && "More voids, rent pressure, higher repairs needed"}
@@ -629,7 +629,7 @@ export function UkLandlordProfitCalculator({ calculatorSlug }: { calculatorSlug?
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 16v-4M12 8h.01"/>
               </svg>
-              <p className="text-xs text-blue-800 leading-relaxed">
+              <p className="text-xs text-blue-900 leading-relaxed">
                 <strong>Tax Tip:</strong> As a landlord, you can deduct mortgage interest (restricted to basic rate from 2020), maintenance, insurance, and letting fees from your rental income.
                 At {inputs.incomeTaxBand}, you pay {(RATES[inputs.incomeTaxBand] * 100).toFixed(0)}% tax on profits. Consider setting up a limited company for your rental properties to potentially reduce tax.
               </p>

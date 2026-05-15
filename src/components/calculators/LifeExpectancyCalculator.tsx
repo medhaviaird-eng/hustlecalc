@@ -213,7 +213,7 @@ export function LifeExpectancyCalculator() {
           <path d="M9 2L16 15H2L9 2Z" stroke="#D97706" strokeWidth="1.5" strokeLinejoin="round" />
           <path d="M9 7v4M9 13.5v.5" stroke="#D97706" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
-        <p className="text-sm text-amber-800 leading-relaxed">
+        <p className="text-sm text-amber-900 leading-relaxed">
           <strong>Estimate only — not medical advice.</strong> This calculator uses simplified
           actuarial factors and does not constitute personalised health or longevity guidance.
           Consult a qualified medical or financial professional for individualised advice.

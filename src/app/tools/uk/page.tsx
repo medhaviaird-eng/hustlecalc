@@ -157,7 +157,7 @@ export default function UkHubPage() {
       </div>
 
       {/* Category grid */}
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-6 md:gap-12">
         {categories.map((category) => (
           <section key={category.name}>
             <h2 className="font-serif text-2xl text-primary mb-5 flex items-center gap-2">

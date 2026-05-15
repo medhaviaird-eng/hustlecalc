@@ -54,7 +54,8 @@ export const DividendSchema = z.object({
 });
 
 export const SavingsSchema = z.object({
-  savingsAmount: z.coerce.number().finite().int().min(0).max(10_000_000).default(0),
+  savingsBalance: z.coerce.number().finite().min(0).max(10_000_000).default(0),
+  annualRate: z.coerce.number().finite().min(0).max(100).default(0),
   incomeTaxBand: z.enum(["basic", "higher", "additional"]).default("basic"),
 });
 
@@ -64,19 +65,20 @@ export const MarriageAllowanceSchema = z.object({
 });
 
 export const ChildBenefitSchema = z.object({
-  numberOfChildren: z.coerce.number().finite().int().min(0).max(20).default(0),
-  parentalIncome: z.coerce.number().finite().int().min(0).max(10_000_000).default(0),
+  householdIncome: z.coerce.number().finite().min(0).max(10_000_000).default(0),
+  numChildren: z.coerce.number().finite().int().min(1).max(10).default(1),
 });
 
 export const NICreditsSchema = z.object({
-  creditsRequired: z.coerce.number().finite().int().min(0).max(52).default(0),
-  currentContributions: z.coerce.number().finite().int().min(0).max(52).default(0),
+  currentQualifyingYears: z.coerce.number().finite().int().min(0).max(52).default(0),
+  gapYears: z.array(z.string()).max(35).default([]),
 });
 
 export const NIGapSchema = z.object({
-  currentNIYears: z.coerce.number().finite().int().min(0).max(35).default(0),
-  targetNIYears: z.coerce.number().finite().int().min(0).max(35).default(35),
-  currentStatePensionAge: z.coerce.number().finite().int().min(0).max(100).default(67),
+  currentQualifyingYears: z.coerce.number().finite().int().min(0).max(35).default(0),
+  missingYears: z.coerce.number().finite().int().min(0).max(35).default(0),
+  taxBand: z.enum(["basic", "higher", "additional"]).default("basic"),
+  contributionType: z.enum(["class2", "class3"]).default("class3"),
 });
 
 export const StudentLoanSchema = z.object({
@@ -89,40 +91,54 @@ export const StudentLoanSchema = z.object({
 });
 
 export const InheritanceSchema = z.object({
-  estateValue: z.coerce.number().finite().int().min(0).max(1_000_000_000).default(0),
-  relationship: z.enum(["spouse", "civil_partner", "child", "sibling", "other"]).default("other"),
-  charityDonation: z.coerce.number().finite().int().min(0).max(1_000_000_000).default(0),
+  estateValue: z.coerce.number().finite().min(0).max(100_000_000).default(0),
+  giftsInLast7Years: z.coerce.number().finite().min(0).max(10_000_000).default(0),
+  giftTiming: z.enum(["none", "3_4", "4_5", "5_6", "6_7"]).default("none"),
+  annualGiftsFromIncome: z.coerce.number().finite().min(0).max(1_000_000).default(0),
+  charityPercentage: z.coerce.number().finite().min(0).max(100).default(0),
+  spouseExemption: z.boolean().default(false),
+  residenceNilRateBandUsed: z.coerce.number().finite().min(0).max(1_000_000).default(0),
 });
 
 export const TaxCreditsSchema = z.object({
-  income: z.coerce.number().finite().int().min(0).max(10_000_000).default(0),
-  children: z.coerce.number().finite().int().min(0).max(20).default(0),
-  childcareCosts: z.coerce.number().finite().int().min(0).max(100_000).default(0),
+  age: z.coerce.number().finite().int().min(16).max(70).default(30),
+  isLoneParent: z.boolean().default(false),
+  isDisabled: z.boolean().default(false),
+  isSeverelyDisabled: z.boolean().default(false),
+  numberOfChildren: z.coerce.number().finite().int().min(0).max(10).default(0),
+  annualIncome: z.coerce.number().finite().min(0).max(200_000).default(0),
+  childcareCosts: z.enum(["none", "low", "medium", "high"]).default("none"),
+  hoursPerWeek: z.coerce.number().finite().int().min(0).max(80).default(35),
 });
 
 export const StatePensionAgeSchema = z.object({
-  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD format"),
+  birthYear: z.coerce.number().finite().int().min(1900).max(2010).default(1980),
+  birthMonth: z.coerce.number().finite().int().min(1).max(12).default(1),
 });
 
 export const LifetimeISASchema = z.object({
-  age: z.coerce.number().finite().int().min(18).max(100).default(18),
-  annualContribution: z.coerce.number().finite().int().min(0).max(4000).default(0),
-  currentBalance: z.coerce.number().finite().int().min(0).max(1_000_000_000).default(0),
-  yearsUntilWithdrawal: z.coerce.number().finite().int().min(0).max(50).default(10),
-  isFirstHome: z.boolean().default(true),
+  annualContribution: z.coerce.number().finite().min(0).max(4000).default(4000),
+  years: z.coerce.number().finite().int().min(1).max(50).default(25),
+  growthRate: z.coerce.number().finite().min(0).max(20).default(5),
+  goal: z.enum(["first_home", "retirement", "other"]).default("first_home"),
+  alreadyContributed: z.coerce.number().finite().min(0).max(200_000).default(0),
 });
 
 export const CryptoCGTSchema = z.object({
-  proceeds: z.coerce.number().finite().int().min(0).max(1_000_000_000).default(0),
-  cost: z.coerce.number().finite().int().min(0).max(1_000_000_000).default(0),
-  acquisitionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD format"),
+  disposalProceeds: z.coerce.number().finite().min(0).max(1_000_000_000).default(0),
+  costBasis: z.coerce.number().finite().min(0).max(1_000_000_000).default(0),
+  annualGainUsed: z.coerce.number().finite().min(0).max(50_000).default(0),
   incomeTaxBand: z.enum(["basic", "higher", "additional"]).default("basic"),
 });
 
 export const CGTLossCarryForwardSchema = z.object({
-  broughtForwardLosses: z.coerce.number().finite().int().min(0).max(1_000_000_000).default(0),
-  currentYearGain: z.coerce.number().finite().int().min(0).max(1_000_000_000).default(0),
-  previousYearLosses: z.coerce.number().finite().int().min(0).max(5000).default(0),
+  years: z.array(z.object({
+    year: z.string(),
+    gains: z.coerce.number().finite().min(0),
+    losses: z.coerce.number().finite().min(0),
+  })).max(10).default([]),
+  projectedGain: z.coerce.number().finite().min(0).max(100_000_000).default(0),
+  cgtRate: z.coerce.number().finite().min(0).max(1).default(0.20),
 });
 
 export const CapitalGainsSchema = z.object({
@@ -142,16 +158,11 @@ export const CapitalGainsSchema = z.object({
 });
 
 export const CapitalGainsCalculatorSchema = z.object({
-  assets: z.array(z.object({
-    name: z.string().min(1).max(100),
-    proceeds: z.coerce.number().finite().int().min(0).max(1_000_000_000),
-    cost: z.coerce.number().finite().int().min(0).max(1_000_000_000),
-    acquisitionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD format"),
-    disposalDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD format"),
-    assetType: z.enum(["property", "shares", "crypto", "business", "other"]),
-  })).min(0).max(100).default([]),
+  proceeds: z.coerce.number().finite().min(0).max(1_000_000_000).default(0),
+  cost: z.coerce.number().finite().min(0).max(1_000_000_000).default(0),
+  assetType: z.enum(["shares", "property", "other"]).default("shares"),
+  annualGainUsed: z.coerce.number().finite().min(0).max(50_000).default(0),
   incomeTaxBand: z.enum(["basic", "higher", "additional"]).default("basic"),
-  previousYearLosses: z.coerce.number().finite().int().min(0).max(50000).default(0),
 });
 
 export const StampDutySchema = z.object({

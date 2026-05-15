@@ -70,13 +70,13 @@ export function UkPremiumBondsCalculator() {
       <CalculatorActions calculatorName="UK Premium Bonds Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-            <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-warning/10 border border-primary/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
             <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-            <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
             <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
             <div className="relative flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-warning flex items-center justify-center shadow-lg shadow-primary/20">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <circle cx="12" cy="12" r="10"/>
                   <path d="M12 8v4l3 3"/>
@@ -122,25 +122,25 @@ export function UkPremiumBondsCalculator() {
             formatValue={(v) => `${v.toFixed(1)}%`}
             helper="Compare with a regular savings account at the same rate"
           />
-          <div className="bg-blue-50/80 border border-blue-200/60 rounded-card p-4 hover:bg-blue-100 hover:border-blue-400 hover:shadow-md transition-all duration-300">
+          <div className="bg-info/10 border border-info/40 rounded-card p-4 hover:bg-info/20 hover:border-info/60 hover:shadow-md transition-all duration-300">
             <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600 mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 8v4M12 16h.01"/>
               </svg>
-              <p className="text-xs text-blue-800 leading-relaxed">
+              <p className="text-xs text-info leading-relaxed">
                 <strong>How Premium Bonds work:</strong> NS&I holds a monthly prize draw. Each £1 bond has roughly a 1 in 21,000 chance of winning any prize that month. Prizes are tax-free. The overall prize rate is currently around 4.00% — but this is an average, not a guaranteed return. You could win nothing, or win the £1 million jackpot.
               </p>
             </div>
           </div>
-          <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
+          <div className="bg-warning/10 border border-warning/40 rounded-card p-4 hover:bg-warning/20 hover:border-warning/60 hover:shadow-md transition-all duration-300">
             <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                 <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                 <line x1="12" y1="9" x2="12" y2="13"/>
                 <line x1="12" y1="17" x2="12.01" y2="17"/>
               </svg>
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>No-win risk:</strong> With {formatGBP(holding)} invested, there is a {((1 - annualProb) * 100).toFixed(1)}% chance of winning nothing in any given year. Over {years} year{years > 1 ? "s" : ""}, the chance of at least one win is {(fiveYearProb * 100).toFixed(1)}%.
               </p>
             </div>
@@ -195,10 +195,10 @@ export function UkPremiumBondsCalculator() {
             </div>
             {[
               { label: "Savings interest/year (gross)", value: formatGBP(Math.round(savingsInterestAnnual)), color: "text-secondary" },
-              { label: "PB expected prize (tax-free)", value: formatGBP(Math.round(expectedAnnualPrize)), color: "text-green-700" },
-              { label: "Tax-free advantage/year", value: savingsRate > 0 ? formatGBP(Math.round(expectedAnnualPrize - savingsInterestAnnual)) : "N/A", color: expectedAnnualPrize > savingsInterestAnnual ? "text-green-700" : "text-secondary" },
+              { label: "PB expected prize (tax-free)", value: formatGBP(Math.round(expectedAnnualPrize)), color: "text-success" },
+              { label: "Tax-free advantage/year", value: savingsRate > 0 ? formatGBP(Math.round(expectedAnnualPrize - savingsInterestAnnual)) : "N/A", color: expectedAnnualPrize > savingsInterestAnnual ? "text-success" : "text-secondary" },
               { label: `5-year total savings interest`, value: formatGBP(Math.round(savingsInterest5yr)), color: "text-secondary" },
-              { label: `5-year total PB prizes (est.)`, value: formatGBP(Math.round(pbInterest5yr)), color: "text-green-700" },
+              { label: `5-year total PB prizes (est.)`, value: formatGBP(Math.round(pbInterest5yr)), color: "text-success" },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
                 <span className="text-sm text-secondary">{label}</span>

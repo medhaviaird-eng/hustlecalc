@@ -100,7 +100,7 @@ export function UkSoleTraderVsLimitedCalculator() {
             helper="25% standard rate, 19% small profits rate (under £50k)"
           />
           <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-            <p className="text-xs text-amber-800 leading-relaxed">
+            <p className="text-xs text-amber-900 leading-relaxed">
               <strong>Corp tax note:</strong> 25% on profits over £250k, 19% on profits under £50k, marginal relief in between. Simplified here — use 25% for most owner-directors.
             </p>
           </div>
@@ -110,7 +110,7 @@ export function UkSoleTraderVsLimitedCalculator() {
         <>
           {profitTooLowForLtd && (
             <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>Note:</strong> Profit of {formatGBP(profit)} is below the salary threshold ({formatGBP(salary)}). Ltd comparison requires profit above {formatGBP(salary)} to pay a salary. Showing sole trader scenario only.
               </p>
             </div>

@@ -2,12 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { CGT_RATES } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { validateBody } from "@/lib/api-validation";
+import { CryptoCGTSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 // POST /api/uk-tax/crypto-cgt — crypto asset disposal CGT calculation
 export async function POST(req: NextRequest) {
@@ -23,19 +21,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { disposalProceeds?: unknown; costBasis?: unknown; annualGainUsed?: unknown; incomeTaxBand?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, CryptoCGTSchema);
+  if ("error" in parsed) return parsed.error;
 
-  const disposalProceeds = clamp(Number(body.disposalProceeds ?? 0), 0, 1_000_000_000);
-  const costBasis = clamp(Number(body.costBasis ?? 0), 0, 1_000_000_000);
-  const annualGainUsed = clamp(Number(body.annualGainUsed ?? 0), 0, CGT_RATES.annualExemption);
-  const incomeTaxBand = ["basic", "higher", "additional"].includes(body.incomeTaxBand as string)
-    ? (body.incomeTaxBand as string)
-    : "higher";
+  const { disposalProceeds, costBasis, annualGainUsed, incomeTaxBand } = parsed.data;
 
   const grossGain = Math.max(0, disposalProceeds - costBasis);
   const remainingExemption = Math.max(0, CGT_RATES.annualExemption - annualGainUsed);

@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { TaxBreakdownChart, TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 // Maximum savings balance to prevent numeric overflow / DoS
@@ -48,6 +49,14 @@ export function UkSavingsInterestTaxCalculator() {
   const netInterest = apiResult?.netInterest ?? clientNetInterest;
   const effectiveRate = apiResult?.effectiveRate ?? clientEffectiveRate;
   const netAPY = apiResult?.netAPY ?? clientNetAPY;
+
+  const savingsChartData: TaxBreakdownData = {
+    incomeTax: taxOnInterest,
+    nationalInsurance: 0,
+    studentLoan: 0,
+    pension: 0,
+    netAnnual: netInterest,
+  };
 
   // API call for server-side computation and rate limiting
   useEffect(() => {
@@ -143,7 +152,7 @@ export function UkSavingsInterestTaxCalculator() {
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
                 </div>
-                <p className="text-xs text-amber-800 leading-relaxed">
+                <p className="text-xs text-amber-900 leading-relaxed">
                   <strong>Higher rate PSA:</strong> Your PSA is only £{psaLimit.toLocaleString()}. Every £1 of interest above that is taxed at {BAND_LABELS[incomeTaxBand]}. Consider moving savings to ISAs to avoid tax.
                 </p>
               </div>
@@ -175,6 +184,9 @@ export function UkSavingsInterestTaxCalculator() {
             sublabel={`Net APY: ${netAPY.toFixed(2)}% (vs ${annualRate}% gross)`}
             variant="primary"
           />
+          {taxOnInterest > 0 && (
+            <TaxBreakdownChart data={savingsChartData} grossAnnual={Math.round(grossInterest)} />
+          )}
           <div className="rounded-xl border border-primary/10 bg-gradient-to-b from-surface to-primary/[0.02] p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/20 transition-all duration-300">
             <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">

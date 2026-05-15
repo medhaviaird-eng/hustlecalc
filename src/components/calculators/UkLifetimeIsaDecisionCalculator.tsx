@@ -270,10 +270,10 @@ export function UkLifetimeIsaDecisionCalculator() {
               <p className="text-xs uppercase tracking-wider text-primary font-medium">LISA vs Pension Comparison</p>
             </div>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-1">
-              <p className="text-xs text-blue-800">
+              <p className="text-xs text-blue-900">
                 <strong>Your LISA contribution:</strong> {formatGBP(cappedAnnual)}/yr + {formatGBP(Math.round(annualBonus))} bonus (25%) = <strong>{formatGBP(cappedAnnual + annualBonus)}</strong>/yr into LISA
               </p>
-              <p className="text-xs text-blue-800 mt-1">
+              <p className="text-xs text-blue-900 mt-1">
                 <strong>Pension equivalent (basic rate):</strong> {formatGBP(annualContribution)} gross = {formatGBP(Math.round(annualContribution * 0.80))} net cost + {formatGBP(Math.round(pensionEmployerMatch))} employer match = <strong>{formatGBP(pensionTotalAnnual)}</strong>/yr total contribution
               </p>
             </div>

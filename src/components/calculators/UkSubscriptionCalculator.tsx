@@ -246,12 +246,12 @@ export function UkSubscriptionCalculator() {
                     <line x1="12" y1="9" x2="12" y2="13" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-amber-800 font-medium">
+                  <p className="text-xs uppercase tracking-wider text-amber-900 font-medium">
                     Unused Subscriptions
                   </p>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-amber-800">
+                  <span className="text-sm text-amber-900">
                     {unusedSubscriptions.length} subscription{unusedSubscriptions.length > 1 ? "s" : ""} not used in 60+ days
                   </span>
                   <span className="text-sm font-bold text-amber-700 tabular-nums">
@@ -259,7 +259,7 @@ export function UkSubscriptionCalculator() {
                   </span>
                 </div>
                 <div className="border-t border-amber-200 pt-2 flex items-start justify-between gap-3">
-                  <span className="text-xs text-amber-800">Potential annual savings</span>
+                  <span className="text-xs text-amber-900">Potential annual savings</span>
                   <span className="text-sm font-bold text-amber-700 tabular-nums">
                     {formatGBP(Math.round(potentialAnnualSavings))}/yr
                   </span>

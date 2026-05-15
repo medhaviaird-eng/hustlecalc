@@ -79,7 +79,7 @@ export function ResultCard({
           "inline-flex items-center gap-1.5 text-xs font-medium transition-all duration-200",
           "rounded-full border px-3 py-1.5 mb-1",
           copied
-            ? "border-green-500/40 text-green-600 bg-green-50"
+            ? "border-success/40 text-success bg-success/10"
             : "border-primary/30 text-primary bg-surface hover:border-primary/60 hover:bg-primary/5"
         )}
         aria-label="Copy result to clipboard"

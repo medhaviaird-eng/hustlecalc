@@ -28,31 +28,31 @@ export function IsaGrowthChart({ data }: IsaGrowthChartProps) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" />
         <XAxis
           dataKey="year"
           tickFormatter={(v) => `Yr ${v}`}
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: 'var(--color-chart-text)' }}
         />
         <YAxis
           tickFormatter={(v) => `£${(v / 1000).toFixed(0)}k`}
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: 'var(--color-chart-text)' }}
           width={50}
         />
         <Tooltip
           formatter={(value: number) => formatGBP(value)}
           labelFormatter={(label) => `Year ${label}`}
           contentStyle={{
-            backgroundColor: '#fff',
-            border: '1px solid #e5e7eb',
+            backgroundColor: 'var(--color-surface)',
+            border: '1px solid var(--color-border)',
             borderRadius: '8px',
             fontSize: '12px',
           }}
         />
         <Legend wrapperStyle={{ fontSize: '12px' }} />
-        <Bar dataKey="halfTotal" name="Half Contrib" fill="#f59e0b" radius={[4, 4, 0, 0]} />
-        <Bar dataKey="total" name="Current" fill="#1e3a5f" radius={[4, 4, 0, 0]} />
-        <Bar dataKey="doubleTotal" name="Double" fill="#10b981" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="halfTotal" name="Half Contrib" fill="var(--color-chart-half)" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="total" name="Current" fill="var(--color-chart-gross)" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="doubleTotal" name="Double" fill="var(--color-chart-double)" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

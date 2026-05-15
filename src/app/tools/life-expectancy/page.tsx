@@ -92,12 +92,12 @@ export default function LifeExpectancyPage() {
       </div>
 
       {/* Disclaimer note */}
-      <div className="mt-3 mb-6 bg-amber-50 border border-amber-200 rounded-[8px] px-4 py-3 flex items-start gap-2">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5" aria-hidden="true">
-          <path d="M8 1.5L14.5 12.5H1.5L8 1.5Z" stroke="#D97706" strokeWidth="1.25" strokeLinejoin="round" />
-          <path d="M8 6v3.5M8 11v.5" stroke="#D97706" strokeWidth="1.25" strokeLinecap="round" />
+      <div className="mt-3 mb-6 bg-warning/10 border border-warning/30 rounded-[8px] px-4 py-3 flex items-start gap-2">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5 text-warning" aria-hidden="true">
+          <path d="M8 1.5L14.5 12.5H1.5L8 1.5Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+          <path d="M8 6v3.5M8 11v.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
         </svg>
-        <p className="text-xs text-amber-800 leading-relaxed">
+        <p className="text-xs text-warning leading-relaxed">
           <strong>Estimates only — not medical advice.</strong> This tool uses simplified
           actuarial factors and cannot predict individual longevity. Do not make health or
           financial decisions based solely on this output. Consult a qualified professional.

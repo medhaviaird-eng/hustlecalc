@@ -34,10 +34,10 @@ function getYieldRating(yieldValue: number): string {
 }
 
 function getYieldColor(yieldValue: number): string {
-  if (yieldValue >= 8) return "text-emerald-600";
-  if (yieldValue >= 6) return "text-green-600";
-  if (yieldValue >= 4) return "text-amber-600";
-  return "text-red-600";
+  if (yieldValue >= 8) return "text-[var(--color-emerald)]";
+  if (yieldValue >= 6) return "text-[var(--color-emerald)]";
+  if (yieldValue >= 4) return "text-[var(--color-warning)]";
+  return "text-[var(--color-error)]";
 }
 
 const CASH_INVESTED_ROWS = [
@@ -175,9 +175,9 @@ export function UkRentalYieldCalculator() {
       <CalculatorShell
         header={
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-            <div className="absolute -top-8 -right-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl" />
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-emerald)]/10 rounded-full blur-3xl" />
             <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-            <div className="absolute top-4 right-4 w-2 h-2 bg-emerald-500/30 rounded-full" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-emerald)]/30 rounded-full" />
             <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
             <div className="relative flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -191,7 +191,7 @@ export function UkRentalYieldCalculator() {
                 <div className="flex items-center gap-2">
                   <h2 className="font-serif text-2xl text-primary">Rental Yield Calculator</h2>
                   {isLoading && (
-                    <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                    <span className="text-[10px] text-[var(--color-warning)] bg-[var(--color-warning)]/10 px-1.5 py-0.5 rounded border border-[var(--color-warning)]/30 font-medium">
                       syncing
                     </span>
                   )}
@@ -271,9 +271,9 @@ export function UkRentalYieldCalculator() {
                       formatValue={(v) => `${v} years`}
                     />
 
-                    <div className="flex items-center justify-between p-3 bg-blue-50/50 border border-blue-200 rounded-lg">
-                      <span className="text-sm text-blue-900">Monthly payment</span>
-                      <span className="text-sm font-semibold text-blue-900 tabular-nums">
+                    <div className="flex items-center justify-between p-3 bg-[var(--color-blue-50)] border border-[var(--color-blue)]/30 rounded-lg">
+                      <span className="text-sm text-[var(--color-blue)]">Monthly payment</span>
+                      <span className="text-sm font-semibold text-[var(--color-blue)] tabular-nums">
                         {formatGBP(Math.round(monthlyMortgagePayment))}/mo
                       </span>
                     </div>
@@ -281,9 +281,9 @@ export function UkRentalYieldCalculator() {
                 )}
 
                 {mortgageType === "none" && (
-                  <div className="flex items-center justify-between p-3 bg-emerald-50/50 border border-emerald-200 rounded-lg">
-                    <span className="text-sm text-emerald-900">Cash purchase</span>
-                    <span className="text-sm font-semibold text-emerald-900">No mortgage costs</span>
+                  <div className="flex items-center justify-between p-3 bg-[var(--color-emerald-50)] border border-[var(--color-emerald)]/30 rounded-lg">
+                    <span className="text-sm text-[var(--color-emerald)]">Cash purchase</span>
+                    <span className="text-sm font-semibold text-[var(--color-emerald)]">No mortgage costs</span>
                   </div>
                 )}
               </div>
@@ -439,8 +439,8 @@ export function UkRentalYieldCalculator() {
 
               {CASH_FLOW_ROWS.filter(r => r.show !== false).map(({ label, value, color }) => (
                 <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-                  <span className={`text-sm ${color === "red" ? "text-red-500" : color === "blue" ? "text-blue-600" : "text-secondary"}`}>{label}</span>
-                  <span className={`text-sm font-semibold tabular-nums ${color === "red" ? "text-red-500" : color === "blue" ? "text-blue-600" : "text-primary"}`}>
+                  <span className={`text-sm ${color === "red" ? "text-[var(--color-error)]" : color === "blue" ? "text-[var(--color-blue)]" : "text-secondary"}`}>{label}</span>
+                  <span className={`text-sm font-semibold tabular-nums ${color === "red" ? "text-[var(--color-error)]" : color === "blue" ? "text-[var(--color-blue)]" : "text-primary"}`}>
                     {color === "secondary" ? formatGBP(Math.round(value)) : formatGBP(Math.round(Math.abs(value)))}
                   </span>
                 </div>
@@ -448,7 +448,7 @@ export function UkRentalYieldCalculator() {
 
               <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
                 <span className="text-sm font-semibold text-primary">Net cash flow</span>
-                <span className={`text-sm font-bold tabular-nums ${netCashFlow >= 0 ? "text-emerald-600" : "text-red-500"}`}>
+                <span className={`text-sm font-bold tabular-nums ${netCashFlow >= 0 ? "text-[var(--color-emerald)]" : "text-[var(--color-error)]"}`}>
                   {formatGBP(Math.round(netCashFlow))}
                 </span>
               </div>
@@ -465,7 +465,7 @@ export function UkRentalYieldCalculator() {
               </div>
 
               {[
-                { label: "Break-even occupancy", value: `${breakEvenOccupancy.toFixed(0)}%`, colorFn: () => breakEvenOccupancy <= 80 ? "text-emerald-600" : breakEvenOccupancy <= 95 ? "text-amber-600" : "text-red-500" },
+                { label: "Break-even occupancy", value: `${breakEvenOccupancy.toFixed(0)}%`, colorFn: () => breakEvenOccupancy <= 80 ? "text-[var(--color-emerald)]" : breakEvenOccupancy <= 95 ? "text-[var(--color-warning)]" : "text-[var(--color-error)]" },
                 { label: "NOI yield (no mortgage)", value: `${netYieldNoMortgage.toFixed(1)}%`, className: "text-primary" },
                 { label: "Income tax on profit", value: formatGBP(Math.round(incomeTax)), className: "text-primary" },
                 ...(mortgageType !== "none" ? [{ label: "Mortgage equity", value: `${ltv.toFixed(0)}% LTV`, className: "text-primary" }] : []),
@@ -490,20 +490,20 @@ export function UkRentalYieldCalculator() {
               {BENCHMARK_ROWS.map(({ label, value, color }) => (
                 <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
                   <span className="text-xs text-secondary">{label}</span>
-                  <span className={`text-xs font-semibold tabular-nums ${color === "emerald" ? "text-emerald-600" : color === "amber" ? "text-amber-600" : "text-primary"}`}>{value}</span>
+                  <span className={`text-xs font-semibold tabular-nums ${color === "emerald" ? "text-[var(--color-emerald)]" : color === "amber" ? "text-[var(--color-warning)]" : "text-primary"}`}>{value}</span>
                 </div>
               ))}
             </div>
 
             {netCashFlow < 0 && (
-              <div className="bg-red-50 border border-red-300 rounded-card p-4">
+              <div className="bg-[var(--color-error)]/10 border border-[var(--color-error)]/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-error)] mt-0.5 flex-shrink-0">
                     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                     <line x1="12" y1="9" x2="12" y2="13" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <p className="text-xs text-red-800 leading-relaxed">
+                  <p className="text-xs text-[var(--color-error)] leading-relaxed">
                     <strong>Negative cash flow:</strong> This property is costing you {formatGBP(Math.abs(Math.round(netCashFlow)))}/year before potential capital appreciation.
                   </p>
                 </div>
@@ -511,13 +511,13 @@ export function UkRentalYieldCalculator() {
             )}
 
             {netCashFlow > 5000 && (
-              <div className="bg-emerald-50 border border-emerald-300 rounded-card p-4">
+              <div className="bg-[var(--color-emerald-50)] border border-[var(--color-emerald)]/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-emerald-600 mt-0.5 flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-emerald)] mt-0.5 flex-shrink-0">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                     <polyline points="22 4 12 14.01 9 11.01" />
                   </svg>
-                  <p className="text-xs text-emerald-800 leading-relaxed">
+                  <p className="text-xs text-[var(--color-emerald)] leading-relaxed">
                     <strong>Strong cash flow:</strong> This property generates {formatGBP(Math.round(netCashFlow))}/year after all costs.
                   </p>
                 </div>

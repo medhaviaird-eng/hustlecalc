@@ -205,7 +205,7 @@ export function UkEmergencyTaxCalculator() {
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
                 </div>
-                <p className="text-xs text-blue-800 leading-relaxed">
+                <p className="text-xs text-blue-900 leading-relaxed">
                   <strong>Emergency codes:</strong> BR, D0, D1, 0T, NT are emergency (non-cumulative) codes.
                   Your employer does not track your cumulative tax to date — each pay period is treated as
                   if it&apos;s your only income. If you had a previous employer, you may have over or underpaid
@@ -223,7 +223,7 @@ export function UkEmergencyTaxCalculator() {
                       <polyline points="22 4 12 14.01 9 11.01"/>
                     </svg>
                   </div>
-                  <p className="text-xs text-green-800 leading-relaxed">
+                  <p className="text-xs text-green-900 leading-relaxed">
                     <strong>Possible over-deduction:</strong> At this code you&apos;re paying more tax than
                     the correct amount based on your annual salary. You should receive a refund when HMRC
                     issues your corrected tax code (usually within weeks of a P46 form).
@@ -242,7 +242,7 @@ export function UkEmergencyTaxCalculator() {
                       <line x1="12" y1="17" x2="12.01" y2="17"/>
                     </svg>
                   </div>
-                  <p className="text-xs text-amber-800 leading-relaxed">
+                  <p className="text-xs text-amber-900 leading-relaxed">
                     <strong>Possible under-deduction:</strong> Your code is deducting less tax than the
                     correct amount. This may be corrected in future periods or require a payment to HMRC.
                   </p>
@@ -328,7 +328,7 @@ export function UkEmergencyTaxCalculator() {
                   </div>
                   <p className="text-xs uppercase tracking-wider text-amber-700 font-medium">Cumulative Adjustment Estimate</p>
                 </div>
-                <p className="text-xs text-amber-800 leading-relaxed">
+                <p className="text-xs text-amber-900 leading-relaxed">
                   If this code persists for the full year, you may be over/underpaid by approximately
                   <strong className="ml-1">{formatGBP(Math.round(Math.abs(difference)))}</strong>.
                   This resolves when HMRC issues a cumulative correct code or via a P46 form.

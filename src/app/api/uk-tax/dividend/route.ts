@@ -1,17 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DIVIDEND_RATES, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
-import { validateCurrency } from "@/lib/validation";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { validateBody } from "@/lib/api-validation";
+import { DividendSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
 
 type TaxBand = "basic" | "higher" | "additional";
-
-function parseTaxBand(b: unknown): TaxBand {
-  const valid: TaxBand[] = ["basic", "higher", "additional"];
-  return valid.includes(b as TaxBand) ? (b as TaxBand) : "basic";
-}
 
 // POST /api/uk-tax/dividend — dividend tax calculation
 // Body: { dividendAmount, incomeTaxBand }
@@ -28,15 +24,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { dividendAmount?: unknown; incomeTaxBand?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, DividendSchema);
+  if ("error" in parsed) return parsed.error;
 
-  const dividendAmount = validateCurrency(body.dividendAmount as number ?? 0, 10_000_000);
-  const incomeTaxBand = parseTaxBand(body.incomeTaxBand);
+  const { dividendAmount, incomeTaxBand } = parsed.data;
 
   const rates: Record<TaxBand, number> = {
     basic: DIVIDEND_RATES.basicRate,

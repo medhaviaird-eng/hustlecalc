@@ -192,10 +192,10 @@ export function UkChildcareCostCalculator() {
   });
 
   const chartData = [
-    { name: "Gross Cost", value: result.annualGrossCost, color: "#1e3a5f" },
-    { name: "Free Hours", value: result.freeHoursSaving * 52, color: "#22c55e" },
-    { name: "Tax-Free", value: result.taxFreeSaving, color: "#3b82f6" },
-    { name: "Vouchers", value: result.voucherAnnualSaving, color: "#8b5cf6" },
+    { name: "Gross Cost", value: result.annualGrossCost, color: "var(--color-chart-gross)" },
+    { name: "Free Hours", value: result.freeHoursSaving * 52, color: "var(--color-chart-free-hours)" },
+    { name: "Tax-Free", value: result.taxFreeSaving, color: "var(--color-chart-tax-free)" },
+    { name: "Vouchers", value: result.voucherAnnualSaving, color: "var(--color-chart-vouchers)" },
   ].filter(d => d.value > 0);
 
   function saveScenario() {
@@ -253,8 +253,8 @@ Support: ${formatGBP(result.totalSupport)}/year
       </div>
       <div className="grid grid-cols-3 gap-4">
         {[
-          { key: "best", label: "Best Case", cost: scenarios.best.annualNetCost, note: "TFC + 30h + vouchers", bg: "bg-green-50 border-green-200", text: "text-green-800", subtext: "text-green-600" },
-          { key: "expected", label: "Expected", cost: scenarios.expected.annualNetCost, note: "TFC + partial vouchers", bg: "bg-amber-50 border-amber-200", text: "text-amber-800", subtext: "text-amber-600" },
+          { key: "best", label: "Best Case", cost: scenarios.best.annualNetCost, note: "TFC + 30h + vouchers", bg: "bg-green-50 border-green-200", text: "text-green-900", subtext: "text-green-600" },
+          { key: "expected", label: "Expected", cost: scenarios.expected.annualNetCost, note: "TFC + partial vouchers", bg: "bg-amber-50 border-amber-200", text: "text-amber-900", subtext: "text-amber-600" },
           { key: "worst", label: "Worst Case", cost: scenarios.worst.annualNetCost, note: "No support", bg: "bg-red-50 border-red-200", text: "text-red-800", subtext: "text-red-600" },
         ].map(({ key, label, cost, note, bg, text, subtext }) => (
           <div key={key} className={`${bg} border rounded-lg p-3`}>
@@ -483,7 +483,7 @@ Support: ${formatGBP(result.totalSupport)}/year
 
             {inputs.childAge >= 3 && !inputs.eligible30Hours && (
               <div className="bg-green-50 border border-green-300 rounded-card p-4">
-                <p className="text-xs text-green-800 leading-relaxed">
+                <p className="text-xs text-green-900 leading-relaxed">
                   <strong>15 free hours:</strong> Your child (age 3-4) qualifies for 15 free hours/week in England.
                   {inputs.region === "london" ? " London's higher nursery rates mean the saving is more valuable." : " Combined with Tax-Free Childcare, this covers most part-time nursery needs."}
                 </p>
@@ -491,14 +491,14 @@ Support: ${formatGBP(result.totalSupport)}/year
             )}
             {inputs.eligible30Hours && (
               <div className="bg-green-50 border border-green-300 rounded-card p-4">
-                <p className="text-xs text-green-800 leading-relaxed">
+                <p className="text-xs text-green-900 leading-relaxed">
                   <strong>30 free hours active:</strong> {formatGBP(result.freeHoursSaving)}/week saving. Note: only applies during term-time; some providers charge a top-up fee during holidays.
                 </p>
               </div>
             )}
             {inputs.childAge < 3 && (
               <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-                <p className="text-xs text-amber-800 leading-relaxed">
+                <p className="text-xs text-amber-900 leading-relaxed">
                   <strong>Free hours:</strong> Available for children aged 3-4 in England. Under 3s may qualify for 15 free hours if the parent is working 16h+/week.
                 </p>
               </div>

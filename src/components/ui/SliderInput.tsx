@@ -66,7 +66,7 @@ export function SliderInput({
       </div>
 
       {/* Dual-track slider: invisible range input on top, visual track below */}
-      <div className="relative h-6 flex items-center">
+      <div className="relative h-6 flex items-center focus-within:ring-2 focus-within:ring-primary/30 focus-within:ring-offset-2 focus-within:rounded-[8px]">
         {/* Visual track — always rendered beneath */}
         <div className={cn(
           "relative w-full h-1.5 rounded-full overflow-hidden",
@@ -96,14 +96,14 @@ export function SliderInput({
           style={{ margin: 0 }}
         />
 
-        {/* Hit area thumb — visible drag affordance */}
+        {/* Hit area thumb — visible drag affordance (24px for WCAG 2.5.5.3) */}
         <div
           className={cn(
-            "absolute w-4 h-4 rounded-full shadow-md pointer-events-none z-20 border-2 border-surface",
+            "absolute w-6 h-6 rounded-full shadow-md pointer-events-none z-20 border-2 border-surface",
             error ? "bg-error" : "bg-primary"
           )}
           style={{
-            left: `calc(${percent}% - 8px)`,
+            left: `calc(${percent}% - 12px)`,
             top: "50%",
             transform: "translateY(-50%)",
           }}

@@ -213,12 +213,12 @@ export function UkTaxCodeChecker() {
       {codeDef && (
         <div className="bg-blue-50 border border-blue-300 rounded-card p-5">
           <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono font-bold text-lg text-blue-800 bg-blue-100 px-2 py-1 rounded">
+            <span className="font-mono font-bold text-lg text-blue-900 bg-blue-100 px-2 py-1 rounded">
               {codeDef.code}
             </span>
-            <span className="text-sm font-semibold text-blue-800">{codeDef.label}</span>
+            <span className="text-sm font-semibold text-blue-900">{codeDef.label}</span>
           </div>
-          <p className="text-xs text-blue-800 leading-relaxed">{codeDef.description}</p>
+          <p className="text-xs text-blue-900 leading-relaxed">{codeDef.description}</p>
         </div>
       )}
 
@@ -232,7 +232,7 @@ export function UkTaxCodeChecker() {
 
       {parsed.suffix === "" && parsed.base > 0 && (
         <div className="bg-blue-50 border border-blue-300 rounded-card p-4">
-          <p className="text-xs text-blue-800 leading-relaxed">
+          <p className="text-xs text-blue-900 leading-relaxed">
             <strong>Standard numeric code ({parsed.base}):</strong> Your tax-free allowance is £{parsed.base.toLocaleString()} per year ({(parsed.base / 12).toFixed(0)}/month). Remaining income is taxed at 20%, 40%, and 45%.
           </p>
         </div>
@@ -257,7 +257,7 @@ export function UkTaxCodeChecker() {
 
       {effectivePA < STANDARD_PA && grossAnnual <= 100000 && (
         <div className="rounded-card border border-amber-300 bg-amber-50 p-4">
-          <p className="text-xs text-amber-800 leading-relaxed">
+          <p className="text-xs text-amber-900 leading-relaxed">
             <strong>PA shortfall:</strong> Your code uses £{formatGBP(effectivePA)} PA but you could be entitled to £{formatGBP(STANDARD_PA)}. Check HMRC if this doesn&apos;t match your circumstances.
           </p>
         </div>
@@ -265,7 +265,7 @@ export function UkTaxCodeChecker() {
 
       {grossAnnual > 100000 && (
         <div className="rounded-card border border-amber-300 bg-amber-50 p-4">
-          <p className="text-xs text-amber-800 leading-relaxed">
+          <p className="text-xs text-amber-900 leading-relaxed">
             <strong>PA taper applies:</strong> Income over £100,000 reduces your personal allowance by £1 for every £2 over. Your engine-calculated PA is {formatGBP(enginePA)}, not the full {formatGBP(STANDARD_PA)}.
           </p>
         </div>

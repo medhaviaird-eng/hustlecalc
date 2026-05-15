@@ -197,7 +197,7 @@ export function UkCostOfLivingCalculator() {
           />
 
           <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4 hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all duration-300">
-            <p className="text-xs text-amber-800 leading-relaxed">
+            <p className="text-xs text-amber-900 leading-relaxed">
               <strong>Cost indices:</strong> UK average = 100. London is 35% above average. North East is 18% below. Rent varies more than general cost of living. Inflation assumed at 2.5% (Bank of England target).
             </p>
           </div>

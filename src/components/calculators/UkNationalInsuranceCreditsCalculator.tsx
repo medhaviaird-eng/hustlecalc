@@ -133,7 +133,7 @@ export function UkNationalInsuranceCreditsCalculator() {
             />
             {gapYears.length > 0 && (
               <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 border border-amber-300 rounded-2xl p-4 hover:shadow-md transition-all duration-200">
-                <p className="text-xs text-amber-800 font-medium mb-2">Gap years to fill:</p>
+                <p className="text-xs text-amber-900 font-medium mb-2">Gap years to fill:</p>
                 <div className="flex flex-wrap gap-2">
                   {gapYears.map((year) => (
                     <button
@@ -159,7 +159,7 @@ export function UkNationalInsuranceCreditsCalculator() {
                 <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <p className="text-xs text-blue-800 leading-relaxed">
+                <p className="text-xs text-blue-900 leading-relaxed">
                   <strong>How NI credits work:</strong> You need 35 qualifying years to get the full new State Pension ({formatGBP(FULL_STATE_PENSION_WEEKLY)}/week in 2026-27). Each year of NI contributions or credits counts as one qualifying year. Gap years can be filled by making Class 3 voluntary contributions ({formatGBP(CLASS3_NI_RATES["2024-25"] * 52)}/year — 2024-25 rate, updated annually).
                 </p>
               </div>
@@ -191,7 +191,7 @@ export function UkNationalInsuranceCreditsCalculator() {
             </div>
             {gapYears.length > 0 && (
               <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50 to-amber-100/50 p-5 hover:shadow-md transition-all duration-200">
-                <p className="text-xs uppercase tracking-wider text-amber-800 font-medium mb-3">Cost to Fill Gaps</p>
+                <p className="text-xs uppercase tracking-wider text-amber-900 font-medium mb-3">Cost to Fill Gaps</p>
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-sm text-amber-700">Per year (Class 3)</span>
                   <span className="text-sm font-semibold text-amber-900 tabular-nums">

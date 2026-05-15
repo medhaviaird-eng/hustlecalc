@@ -347,7 +347,7 @@ export function UkFireCalculator() {
                 />
               ))}
               <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-3">
-                <p className="text-xs text-amber-800">
+                <p className="text-xs text-amber-900">
                   <strong>UK State Pension Age:</strong> Estimated {statePensionAge} based on your current age. New State Pension is {formatGBP(STATE_PENSION.fullNewStatePension)}/week ({formatGBP(STATE_PENSION.fullNewStatePension * 52)}/year). Pension access is currently age 55 (rising to 57 from April 2028).
                 </p>
               </div>

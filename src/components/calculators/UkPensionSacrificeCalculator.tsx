@@ -380,7 +380,7 @@ export function UkPensionSacrificeCalculator() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <div>
-                    <p className="text-xs text-green-800 font-medium">Pension more valuable at this income</p>
+                    <p className="text-xs text-green-900 font-medium">Pension more valuable at this income</p>
                     <p className="text-xs text-green-700 mt-1">Personal allowance tapers above £100,000. Pension contributions reduce taxable income, potentially restoring your PA.</p>
                   </div>
                 </div>

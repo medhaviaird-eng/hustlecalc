@@ -110,41 +110,17 @@ export default function HomePage() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────── */}
-      <section
-        style={{
-          padding: '96px 24px 80px',
-          textAlign: 'center',
-          maxWidth: '900px',
-          margin: '0 auto',
-        }}
-      >
-        <h1
-          className="font-serif"
-          style={{
-            fontSize: 'clamp(40px, 6vw, 64px)',
-            lineHeight: 1.1,
-            letterSpacing: '-0.02em',
-            color: 'var(--color-text-primary)',
-            marginBottom: '20px',
-          }}
-        >
+      <section className="py-24 px-6 text-center max-w-[900px] mx-auto">
+        <h1 className="font-serif text-[clamp(40px,6vw,64px)] leading-[1.1] tracking-tight text-text-primary mb-5">
           Know your numbers.
           <br />
           Know what to do next.
         </h1>
-        <p
-          style={{
-            fontSize: '18px',
-            lineHeight: 1.65,
-            color: 'var(--color-text-secondary)',
-            maxWidth: '560px',
-            margin: '0 auto 40px',
-          }}
-        >
+        <p className="text-base leading-relaxed text-text-secondary max-w-[560px] mx-auto mb-10">
           Financial calculators built for freelancers, side-hustlers, and FIRE pursuers.
           Not just a number — a plan.
         </p>
-        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div className="flex gap-3 justify-center flex-wrap">
           <a href="#categories" className="btn-primary">
             Browse Calculators
           </a>
@@ -154,87 +130,41 @@ export default function HomePage() {
         </div>
 
         {/* ── Waitlist Form ────────────────────────────────── */}
-        <div
-          style={{
-            marginTop: '48px',
-            padding: '32px 24px',
-            backgroundColor: 'var(--color-surface)',
-            borderRadius: '16px',
-            border: '1px solid var(--color-border)',
-            maxWidth: '480px',
-            margin: '48px auto 0',
-          }}
-        >
-          <p
-            style={{
-              fontSize: '14px',
-              color: 'var(--color-primary)',
-              fontWeight: 600,
-              marginBottom: '8px',
-            }}
-          >
+        <div className="mt-12 p-8 bg-surface rounded-2xl border border-border max-w-[480px] mx-auto">
+          <p className="text-xs text-primary font-semibold mb-2">
             Free FIRE Calculator PDF
           </p>
-          <h2
-            style={{
-              fontSize: '22px',
-              fontWeight: 600,
-              color: 'var(--color-text-primary)',
-              marginBottom: '12px',
-              fontFamily: "'DM Sans', system-ui, sans-serif",
-            }}
-          >
+          <h2 className="text-xl font-semibold text-text-primary mb-3 font-sans">
             Get early access + free FIRE calculator PDF
           </h2>
 
           {status === 'success' ? (
-            <div
-              style={{
-                padding: '16px 20px',
-                backgroundColor: 'var(--color-success-10)',
-                borderRadius: '8px',
-                color: 'var(--color-success)',
-                fontSize: '15px',
-                fontWeight: 500,
-              }}
-            >
+            <div className="p-4 bg-success/10 rounded-lg text-success text-sm font-medium">
               You are on the list! Check your inbox for the PDF.
             </div>
           ) : (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
               <input
                 type="email"
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                style={{
-                  padding: '14px 16px',
-                  fontSize: '15px',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--color-background)',
-                  color: 'var(--color-text-primary)',
-                  outline: 'none',
-                }}
+                className="p-4 text-base border border-border rounded-lg bg-bg text-text-primary focus:outline-none focus:border-primary"
               />
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="btn-primary"
-                style={{
-                  width: '100%',
-                  opacity: status === 'loading' ? 0.7 : 1,
-                }}
+                className="btn-primary w-full opacity-70"
               >
                 {status === 'loading' ? 'Joining...' : 'Join the Waitlist'}
               </button>
               {status === 'error' && message && (
-                <p style={{ color: 'var(--color-error)', fontSize: '13px' }}>{message}</p>
+                <p className="text-error text-xs">{message}</p>
               )}
             </form>
           )}
-          <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '12px' }}>
+          <p className="text-xs text-text-secondary mt-3">
             No spam, ever. Unsubscribe anytime.
           </p>
         </div>
@@ -243,55 +173,19 @@ export default function HomePage() {
       {/* ── Value Props ──────────────────────────────────────── */}
       <section
         aria-labelledby="value-props-heading"
-        style={{
-          padding: '0 24px 80px',
-          maxWidth: '1280px',
-          margin: '0 auto',
-        }}
+        className="px-6 pb-20 max-w-[1280px] mx-auto"
       >
         <h2 id="value-props-heading" className="sr-only">Why GrindStack</h2>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: '20px',
-          }}
-        >
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
           {valueProps.map(({ icon, title, description }) => (
             <div key={title} className="card-subtle">
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '10px',
-                  backgroundColor: 'var(--color-primary-8)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--color-primary)',
-                  marginBottom: '14px',
-                }}
-              >
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-3">
                 {icon}
               </div>
-              <h3
-                style={{
-                  fontSize: '16px',
-                  fontWeight: 600,
-                  color: 'var(--color-text-primary)',
-                  marginBottom: '8px',
-                  fontFamily: "'DM Sans', system-ui, sans-serif",
-                }}
-              >
+              <h3 className="text-sm font-semibold text-text-primary mb-2 font-sans">
                 {title}
               </h3>
-              <p
-                style={{
-                  fontSize: '14px',
-                  lineHeight: 1.6,
-                  color: 'var(--color-text-secondary)',
-                }}
-              >
+              <p className="text-xs leading-relaxed text-text-secondary">
                 {description}
               </p>
             </div>
@@ -303,102 +197,43 @@ export default function HomePage() {
       <section
         id="categories"
         aria-labelledby="categories-heading"
-        style={{
-          padding: '64px 24px 96px',
-          backgroundColor: 'var(--color-surface)',
-          borderTop: '1px solid var(--color-border)',
-          borderBottom: '1px solid var(--color-border)',
-        }}
+        className="py-16 px-6 bg-surface border-t border-b border-border"
       >
-        <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+        <div className="max-w-[1280px] mx-auto">
           <h2
             id="categories-heading"
-            className="font-serif"
-            style={{
-              fontSize: 'clamp(28px, 4vw, 36px)',
-              color: 'var(--color-text-primary)',
-              marginBottom: '8px',
-              textAlign: 'center',
-            }}
+            className="font-serif text-[clamp(28px,4vw,36px)] text-text-primary mb-2 text-center"
           >
             Explore by category
           </h2>
-          <p
-            style={{
-              fontSize: '16px',
-              color: 'var(--color-text-secondary)',
-              textAlign: 'center',
-              marginBottom: '48px',
-            }}
-          >
+          <p className="text-base text-text-secondary text-center mb-12">
             Find the right tool for where you are in your financial journey.
           </p>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-              gap: '20px',
-            }}
-          >
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
             {categories.map(({ href, label, description, tools, accent }) => (
               <Link
                 key={href}
                 href={href}
-                style={{ textDecoration: 'none' }}
+                className="no-underline"
               >
-                <article
-                  className="card category-card"
-                  style={{
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
+                <article className="card category-card h-full flex flex-col">
                   {/* Category accent bar */}
                   <div
-                    style={{
-                      width: '32px',
-                      height: '4px',
-                      borderRadius: '2px',
-                      backgroundColor: accent,
-                      marginBottom: '16px',
-                    }}
+                    className="w-8 h-1 rounded-sm mb-4"
+                    style={{ backgroundColor: accent }}
                   />
-                  <h3
-                    className="font-serif"
-                    style={{
-                      fontSize: '20px',
-                      color: 'var(--color-text-primary)',
-                      marginBottom: '8px',
-                    }}
-                  >
+                  <h3 className="font-serif text-lg text-text-primary mb-2">
                     {label}
                   </h3>
-                  <p
-                    style={{
-                      fontSize: '14px',
-                      lineHeight: 1.6,
-                      color: 'var(--color-text-secondary)',
-                      marginBottom: '16px',
-                      flex: 1,
-                    }}
-                  >
+                  <p className="text-sm leading-relaxed text-text-secondary mb-4 flex-1">
                     {description}
                   </p>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                  <ul className="list-none p-0 m-0">
                     {tools.map((tool) => (
                       <li
                         key={tool}
-                        style={{
-                          fontSize: '13px',
-                          color: 'var(--color-text-secondary)',
-                          padding: '4px 0',
-                          borderTop: '1px solid var(--color-border)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                        }}
+                        className="text-xs text-text-secondary py-1 border-t border-border flex items-center gap-1.5"
                       >
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                           <path d="M2 6l3 3 5-5" stroke="var(--color-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -415,31 +250,20 @@ export default function HomePage() {
       </section>
 
       {/* ── Footer ────────────────────────────────────────────── */}
-      <footer
-        style={{
-          padding: '40px 24px',
-          maxWidth: '1280px',
-          margin: '0 auto',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '12px',
-          textAlign: 'center',
-        }}
-      >
-        <Link href="/" aria-label="GrindStack home" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <footer className="py-10 px-6 max-w-[1280px] mx-auto flex flex-col items-center gap-3 text-center">
+        <Link href="/" aria-label="GrindStack home" className="no-underline flex items-center gap-2">
           <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M14 3L25.258 23H2.742L14 3Z" fill="var(--color-primary)" />
             <path d="M14 10L20.258 21H7.742L14 10Z" fill="var(--color-accent)" />
           </svg>
-          <span className="font-serif" style={{ fontSize: '18px', color: 'var(--color-text-primary)' }}>
+          <span className="font-serif text-lg text-text-primary">
             GrindStack
           </span>
         </Link>
-        <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)' }}>
+        <p className="text-xs text-text-secondary">
           Know your numbers. Know what to do next.
         </p>
-        <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', maxWidth: '480px', lineHeight: 1.5 }}>
+        <p className="text-xs text-text-secondary max-w-[480px] leading-relaxed">
           &copy; {new Date().getFullYear()} GrindStack. All calculators are for educational purposes only.
           Not financial advice. Consult a licensed professional before making financial decisions.
         </p>

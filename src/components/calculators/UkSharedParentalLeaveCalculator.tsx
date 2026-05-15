@@ -529,13 +529,13 @@ export function UkSharedParentalLeaveCalculator() {
 
             {/* Non-eligibility messages */}
             {mother.status === "self_employed" && (
-              <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
+              <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 mt-0.5 flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
-                  <p className="text-xs text-amber-800 leading-relaxed">
+                  <p className="text-xs text-warning leading-relaxed">
                     <strong>Self-employed mother:</strong> Not eligible for SMP. May qualify for Maternity Allowance (MA) if Class 2 NICs paid for 26+ weeks in the 66-week period before birth. MA pays up to £{SMP_RATE.toFixed(2)}/week for 39 weeks.
                   </p>
                 </div>
@@ -543,13 +543,13 @@ export function UkSharedParentalLeaveCalculator() {
             )}
 
             {mother.status === "not_working" && (
-              <div className="bg-red-50 border border-red-300 rounded-card p-4">
+              <div className="bg-error/10 border border-error/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-600 mt-0.5 flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error mt-0.5 flex-shrink-0">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
-                  <p className="text-xs text-red-800 leading-relaxed">
+                  <p className="text-xs text-error leading-relaxed">
                     <strong>Not currently working:</strong> SMP eligibility requires employment. Consider Universal Credit, Maternity Allowance (if previously self-employed with sufficient NICs), or other benefits.
                   </p>
                 </div>
@@ -609,12 +609,12 @@ export function UkSharedParentalLeaveCalculator() {
                       </div>
                       <div className="flex gap-1 h-3 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-l-full ${color === "green" ? "bg-green-400" : color === "amber" ? "bg-amber-400" : "bg-red-300"}`}
+                          className={`h-full rounded-l-full ${color === "green" ? "bg-success" : color === "amber" ? "bg-warning" : "bg-error/70"}`}
                           style={{ width: `${motherBar}%` }}
                         />
                         {fatherShare > 0 && (
                           <div
-                            className="h-full bg-blue-400"
+                            className="h-full bg-info"
                             style={{ width: `${fatherBar}%` }}
                           />
                         )}
@@ -625,12 +625,12 @@ export function UkSharedParentalLeaveCalculator() {
 
                 <div className="flex gap-4 mt-2 pt-2 border-t border-primary/10">
                   <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-green-400"/>
+                    <div className="w-3 h-3 rounded-full bg-success"/>
                     <span className="text-xs text-secondary">Mother</span>
                   </div>
                   {fatherEligible && (
                     <div className="flex items-center gap-1.5">
-                      <div className="w-3 h-3 rounded-full bg-blue-400"/>
+                      <div className="w-3 h-3 rounded-full bg-info"/>
                       <span className="text-xs text-secondary">Father</span>
                     </div>
                   )}

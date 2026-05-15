@@ -136,11 +136,11 @@ export function FireCalculator() {
   };
 
   const profileColour: Record<RiskProfile, string> = {
-    aggressive: "bg-red-100 text-red-700",
-    growth: "bg-orange-100 text-orange-700",
-    moderate: "bg-yellow-100 text-yellow-700",
-    conservative: "bg-blue-100 text-blue-700",
-    preservation: "bg-gray-100 text-gray-600",
+    aggressive: "bg-[var(--color-error)]/10 text-[var(--color-error)]",
+    growth: "bg-[var(--color-orange-50)] text-[var(--color-orange)]",
+    moderate: "bg-[var(--color-warning)]/10 text-[var(--color-warning)]",
+    conservative: "bg-[var(--color-blue-50)] text-[var(--color-blue)]",
+    preservation: "bg-[var(--color-text-secondary)]/10 text-[var(--color-text-secondary)]",
   };
 
   // ── Comparison helper ────────────────────────────────────────────────────────

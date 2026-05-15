@@ -437,7 +437,7 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 8v4M12 16h.01"/>
               </svg>
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>Bands explained:</strong> Band A (lowest value, up to £40k) to Band H (£320k+). Your band is on your property listing from 1991. Check on gov.uk/council-tax-bands. These figures are UK averages — your actual bill varies by local authority.
               </p>
             </div>
@@ -603,7 +603,7 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
               </div>
             ))}
             <div className="bg-amber-50/70 border border-amber-200/70 rounded-lg p-2.5 mt-1">
-              <p className="text-xs text-amber-800">
+              <p className="text-xs text-amber-900">
                 <strong>Tip:</strong> Paying over 12 months instead of 10 means spreading the same annual cost — but some councils charge more for 12 payments.
               </p>
             </div>

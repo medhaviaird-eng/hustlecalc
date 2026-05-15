@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { DIVIDEND_RATES, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
+import { TaxBreakdownChart, TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 type TaxBand = "basic" | "higher" | "additional";
@@ -58,6 +59,14 @@ export function UkDividendTaxCalculator() {
   const allowanceUsed = Math.min(dividendAmount, allowance);
   const taxablePortion = Math.max(0, dividendAmount - allowance);
 
+  const chartData: TaxBreakdownData = {
+    incomeTax: tax,
+    nationalInsurance: 0,
+    studentLoan: 0,
+    pension: 0,
+    netAnnual: net,
+  };
+
   // API call for server-side computation and rate limiting
   useEffect(() => {
     if (dividendAmount === 0) { setApiResult(null); return; }
@@ -89,8 +98,8 @@ export function UkDividendTaxCalculator() {
     return (
       <div className="print-view p-8">
         <h1 className="text-xl font-bold mb-4">Dividend Tax Calculator Results</h1>
-        <p className="text-sm text-gray-600 mb-6">Date: {new Date().toLocaleDateString('en-GB')}</p>
-        <div className="border-t border-b border-gray-300 py-4 mb-4">
+        <p className="text-sm text-secondary mb-6">Date: {new Date().toLocaleDateString('en-GB')}</p>
+        <div className="border-t border-b border-border py-4 mb-4">
           <p><strong>Gross Dividend:</strong> {formatGBP(dividendAmount)}</p>
           <p><strong>Income Tax Band:</strong> {incomeTaxBand}</p>
           <p><strong>Dividend Allowance:</strong> {formatGBP(allowance)}</p>
@@ -164,7 +173,7 @@ export function UkDividendTaxCalculator() {
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 8v4M12 16h.01"/>
               </svg>
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>2024-25 rates:</strong> £500 dividend allowance. Basic rate: 8%. Higher rate: 33%. Additional rate: 39%. These are the dividend ordinary rates (the 1.25% Health and Social Care Levy was abolished from January 2024).
               </p>
             </div>
@@ -237,6 +246,9 @@ export function UkDividendTaxCalculator() {
             sublabel={tax > 0 ? `Tax: ${formatGBP2(tax)} at ${rateLabels[incomeTaxBand]}` : "No tax on first £500"}
             variant={tax > 0 ? "primary" : "accent"}
           />
+          {tax > 0 && (
+            <TaxBreakdownChart data={chartData} grossAnnual={dividendAmount} />
+          )}
           <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
             <div className="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">

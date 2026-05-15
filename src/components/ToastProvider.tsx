@@ -37,24 +37,24 @@ const toastIcons = {
 
 const toastStyles = {
   success: {
-    bg: "bg-green-500/10",
-    border: "border-green-500/30",
-    icon: "text-green-500",
+    bg: "bg-success/10",
+    border: "border-success/30",
+    icon: "text-success",
   },
   error: {
-    bg: "bg-destructive/10",
-    border: "border-destructive/30",
-    icon: "text-destructive",
+    bg: "bg-error/10",
+    border: "border-error/30",
+    icon: "text-error",
   },
   warning: {
-    bg: "bg-yellow-500/10",
-    border: "border-yellow-500/30",
-    icon: "text-yellow-500",
+    bg: "bg-warning/10",
+    border: "border-warning/30",
+    icon: "text-warning",
   },
   info: {
-    bg: "bg-blue-500/10",
-    border: "border-blue-500/30",
-    icon: "text-blue-500",
+    bg: "bg-info/10",
+    border: "border-info/30",
+    icon: "text-info",
   },
 }
 

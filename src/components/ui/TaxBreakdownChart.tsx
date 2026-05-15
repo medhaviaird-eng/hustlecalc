@@ -16,13 +16,13 @@ interface TaxBreakdownChartProps {
   grossAnnual: number;
 }
 
-// Design system colors
+// Design system colors — uses CSS variables for dark mode support
 const COLORS = {
-  net: "#27AE60",       // green — money you keep
-  incomeTax: "#0F4C5C",  // primary — biggest deduction
-  ni: "#3D9DB8",        // lighter primary
-  studentLoan: "#D97706", // warning amber
-  pension: "#C9A84C",    // accent gold
+  net: "var(--color-chart-net)",
+  incomeTax: "var(--color-primary)",
+  ni: "var(--color-chart-ni)",
+  studentLoan: "var(--color-chart-ss)",
+  pension: "var(--color-chart-pension)",
 };
 
 export function TaxBreakdownChart({ data, grossAnnual }: TaxBreakdownChartProps) {

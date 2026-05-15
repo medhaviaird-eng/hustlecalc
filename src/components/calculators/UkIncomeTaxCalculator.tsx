@@ -11,6 +11,7 @@ import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { SCOTTISH_TAX_BANDS } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
+import { Button } from "@/components/ui/Button";
 
 type Country = 'england' | 'scotland' | 'wales' | 'northern_ireland';
 
@@ -99,13 +100,13 @@ export function UkIncomeTaxCalculator() {
       <CalculatorActions calculatorName="Income Tax" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-success/10 border border-primary/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
           <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-emerald-500/30 rounded-full" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-success/30 rounded-full" />
           <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-success flex items-center justify-center shadow-lg shadow-primary/20">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
               </svg>
@@ -148,16 +149,16 @@ export function UkIncomeTaxCalculator() {
           />
 
           {country === "scotland" && (
-            <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-              <p className="text-xs text-amber-800 leading-relaxed">
+            <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>Scotland:</strong> Starter 19% (first £2,306), Basic 20% (£2,307–£13,991), Intermediate 21% (£13,992–£25,100), Higher 42% (£25,101–£43,137), Advanced 45% (£43,138–£125,140), then 47%+. Different from England & Wales.
               </p>
             </div>
           )}
 
           {taxableIncome > 100000 && (
-            <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-              <p className="text-xs text-amber-800 leading-relaxed">
+            <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
+              <p className="text-xs text-warning leading-relaxed">
                 <strong>PA taper:</strong> Income over £100,000 reduces personal allowance by £1 for every £2 over. Your PA is {formatGBP(personalAllowance)}, down from £12,570.
               </p>
             </div>
@@ -172,12 +173,15 @@ export function UkIncomeTaxCalculator() {
                 </svg>
                 <span className="text-sm font-medium text-primary">Historical Comparison</span>
               </div>
-              <button
+              <Button
+                variant={showHistoricalComparison ? "primary" : "secondary"}
+                size="sm"
                 onClick={() => setShowHistoricalComparison(!showHistoricalComparison)}
-                className={`text-xs px-3 py-1 rounded-full transition-colors ${showHistoricalComparison ? 'bg-primary text-white' : 'bg-primary/10 text-primary hover:bg-primary/20'}`}
+                className="text-xs px-3 py-1 rounded-full"
+                aria-label={showHistoricalComparison ? 'Hide historical comparison' : 'Show historical comparison'}
               >
                 {showHistoricalComparison ? 'Hide' : 'Show'}
-              </button>
+              </Button>
             </div>
 
             {showHistoricalComparison && (
@@ -192,7 +196,7 @@ export function UkIncomeTaxCalculator() {
                     <p className="font-serif text-xl text-primary">{formatGBP(Math.round(prevYearTax))}</p>
                     <p className="text-xs text-secondary mt-1">Personal allowance: {formatGBP(prevYearPersonalAllowance)}</p>
                   </div>
-                  <div className={`rounded-card border p-4 ${taxDifference > 0 ? 'border-error bg-error/5' : taxDifference < 0 ? 'border-green-400 bg-green-50' : 'border-primary/20 bg-surface'}`}>
+                  <div className={`rounded-card border p-4 ${taxDifference > 0 ? 'border-error bg-error/5' : taxDifference < 0 ? 'border-success/40 bg-success/10' : 'border-primary/20 bg-surface'}`}>
                     <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">{CURRENT_TAX_YEAR}</p>
                     <p className="font-serif text-xl text-primary">{formatGBP(Math.round(incomeTax))}</p>
                     <p className="text-xs text-secondary mt-1">Personal allowance: {formatGBP(personalAllowance)}</p>
@@ -200,7 +204,7 @@ export function UkIncomeTaxCalculator() {
                 </div>
 
                 {taxDifference !== 0 && (
-                  <div className={`rounded-card p-3 ${taxDifference > 0 ? 'bg-error/5 border border-error/30' : 'bg-green-50 border border-green-400/40'}`}>
+                  <div className={`rounded-card p-3 ${taxDifference > 0 ? 'bg-error/5 border border-error/30' : 'bg-success/10 border border-success/40'}`}>
                     <p className={`text-xs font-medium ${taxDifference > 0 ? 'text-error' : 'text-success'}`}>
                       {taxDifference > 0
                         ? `You pay ${formatGBP(Math.round(taxDifference))} MORE tax in ${CURRENT_TAX_YEAR} due to frozen personal allowance`
@@ -252,8 +256,8 @@ export function UkIncomeTaxCalculator() {
               <p className="text-xs uppercase tracking-wider text-primary font-medium">Allowances</p>
             </div>
             {[
-              { label: "Personal Allowance", value: formatGBP(personalAllowance), color: "text-green-700" },
-              ...(pensionAnnual > 0 ? [{ label: "Pension deduction", value: `-${formatGBP(pensionAnnual)}`, color: "text-green-700" as const }] : []),
+              { label: "Personal Allowance", value: formatGBP(personalAllowance), color: "text-success" },
+              ...(pensionAnnual > 0 ? [{ label: "Pension deduction", value: `-${formatGBP(pensionAnnual)}`, color: "text-success" as const }] : []),
               { label: "Taxable income", value: formatGBP(taxableAfterPension), bold: true },
             ].map(({ label, value, color, bold }) => (
               <div key={label} className={`flex items-start justify-between gap-3 ${bold ? 'border-t border-primary/10 pt-3' : ''}`}>

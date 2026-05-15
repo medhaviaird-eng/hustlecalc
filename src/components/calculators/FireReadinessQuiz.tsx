@@ -111,33 +111,33 @@ const FI_TYPES: Record<FIType, FITypeInfo> = {
     label: "Fat FI",
     description:
       "You're in excellent shape. Your savings rate is high, your portfolio is substantial, and your financial foundations are strong. You could retire today on a generous budget, or continue optimizing through tax strategies, real estate, and alternative investments. Focus on wealth preservation, tax efficiency, and legacy planning.",
-    colorClass: "text-purple-700",
-    bgClass: "bg-purple-50",
-    borderClass: "border-purple-300",
+    colorClass: "text-[var(--color-purple)]",
+    bgClass: "bg-[var(--color-purple-50)]",
+    borderClass: "border-[var(--color-purple)]/30",
   },
   "Lean FI": {
     label: "Lean FI",
     description:
       "You're on a solid path with strong financial habits. Your savings rate and emergency fund are good, and you have a clear vision of early retirement. The remaining gaps are minor — tax optimization, a slightly higher savings rate, or a few more years of contributions will get you to full FI. Keep doing what you're doing with small refinements.",
-    colorClass: "text-green-700",
-    bgClass: "bg-green-50",
-    borderClass: "border-green-300",
+    colorClass: "text-[var(--color-success)]",
+    bgClass: "bg-[var(--color-success)]/10",
+    borderClass: "border-[var(--color-success)]/30",
   },
   "Barista FI": {
     label: "Barista FI",
     description:
       "You're making great progress and could cover essential expenses through investments alone — you're not starting from zero. You likely need to supplement with part-time income or reduce expenses slightly to fully close the gap. A Barista FI approach lets you transition to lighter work while building to full FI.",
-    colorClass: "text-blue-700",
-    bgClass: "bg-blue-50",
-    borderClass: "border-blue-300",
+    colorClass: "text-[var(--color-blue)]",
+    bgClass: "bg-[var(--color-blue-50)]",
+    borderClass: "border-[var(--color-blue)]/30",
   },
   "Coast FI": {
     label: "Coast FI",
     description:
       "You're building serious momentum. If you stopped saving today and let investments grow, you'd likely reach FI by traditional retirement age. The next phase is either accelerating savings to reach FI earlier, or ensuring your investment strategy is optimized for long-term compound growth. You're past the hardest part.",
-    colorClass: "text-amber-700",
-    bgClass: "bg-amber-50",
-    borderClass: "border-amber-300",
+    colorClass: "text-[var(--color-warning)]",
+    bgClass: "bg-[var(--color-warning)]/10",
+    borderClass: "border-[var(--color-warning)]/30",
   },
   "Pre-FI": {
     label: "Pre-FI",
@@ -243,7 +243,7 @@ export function FireReadinessQuiz() {
   // ── Header ──────────────────────────────────────────────────────────────────
   const header = (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
       <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -393,9 +393,9 @@ export function FireReadinessQuiz() {
               <div className="flex items-center gap-2 flex-shrink-0">
                 <span className={`font-semibold text-xs ${
                   answers[i] === 3
-                    ? "text-green-600"
+                    ? "text-[var(--color-success)]"
                     : answers[i] === 0
-                    ? "text-red-500"
+                    ? "text-[var(--color-error)]"
                     : "text-primary"
                 }`}>
                   {answers[i]}/3

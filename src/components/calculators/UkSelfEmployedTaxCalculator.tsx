@@ -456,17 +456,17 @@ export function UkSelfEmployedTaxCalculator() {
 
       {/* Comparison View */}
       {viewMode === "comparison" && (
-        <div className="rounded-card border border-blue-300 bg-blue-50 p-6">
+        <div className="rounded-card border border-info/30 bg-info/5 p-6">
           <div className="flex items-center gap-2 mb-4">
-            <svg className="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="w-5 h-5 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
             </svg>
-            <h3 className="text-sm font-semibold text-blue-700">Scenario Comparison</h3>
+            <h3 className="text-sm font-semibold text-info">Scenario Comparison</h3>
           </div>
-          <p className="text-xs text-blue-600 mb-4">Compare your current expenses vs. 50% of current expenses</p>
+          <p className="text-xs text-info mb-4">Compare your current expenses vs. 50% of current expenses</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Current Scenario */}
-            <div className="bg-white rounded-lg p-4 border border-blue-200">
+            <div className="bg-white rounded-lg p-4 border border-info/20">
               <p className="text-xs font-bold text-primary mb-3">Current ({formatGBP(expenses)} expenses)</p>
               <div className="space-y-2">
                 <div className="flex justify-between">
@@ -475,11 +475,11 @@ export function UkSelfEmployedTaxCalculator() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-xs text-secondary">Total Tax</span>
-                  <span className="text-xs font-semibold text-red-600">{formatGBP(Math.round(result.totalTax))}</span>
+                  <span className="text-xs font-semibold text-error">{formatGBP(Math.round(result.totalTax))}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-xs text-secondary">Monthly Take-Home</span>
-                  <span className="text-xs font-semibold text-green-700">{formatGBP2(result.netAfterTax / 12)}</span>
+                  <span className="text-xs font-semibold text-success">{formatGBP2(result.netAfterTax / 12)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-xs text-secondary">Effective Tax Rate</span>
@@ -488,7 +488,7 @@ export function UkSelfEmployedTaxCalculator() {
               </div>
             </div>
             {/* Compare Scenario */}
-            <div className="bg-white rounded-lg p-4 border border-blue-200">
+            <div className="bg-white rounded-lg p-4 border border-info/20">
               <p className="text-xs font-bold text-primary mb-3">Compare ({formatGBP(compareScenario.expenses)} expenses)</p>
               <div className="space-y-2">
                 <div className="flex justify-between">
@@ -497,11 +497,11 @@ export function UkSelfEmployedTaxCalculator() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-xs text-secondary">Total Tax</span>
-                  <span className="text-xs font-semibold text-red-600">{formatGBP(Math.round(compareScenario.result.totalTax))}</span>
+                  <span className="text-xs font-semibold text-error">{formatGBP(Math.round(compareScenario.result.totalTax))}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-xs text-secondary">Monthly Take-Home</span>
-                  <span className="text-xs font-semibold text-green-700">{formatGBP2(compareScenario.result.netAfterTax / 12)}</span>
+                  <span className="text-xs font-semibold text-success">{formatGBP2(compareScenario.result.netAfterTax / 12)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-xs text-secondary">Effective Tax Rate</span>
@@ -510,10 +510,10 @@ export function UkSelfEmployedTaxCalculator() {
               </div>
             </div>
           </div>
-          <div className="mt-4 p-3 bg-blue-100 rounded-lg">
+          <div className="mt-4 p-3 bg-info/10 rounded-lg">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-blue-700">Difference in Monthly Take-Home</span>
-              <span className={`text-sm font-bold ${compareScenario.result.netAfterTax > result.netAfterTax ? 'text-green-700' : 'text-red-600'}`}>
+              <span className="text-xs font-semibold text-info">Difference in Monthly Take-Home</span>
+              <span className={`text-sm font-bold ${compareScenario.result.netAfterTax > result.netAfterTax ? 'text-success' : 'text-error'}`}>
                 {compareScenario.result.netAfterTax > result.netAfterTax ? '+' : ''}{formatGBP2((compareScenario.result.netAfterTax - result.netAfterTax) / 12)}/month
               </span>
             </div>
@@ -523,20 +523,20 @@ export function UkSelfEmployedTaxCalculator() {
 
       {/* Scenarios View (Best/Worst/Expected) */}
       {viewMode === "scenarios" && (
-        <div className="rounded-card border border-purple-200 bg-purple-50 p-6">
+        <div className="rounded-card border border-[var(--color-purple)]/20 bg-[var(--color-purple-50)] p-6">
           <div className="flex items-center gap-2 mb-4">
-            <svg className="w-5 h-5 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="w-5 h-5 text-[var(--color-purple)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
-            <h3 className="text-sm font-semibold text-purple-700">Scenario Analysis</h3>
+            <h3 className="text-sm font-semibold text-[var(--color-purple)]">Scenario Analysis</h3>
           </div>
-          <p className="text-xs text-purple-600 mb-4">Explore how expense variations affect your tax position</p>
+          <p className="text-xs text-[var(--color-purple)] mb-4">Explore how expense variations affect your tax position</p>
           <div className="space-y-3">
             {scenarioAnalysis.map((scenario) => {
               const isConservative = scenario.label.includes("Conservative");
               const isOptimistic = scenario.label.includes("Optimistic");
-              const bgClass = isConservative ? "bg-red-50 border-red-200" : isOptimistic ? "bg-green-50 border-green-200" : "bg-blue-50 border-blue-200";
-              const textClass = isConservative ? "text-red-700" : isOptimistic ? "text-green-700" : "text-blue-700";
+              const bgClass = isConservative ? "bg-error/5 border-error/20" : isOptimistic ? "bg-success/5 border-success/20" : "bg-info/5 border-info/20";
+              const textClass = isConservative ? "text-error" : isOptimistic ? "text-success" : "text-info";
               return (
                 <div key={scenario.label} className={`rounded-lg p-4 border ${bgClass}`}>
                   <div className="flex items-center justify-between mb-3">
@@ -550,11 +550,11 @@ export function UkSelfEmployedTaxCalculator() {
                     </div>
                     <div>
                       <p className="text-xs text-secondary">Total Tax</p>
-                      <p className="text-sm font-semibold text-red-600">{formatGBP(Math.round(scenario.result.totalTax))}</p>
+                      <p className="text-sm font-semibold text-error">{formatGBP(Math.round(scenario.result.totalTax))}</p>
                     </div>
                     <div>
                       <p className="text-xs text-secondary">Monthly Take-Home</p>
-                      <p className={`text-sm font-semibold ${isOptimistic ? "text-green-700" : "text-primary"}`}>
+                      <p className={`text-sm font-semibold ${isOptimistic ? "text-success" : "text-primary"}`}>
                         {formatGBP2(scenario.result.netAfterTax / 12)}
                       </p>
                     </div>
@@ -569,9 +569,9 @@ export function UkSelfEmployedTaxCalculator() {
               );
             })}
           </div>
-          <div className="mt-4 p-3 bg-purple-100 rounded-lg">
+          <div className="mt-4 p-3 bg-[var(--color-purple)]/10 rounded-lg">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-purple-700">Range of Monthly Take-Home</span>
+              <span className="text-xs font-semibold text-[var(--color-purple)]">Range of Monthly Take-Home</span>
               <span className="text-sm font-bold text-primary">
                 {formatGBP2(scenarioAnalysis[0].result.netAfterTax / 12)} — {formatGBP2(scenarioAnalysis[2].result.netAfterTax / 12)}
               </span>
@@ -582,14 +582,14 @@ export function UkSelfEmployedTaxCalculator() {
 
       {/* Saved Scenarios View */}
       {viewMode === "saved" && (
-        <div className="rounded-card border border-amber-200 bg-amber-50 p-6">
+        <div className="rounded-card border border-warning/30 bg-warning/5 p-6">
           <div className="flex items-center gap-2 mb-4">
-            <svg className="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="w-5 h-5 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
               <polyline points="17 21 17 13 7 13 7 21"/>
               <polyline points="7 3 7 8 15 8"/>
             </svg>
-            <h3 className="text-sm font-semibold text-amber-700">Saved Scenarios</h3>
+            <h3 className="text-sm font-semibold text-warning">Saved Scenarios</h3>
           </div>
           {savedScenarios.length === 0 ? (
             <div className="text-center py-8">
@@ -601,7 +601,7 @@ export function UkSelfEmployedTaxCalculator() {
               {savedScenarios.map((scenario) => {
                 const savedResult = computeSelfEmployedTax(scenario.turnover, scenario.expenses);
                 return (
-                  <div key={scenario.id} className="bg-white rounded-lg p-4 border border-amber-200">
+                  <div key={scenario.id} className="bg-white rounded-lg p-4 border border-warning/20">
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <p className="text-sm font-semibold text-primary">{scenario.name}</p>
@@ -614,7 +614,7 @@ export function UkSelfEmployedTaxCalculator() {
                       </div>
                       <button
                         onClick={() => handleDeleteScenario(scenario.id)}
-                        className="text-red-500 hover:text-red-700 p-1"
+                        className="text-error/70 hover:text-error p-1"
                         title="Delete scenario"
                       >
                         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -630,11 +630,11 @@ export function UkSelfEmployedTaxCalculator() {
                       </div>
                       <div>
                         <p className="text-xs text-secondary">Total Tax</p>
-                        <p className="text-sm font-semibold text-red-600">{formatGBP(Math.round(savedResult.totalTax))}</p>
+                        <p className="text-sm font-semibold text-error">{formatGBP(Math.round(savedResult.totalTax))}</p>
                       </div>
                       <div>
                         <p className="text-xs text-secondary">Monthly</p>
-                        <p className="text-sm font-semibold text-green-700">{formatGBP2(savedResult.netAfterTax / 12)}</p>
+                        <p className="text-sm font-semibold text-success">{formatGBP2(savedResult.netAfterTax / 12)}</p>
                       </div>
                     </div>
                     <button
@@ -649,7 +649,7 @@ export function UkSelfEmployedTaxCalculator() {
               {savedScenarios.length > 0 && (
                 <button
                   onClick={() => persistScenarios([])}
-                  className="w-full mt-2 px-4 py-2 border border-red-300 text-red-600 text-xs font-medium rounded-lg hover:bg-red-50 transition-colors"
+                  className="w-full mt-2 px-4 py-2 border border-error/30 text-error text-xs font-medium rounded-lg hover:bg-error/5 transition-colors"
                 >
                   Clear All Saved Scenarios
                 </button>

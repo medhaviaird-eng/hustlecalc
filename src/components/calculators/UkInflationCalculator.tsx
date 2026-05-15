@@ -173,7 +173,7 @@ export function UkInflationCalculator() {
             </label>
           </div>
           <div className="bg-amber-50 border border-amber-300 rounded-card p-4 hover:bg-amber-100/50 transition-colors">
-            <p className="text-xs text-amber-800 leading-relaxed">
+            <p className="text-xs text-amber-900 leading-relaxed">
               <strong>Understanding inflation:</strong> Inflation measures how quickly prices rise over time. At 3% inflation, something costing £100 today will cost £103 next year. This means your money buys less in the future.
             </p>
           </div>

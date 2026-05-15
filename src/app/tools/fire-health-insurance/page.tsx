@@ -92,8 +92,8 @@ export default function FireHealthInsuranceCalculatorPage() {
       </p>
 
       {/* Disclaimer */}
-      <div className="bg-amber-50 border border-amber-300 rounded-card p-4 mb-10 max-w-2xl">
-        <p className="text-amber-800 text-sm leading-relaxed">
+      <div className="bg-warning/10 border border-warning/30 rounded-card p-4 mb-10 max-w-2xl">
+        <p className="text-warning text-sm leading-relaxed">
           <strong>Disclaimer:</strong> Estimates only. Actual ACA premiums and subsidies vary by
           plan, income verification, state, and individual circumstances. Get real quotes from
           Healthcare.gov or a licensed insurance broker before making retirement decisions.

@@ -248,11 +248,11 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
   return (
     <>
       <CalculatorActions calculatorName="Mortgage Overpayment" resultsSummary={resultsSummary} />
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-success/10 border border-primary/15 p-6">
         <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
+        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-success/10 rounded-full blur-2xl" />
         <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-success flex items-center justify-center shadow-lg shadow-primary/20">
             <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
               <polyline points="9 22 9 12 15 12 15 22" />
@@ -317,7 +317,7 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
               ]}
             />
             {mortgageType === "interest-only" && (
-              <p className="text-xs text-amber-700">
+              <p className="text-xs text-warning">
                 With interest-only, your monthly payment is lower but you must repay the full capital at the end. Overpayments are the only way to reduce the balance.
               </p>
             )}
@@ -341,8 +341,8 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
               />
 
               {exceedsLimit && (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                  <p className="text-xs text-amber-800">
+                <div className="bg-warning/10 border border-warning/30 rounded-lg px-3 py-2">
+                  <p className="text-xs text-warning">
                     Monthly overpayment exceeds 10% annual limit ({formatGBP(monthlyLimit)}/month). Some lenders may charge early repayment fees on amounts above this threshold.
                   </p>
                 </div>
@@ -392,7 +392,7 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
                           <td className="text-right py-2 px-3 text-secondary tabular-nums">{formatGBP2(normalRow.interestPaid)}</td>
                           <td className="text-right py-2 px-3 text-primary font-semibold tabular-nums">{formatGBP2(row.closingBalance)}</td>
                           <td className="text-right py-2 px-3 text-primary tabular-nums">{formatGBP2(row.interestPaid)}</td>
-                          <td className={`text-right py-2 px-3 tabular-nums font-semibold ${intSaved > 0 ? 'text-green-600' : 'text-secondary'}`}>
+                          <td className={`text-right py-2 px-3 tabular-nums font-semibold ${intSaved > 0 ? 'text-success' : 'text-secondary'}`}>
                             {intSaved > 0 ? formatGBP2(intSaved) : '—'}
                           </td>
                         </tr>
@@ -428,16 +428,16 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
                   <p className="text-base font-semibold text-primary">{formatPayoffDate(noOverpayment.payoffDate)}</p>
                   <p className="text-xs text-secondary">{noOverpayment.payoffYears.toFixed(1)} years remaining</p>
                 </div>
-                <div className="bg-green-50 rounded-lg p-3">
+                <div className="bg-success/10 rounded-lg p-3">
                   <p className="text-xs text-secondary mb-1">With Overpayment</p>
-                  <p className="text-base font-semibold text-green-700">{formatPayoffDate(withOverpayment.payoffDate)}</p>
+                  <p className="text-base font-semibold text-success">{formatPayoffDate(withOverpayment.payoffDate)}</p>
                   <p className="text-xs text-secondary">{withOverpayment.payoffYears.toFixed(1)} years remaining</p>
                 </div>
               </div>
 
               {monthsSaved > 0 && (
-                <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-center">
-                  <p className="text-sm font-semibold text-green-700">
+                <div className="bg-success/10 border border-success/40 rounded-lg px-3 py-2 text-center">
+                  <p className="text-sm font-semibold text-success">
                     {overpaymentYears > 0 && `${overpaymentYears}y `}{overpaymentMonths > 0 && `${overpaymentMonths}m`} earlier payoff
                   </p>
                 </div>
@@ -459,10 +459,10 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
                     <span className="text-sm text-secondary line-through tabular-nums">{normal}</span>
                     {highlight && saved !== undefined && saved > 0 && (
                       <>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
                           <path d="M5 12h14M12 5l7 7-7 7" />
                         </svg>
-                        <span className="text-sm font-semibold text-green-600 tabular-nums">{overpay}</span>
+                        <span className="text-sm font-semibold text-success tabular-nums">{overpay}</span>
                       </>
                     )}
                     {!highlight && <span className="text-sm font-semibold text-primary tabular-nums">{overpay}</span>}
@@ -491,7 +491,7 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
                 Most UK residential mortgages allow 10% overpayment per year without early repayment charges. Amounts above this may incur fees — check your mortgage terms.
               </p>
               {interestSaved > 10000 && (
-                <p className="text-xs text-green-700 font-medium mt-1">
+                <p className="text-xs text-success font-medium mt-1">
                   At this rate, your overpayments could save you enough to repay your mortgage years earlier.
                 </p>
               )}

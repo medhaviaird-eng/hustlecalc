@@ -29,8 +29,8 @@ interface AmortizationChartProps {
   interestColor?: string;
 }
 
-const DEFAULT_PRINCIPAL = "#0F4C5C";  // primary
-const DEFAULT_INTEREST = "#D97706";   // warning amber
+const DEFAULT_PRINCIPAL = "var(--color-primary)";
+const DEFAULT_INTEREST = "var(--color-chart-ss)";
 
 export function AmortizationChart({
   entries,

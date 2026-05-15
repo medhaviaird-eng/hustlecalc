@@ -133,7 +133,7 @@ export function UkRentAffordabilityCalculator() {
       </div>
 
       <div className="bg-gradient-to-r from-amber-50/80 to-amber-50/50 border border-amber-200/60 rounded-card p-4 hover:shadow-sm transition-shadow duration-200">
-        <p className="text-xs text-amber-800 leading-relaxed">
+        <p className="text-xs text-amber-900 leading-relaxed">
           <strong>Rule of thumb:</strong> Rent should be ≤ 30-33% of your gross monthly income to leave room for bills, savings, and a comfortable lifestyle. Above 40% is generally considered "rent burdened."
         </p>
       </div>

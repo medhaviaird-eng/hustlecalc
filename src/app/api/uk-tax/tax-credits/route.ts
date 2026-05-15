@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { WORKING_TAX_CREDIT, CHILD_TAX_CREDIT } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { validateBody } from "@/lib/api-validation";
+import { TaxCreditsSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
 
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
+const CHILDCARE_COSTS_MAP: Record<string, number> = { none: 0, low: 6000, medium: 12000, high: 18000 };
 
 // POST /api/uk-tax/tax-credits — working tax credit and child tax credit calculation
 export async function POST(req: NextRequest) {
@@ -23,32 +23,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: {
-    age?: unknown;
-    isLoneParent?: unknown;
-    isDisabled?: unknown;
-    isSeverelyDisabled?: unknown;
-    numberOfChildren?: unknown;
-    annualIncome?: unknown;
-    childcareCosts?: unknown;
-    hoursPerWeek?: unknown;
-  };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, TaxCreditsSchema);
+  if ("error" in parsed) return parsed.error;
 
-  const age = clamp(Math.floor(Number(body.age ?? 30)), 16, 70);
-  const isLoneParent = Boolean(body.isLoneParent);
-  const isDisabled = Boolean(body.isDisabled);
-  const isSeverelyDisabled = Boolean(body.isSeverelyDisabled);
-  const numChildren = clamp(Math.floor(Number(body.numberOfChildren ?? 0)), 0, 10);
-  const annualIncome = clamp(Number(body.annualIncome ?? 0), 0, 200_000);
-  const childcareCostsRaw = String(body.childcareCosts ?? "none");
-  const childcareCostsMap: Record<string, number> = { none: 0, low: 6000, medium: 12000, high: 18000 };
-  const childcareAmount = childcareCostsMap[childcareCostsRaw] ?? 0;
-  const hoursPerWeek = clamp(Math.floor(Number(body.hoursPerWeek ?? 35)), 0, 80);
+  const { age, isLoneParent, isDisabled, isSeverelyDisabled, numberOfChildren, annualIncome, childcareCosts, hoursPerWeek } = parsed.data;
+  const childcareAmount = CHILDCARE_COSTS_MAP[childcareCosts] ?? 0;
+  const numChildren = numberOfChildren;
 
   const childcareEligibleAmount = childcareAmount;
 

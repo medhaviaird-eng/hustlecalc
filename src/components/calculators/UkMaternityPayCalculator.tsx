@@ -298,7 +298,7 @@ export function UkMaternityPayCalculator() {
       {/* Case Mode Banner */}
       {caseMode !== "expected" && (
         <div className={`rounded-card p-4 border ${caseMode === "best" ? "bg-green-50/80 border-green-200/60" : "bg-red-50/80 border-red-200/60"}`}>
-          <p className={`text-xs font-medium ${caseMode === "best" ? "text-green-800" : "text-red-800"}`}>
+          <p className={`text-xs font-medium ${caseMode === "best" ? "text-green-900" : "text-red-800"}`}>
             {caseMode === "best" ? "Best Case: Full 90% pay maintained throughout (e.g., employer tops up pay)." : "Worst Case: Flat rate applies from week 1 (e.g., employer pay cuts or earnings near threshold)."}
           </p>
         </div>
@@ -396,7 +396,7 @@ export function UkMaternityPayCalculator() {
                       <circle cx="12" cy="12" r="10" />
                       <path d="M12 8v4M12 16h.01" />
                     </svg>
-                    <p className="text-xs text-amber-800 leading-relaxed">
+                    <p className="text-xs text-amber-900 leading-relaxed">
                       <strong>Weeks 27-52 are unpaid.</strong> SMP covers 39 weeks total. You may be eligible for Extended Unpaid Parental Leave or shared parental leave.
                     </p>
                   </div>
@@ -592,7 +592,7 @@ export function UkMaternityPayCalculator() {
               ) : (
                 <>
                   <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-                    <p className="text-xs text-amber-800 leading-relaxed">
+                    <p className="text-xs text-amber-900 leading-relaxed">
                       <strong>Freelancer / contractor:</strong> No SMP eligibility as a self-employed worker. Maternity Allowance may be available if you have paid enough Class 2 NICs.
                     </p>
                   </div>
@@ -602,7 +602,7 @@ export function UkMaternityPayCalculator() {
 
               {inputs.partnerAlsoClaiming && (
                 <div className="bg-green-50 border border-green-300 rounded-card p-4">
-                  <p className="text-xs text-green-800 leading-relaxed">
+                  <p className="text-xs text-green-900 leading-relaxed">
                     <strong>Shared claim:</strong> Partners who both qualify can split SMP/MA claims, or one partner can claim while the other takes Shared Parental Leave. This may increase total household income during the leave period.
                   </p>
                 </div>

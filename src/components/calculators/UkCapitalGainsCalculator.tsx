@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { CGT_RATES } from "@/lib/uk-tax-data";
+import { TaxBreakdownChart, TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 export function UkCapitalGainsCalculator() {
@@ -61,6 +62,14 @@ export function UkCapitalGainsCalculator() {
   const displayCgtRate = apiResult?.cgtRate ?? clientCgtRate;
   const displayCgt = apiResult?.cgt ?? clientCgt;
   const displayNetProceeds = apiResult?.netProceeds ?? clientNetProceeds;
+
+  const cgtChartData: TaxBreakdownData = {
+    incomeTax: displayCgt,
+    nationalInsurance: 0,
+    studentLoan: 0,
+    pension: 0,
+    netAnnual: displayNetProceeds,
+  };
 
   const resultsSummary = `Sale proceeds: ${formatGBP(proceeds)}, Cost: ${formatGBP(cost)}, Asset type: ${assetType}, CGT: ${formatGBP(Math.round(displayCgt))}, Net: ${formatGBP(Math.round(displayNetProceeds))}`;
 
@@ -147,7 +156,7 @@ export function UkCapitalGainsCalculator() {
           />
           {isProperty && (
             <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>Private Residence Relief:</strong> If this was your main home, you may qualify for full or partial PRR, significantly reducing or eliminating CGT. Consult a tax adviser.
               </p>
             </div>
@@ -169,6 +178,9 @@ export function UkCapitalGainsCalculator() {
             sublabel={`${(displayCgtRate * 100).toFixed(0)}% rate on ${formatGBP(Math.round(displayTaxableGain))} taxable gain`}
             variant="primary"
           />
+          {displayTaxableGain > 0 && (
+            <TaxBreakdownChart data={cgtChartData} grossAnnual={proceeds} />
+          )}
           <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
             <p className="text-xs uppercase tracking-wider text-primary font-medium">Gain Breakdown</p>
             <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">

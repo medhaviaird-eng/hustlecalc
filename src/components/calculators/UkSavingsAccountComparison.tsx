@@ -114,12 +114,12 @@ export function UkSavingsAccountComparison() {
   ) as Record<string, (typeof ACCOUNT_TYPES)[number]>;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500/10 via-primary/5 to-blue-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-6 -right-6 w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-success/10 via-primary/5 to-info/10 border border-primary/15 p-6">
+      <div className="absolute -top-6 -right-6 w-32 h-32 bg-success/20 rounded-full blur-3xl" />
       <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/15 rounded-full blur-2xl" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-blue-500/5 rounded-full blur-3xl" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-info/5 rounded-full blur-3xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-primary flex items-center justify-center shadow-lg shadow-emerald-500/20 ring-1 ring-white/10">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-success to-primary flex items-center justify-center shadow-lg shadow-success/20 ring-1 ring-white/10">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0l2-1M3 7l2 1M9 7l2 1M15 7l2 1M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
             <path d="M12 12v4M8 14h8"/>
@@ -178,15 +178,15 @@ export function UkSavingsAccountComparison() {
         </label>
       </div>
 
-      <div className="bg-gradient-to-r from-blue-50/80 to-blue-50/40 border border-blue-200/60 rounded-xl p-5 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300">
+      <div className="bg-gradient-to-r from-info/10 to-info/5 border border-info/20 rounded-xl p-5 hover:shadow-lg hover:shadow-info/10 transition-all duration-300">
         <div className="flex items-center gap-2 mb-2">
-          <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="w-4 h-4 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10"/>
             <path d="M12 16v-4M12 8h.01"/>
           </svg>
-          <p className="text-xs uppercase tracking-wider text-blue-700 font-medium">Key Facts</p>
+          <p className="text-xs uppercase tracking-wider text-info font-medium">Key Facts</p>
         </div>
-        <p className="text-sm text-blue-800 leading-relaxed">
+        <p className="text-sm text-info leading-relaxed">
           <strong>Personal Savings Allowance (PSA):</strong> Basic rate taxpayers can earn £1,000 interest tax-free. Higher rate taxpayers get £500. Additional rate taxpayers get no PSA. ISAs provide unlimited tax-free interest.
         </p>
       </div>
@@ -194,7 +194,7 @@ export function UkSavingsAccountComparison() {
   );
 
   const topRight = (
-    <div className="rounded-2xl bg-gradient-to-br from-green-600 via-green-600/95 to-green-600/90 p-6 shadow-xl shadow-green-600/20 hover:shadow-2xl hover:shadow-green-600/25 hover:scale-[1.02] transition-all duration-300">
+    <div className="rounded-2xl bg-gradient-to-br from-success via-success/95 to-success/90 p-6 shadow-xl shadow-success/20 hover:shadow-2xl hover:shadow-success/25 hover:scale-[1.02] transition-all duration-300">
       <ResultCard
         label="Best Option"
         value={bestAccount.name}

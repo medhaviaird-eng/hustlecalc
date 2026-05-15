@@ -8,11 +8,11 @@ export const UK_INCOME_TAX_BANDS = {
   additionalRate: { threshold: Infinity, rate: 0.45 },
 };
 
-// Scotland has its own bands (2026-27)
+// Scotland has its own bands (2025-26) — 2026-27 bands not yet confirmed by HMRC Scotland
 export const SCOTTISH_TAX_BANDS = {
   starterRate: { threshold: 2306, rate: 0.19 },
-  basicRate: { threshold: 14866, rate: 0.20 },
-  intermediateRate: { threshold: 26156, rate: 0.21 },
+  basicRate: { threshold: 14673, rate: 0.20 },
+  intermediateRate: { threshold: 26205, rate: 0.21 },
   higherRate: { threshold: 75000, rate: 0.42 },
   advancedRate: { threshold: 125570, rate: 0.45 },
   topRate: { threshold: Infinity, rate: 0.47 },
@@ -50,7 +50,7 @@ export const STUDENT_LOAN_THRESHOLDS = {
   postgraduate: 21000,
 };
 
-// Capital Gains Tax 2024-25
+// Capital Gains Tax 2026-27
 export const CGT_RATES = {
   basicRate: 0.18,
   higherRate: 0.24,
@@ -75,7 +75,7 @@ export const CHILD_BENEFIT_RATES = {
   hctcRate: 0.10,
 };
 
-// SMP 2024-25
+// SMP 2026-27
 export const SMP_RATES = {
   flatRate: 184.03,
   standardRateWeeks: 6,
@@ -91,10 +91,10 @@ export const STATE_PENSION = {
 // Student loan repayment rate (all plans)
 export const STUDENT_LOAN_REPAYMENT_RATE = 0.09;
 
-// Trading Allowance 2024-25
+// Trading Allowance 2026-27
 export const TRADING_ALLOWANCE = 1000;
 
-// Class 3 NI Voluntary Contributions 2024-25 (for filling gap years)
+// Class 3 NI Voluntary Contributions 2026-27 (for filling gap years)
 export const CLASS3_NI_RATES = {
   "2024-25": 15.85,
   "2023-24": 15.85,

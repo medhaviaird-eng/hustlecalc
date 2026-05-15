@@ -2,12 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { ISA_LIMITS } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { validateBody } from "@/lib/api-validation";
+import { LifetimeISASchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 const LISA_ANNUAL_LIMIT = ISA_LIMITS.lifetime;
 const LISA_BONUS_RATE = 0.25;
@@ -44,18 +42,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { annualContribution?: unknown; years?: unknown; growthRate?: unknown; goal?: unknown; alreadyContributed?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, LifetimeISASchema);
+  if ("error" in parsed) return parsed.error;
 
-  const annualContribution = clamp(Number(body.annualContribution ?? 4000), 0, LISA_ANNUAL_LIMIT);
-  const years = clamp(Math.floor(Number(body.years ?? 25)), 1, 50);
-  const growthRate = clamp(Number(body.growthRate ?? 5), 0, 20);
-  const goal = ["first_home", "retirement", "other"].includes(body.goal as string) ? (body.goal as string) : "first_home";
-  const alreadyContributed = clamp(Number(body.alreadyContributed ?? 0), 0, LISA_ANNUAL_LIMIT * years);
+  const { annualContribution, years, growthRate, goal, alreadyContributed } = parsed.data;
 
   const balanceWithoutLISA = calcLisaBalance(annualContribution, growthRate, years, false);
   const balanceWithLISA = calcLisaBalance(annualContribution, growthRate, years, true);

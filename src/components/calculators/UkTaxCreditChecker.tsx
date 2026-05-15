@@ -266,7 +266,7 @@ export function UkTaxCreditChecker() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div>
-            <p className="text-sm font-semibold text-amber-800 mb-1">Estimate Only</p>
+            <p className="text-sm font-semibold text-amber-900 mb-1">Estimate Only</p>
             <p className="text-xs text-amber-700 leading-relaxed">
               Tax credit amounts shown are estimates based on 2024-25 rates. Use the official <a href="https://www.gov.uk/tax-credits-calculator" target="_blank" rel="noopener noreferrer" className="underline font-medium hover:text-amber-900">HMRC tax credits calculator</a> for precise figures.
             </p>

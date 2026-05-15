@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { CGT_RATES } from "@/lib/uk-tax-data";
+import { TaxBreakdownChart, TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface TimelineEvent {
@@ -88,6 +89,14 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
   const displayCgt = apiResult?.cgt ?? cgt;
   const displayNetAfterTax = apiResult?.netAfterTax ?? netAfterTax;
   const displayCgtRate = apiResult?.cgtRate ?? rate;
+
+  const cryptoChartData: TaxBreakdownData = {
+    incomeTax: displayCgt,
+    nationalInsurance: 0,
+    studentLoan: 0,
+    pension: 0,
+    netAnnual: displayNetAfterTax,
+  };
 
   const generateTimeline = (): TimelineEvent[] => {
     const months = ['Jan', 'Apr', 'Jul', 'Oct'];
@@ -195,7 +204,7 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
                 <line x1="12" y1="9" x2="12" y2="13"/>
                 <line x1="12" y1="17" x2="12.01" y2="17"/>
               </svg>
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>Cost basis note:</strong> Using FIFO (First In, First Out) vs Average Cost can significantly affect your gain. Consider speaking to a crypto-specialist accountant.
               </p>
             </div>
@@ -239,17 +248,17 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
                   <div className="space-y-3 pl-6">
                     {timeline.map((event, i) => (
                       <div key={i} className="relative group">
-                        <div className={`absolute left-[-22px] top-1.5 w-3.5 h-3.5 rounded-full border-2 ${event.gain > 0 ? 'bg-green-500 border-green-500' : 'bg-gray-200 border-gray-300'} group-hover:scale-125 transition-transform`}></div>
+                        <div className={`absolute left-[-22px] top-1.5 w-3.5 h-3.5 rounded-full border-2 ${event.gain > 0 ? 'bg-success border-success' : 'bg-gray-200 border-gray-300'} group-hover:scale-125 transition-transform`}></div>
                         <div className="bg-gradient-to-r from-primary/5 to-transparent rounded-lg p-3 text-xs border border-primary/10 group-hover:border-primary/20 transition-colors">
                           <div className="flex justify-between items-center">
                             <span className="font-semibold text-primary">{event.month}</span>
-                            <span className={`px-2 py-0.5 rounded-full text-xs ${event.gain > 0 ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                            <span className={`px-2 py-0.5 rounded-full text-xs ${event.gain > 0 ? 'bg-success/10 text-success' : 'bg-gray-100 text-gray-500'}`}>
                               {event.gain > 0 ? `+${formatGBP(Math.round(event.gain))}` : `-${formatGBP(Math.round(Math.abs(event.gain)))}`}
                             </span>
                           </div>
                           <div className="flex justify-between text-secondary mt-1.5">
                             <span>Proceeds: <span className="text-primary font-medium">{formatGBP(Math.round(event.proceeds))}</span></span>
-                            <span>CGT: <span className="text-red-600 font-medium">{formatGBP(Math.round(event.cgt))}</span></span>
+                            <span>CGT: <span className="text-error font-medium">{formatGBP(Math.round(event.cgt))}</span></span>
                           </div>
                         </div>
                       </div>
@@ -286,6 +295,10 @@ export function UkCryptoTaxCalculator({ calculatorSlug }: { calculatorSlug?: str
               variant={displayGrossGain < 0 ? "accent" : "primary"}
             />
           </div>
+
+          {displayGrossGain > 0 && displayCgt > 0 && (
+            <TaxBreakdownChart data={cryptoChartData} grossAnnual={disposalProceeds} />
+          )}
 
           <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
             <div className="flex items-center gap-2">

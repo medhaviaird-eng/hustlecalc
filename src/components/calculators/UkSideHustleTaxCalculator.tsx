@@ -131,13 +131,13 @@ export function UkSideHustleTaxCalculator() {
   ];
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-green-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-green-500/10 rounded-full blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-success/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
       <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-green-500/30 rounded-full" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-success/30 rounded-full" />
       <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-green-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-success flex items-center justify-center shadow-lg shadow-primary/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
           </svg>
@@ -194,8 +194,8 @@ export function UkSideHustleTaxCalculator() {
       />
 
       {country === "scotland" && (
-        <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-          <p className="text-xs text-amber-800 leading-relaxed">
+        <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
+          <p className="text-xs text-warning leading-relaxed">
             <strong>Scotland:</strong> Uses Starter 19% (first £2,306), Basic 20% (£2,306–£13,991), Intermediate 21% (£13,992–£25,100), Higher 42% (£25,101–£43,137), then 45%+. Different from England & Wales.
           </p>
         </div>
@@ -260,7 +260,7 @@ export function UkSideHustleTaxCalculator() {
         {taxItemRows.map((row) => (
           <div key={row.label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
             <span className={`text-sm ${row.isTotal ? "font-semibold text-primary" : "text-secondary"}`}>{row.label}</span>
-            <span className={`text-sm tabular-nums ${row.isTotal ? "font-bold text-red-600" : "font-semibold text-red-600"}`}>
+            <span className={`text-sm tabular-nums ${row.isTotal ? "font-bold text-error" : "font-semibold text-error"}`}>
               {formatGBP2(row.value)}
             </span>
           </div>
@@ -291,7 +291,7 @@ export function UkSideHustleTaxCalculator() {
         {deductionRows.map((row) => (
           <div key={row.label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
             <span className="text-sm text-secondary">{row.label}</span>
-            <span className={`text-sm font-semibold tabular-nums ${row.label === "Method" ? (useTradingAllowance ? "text-green-700" : "text-primary") : "text-primary"}`}>
+            <span className={`text-sm font-semibold tabular-nums ${row.label === "Method" ? (useTradingAllowance ? "text-success" : "text-primary") : "text-primary"}`}>
               {row.value}
             </span>
           </div>
@@ -299,14 +299,14 @@ export function UkSideHustleTaxCalculator() {
       </div>
 
       {mustRegister && (
-        <div className="rounded-card border border-amber-400 bg-amber-50 p-5 flex flex-col gap-2">
-          <p className="text-xs uppercase tracking-wider text-amber-800 font-medium">HMRC Registration Required</p>
-          <p className="text-sm font-semibold text-amber-900">You must register for Self Assessment</p>
-          <p className="text-xs text-amber-700 leading-relaxed">
+        <div className="rounded-card border border-warning bg-warning/10 p-5 flex flex-col gap-2">
+          <p className="text-xs uppercase tracking-wider text-warning font-medium">HMRC Registration Required</p>
+          <p className="text-sm font-semibold text-warning">You must register for Self Assessment</p>
+          <p className="text-xs text-warning/80 leading-relaxed">
             Register at <strong>gov.uk/self-assessment-tax-returns</strong> before 5 October after the tax year ends.
           </p>
           {needsMTD && (
-            <p className="text-xs text-amber-700 leading-relaxed mt-1">
+            <p className="text-xs text-warning/80 leading-relaxed mt-1">
               MTD (Making Tax Digital) applies — use approved software to submit quarterly updates.
             </p>
           )}
@@ -314,9 +314,9 @@ export function UkSideHustleTaxCalculator() {
       )}
 
       {!mustRegister && (
-        <div className="rounded-card border border-green-300 bg-green-50 p-5 flex flex-col gap-2">
-          <p className="text-xs uppercase tracking-wider text-green-800 font-medium">No Registration Required</p>
-          <p className="text-xs text-green-700 leading-relaxed">
+        <div className="rounded-card border border-success/30 bg-success/10 p-5 flex flex-col gap-2">
+          <p className="text-xs uppercase tracking-wider text-success font-medium">No Registration Required</p>
+          <p className="text-xs text-success/80 leading-relaxed">
             Your side income is below the £1,000 trading allowance threshold — no Self Assessment needed yet. Keep records in case your income grows.
           </p>
         </div>
@@ -345,12 +345,12 @@ export function UkSideHustleTaxCalculator() {
       )}
       <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
         <span className="text-sm text-secondary">Better option</span>
-        <span className={`text-sm font-bold tabular-nums ${useTradingAllowance ? "text-green-700" : "text-primary"}`}>
+        <span className={`text-sm font-bold tabular-nums ${useTradingAllowance ? "text-success" : "text-primary"}`}>
           {useTradingAllowance ? "Trading allowance" : "Actual expenses"}
         </span>
       </div>
       {!hasExpenses && (
-        <div className="mt-2 bg-blue-50 border border-blue-200 rounded p-3 text-xs text-blue-800">
+        <div className="mt-2 bg-info/10 border border-info/20 rounded p-3 text-xs text-info">
           With no expenses, the £1,000 trading allowance saves you <strong>{formatGBP2(Math.min(annualIncome, 1000) * 0.20)}</strong> in income tax alone. You do not need to keep receipts to use it.
         </div>
       )}
@@ -372,7 +372,7 @@ export function UkSideHustleTaxCalculator() {
           <span className="text-sm font-semibold text-primary tabular-nums">{row.value}</span>
         </div>
       ))}
-      <div className="mt-2 bg-blue-50 border border-blue-200 rounded p-3 text-xs text-blue-800">
+      <div className="mt-2 bg-info/10 border border-info/20 rounded p-3 text-xs text-info">
         Side hustle income is taxed at your <strong>marginal rate</strong> — the same rate as your employment income. Every extra £1 earns the same tax rate as your last £1 of salary.
       </div>
     </div>

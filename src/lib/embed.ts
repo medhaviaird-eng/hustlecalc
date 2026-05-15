@@ -136,6 +136,10 @@ export const CALCULATOR_MAP: Record<string, CalculatorEntry> = {
     name: "UK Capital Gains Calculator",
     importFn: () => import("@/components/calculators/UkCapitalGainsCalculator"),
   },
+  "uk-capital-gains-tax": {
+    name: "UK Capital Gains Tax Calculator",
+    importFn: () => import("@/components/calculators/UkCapitalGainsTaxCalculator"),
+  },
   "uk-capital-gains-loss-carryforward": {
     name: "UK Capital Gains Loss Carryforward Calculator",
     importFn: () => import("@/components/calculators/UkCapitalGainsLossCarryforwardCalculator"),
@@ -163,6 +167,116 @@ export const CALCULATOR_MAP: Record<string, CalculatorEntry> = {
   "uk-stamp-duty": {
     name: "UK Stamp Duty Calculator",
     importFn: () => import("@/components/calculators/UkStampDutyCalculator"),
+  },
+  // API-backed UK calculators — added 2026-05-15
+  "uk-dividend-tax": {
+    name: "UK Dividend Tax Calculator",
+    importFn: () => import("@/components/calculators/UkDividendTaxCalculator"),
+  },
+  "uk-child-benefit": {
+    name: "UK Child Benefit Calculator",
+    importFn: () => import("@/components/calculators/UkChildBenefitCalculator"),
+  },
+  "uk-crypto-tax": {
+    name: "UK Crypto Tax Calculator",
+    importFn: () => import("@/components/calculators/UkCryptoTaxCalculator"),
+  },
+  "uk-inheritance-tax": {
+    name: "UK Inheritance Tax Calculator",
+    importFn: () => import("@/components/calculators/UkInheritanceTaxCalculator"),
+  },
+  "uk-lifetime-isa": {
+    name: "UK Lifetime ISA Calculator",
+    importFn: () => import("@/components/calculators/UkLifetimeIsaDecisionCalculator"),
+  },
+  "uk-national-insurance-credits": {
+    name: "UK National Insurance Credits Calculator",
+    importFn: () => import("@/components/calculators/UkNationalInsuranceCreditsCalculator"),
+  },
+  "uk-national-insurance-gap": {
+    name: "UK National Insurance Gap Calculator",
+    importFn: () => import("@/components/calculators/UkNationalInsuranceGapCalculator"),
+  },
+  "uk-rental-yield": {
+    name: "UK Rental Yield Calculator",
+    importFn: () => import("@/components/calculators/UkRentalYieldCalculator"),
+  },
+  "uk-tax-credit": {
+    name: "UK Tax Credits Calculator",
+    importFn: () => import("@/components/calculators/UkTaxCreditChecker"),
+  },
+  "uk-bonus": {
+    name: "UK Bonus Calculator",
+    importFn: () => import("@/components/calculators/UkBonusCalculator"),
+  },
+  "uk-side-hustle-tax": {
+    name: "UK Side Hustle Tax Calculator",
+    importFn: () => import("@/components/calculators/UkSideHustleTaxCalculator"),
+  },
+  "uk-salary-sacrifice-optimizer": {
+    name: "UK Salary Sacrifice Optimizer",
+    importFn: () => import("@/components/calculators/UkSalarySacrificeOptimizer"),
+  },
+  // Additional embeddable UK calculators — added 2026-05-15
+  "uk-affordability": {
+    name: "UK Affordability Calculator",
+    importFn: () => import("@/components/calculators/UkAffordabilityCalculator"),
+  },
+  "uk-mortgage-affordability": {
+    name: "UK Mortgage Affordability Calculator",
+    importFn: () => import("@/components/calculators/UkMortgageAffordabilityCalculator"),
+  },
+  "uk-buy-vs-rent": {
+    name: "UK Buy vs Rent Calculator",
+    importFn: () => import("@/components/calculators/UkBuyVsRentCalculator"),
+  },
+  "uk-fire": {
+    name: "UK FIRE Calculator",
+    importFn: () => import("@/components/calculators/UkFireCalculator"),
+  },
+  "uk-sole-trader-vs-limited": {
+    name: "UK Sole Trader vs Limited Company Calculator",
+    importFn: () => import("@/components/calculators/UkSoleTraderVsLimitedCalculator"),
+  },
+  "uk-rent-affordability": {
+    name: "UK Rent Affordability Calculator",
+    importFn: () => import("@/components/calculators/UkRentAffordabilityCalculator"),
+  },
+  "uk-loan": {
+    name: "UK Loan Calculator",
+    importFn: () => import("@/components/calculators/UkLoanCalculator"),
+  },
+  "uk-car-finance": {
+    name: "UK Car Finance Calculator",
+    importFn: () => import("@/components/calculators/UkCarFinanceCalculator"),
+  },
+  "uk-credit-card-payoff": {
+    name: "UK Credit Card Payoff Calculator",
+    importFn: () => import("@/components/calculators/UkCreditCardPayoffCalculator"),
+  },
+  "uk-premium-bonds": {
+    name: "UK Premium Bonds Calculator",
+    importFn: () => import("@/components/calculators/UkPremiumBondsCalculator"),
+  },
+  "uk-isa": {
+    name: "UK ISA Calculator",
+    importFn: () => import("@/components/calculators/UkIsaCalculator"),
+  },
+  "uk-inflation": {
+    name: "UK Inflation Calculator",
+    importFn: () => import("@/components/calculators/UkInflationCalculator"),
+  },
+  "uk-marriage-allowance": {
+    name: "UK Marriage Allowance Calculator",
+    importFn: () => import("@/components/calculators/UkMarriageAllowanceCalculator"),
+  },
+  "uk-emergency-tax": {
+    name: "UK Emergency Tax Calculator",
+    importFn: () => import("@/components/calculators/UkEmergencyTaxCalculator"),
+  },
+  "uk-mortgage-overpayment": {
+    name: "UK Mortgage Overpayment Calculator",
+    importFn: () => import("@/components/calculators/UkMortgageOverpaymentCalculator"),
   },
 };
 

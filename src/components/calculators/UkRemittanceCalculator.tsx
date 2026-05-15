@@ -178,12 +178,12 @@ export function UkRemittanceCalculator() {
             {savings > 0.01 && (
               <div className="rounded-card border border-green-300 bg-green-50 p-5 flex flex-col gap-2 hover:bg-green-100/50 transition-colors duration-200">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-green-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="w-4 h-4 text-green-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-green-800 font-medium">Savings vs worst option</p>
+                  <p className="text-xs uppercase tracking-wider text-green-900 font-medium">Savings vs worst option</p>
                 </div>
-                <p className="text-xl font-bold text-green-800 tabular-nums">{formatGBP2(savings)}</p>
+                <p className="text-xl font-bold text-green-900 tabular-nums">{formatGBP2(savings)}</p>
                 <p className="text-xs text-green-700">
                   {best.opt.label} saves {formatGBP2(savings)} compared to {worst.opt.label}
                 </p>
@@ -232,7 +232,7 @@ export function UkRemittanceCalculator() {
 
       {/* Info box */}
       <div className="bg-amber-50 border border-amber-300 rounded-card p-4">
-        <p className="text-xs text-amber-800 leading-relaxed">
+        <p className="text-xs text-amber-900 leading-relaxed">
           <strong>Wise:</strong> charges a transparent flat fee and uses the mid-market rate — no hidden spread. Usually the cheapest for most transfers. Wise is regulated by the FCA.
           <br /><br />
           <strong>Revolut:</strong> free tier (£500/month) uses the mid-market rate. Above that, a spread is applied (0.5% standard, 1% above £1,000/month). The effective rate depends on your subscription tier and transfer volume.

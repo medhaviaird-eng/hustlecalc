@@ -2,12 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { STATE_PENSION, CLASS3_NI_RATES } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { validateBody } from "@/lib/api-validation";
+import { NICreditsSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 // POST /api/uk-tax/ni-credits — NI credits projection analysis
 export async function POST(req: NextRequest) {
@@ -23,21 +21,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { currentQualifyingYears?: unknown; gapYears?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, NICreditsSchema);
+  if ("error" in parsed) return parsed.error;
 
-  const currentQualifyingYears = clamp(Math.floor(Number(body.currentQualifyingYears ?? 20)), 0, 35);
-  const rawGapYears = Array.isArray(body.gapYears) ? body.gapYears : [];
-
-  // Filter to valid tax years that exist in CLASS3_NI_RATES
-  const validYears = Object.keys(CLASS3_NI_RATES);
-  const gapYears: string[] = rawGapYears
-    .slice(0, 35)
-    .filter((y): y is string => typeof y === "string" && validYears.includes(y));
+  const { currentQualifyingYears, gapYears } = parsed.data;
 
   const projectedYears = currentQualifyingYears + gapYears.length;
   const fullWeeklyPension = STATE_PENSION.fullNewStatePension;

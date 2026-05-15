@@ -95,12 +95,12 @@ export function UkMarriageAllowanceCalculator() {
           {!result.eligible && (
             <div className="bg-amber-50/80 border border-amber-200/60 rounded-xl p-4 flex flex-col gap-2 hover:shadow-md transition-shadow">
               {!result.lowerEarnerQualifies && (
-                <p className="text-xs text-amber-800">
+                <p className="text-xs text-amber-900">
                   <strong>Lower earner doesn't qualify:</strong> Income is above {formatGBP(MARRIAGE_ALLOWANCE.lowerEarnerUpperLimit)}. Marriage Allowance requires the lower earner to have unused personal allowance.
                 </p>
               )}
               {!result.higherEarnerQualifies && (
-                <p className="text-xs text-amber-800">
+                <p className="text-xs text-amber-900">
                   <strong>Higher earner doesn't qualify:</strong> Must be in the basic rate band (under {formatGBP(higherEarnerUpperLimit)} for {country === 'scotland' ? 'Scotland' : 'England & Wales'}) to claim Marriage Allowance. At {formatGBP(result.higherEarnerIncome)}, they're in a different band.
                 </p>
               )}
@@ -138,7 +138,7 @@ export function UkMarriageAllowanceCalculator() {
                   <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
                   <polyline points="22 4 12 14.01 9 11.01" />
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-green-800 font-medium">You're Eligible</p>
+                <p className="text-xs uppercase tracking-wider text-green-900 font-medium">You're Eligible</p>
               </div>
               <div className="flex items-start justify-between gap-3 group hover:bg-green-100/40 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
                 <span className="text-sm text-secondary">PA transferred</span>

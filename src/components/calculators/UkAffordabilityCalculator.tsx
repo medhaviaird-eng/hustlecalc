@@ -198,11 +198,11 @@ export function UkAffordabilityCalculator() {
                 return (
                   <div key={label} className={`flex items-center justify-between gap-3 p-3 rounded-card transition-colors hover:bg-primary/5 ${affordable ? "bg-green-50 border border-green-300" : "bg-amber-50 border border-amber-300"}`}>
                     <div>
-                      <p className={`text-sm font-semibold ${affordable ? "text-green-800" : "text-amber-800"}`}>{label}</p>
+                      <p className={`text-sm font-semibold ${affordable ? "text-green-900" : "text-amber-900"}`}>{label}</p>
                       <p className="text-xs text-secondary">{note}</p>
                     </div>
                     <div className="text-right">
-                      <p className={`text-sm font-semibold ${affordable ? "text-green-800" : "text-amber-800"} tabular-nums`}>{formatGBP(Math.round(amount))}</p>
+                      <p className={`text-sm font-semibold ${affordable ? "text-green-900" : "text-amber-900"} tabular-nums`}>{formatGBP(Math.round(amount))}</p>
                       <p className="text-xs text-secondary">{formatGBP2(monthly)}/mo</p>
                     </div>
                   </div>

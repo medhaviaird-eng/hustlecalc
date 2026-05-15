@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
 import { NI_BANDS, EMPLOYER_NI_BANDS } from "@/lib/uk-tax-data";
 import { validateCurrency, validatePositiveNumber, clampNumber } from "@/lib/validation";
+import { TaxBreakdownChart, TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 type Country = 'england' | 'scotland' | 'wales' | 'northern_ireland';
@@ -148,6 +149,14 @@ export function UkBonusCalculator() {
       : null,
     [viewMode, compareSalary, compareBonus, compareCountry]
   );
+
+  const bonusChartData: TaxBreakdownData = {
+    incomeTax: calculations.taxOnBonus,
+    nationalInsurance: calculations.totalNiOnBonus,
+    studentLoan: 0,
+    pension: 0,
+    netAnnual: calculations.netBonus,
+  };
 
   const grossUpCalc = useMemo(() => {
     if (viewMode !== "grosspay" || targetNet <= 0) return null;
@@ -468,7 +477,7 @@ export function UkBonusCalculator() {
                   <circle cx="12" cy="12" r="10" />
                   <path d="M12 16v-4M12 8h.01" />
                 </svg>
-                <p className="text-xs text-blue-800 leading-relaxed">
+                <p className="text-xs text-blue-900 leading-relaxed">
                   <strong>Gross-up explained:</strong> When a bonus is "grossed up", your employer calculates the pre-tax bonus amount needed so that after tax deductions, you receive a specific net amount. This is common for guaranteed bonuses, retention payments, or when employers want to compensate for a net rather than gross amount.
                 </p>
               </div>
@@ -481,7 +490,7 @@ export function UkBonusCalculator() {
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v4M12 16h.01" />
               </svg>
-              <p className="text-xs text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-900 leading-relaxed">
                 <strong>BR tax code:</strong> If your bonus is paid under a BR/D0 tax code, it may all be taxed at 20% or 40% respectively -- not your true marginal rate. Use HMRC's tax checker if unsure.
               </p>
             </div>
@@ -489,7 +498,7 @@ export function UkBonusCalculator() {
 
           {viewMode === "comparison" && compareCalc && (
             <div className="bg-gradient-to-r from-blue-50/80 to-blue-50/40 border border-blue-200/60 rounded-xl p-4 hover:shadow-md transition-shadow">
-              <p className="text-xs text-blue-800 font-medium mb-2">Comparison</p>
+              <p className="text-xs text-blue-900 font-medium mb-2">Comparison</p>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-xs text-blue-600">Scenario A</p>
@@ -578,6 +587,10 @@ export function UkBonusCalculator() {
                   variant="primary"
                 />
               </div>
+
+              {bonusAmount > 0 && calculations.netBonus > 0 && (
+                <TaxBreakdownChart data={bonusChartData} grossAnnual={bonusAmount} />
+              )}
 
               <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
                 <div className="flex items-center gap-2 pb-2 border-b border-primary/10">

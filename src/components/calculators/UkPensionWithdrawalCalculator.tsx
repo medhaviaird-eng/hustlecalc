@@ -487,7 +487,7 @@ export function UkPensionWithdrawalCalculator() {
             <circle cx="12" cy="12" r="10" />
             <path d="M12 8v4M12 16h.01" />
           </svg>
-          <p className="text-xs text-amber-800 leading-relaxed">
+          <p className="text-xs text-amber-900 leading-relaxed">
             <strong>2024/25 UK Rules:</strong> You can access your pension from age 55 (rising to 57 from 6 April 2028). The first 25% is tax-free; the remainder is taxed as income. State Pension ({formatGBP(STATE_PENSION_ANNUAL)}/yr) is included in income calculations for tax purposes.
           </p>
         </div>
@@ -585,7 +585,7 @@ export function UkPensionWithdrawalCalculator() {
         <ComparisonRow label="Annual State Pension" value={formatGBP(STATE_PENSION_ANNUAL)} />
         <ComparisonRow label="Weekly" value={formatGBP2(STATE_PENSION_ANNUAL / 52)} />
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-          <p className="text-xs text-blue-800">
+          <p className="text-xs text-blue-900">
             <strong>Note:</strong> State Pension is included in your total income for tax calculations. Your pension withdrawals stack on top for tax purposes.
           </p>
         </div>

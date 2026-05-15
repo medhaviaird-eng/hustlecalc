@@ -542,7 +542,7 @@ export function UkOvertimeCalculator() {
 
       {/* UK Context */}
       <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-card p-4 flex flex-col gap-2 hover:border-amber-300 hover:shadow-md hover:shadow-amber-100 transition-all duration-200">
-        <p className="text-xs text-amber-800 leading-relaxed">
+        <p className="text-xs text-amber-900 leading-relaxed">
           <strong>UK context:</strong> 8 bank holidays in England & Wales annually. Overtime is typically voluntary and paid at 1.5× for most workers. Always check your employment contract for guaranteed OT provisions.
         </p>
       </div>
@@ -674,11 +674,11 @@ export function UkOvertimeCalculator() {
               <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-blue-700 font-semibold">Side-by-Side Comparison</p>
+              <p className="text-xs uppercase tracking-wider text-info font-semibold">Side-by-Side Comparison</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {scenarioResults.map((s, i) => (
-                <div key={s.label} className={`p-3 rounded-lg transition-all duration-150 hover:scale-[1.02] ${i === 0 ? 'bg-white hover:shadow-sm' : 'bg-blue-100 hover:shadow-sm'}`}>
+                <div key={s.label} className={`p-3 rounded-lg transition-all duration-150 hover:scale-[1.02] ${i === 0 ? 'bg-white hover:shadow-sm' : 'bg-info/10 hover:shadow-sm'}`}>
                   <p className="text-xs font-semibold text-primary mb-2">{s.label}</p>
                   <div className="space-y-1">
                     <div className="flex justify-between">
@@ -687,7 +687,7 @@ export function UkOvertimeCalculator() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-xs text-secondary">Net OT</span>
-                      <span className="text-xs font-semibold text-green-700">{formatGBP(Math.round(s.netOT))}</span>
+                      <span className="text-xs font-semibold text-success">{formatGBP(Math.round(s.netOT))}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-xs text-secondary">Hours/yr</span>

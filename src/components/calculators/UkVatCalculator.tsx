@@ -327,7 +327,7 @@ export function UkVatCalculator() {
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 16v-4M12 8h.01"/>
                   </svg>
-                  <div className="text-xs text-blue-800 space-y-2">
+                  <div className="text-xs text-blue-900 space-y-2">
                     <p><strong>VAT Rate Reference:</strong></p>
                     <ul className="list-disc list-inside space-y-1">
                       <li><strong>20% Standard</strong> — Most goods and services</li>
@@ -694,7 +694,7 @@ export function UkVatCalculator() {
             </div>
 
             <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <p className="text-xs text-blue-800 space-y-1">
+              <p className="text-xs text-blue-900 space-y-1">
                 <strong>VAT Registration Thresholds:</strong>
                 {VAT_THRESHOLDS.map(t => (
                   <span key={t.year} className="block">{t.year}: £{formatNumber(t.threshold)} (async £{formatNumber(t.asyncThreshold)})</span>

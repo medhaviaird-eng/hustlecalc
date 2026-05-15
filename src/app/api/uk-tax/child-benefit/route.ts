@@ -2,12 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { CHILD_BENEFIT_RATES } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { validateBody } from "@/lib/api-validation";
+import { ChildBenefitSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 // POST /api/uk-tax/child-benefit — HCTC (High Income Child Benefit Charge) calculation
 export async function POST(req: NextRequest) {
@@ -23,15 +21,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { householdIncome?: unknown; numChildren?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, ChildBenefitSchema);
+  if ("error" in parsed) return parsed.error;
 
-  const householdIncome = clamp(Number(body.householdIncome ?? 0), 0, 10_000_000);
-  const numChildren = clamp(Math.floor(Number(body.numChildren ?? 1)), 1, 10);
+  const { householdIncome, numChildren } = parsed.data;
 
   const grossBenefit =
     (numChildren === 1 ? CHILD_BENEFIT_RATES.firstChild : CHILD_BENEFIT_RATES.firstChild + (numChildren - 1) * CHILD_BENEFIT_RATES.additionalChild);

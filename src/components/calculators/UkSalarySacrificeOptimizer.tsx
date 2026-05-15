@@ -245,16 +245,16 @@ export function UkSalarySacrificeOptimizer() {
             }}
           />
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-xs text-blue-800">
+            <p className="text-xs text-blue-900">
               <strong>Threshold:</strong> {studentLoanThresholdLabels[studentLoanPlan as keyof typeof studentLoanThresholdLabels]}/year
             </p>
-            <p className="text-xs text-blue-800 mt-1">
+            <p className="text-xs text-blue-900 mt-1">
               <strong>Repayment:</strong> {studentLoanRepaymentLabels[studentLoanPlan as keyof typeof studentLoanRepaymentLabels]} of income above threshold
             </p>
           </div>
           {pensionContribution > 0 && (
             <div className="flex items-start justify-between gap-3 bg-green-50 border border-green-200 rounded-lg p-3">
-              <span className="text-xs text-green-800">NI/loan saving from sacrifice</span>
+              <span className="text-xs text-green-900">NI/loan saving from sacrifice</span>
               <span className="text-xs font-semibold text-green-700">+{formatGBP(Math.round(studentLoanMonthlySaving * 12))}/yr</span>
             </div>
           )}

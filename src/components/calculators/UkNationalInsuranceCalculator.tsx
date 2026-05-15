@@ -9,6 +9,7 @@ import { formatGBP, formatGBP2, computeEmployeeNI, getNIBands } from "@/lib/uk-t
 import { NI_BANDS } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { CalculatorShell } from "@/components/CalculatorShell";
+import { TaxBreakdownChart, TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
 
 const STORAGE_KEY = "uk_ni_scenarios";
 
@@ -84,6 +85,14 @@ export function UkNationalInsuranceCalculator() {
 
   const isZeroIncome = grossAnnual === 0;
   const effectiveRate = grossAnnual > 0 ? (ni / grossAnnual * 100).toFixed(1) : "0.0";
+
+  const niChartData: TaxBreakdownData = {
+    incomeTax: 0,
+    nationalInsurance: ni,
+    studentLoan: 0,
+    pension: 0,
+    netAnnual: Math.max(0, grossAnnual - ni),
+  };
 
   const resultsSummary = `Gross Annual: £${grossAnnual.toLocaleString()} | Annual NI: ${formatGBP(Math.round(ni))} | Monthly NI: ${formatGBP2(monthlyNI)}`;
 
@@ -304,7 +313,7 @@ export function UkNationalInsuranceCalculator() {
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
                 </div>
-                <p className="text-xs text-amber-800 leading-relaxed">
+                <p className="text-xs text-amber-900 leading-relaxed">
                   <strong>2024-25 NI rates:</strong> No NI on first £{primaryThreshold.toLocaleString()}.
                   {(NI_BANDS.rate * 100).toFixed(0)}% on £{primaryThreshold.toLocaleString()}–£{upperEarningsLimit.toLocaleString()}.
                   {(NI_BANDS.upperRate * 100).toFixed(0)}% above £{upperEarningsLimit.toLocaleString()}.
@@ -320,7 +329,7 @@ export function UkNationalInsuranceCalculator() {
                       <path d="M18 20V10M12 20V4M6 20v-6" />
                     </svg>
                   </div>
-                  <p className="text-xs text-blue-800 font-medium uppercase tracking-wider">Comparison Summary</p>
+                  <p className="text-xs text-blue-900 font-medium uppercase tracking-wider">Comparison Summary</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
@@ -433,6 +442,10 @@ export function UkNationalInsuranceCalculator() {
                 </div>
               )}
             </div>
+
+            {!isZeroIncome && (
+              <TaxBreakdownChart data={niChartData} grossAnnual={grossAnnual} />
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div className="transform hover:scale-[1.02] transition-transform duration-200">

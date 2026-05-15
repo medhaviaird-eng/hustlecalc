@@ -220,7 +220,7 @@ export function UkNationalInsuranceGapCalculator() {
             <circle cx="12" cy="12" r="10"/>
             <path d="M12 8v4M12 16h.01"/>
           </svg>
-          <p className="text-xs text-blue-800 leading-relaxed">
+          <p className="text-xs text-blue-900 leading-relaxed">
             <strong>How NI gaps work:</strong> You earn a qualifying year automatically if you earn £6,725+ in employment (paying Class 1 NICs) or make Class 2/3 voluntary contributions. Gaps can happen when you were low-paid, self-employed without contributions, or living abroad.
           </p>
         </div>
@@ -292,7 +292,7 @@ export function UkNationalInsuranceGapCalculator() {
 
       {displayYearsCanFill > 0 && displayBreakEvenYears !== null && Number.isFinite(displayBreakEvenYears) && displayBreakEvenYears >= 30 && (
         <div className="bg-amber-50/80 border border-amber-200/60 rounded-card p-4">
-          <p className="text-xs text-amber-800 leading-relaxed">
+          <p className="text-xs text-amber-900 leading-relaxed">
             <strong>Note:</strong> The break-even period ({displayBreakEvenYears.toFixed(1)} years) is longer than typical retirement. However, filling gaps also protects your qualifying years record.
           </p>
         </div>

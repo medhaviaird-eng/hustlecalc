@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
+import { validateBody } from "@/lib/api-validation";
+import { SavingsSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
 
@@ -8,17 +10,6 @@ const CONFIG = { windowMs: 60_000, maxRequests: 100 };
 const PSA_LIMITS: Record<string, number> = { basic: 1000, higher: 500, additional: 0 };
 // Marginal tax rates for savings
 const MARGINAL_RATES: Record<string, number> = { basic: 0.20, higher: 0.40, additional: 0.45 };
-
-type TaxBand = "basic" | "higher" | "additional";
-
-function parseTaxBand(b: unknown): TaxBand {
-  const valid: TaxBand[] = ["basic", "higher", "additional"];
-  return valid.includes(b as TaxBand) ? (b as TaxBand) : "basic";
-}
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 // POST /api/uk-tax/savings — savings interest tax calculation
 // Body: { savingsBalance, annualRate, incomeTaxBand }
@@ -35,16 +26,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { savingsBalance?: unknown; annualRate?: unknown; incomeTaxBand?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await validateBody(req, SavingsSchema);
+  if ("error" in parsed) return parsed.error;
 
-  const savingsBalance = clamp(Number(body.savingsBalance ?? 0), 0, 10_000_000);
-  const annualRate = clamp(Number(body.annualRate ?? 0), 0, 100);
-  const incomeTaxBand = parseTaxBand(body.incomeTaxBand);
+  const { savingsBalance, annualRate, incomeTaxBand } = parsed.data;
 
   const grossInterest = savingsBalance * (annualRate / 100);
   const psaLimit = PSA_LIMITS[incomeTaxBand];
