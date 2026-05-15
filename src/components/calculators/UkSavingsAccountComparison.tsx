@@ -234,28 +234,28 @@ export function UkSavingsAccountComparison() {
   );
 
   const interestEarnedCard = (
-    <div className="rounded-2xl border border-emerald-200/60 bg-gradient-to-br from-emerald-50/50 to-emerald-50/20 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-emerald-500/10 hover:border-emerald-300/60 transition-all duration-300">
+    <div className="rounded-2xl border border-success/30 bg-gradient-to-br from-success/10 to-success/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-success/10 hover:border-success/50 transition-all duration-300">
       <div className="flex items-center gap-2">
-        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-sm">
+        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-success to-success/80 flex items-center justify-center shadow-sm">
           <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
             <polyline points="17 6 23 6 23 12"/>
           </svg>
         </div>
-        <p className="text-xs uppercase tracking-wider text-emerald-700 font-medium">Interest Earned</p>
+        <p className="text-xs uppercase tracking-wider text-success font-medium">Interest Earned</p>
       </div>
-      <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-emerald-500/5 -mx-2 px-2 py-1.5 rounded-lg">
+      <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-success/5 -mx-2 px-2 py-1.5 rounded-lg">
         <span className="text-sm text-secondary group-hover:text-primary transition-colors">Total contributions</span>
         <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP0(Math.round(deposit + monthly * years * 12))}</span>
       </div>
       <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
         <span className="text-sm text-secondary">Best account interest</span>
-        <span className="text-sm font-semibold text-green-600 tabular-nums">+{formatGBP0(Math.round(bestAccount.interestEarned))}</span>
+        <span className="text-sm font-semibold text-success tabular-nums">+{formatGBP0(Math.round(bestAccount.interestEarned))}</span>
       </div>
       {showISATax && (
         <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
           <span className="text-sm text-secondary">ISA tax saving</span>
-          <span className="text-sm font-semibold text-green-600 tabular-nums">+{formatGBP0(Math.round(Math.max(0, (bestAccount.interestEarned || 0) - 1000) * 0.20))}</span>
+          <span className="text-sm font-semibold text-success tabular-nums">+{formatGBP0(Math.round(Math.max(0, (bestAccount.interestEarned || 0) - 1000) * 0.20))}</span>
         </div>
       )}
     </div>
@@ -283,7 +283,7 @@ export function UkSavingsAccountComparison() {
 
       {/* Chart section */}
       <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 flex flex-col gap-4 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 transition-all duration-300">
-        <div className="absolute -top-8 -right-8 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
+        <div className="absolute -top-8 -right-8 w-24 h-24 bg-success/10 rounded-full blur-2xl" />
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
@@ -300,7 +300,7 @@ export function UkSavingsAccountComparison() {
           </div>
           <div className="flex gap-4 text-xs">
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 bg-green-500 rounded" />
+              <span className="w-3 h-3 bg-success rounded" />
               Interest
             </span>
             <span className="flex items-center gap-1.5">
@@ -319,7 +319,7 @@ export function UkSavingsAccountComparison() {
 
       {/* Account Details Table */}
       <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 flex flex-col gap-4 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 transition-all duration-300">
-        <div className="absolute -top-4 -right-4 w-20 h-20 bg-blue-500/10 rounded-full blur-2xl" />
+        <div className="absolute -top-4 -right-4 w-20 h-20 bg-info/10 rounded-full blur-2xl" />
         <div className="relative flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
             <svg className="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -351,11 +351,11 @@ export function UkSavingsAccountComparison() {
               {results.map((r, i) => (
                 <tr
                   key={r.id}
-                  className={`border-b border-primary/5 hover:bg-primary/5 cursor-pointer transition-all duration-150 ${i === 0 ? 'bg-green-50/50 hover:bg-green-100/50' : ''}`}
+                  className={`border-b border-primary/5 hover:bg-primary/5 cursor-pointer transition-all duration-150 ${i === 0 ? 'bg-success/5 hover:bg-success/10' : ''}`}
                 >
                   <td className="py-3 pr-4">
                     <span className="font-semibold text-primary flex items-center gap-2">
-                      {i === 0 && <span className="text-green-600">★</span>}
+                      {i === 0 && <span className="text-success">★</span>}
                       <span>{r.icon}</span>
                       {r.name}
                     </span>
@@ -370,12 +370,12 @@ export function UkSavingsAccountComparison() {
                   <td className="text-right px-2 font-semibold text-primary tabular-nums">
                     {formatGBP0(Math.round(r.finalValue))}
                   </td>
-                  <td className="text-right px-2 font-semibold text-green-600 tabular-nums">
+                  <td className="text-right px-2 font-semibold text-success tabular-nums">
                     +{formatGBP0(Math.round(r.interestEarned))}
                   </td>
                   <td className="text-right pl-2">
                     {r.taxFreeInterest !== undefined ? (
-                      <span className="text-xs font-semibold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-semibold text-success bg-success/10 px-2 py-0.5 rounded-full">
                         YES
                       </span>
                     ) : (
