@@ -40,6 +40,9 @@
   --color-orange-50:  #fff7ed;
   --color-emerald:    #059669;
   --color-emerald-50: #ecfdf5;
+  --color-teal:      #14b8a6;
+  --color-teal-50:    #f0fdfa;
+  --color-teal-10:    rgba(20,184,166,0.10);
 
   --shadow-card:       0 4px 24px rgba(0,0,0,0.08);
   --shadow-subtle:     0 2px 8px rgba(0,0,0,0.04);
@@ -104,6 +107,9 @@
   --color-orange-50:   rgba(251,146,60,0.15);
   --color-emerald:     #34d399;
   --color-emerald-50:  rgba(52,211,153,0.15);
+  --color-teal:        #5eead4;
+  --color-teal-50:     #134e4a;
+  --color-teal-10:     rgba(94,234,212,0.10);
   --color-primary-8:   rgba(61,157,184,0.12);
   --color-success-10:  rgba(72,187,120,0.15);
 

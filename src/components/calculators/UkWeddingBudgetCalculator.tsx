@@ -411,7 +411,7 @@ export function UkWeddingBudgetCalculator() {
             {mostExpensiveCategory.percentage.toFixed(0)}% of your budget). Consider negotiating with suppliers in this category or choosing a package deal.
           </p>
         </div>
-        <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-emerald-50/30 p-5 hover:border-emerald-500/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+        <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-success/10 p-5 hover:border-success/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
           <h4 className="text-sm font-semibold text-primary mb-2">Smallest Expense</h4>
           <p className="text-sm text-secondary leading-relaxed">
             <span className="font-semibold text-primary">{cheapestCategory.label}</span> is typically the smallest category at{" "}

@@ -299,7 +299,7 @@ export function UkTaxCreditChecker() {
       )}
 
       {isAboveThreshold && (
-        <div className="rounded-xl border border-red-200/60 bg-gradient-to-br from-red-50/80 to-red-50/40 p-5 hover:shadow-lg hover:shadow-red-500/10 transition-all duration-300">
+        <div className="rounded-xl border border-error/50 bg-gradient-to-br from-error/10 to-error/5 p-5 hover:shadow-lg hover:shadow-error/10 transition-all duration-300">
           <div className="flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-error/20 flex items-center justify-center flex-shrink-0">
               <svg className="w-4 h-4 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

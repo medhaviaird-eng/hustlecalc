@@ -72,11 +72,11 @@ export function UkAirbnbCalculator() {
       <CalculatorActions calculatorName="UK Airbnb Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-teal-500/10 border border-primary/15 p-6">
-            <div className="absolute -top-6 -right-6 w-28 h-28 bg-teal-500/10 rounded-full blur-3xl" />
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-[var(--color-teal-10)] border border-primary/15 p-6">
+            <div className="absolute -top-6 -right-6 w-28 h-28 bg-[rgba(20,184,166,0.10)] rounded-full blur-3xl" />
             <div className="absolute -bottom-3 -left-3 w-20 h-20 bg-primary/10 rounded-full blur-2xl" />
             <div className="relative flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-teal-500 flex items-center justify-center shadow-lg shadow-primary/20">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-[var(--color-teal)] flex items-center justify-center shadow-lg shadow-primary/20">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                   <polyline points="9 22 9 12 15 12 15 22"/>
@@ -228,7 +228,7 @@ export function UkAirbnbCalculator() {
               />
             </div>
 
-            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-teal-50/20 p-5 flex flex-col gap-3 hover:border-teal-500/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-[rgba(240,253,250,0.20)] p-5 flex flex-col gap-3 hover:border-[var(--color-teal)]/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
               <div className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="12" y1="1" x2="12" y2="23"/>
@@ -258,7 +258,7 @@ export function UkAirbnbCalculator() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-teal-50/20 p-5 flex flex-col gap-3 hover:border-teal-500/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-[rgba(240,253,250,0.20)] p-5 flex flex-col gap-3 hover:border-[var(--color-teal)]/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
               <div className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
@@ -277,14 +277,14 @@ export function UkAirbnbCalculator() {
               ))}
               <div className="w-full bg-primary/10 rounded-full h-2 mt-1">
                 <div
-                  className="bg-gradient-to-r from-primary to-teal-500 h-2 rounded-full"
+                  className="bg-gradient-to-r from-primary to-[var(--color-teal)] h-2 rounded-full"
                   style={{ width: `${Math.min(100, netYield * 5)}%` }}
                 />
               </div>
               <p className="text-xs text-secondary">Net yield vs. UK average gross rental yield ~5%</p>
             </div>
 
-            <div className={`rounded-xl border p-5 flex flex-col gap-3 hover:shadow-lg transition-all duration-300 ${shortLetWins ? "border-green-300 bg-gradient-to-br from-green-50/50 to-emerald-50/50 hover:border-green-400" : "border-primary/20 bg-gradient-to-br from-surface to-warning/20 hover:border-warning/40 hover:scale-[1.01]"}`}>
+            <div className={`rounded-xl border p-5 flex flex-col gap-3 hover:shadow-lg transition-all duration-300 ${shortLetWins ? "border-success/40 bg-gradient-to-br from-success/10 to-success/10 hover:border-success" : "border-primary/20 bg-gradient-to-br from-surface to-warning/20 hover:border-warning/40 hover:scale-[1.01]"}`}>
               <div className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
@@ -327,7 +327,7 @@ export function UkAirbnbCalculator() {
         }
       />
 
-      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-teal-50/20 p-6 flex flex-col gap-4 hover:border-teal-500/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-[rgba(240,253,250,0.20)] p-6 flex flex-col gap-4 hover:border-[var(--color-teal)]/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <svg className="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -366,7 +366,7 @@ export function UkAirbnbCalculator() {
         </p>
       </div>
 
-      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-teal-50/20 p-6 flex flex-col gap-3 hover:border-teal-500/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-[rgba(240,253,250,0.20)] p-6 flex flex-col gap-3 hover:border-[var(--color-teal)]/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
         <div className="flex items-center gap-2">
           <svg className="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>

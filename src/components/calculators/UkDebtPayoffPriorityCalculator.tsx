@@ -350,7 +350,7 @@ export function UkDebtPayoffPriorityCalculator() {
               </div>
 
               {strategyCards.map(({ key, result }) => (
-                <div key={key} className={`rounded-xl p-3 transition-all duration-200 hover:scale-[1.02] ${bestByInterest.strategy.includes(key) ? 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-300 shadow-sm' : 'bg-primary/5 border border-transparent hover:border-primary/20'}`}>
+                <div key={key} className={`rounded-xl p-3 transition-all duration-200 hover:scale-[1.02] ${bestByInterest.strategy.includes(key) ? 'bg-gradient-to-r from-success/10 to-success/5 border border-success/40 shadow-sm' : 'bg-primary/5 border border-transparent hover:border-primary/20'}`}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold text-primary">{key}</span>
                     {bestByInterest.strategy.includes(key) && (

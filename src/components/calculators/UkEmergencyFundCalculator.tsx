@@ -181,7 +181,7 @@ export function UkEmergencyFundCalculator() {
                   className={`h-full rounded-full transition-all duration-500 ${
                     currentMonths >= 6 ? 'bg-success' :
                     currentMonths >= 3 ? 'bg-warning' :
-                    currentMonths >= 1 ? 'bg-orange-500' : 'bg-error'
+                    currentMonths >= 1 ? 'bg-warning' : 'bg-error'
                   }`}
                   style={{ width: `${Math.min(100, (currentMonths / 12) * 100)}%` }}
                 />
@@ -194,13 +194,13 @@ export function UkEmergencyFundCalculator() {
             <p className={`font-serif text-3xl font-bold ${
               currentMonths >= 6 ? 'text-success' :
               currentMonths >= 3 ? 'text-warning' :
-              currentMonths >= 1 ? 'text-orange-500' : 'text-error'
+              currentMonths >= 1 ? 'text-warning' : 'text-error'
             }`}>{currentMonths.toFixed(1)} months</p>
             <p className="text-xs text-secondary mt-1">of expenses covered by current savings</p>
             <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium mt-3 ${
               currentMonths >= 6 ? 'bg-success/20 text-success' :
               currentMonths >= 3 ? 'bg-warning/20 text-warning' :
-              currentMonths >= 1 ? 'bg-orange-100 text-orange-700' : 'bg-error/20 text-error'
+              currentMonths >= 1 ? 'bg-warning/20 text-warning' : 'bg-error/20 text-error'
             }`}>
               {currentMonths >= 6 ? (
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>

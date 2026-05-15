@@ -453,14 +453,14 @@ ${savedScenarios.length > 0 ? `Saved scenarios: ${savedScenarios.length}` : ""}`
                   { label: "Primary", value: result.annual, band: inputs.band, authority: LOCAL_AUTHORITIES[inputs.localAuthority]?.label.split("(")[0].trim() ?? "", isPrimary: true },
                   { label: "Compare", value: compareResult?.annual ?? 0, band: compareInputs.band, authority: LOCAL_AUTHORITIES[compareInputs.localAuthority]?.label.split("(")[0].trim() ?? "", isPrimary: false },
                 ].map(({ label, value, band, authority, isPrimary }) => (
-                  <div key={label} className={`rounded-2xl border p-4 hover:shadow-lg transition-all duration-300 ${isPrimary ? "border-primary/20 bg-gradient-to-br from-surface to-primary/5" : "border-purple-300/40 bg-gradient-to-br from-purple-50/50 to-purple-50/20"}`}>
+                  <div key={label} className={`rounded-2xl border p-4 hover:shadow-lg transition-all duration-300 ${isPrimary ? "border-primary/20 bg-gradient-to-br from-surface to-primary/5" : "border-special/30 bg-gradient-to-br from-special/10 to-special/5"}`}>
                     <div className="flex items-center gap-2 mb-2">
-                      <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isPrimary ? "bg-primary/10" : "bg-purple-100"}`}>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isPrimary ? "text-primary" : "text-purple-600"}>
+                      <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isPrimary ? "bg-primary/10" : "bg-special/10"}`}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isPrimary ? "text-primary" : "text-special"}>
                           {isPrimary ? <polyline points="20 6 9 17 4 12"/> : <path d="M18 20V10M12 20V4M6 20v-6"/>}
                         </svg>
                       </div>
-                      <p className={`text-xs uppercase tracking-wider font-medium ${isPrimary ? "text-primary" : "text-purple-700"}`}>{label}</p>
+                      <p className={`text-xs uppercase tracking-wider font-medium ${isPrimary ? "text-primary" : "text-special"}`}>{label}</p>
                     </div>
                     <p className="font-serif text-2xl text-primary">{formatGBP0(value)}</p>
                     <p className="text-xs text-secondary">Band {band}</p>

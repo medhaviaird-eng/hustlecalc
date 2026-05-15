@@ -37,6 +37,8 @@ function embedToPageSlug(embedSlug: string): string {
     "uk-national-insurance-credits": "national-insurance-credits-calculator",
     "uk-national-insurance-gap": "national-insurance-gap-calculator",
     "uk-capital-gains-loss-carryforward": "capital-gains-loss-carryforward-calculator",
+    "uk-lifetime-isa": "lifetime-isa-decision-calculator",
+    "uk-tax-credit": "tax-credit-checker",
   };
   if (SPECIAL_SLUGS[embedSlug]) return SPECIAL_SLUGS[embedSlug]!;
   // Default: strip "uk-" prefix and add "-calculator" suffix

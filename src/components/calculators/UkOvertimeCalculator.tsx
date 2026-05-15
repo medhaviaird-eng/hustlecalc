@@ -713,18 +713,18 @@ export function UkOvertimeCalculator() {
 
       {/* Scenarios View (Best/Worst/Expected) - keep independent layout */}
       {viewMode === "scenarios" && (
-        <div className="rounded-card border border-purple-200 bg-gradient-to-br from-purple-50 to-fuchsia-50 p-5 flex flex-col gap-3 hover:border-purple-300 hover:shadow-md hover:shadow-purple-100 transition-all duration-200">
+        <div className="rounded-card border border-special/30 bg-gradient-to-br from-special/10 to-fuchsia-50 p-5 flex flex-col gap-3 hover:border-special/40 hover:shadow-md hover:shadow-special/10 transition-all duration-200">
           <div className="flex items-center gap-2">
-            <svg className="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="w-4 h-4 text-special" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
-            <p className="text-xs uppercase tracking-wider text-purple-700 font-semibold">Scenario Analysis</p>
+            <p className="text-xs uppercase tracking-wider text-special font-semibold">Scenario Analysis</p>
           </div>
           <p className="text-xs text-secondary">Shows impact of varying overtime hours and rates within reasonable bounds</p>
           <div className="space-y-2">
             {scenarioAnalysis.map((s) => {
               const variant = s.label === "Worst Case" ? "red" : s.label === "Best Case" ? "green" : "blue";
-              const bgClass = s.label === "Worst Case" ? "bg-error/10 border-error/30 hover:border-red-300" : s.label === "Best Case" ? "bg-success/10 border-success/30 hover:border-green-300" : "bg-info/10 border-info/30 hover:border-blue-300";
+              const bgClass = s.label === "Worst Case" ? "bg-error/10 border-error/30 hover:border-error" : s.label === "Best Case" ? "bg-success/10 border-success/30 hover:border-success" : "bg-info/10 border-info/30 hover:border-info";
               const textClass = s.label === "Worst Case" ? "text-error" : s.label === "Best Case" ? "text-success" : "text-info";
               return (
                 <div key={s.label} className={`p-3 rounded-lg border ${bgClass} transition-all duration-150 hover:scale-[1.01] hover:shadow-sm`}>
@@ -749,7 +749,7 @@ export function UkOvertimeCalculator() {
             })}
           </div>
           <div className="border-t border-purple-200 pt-3 flex items-start justify-between gap-3">
-            <span className="text-xs font-semibold text-purple-700">Range</span>
+            <span className="text-xs font-semibold text-special">Range</span>
             <span className="text-xs font-bold text-primary tabular-nums">
               {formatGBP(Math.round(scenarioAnalysis[0].netOT))} — {formatGBP(Math.round(scenarioAnalysis[2].netOT))}
             </span>
