@@ -18,6 +18,31 @@ export async function generateMetadata({ params }: WidgetPageProps): Promise<Met
   };
 }
 
+/**
+ * Maps embed slugs (uk-take-home-pay) to page slugs (take-home-pay-calculator).
+ * Embed slugs are already kebab-case but omit the "-calculator" suffix.
+ * Some special cases (fire, vat) map to components without the suffix.
+ */
+function embedToPageSlug(embedSlug: string): string {
+  // Map special cases where component name ≠ page slug
+  const SPECIAL_SLUGS: Record<string, string> = {
+    "uk-fire": "fire-calculator",
+    "uk-vat": "vat-calculator",
+    "uk-state-pension-forecast": "state-pension-forecast-calculator",
+    "uk-pension-salary-sacrifice": "pension-salary-sacrifice-calculator",
+    "uk-salary-sacrifice-optimizer": "salary-sacrifice-optimizer",
+    "uk-buy-vs-rent": "buy-vs-rent-calculator",
+    "uk-sole-trader-vs-limited": "sole-trader-vs-limited-company-calculator",
+    "uk-national-insurance": "national-insurance-calculator",
+    "uk-national-insurance-credits": "national-insurance-credits-calculator",
+    "uk-national-insurance-gap": "national-insurance-gap-calculator",
+    "uk-capital-gains-loss-carryforward": "capital-gains-loss-carryforward-calculator",
+  };
+  if (SPECIAL_SLUGS[embedSlug]) return SPECIAL_SLUGS[embedSlug]!;
+  // Default: strip "uk-" prefix and add "-calculator" suffix
+  return embedSlug.replace(/^uk-/, "") + "-calculator";
+}
+
 function buildEmbedUrl(slug: string, searchParams: WidgetPageProps["searchParams"]): string {
   const base = process.env.NEXT_PUBLIC_BASE_URL ?? "https://grindstack.io";
   const embedUrl = new URL(`/embed/${slug}`, base);
@@ -50,7 +75,7 @@ export default function WidgetPage({ params, searchParams }: WidgetPageProps) {
   }
 
   const embedUrl = buildEmbedUrl(params.slug, searchParams);
-  const fullCalcUrl = `${process.env.NEXT_PUBLIC_BASE_URL ?? "https://grindstack.io"}/tools/uk/${params.slug.replace(/([A-Z])/g, "-$1").toLowerCase()}`;
+  const fullCalcUrl = `${process.env.NEXT_PUBLIC_BASE_URL ?? "https://grindstack.io"}/tools/uk/${embedToPageSlug(params.slug)}`;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const LazyCalculator = dynamic(calculator.importFn as () => Promise<any>, {

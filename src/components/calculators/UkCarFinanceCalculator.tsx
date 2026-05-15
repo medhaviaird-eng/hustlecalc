@@ -69,9 +69,9 @@ export function UkCarFinanceCalculator() {
       <CalculatorShell
         header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/20 rounded-full blur-3xl" />
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/20 rounded-full blur-3xl" />
           <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/15 rounded-full blur-2xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-amber-500/5 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-warning/5 rounded-full blur-3xl" />
           <div className="relative flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20 ring-1 ring-white/10">
               <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -167,7 +167,7 @@ export function UkCarFinanceCalculator() {
           </div>
 
           <div className="relative rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-4 hover:border-primary/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300 overflow-hidden">
-            <div className="absolute -top-4 -right-4 w-20 h-20 bg-amber-500/10 rounded-full blur-2xl" />
+            <div className="absolute -top-4 -right-4 w-20 h-20 bg-warning/10 rounded-full blur-2xl" />
             <div className="relative flex items-center justify-between">
               <p className="text-sm font-semibold text-primary">Early Settlement (HP)</p>
               <button
@@ -250,7 +250,7 @@ export function UkCarFinanceCalculator() {
             </p>
           </div>
 
-          <div className="rounded-2xl border-l-4 border-amber-500/30 bg-gradient-to-br from-amber-50/80 via-surface to-amber-50/40 p-5 flex flex-col gap-3 hover:border-amber-500/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+          <div className="rounded-2xl border-l-4 border-warning/30 bg-gradient-to-br from-warning/80 via-surface to-warning/40 p-5 flex flex-col gap-3 hover:border-warning/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center shadow-sm">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white">
@@ -279,7 +279,7 @@ export function UkCarFinanceCalculator() {
             </p>
           </div>
 
-          <div className="rounded-2xl border-l-4 border-blue-500/30 bg-gradient-to-br from-blue-50/80 via-surface to-blue-50/40 p-5 flex flex-col gap-3 hover:border-blue-500/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+          <div className="rounded-2xl border-l-4 border-info/30 bg-gradient-to-br from-info/80 via-surface to-info/40 p-5 flex flex-col gap-3 hover:border-blue-500/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white">

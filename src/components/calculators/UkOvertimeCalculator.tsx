@@ -561,7 +561,7 @@ export function UkOvertimeCalculator() {
         <div className="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-tr from-primary/10 to-transparent rounded-full translate-y-1/2 -translate-x-1/4" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 bg-warning/20/20 rounded-full blur-3xl" />
         <div className="relative flex items-center gap-4">
-          <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 flex items-center justify-center shadow-lg border border-amber-500/15">
+          <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-warning/20 to-warning/5 flex items-center justify-center shadow-lg border border-warning/15">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-warning">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
@@ -599,9 +599,9 @@ export function UkOvertimeCalculator() {
         <CalculatorShell
           header={
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-              <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+              <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-              <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+              <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
               <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
               <div className="relative flex items-center gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -669,7 +669,7 @@ export function UkOvertimeCalculator() {
           </div>
 
           {/* Side-by-Side Comparison */}
-          <div className="rounded-card border border-blue-300 bg-gradient-to-br from-blue-50 to-indigo-50 p-5 flex flex-col gap-3 hover:border-blue-400 hover:shadow-md hover:shadow-blue-100 transition-all duration-200">
+          <div className="rounded-card border border-info bg-gradient-to-br from-info to-indigo-50 p-5 flex flex-col gap-3 hover:border-blue-400 hover:shadow-md hover:shadow-blue-100 transition-all duration-200">
             <div className="flex items-center gap-2">
               <svg className="w-4 h-4 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
@@ -701,7 +701,7 @@ export function UkOvertimeCalculator() {
                 </div>
               ))}
             </div>
-            <div className="border-t border-blue-200 pt-3 flex items-start justify-between gap-3">
+            <div className="border-t border-info pt-3 flex items-start justify-between gap-3">
               <span className="text-xs font-semibold text-info">Difference</span>
               <span className={`text-xs font-bold tabular-nums ${compareNetOT > netOTIncome ? 'text-success' : 'text-error'}`}>
                 {compareNetOT > netOTIncome ? '+' : ''}{formatGBP(Math.round(compareNetOT - netOTIncome))}/yr net

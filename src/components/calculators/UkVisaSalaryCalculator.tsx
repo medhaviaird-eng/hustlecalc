@@ -89,10 +89,10 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
   const meetsThreshold = safeAnnualSalary >= effectiveThreshold;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-blue-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-info/10 border border-primary/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-info/10 rounded-full blur-3xl" />
       <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-blue-500/30 rounded-full" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-info/30 rounded-full" />
       <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
       <div className="relative flex items-center gap-4">
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -152,7 +152,7 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
       </div>
 
       {socData && (
-        <div className="bg-gradient-to-r from-blue-50/80 to-blue-50/40 border border-blue-200/60 rounded-xl p-5">
+        <div className="bg-gradient-to-r from-info/80 to-info/40 border border-blue-200/60 rounded-xl p-5">
           <div className="flex items-start gap-3">
             <span className="text-xs font-mono font-bold text-info bg-info/10 px-2.5 py-1 rounded-lg mt-0.5">
               SOC {socCode}

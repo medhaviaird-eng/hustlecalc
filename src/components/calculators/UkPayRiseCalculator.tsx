@@ -56,7 +56,7 @@ export function UkPayRiseCalculator() {
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
           <div className="absolute -top-6 -right-6 w-28 h-28 bg-primary/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-3 -left-3 w-20 h-20 bg-amber-500/10 rounded-full blur-2xl" />
+          <div className="absolute -bottom-3 -left-3 w-20 h-20 bg-warning/10 rounded-full blur-2xl" />
           <div className="relative flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center shadow-lg shadow-primary/20">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">

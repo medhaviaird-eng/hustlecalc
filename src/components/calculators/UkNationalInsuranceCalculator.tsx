@@ -345,7 +345,7 @@ export function UkNationalInsuranceCalculator() {
                     <p className="text-xs text-info">{(compareNI / compareSalary * 100).toFixed(1)}% effective</p>
                   </div>
                 </div>
-                <div className="border-t border-blue-200 mt-3 pt-2.5 flex items-center justify-between">
+                <div className="border-t border-info mt-3 pt-2.5 flex items-center justify-between">
                   <span className="text-xs text-info font-medium">NI difference</span>
                   <span className="text-sm font-bold text-info">
                     {formatGBP(Math.round(Math.abs(ni - compareNI)))} {ni > compareNI ? "more" : "less"} at higher salary
@@ -467,8 +467,8 @@ export function UkNationalInsuranceCalculator() {
             </div>
 
             {viewMode === "comparison" && (
-              <div className="rounded-2xl border border-blue-200/60 bg-gradient-to-br from-blue-50/70 to-blue-100/30 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-blue-500/10 hover:border-blue-300/60 hover:scale-[1.01] transition-all duration-300">
-                <div className="flex items-center gap-2 pb-2 border-b border-blue-200/60">
+              <div className="rounded-2xl border border-info/60 bg-gradient-to-br from-info/70 to-info/30 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-blue-500/10 hover:border-blue-300/60 hover:scale-[1.01] transition-all duration-300">
+                <div className="flex items-center gap-2 pb-2 border-b border-info/60">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
                     <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18"/>
                   </svg>
@@ -494,7 +494,7 @@ export function UkNationalInsuranceCalculator() {
                     {formatGBP2(compareWeeklyNI)}
                   </span>
                 </div>
-                <div className="border-t border-blue-200 pt-3 flex items-start justify-between gap-3">
+                <div className="border-t border-info pt-3 flex items-start justify-between gap-3">
                   <span className="text-sm font-semibold text-info">NI difference</span>
                   <span className="text-sm font-bold text-info tabular-nums">
                     {formatGBP(Math.round(Math.abs(ni - compareNI)))} {ni > compareNI ? "more" : "less"}

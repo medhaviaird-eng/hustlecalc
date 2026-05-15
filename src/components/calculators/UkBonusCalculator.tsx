@@ -300,9 +300,9 @@ export function UkBonusCalculator() {
     <CalculatorShell
       header={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
           <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-amber-500/30 rounded-full" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
           <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
           <div className="relative flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
@@ -653,7 +653,7 @@ export function UkBonusCalculator() {
 
               {viewMode === "comparison" && compareCalc && (
                 <div className="rounded-2xl border border-info/30 bg-gradient-to-br from-info/10 to-info/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
-                  <div className="flex items-center gap-2 pb-2 border-b border-blue-200/50">
+                  <div className="flex items-center gap-2 pb-2 border-b border-info/50">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
                       <path d="M18 20V10M12 20V4M6 20v-6" />
                     </svg>
