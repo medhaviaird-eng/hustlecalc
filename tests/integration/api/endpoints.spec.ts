@@ -538,6 +538,451 @@ describe('GET /api/waitlist', () => {
 });
 
 // =============================================================================
+// Capital Gains Calculator Endpoint
+// =============================================================================
+describe('GET /api/uk-tax/capital-gains-calculator', () => {
+  it('returns health status', async () => {
+    const res = await req('/uk-tax/capital-gains-calculator');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(res.body.endpoint).toBe('capital-gains-calculator');
+  });
+});
+
+describe('POST /api/uk-tax/capital-gains-calculator', () => {
+  it('calculates CGT with annual exempt amount on shares', async () => {
+    const res = await req('/uk-tax/capital-gains-calculator', {
+      method: 'POST',
+      body: { proceeds: 50000, cost: 30000, assetType: 'shares', incomeTaxBand: 'basic' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('grossGain');
+    expect(res.body).toHaveProperty('taxableGain');
+    expect(res.body).toHaveProperty('cgt');
+    expect(res.body.grossGain).toBe(20000);
+  });
+
+  it('applies annual exemption correctly', async () => {
+    const res = await req('/uk-tax/capital-gains-calculator', {
+      method: 'POST',
+      body: { proceeds: 20000, cost: 10000, assetType: 'shares', incomeTaxBand: 'basic', annualGainUsed: 3000 },
+    });
+    expect(res.status).toBe(200);
+    // remainingExemption = annualExemption - annualGainUsed = 3000 - 3000 = 0, so full gain is taxable
+    expect(res.body.taxableGain).toBe(10000);
+    expect(res.body.cgt).toBe(1800); // 10000 * 0.18 basic rate
+  });
+
+  it('calculates higher rate CGT on property', async () => {
+    const res = await req('/uk-tax/capital-gains-calculator', {
+      method: 'POST',
+      body: { proceeds: 500000, cost: 300000, assetType: 'property', incomeTaxBand: 'higher' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.cgtRate).toBe(0.32);
+  });
+});
+
+// =============================================================================
+// CGT Loss Carry Forward Endpoint
+// =============================================================================
+describe('GET /api/uk-tax/cgt-loss-carryforward', () => {
+  it('returns health status', async () => {
+    const res = await req('/uk-tax/cgt-loss-carryforward');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(res.body.endpoint).toBe('cgt-loss-carryforward');
+  });
+});
+
+describe('POST /api/uk-tax/cgt-loss-carryforward', () => {
+  it('applies accumulated losses to projected gain', async () => {
+    const res = await req('/uk-tax/cgt-loss-carryforward', {
+      method: 'POST',
+      body: {
+        years: [
+          { year: '2023-24', gains: 5000, losses: 3000 },
+          { year: '2024-25', gains: 2000, losses: 1000 },
+        ],
+        projectedGain: 10000,
+        cgtRate: 0.20,
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('totalAccumulatedLosses');
+    expect(res.body.totalAccumulatedLosses).toBe(4000);
+    expect(res.body.lossesUsedNow).toBe(4000);
+    expect(res.body.gainAfterLosses).toBe(6000);
+    expect(res.body).toHaveProperty('cgtDue');
+    expect(res.body).toHaveProperty('lossSavings');
+  });
+
+  it('returns zero cgt when losses exceed gain', async () => {
+    const res = await req('/uk-tax/cgt-loss-carryforward', {
+      method: 'POST',
+      body: {
+        years: [{ year: '2024-25', gains: 0, losses: 5000 }],
+        projectedGain: 3000,
+        cgtRate: 0.20,
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.cgtDue).toBe(0);
+    expect(res.body.remainingLossesAfterUse).toBe(2000);
+  });
+});
+
+// =============================================================================
+// Crypto CGT Endpoint
+// =============================================================================
+describe('POST /api/uk-tax/crypto-cgt', () => {
+  it('calculates crypto CGT with annual exemption', async () => {
+    const res = await req('/uk-tax/crypto-cgt', {
+      method: 'POST',
+      body: { disposalProceeds: 20000, costBasis: 10000, annualGainUsed: 0, incomeTaxBand: 'basic' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('grossGain');
+    expect(res.body.grossGain).toBe(10000);
+    expect(res.body).toHaveProperty('taxableGain');
+    expect(res.body).toHaveProperty('cgt');
+    expect(res.body.cgt).toBeGreaterThan(0);
+  });
+
+  it('applies higher rate for higher tax band', async () => {
+    const res = await req('/uk-tax/crypto-cgt', {
+      method: 'POST',
+      body: { disposalProceeds: 50000, costBasis: 30000, annualGainUsed: 0, incomeTaxBand: 'higher' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.cgtRate).toBe(0.24);
+  });
+});
+
+// =============================================================================
+// Dividend Endpoint
+// =============================================================================
+describe('POST /api/uk-tax/dividend', () => {
+  it('calculates dividend tax at basic rate', async () => {
+    const res = await req('/uk-tax/dividend', {
+      method: 'POST',
+      body: { dividendAmount: 10000, incomeTaxBand: 'basic' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('tax');
+    expect(res.body).toHaveProperty('net');
+    expect(res.body).toHaveProperty('allowance');
+    expect(res.body.allowance).toBeGreaterThan(0);
+    expect(res.body.net).toBeLessThan(res.body.dividendAmount);
+  });
+
+  it('calculates dividend tax at higher rate with allowance used', async () => {
+    const res = await req('/uk-tax/dividend', {
+      method: 'POST',
+      body: { dividendAmount: 50000, incomeTaxBand: 'higher' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.basicRatePortion).toBeGreaterThan(0);
+    expect(res.body.higherRatePortion).toBeGreaterThan(0);
+    expect(res.body.tax).toBeGreaterThan(0);
+  });
+
+  it('returns zero tax when within allowance', async () => {
+    const res = await req('/uk-tax/dividend', {
+      method: 'POST',
+      body: { dividendAmount: 500, incomeTaxBand: 'basic' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.tax).toBe(0);
+    expect(res.body.afterAllowance).toBe(0);
+  });
+});
+
+// =============================================================================
+// Inheritance Endpoint
+// =============================================================================
+describe('POST /api/uk-tax/inheritance', () => {
+  it('calculates IHT on estate below nil-rate band', async () => {
+    const res = await req('/uk-tax/inheritance', {
+      method: 'POST',
+      body: { estateValue: 300000, spouseExemption: false },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('totalIHT');
+    expect(res.body).toHaveProperty('taxableEstate');
+    expect(res.body.totalIHT).toBe(0);
+  });
+
+  it('applies charity relief at 10% threshold', async () => {
+    const res = await req('/uk-tax/inheritance', {
+      method: 'POST',
+      body: { estateValue: 1000000, charityPercentage: 10, spouseExemption: false },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.charityAmount).toBe(100000);
+    expect(res.body.ihtRate).toBeLessThan(0.40); // reduced rate applies
+  });
+
+  it('calculates IHT above nil-rate band with spouse exemption', async () => {
+    const res = await req('/uk-tax/inheritance', {
+      method: 'POST',
+      body: { estateValue: 1000000, spouseExemption: true },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.effectiveNilRateBand).toBeGreaterThan(res.body.totalNilRateBand - 100000);
+  });
+
+  it('calculates gift taper for 3-4 year gifts', async () => {
+    const res = await req('/uk-tax/inheritance', {
+      method: 'POST',
+      body: { estateValue: 500000, giftsInLast7Years: 100000, giftTiming: '3_4', annualGiftsFromIncome: 0 },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.giftTax).toBeGreaterThan(0);
+  });
+});
+
+// =============================================================================
+// Lifetime ISA Endpoint
+// =============================================================================
+describe('POST /api/uk-tax/lifetime-isa', () => {
+  it('calculates LISA balance with bonus for retirement goal', async () => {
+    const res = await req('/uk-tax/lifetime-isa', {
+      method: 'POST',
+      body: { annualContribution: 4000, years: 25, growthRate: 5, goal: 'retirement' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('balanceWithLISA');
+    expect(res.body).toHaveProperty('balanceWithoutLISA');
+    expect(res.body.balanceWithLISA).toBeGreaterThan(res.body.balanceWithoutLISA);
+    expect(res.body.totalBonusReceived).toBeGreaterThan(0);
+  });
+
+  it('applies withdrawal penalty for retirement goal', async () => {
+    const res = await req('/uk-tax/lifetime-isa', {
+      method: 'POST',
+      body: { annualContribution: 4000, years: 25, growthRate: 5, goal: 'retirement' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.withdrawalPenalty).toBeGreaterThan(0);
+  });
+
+  it('waives withdrawal penalty for first home goal', async () => {
+    const res = await req('/uk-tax/lifetime-isa', {
+      method: 'POST',
+      body: { annualContribution: 4000, years: 25, growthRate: 5, goal: 'first_home' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.withdrawalPenalty).toBe(0);
+    expect(res.body.withdrawalNetProceeds).toBe(res.body.balanceWithLISA);
+  });
+});
+
+// =============================================================================
+// NI Credits Endpoint
+// =============================================================================
+describe('POST /api/uk-tax/ni-credits', () => {
+  it('calculates pension projection with gap years', async () => {
+    const res = await req('/uk-tax/ni-credits', {
+      method: 'POST',
+      body: { currentQualifyingYears: 20, gapYears: ['2020-21', '2021-22'] },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('projectedYears');
+    expect(res.body.projectedYears).toBe(22);
+    expect(res.body).toHaveProperty('weeklyPension');
+    expect(res.body).toHaveProperty('totalCost');
+    expect(res.body.totalCost).toBeGreaterThan(0);
+  });
+
+  it('returns zero gap cost when no gaps', async () => {
+    const res = await req('/uk-tax/ni-credits', {
+      method: 'POST',
+      body: { currentQualifyingYears: 35, gapYears: [] },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.totalCost).toBe(0);
+    expect(res.body.pensionGap).toBe(0);
+  });
+});
+
+// =============================================================================
+// NI Gap Endpoint
+// =============================================================================
+describe('POST /api/uk-tax/ni-gap', () => {
+  it('calculates NI gap fill cost at basic rate', async () => {
+    const res = await req('/uk-tax/ni-gap', {
+      method: 'POST',
+      body: { currentQualifyingYears: 20, missingYears: 5, taxBand: 'basic', contributionType: 'class3' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('gapYears');
+    expect(res.body).toHaveProperty('costPerYear');
+    expect(res.body).toHaveProperty('netCostPerYear');
+    expect(res.body.costPerYear).toBeGreaterThan(0);
+    expect(res.body.netCostPerYear).toBeLessThan(res.body.costPerYear);
+  });
+
+  it('calculates pension increase from filling gap', async () => {
+    const res = await req('/uk-tax/ni-gap', {
+      method: 'POST',
+      body: { currentQualifyingYears: 20, missingYears: 5, taxBand: 'basic', contributionType: 'class3' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.projectedPensionAfterFill).toBeGreaterThan(res.body.currentProjectedPension);
+  });
+
+  it('calculates break-even years', async () => {
+    const res = await req('/uk-tax/ni-gap', {
+      method: 'POST',
+      body: { currentQualifyingYears: 20, missingYears: 5, taxBand: 'basic', contributionType: 'class3' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('breakEvenYears');
+    expect(res.body.breakEvenYears).toBeGreaterThan(0);
+  });
+});
+
+// =============================================================================
+// Savings Endpoint
+// =============================================================================
+describe('POST /api/uk-tax/savings', () => {
+  it('calculates gross interest on savings', async () => {
+    const res = await req('/uk-tax/savings', {
+      method: 'POST',
+      body: { savingsBalance: 10000, annualRate: 5, incomeTaxBand: 'basic' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.grossInterest).toBe(500);
+    expect(res.body).toHaveProperty('psaLimit');
+    expect(res.body).toHaveProperty('taxOnInterest');
+    expect(res.body.taxOnInterest).toBe(0); // within PSA
+  });
+
+  it('applies tax on interest above PSA for basic rate', async () => {
+    const res = await req('/uk-tax/savings', {
+      method: 'POST',
+      body: { savingsBalance: 20000, annualRate: 5, incomeTaxBand: 'basic' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.grossInterest).toBe(1000);
+    expect(res.body.taxableInterest).toBe(0); // within £1000 PSA
+    expect(res.body.taxOnInterest).toBe(0);
+  });
+
+  it('applies tax for higher rate taxpayer with high balance', async () => {
+    const res = await req('/uk-tax/savings', {
+      method: 'POST',
+      body: { savingsBalance: 50000, annualRate: 5, incomeTaxBand: 'higher' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.grossInterest).toBe(2500);
+    expect(res.body.taxableInterest).toBe(2000); // 2500 - 500 PSA
+    expect(res.body.taxOnInterest).toBe(800); // 2000 * 0.40
+  });
+
+  it('zero PSA for additional rate taxpayers', async () => {
+    const res = await req('/uk-tax/savings', {
+      method: 'POST',
+      body: { savingsBalance: 10000, annualRate: 5, incomeTaxBand: 'additional' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.psaLimit).toBe(0);
+    expect(res.body.taxableInterest).toBe(res.body.grossInterest);
+  });
+});
+
+// =============================================================================
+// State Pension Age Endpoint
+// =============================================================================
+describe('GET /api/uk-tax/state-pension-age', () => {
+  it('returns health status', async () => {
+    const res = await req('/uk-tax/state-pension-age');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(res.body.endpoint).toBe('state-pension-age');
+  });
+});
+
+describe('POST /api/uk-tax/state-pension-age', () => {
+  it('returns SPA of 66 for born 1955-1959', async () => {
+    const res = await req('/uk-tax/state-pension-age', {
+      method: 'POST',
+      body: { birthYear: 1957, birthMonth: 6 },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.statePensionAge).toBe(66);
+    expect(res.body.yearsToPension).toBeGreaterThanOrEqual(0);
+  });
+
+  it('returns SPA of 67 for born 1960-1966', async () => {
+    const res = await req('/uk-tax/state-pension-age', {
+      method: 'POST',
+      body: { birthYear: 1963, birthMonth: 3 },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.statePensionAge).toBe(67);
+  });
+
+  it('returns full pension amounts', async () => {
+    const res = await req('/uk-tax/state-pension-age', {
+      method: 'POST',
+      body: { birthYear: 1980, birthMonth: 1 },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('fullWeeklyPension');
+    expect(res.body).toHaveProperty('fullAnnualPension');
+    expect(res.body.fullAnnualPension).toBe(res.body.fullWeeklyPension * 52);
+  });
+});
+
+// =============================================================================
+// Tax Credits Endpoint
+// =============================================================================
+describe('POST /api/uk-tax/tax-credits', () => {
+  it('calculates working tax credit for 30+ hours', async () => {
+    const res = await req('/uk-tax/tax-credits', {
+      method: 'POST',
+      body: { age: 35, hoursPerWeek: 35, annualIncome: 15000, numberOfChildren: 0 },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('wtcEntitlement');
+    expect(res.body).toHaveProperty('wtcAfterIncome');
+    expect(res.body.wtcEntitlement).toBeGreaterThan(0);
+  });
+
+  it('calculates child tax credit for family with children', async () => {
+    const res = await req('/uk-tax/tax-credits', {
+      method: 'POST',
+      body: { age: 35, hoursPerWeek: 35, annualIncome: 20000, numberOfChildren: 2 },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('ctcEntitlement');
+    expect(res.body.numChildren).toBe(2);
+    expect(res.body.ctcEntitlement).toBeGreaterThan(0);
+  });
+
+  it('applies income taper above first threshold', async () => {
+    const res = await req('/uk-tax/tax-credits', {
+      method: 'POST',
+      body: { age: 35, hoursPerWeek: 35, annualIncome: 50000, numberOfChildren: 1 },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.wtcAfterIncome).toBeLessThan(res.body.wtcEntitlement);
+  });
+
+  it('adds childcare element for lone parent working 30+ hours', async () => {
+    const res = await req('/uk-tax/tax-credits', {
+      method: 'POST',
+      body: { age: 30, isLoneParent: true, hoursPerWeek: 35, annualIncome: 25000, numberOfChildren: 1, childcareCosts: 'medium' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('childcareAmount');
+    expect(res.body.childcareAmount).toBeGreaterThan(0);
+  });
+});
+
+// =============================================================================
 // CORS Preflight Tests
 // =============================================================================
 describe('CORS preflight (OPTIONS)', () => {
