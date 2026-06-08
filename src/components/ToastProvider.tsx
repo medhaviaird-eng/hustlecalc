@@ -37,24 +37,24 @@ const toastIcons = {
 
 const toastStyles = {
   success: {
-    bg: "bg-success/10",
-    border: "border-success/30",
-    icon: "text-success",
+    bg: "bg-[var(--color-success)]/10",
+    border: "border-[var(--color-success)]/30",
+    icon: "text-[var(--color-success)]",
   },
   error: {
-    bg: "bg-error/10",
-    border: "border-error/30",
-    icon: "text-error",
+    bg: "bg-[var(--color-error)]/10",
+    border: "border-[var(--color-error)]/30",
+    icon: "text-[var(--color-error)]",
   },
   warning: {
-    bg: "bg-warning/10",
-    border: "border-warning/30",
-    icon: "text-warning",
+    bg: "bg-[var(--color-warning)]/10",
+    border: "border-[var(--color-warning)]/30",
+    icon: "text-[var(--color-warning)]",
   },
   info: {
-    bg: "bg-info/10",
-    border: "border-info/30",
-    icon: "text-info",
+    bg: "bg-[var(--color-info)]/10",
+    border: "border-[var(--color-info)]/30",
+    icon: "text-[var(--color-info)]",
   },
 }
 
@@ -78,7 +78,7 @@ function ToastItem({ toast, onClose }: ToastItemProps) {
       </p>
       <button
         onClick={onClose}
-        className="p-1 rounded hover:bg-black/10 transition-colors"
+        className="p-1 rounded hover:bg-[var(--color-text-primary)]/10 transition-colors"
         aria-label="Dismiss notification"
       >
         <X className="w-4 h-4" style={{ color: 'var(--color-text-secondary)' }} />

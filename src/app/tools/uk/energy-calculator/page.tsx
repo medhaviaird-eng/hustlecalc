@@ -60,31 +60,31 @@ export default function EnergyCalculatorPage() {
         }}
       />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Energy Bills Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Track how UK energy price cap changes affect your annual bills. Compare any period from 2019 to present, adjust for your usage, and see the impact on your household budget.
       </p>
       <div className="mb-16">
         <UkEnergyBillsCalculator />
       </div>
       <RelatedTools tools={relatedTools} />
-      <section className="max-w-2xl mt-12 pt-8 border-t border-primary/10">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+      <section className="max-w-2xl mt-12 pt-8 border-t border-[var(--color-primary)]/10">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}

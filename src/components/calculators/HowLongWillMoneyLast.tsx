@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { formatCurrency, formatNumber, formatPercent, formatYears } from "@/lib/numberFormat";
 import { validateCurrency, validatePercentage, validateAge } from "@/lib/validation";
+import { MISC_RATES } from "@/lib/uk-tax-data";
 
 interface HowLongWillMoneyLastInputs {
   currentSavings: number;
@@ -162,7 +163,7 @@ export function HowLongWillMoneyLast() {
       }
 
       // Safe withdrawal at 4%
-      const safe = currentSavings * 0.04;
+      const safe = currentSavings * MISC_RATES.safeWithdrawalRate;
 
       // Suggest a withdrawal that lasts the full retirement
       const suggested = findSustainableWithdrawal(
@@ -205,20 +206,20 @@ export function HowLongWillMoneyLast() {
   const resultsSummary = `Savings: ${formatCurrency(inputs.currentSavings)} | Withdrawal: ${formatCurrency(inputs.annualWithdrawal)}/yr | Return: ${formatPercent(inputs.returnRate)} | Inflation: ${formatPercent(inputs.inflationRate)} | ${runsOutAge !== null ? `Runs out at ${runsOutAge}` : `Lasts ${formatYears(yearsLasted)}`}`;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">How Long Will Money Last</h2>
-          <p className="text-sm text-secondary leading-relaxed">See how long your savings will last in retirement</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">How Long Will Money Last</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">See how long your savings will last in retirement</p>
         </div>
       </div>
     </div>
@@ -227,7 +228,7 @@ export function HowLongWillMoneyLast() {
   const left = (
     <div className="space-y-5">
       <div>
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Savings &amp; Withdrawal</p>
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-3">Savings &amp; Withdrawal</p>
         <div className="space-y-4">
           <InputField
             label="Current savings / portfolio"
@@ -247,7 +248,7 @@ export function HowLongWillMoneyLast() {
       </div>
 
       <div>
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Rates &amp; Timeline</p>
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-3">Rates &amp; Timeline</p>
         <div className="space-y-4">
           <SliderInput
             label="Expected investment return"
@@ -273,7 +274,7 @@ export function HowLongWillMoneyLast() {
       </div>
 
       <div>
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Personal Details</p>
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-3">Personal Details</p>
         <div className="space-y-4">
           <InputField
             label="Life expectancy"
@@ -351,36 +352,36 @@ export function HowLongWillMoneyLast() {
         )}
       </div>
 
-      <div className="rounded-card border border-primary/20 bg-surface p-5 space-y-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">Year-by-Year Depletion</p>
-        <p className="text-xs text-secondary">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 space-y-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Year-by-Year Depletion</p>
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Inflation-adjusted withdrawals from a <strong>{formatCurrency(inputs.currentSavings)}</strong> portfolio at{" "}
           <strong>{formatPercent(inputs.returnRate)}</strong> return and <strong>{formatPercent(inputs.inflationRate)}</strong> inflation.
         </p>
-        <div className="overflow-x-auto rounded-card border border-primary/10">
+        <div className="overflow-x-auto rounded-card border border-[var(--color-primary)]/10">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-primary/15">
-                <th className="text-left py-2 pr-4 font-semibold text-primary text-xs uppercase tracking-wide">Year</th>
-                <th className="text-left py-2 pr-4 font-semibold text-primary text-xs uppercase tracking-wide">Age</th>
-                <th className="text-right py-2 pr-4 font-semibold text-primary text-xs uppercase tracking-wide">Withdrawal</th>
-                <th className="text-right py-2 font-semibold text-primary text-xs uppercase tracking-wide">Balance</th>
+              <tr className="border-b border-[var(--color-primary)]/15">
+                <th className="text-left py-2 pr-4 font-semibold text-[var(--color-text-primary)] text-xs uppercase tracking-wide">Year</th>
+                <th className="text-left py-2 pr-4 font-semibold text-[var(--color-text-primary)] text-xs uppercase tracking-wide">Age</th>
+                <th className="text-right py-2 pr-4 font-semibold text-[var(--color-text-primary)] text-xs uppercase tracking-wide">Withdrawal</th>
+                <th className="text-right py-2 font-semibold text-[var(--color-text-primary)] text-xs uppercase tracking-wide">Balance</th>
               </tr>
             </thead>
             <tbody>
               {displayYears.map((row) => (
                 <tr
                   key={row.year}
-                  className={`border-b border-primary/8 ${
-                    row.balance <= 0 ? "bg-[var(--color-error)]/10 text-[var(--color-error)]" : row.year === 1 ? "bg-primary/5" : ""
+                  className={`border-b border-[var(--color-primary)]/8 ${
+                    row.balance <= 0 ? "bg-[var(--color-error)]/10 text-[var(--color-error)]" : row.year === 1 ? "bg-[var(--color-primary)]/5" : ""
                   }`}
                 >
-                  <td className="py-2 pr-4 text-secondary">{row.year}</td>
-                  <td className="py-2 pr-4 text-secondary">{row.age}</td>
-                  <td className="py-2 pr-4 text-right text-primary">{formatCurrency(row.withdrawal)}</td>
+                  <td className="py-2 pr-4 text-[var(--color-text-secondary)]">{row.year}</td>
+                  <td className="py-2 pr-4 text-[var(--color-text-secondary)]">{row.age}</td>
+                  <td className="py-2 pr-4 text-right text-[var(--color-text-primary)]">{formatCurrency(row.withdrawal)}</td>
                   <td
                     className={`py-2 text-right font-medium ${
-                      row.balance <= 0 ? "text-[var(--color-error)]" : "text-primary"
+                      row.balance <= 0 ? "text-[var(--color-error)]" : "text-[var(--color-text-primary)]"
                     }`}
                   >
                     {row.balance <= 0 ? "Depleted" : formatCurrency(row.balance)}
@@ -389,7 +390,7 @@ export function HowLongWillMoneyLast() {
               ))}
               {yearData.length > 30 && (
                 <tr>
-                  <td colSpan={4} className="py-2 text-center text-xs text-secondary">
+                  <td colSpan={4} className="py-2 text-center text-xs text-[var(--color-text-secondary)]">
                     Showing first 30 of {yearData.length} years
                   </td>
                 </tr>
@@ -399,15 +400,15 @@ export function HowLongWillMoneyLast() {
         </div>
       </div>
 
-      <div className="rounded-card border border-primary/20 bg-surface p-4 space-y-2">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-4 space-y-2">
         <div className="flex items-start gap-3">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5" aria-hidden="true">
-            <circle cx="9" cy="9" r="7.5" stroke="#5C6B7A" strokeWidth="1.25" />
-            <path d="M9 5v4M9 11v1" stroke="#5C6B7A" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="9" cy="9" r="7.5" stroke="var(--color-text-[var(--color-text-secondary)])" strokeWidth="1.25" />
+            <path d="M9 5v4M9 11v1" stroke="var(--color-text-[var(--color-text-secondary)])" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
           <div className="space-y-1.5">
-            <p className="font-semibold text-primary text-sm">Important Disclaimer</p>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p className="font-semibold text-[var(--color-text-primary)] text-sm">Important Disclaimer</p>
+            <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
               This calculator uses simplified assumptions and does not account for taxes, Social
               Security, pensions, healthcare costs, sequence-of-returns risk, or market volatility.
               It is a planning estimator only, not financial advice. Results are illustrative and
@@ -427,11 +428,11 @@ export function HowLongWillMoneyLast() {
       <CalculatorShell
         header={
           <div className="flex items-center gap-2">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Retirement</p>
+            <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Retirement</p>
           </div>
         }
         left={left}

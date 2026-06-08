@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NI_BANDS } from "@/lib/uk-tax-data";
 import { UkPayRiseCalculator } from "@/components/calculators/UkPayRiseCalculator";
 import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
@@ -12,12 +13,12 @@ const faqItems = [
   {
     question: "How is a pay rise taxed in the UK?",
     answer:
-      "A pay rise is taxed through PAYE (Pay As You Earn) at your marginal rate. Basic-rate earners pay 20% income tax and 8% employee NICs on the extra income. If your raise pushes you into the 40% or 45% higher rate band, only the portion above the threshold is taxed at the higher rate.",
+      `A pay rise is taxed through PAYE (Pay As You Earn) at your marginal rate. Basic-rate earners pay 20% income tax and ${(NI_BANDS.rate * 100).toFixed(0)}% employee NICs on the extra income. If your raise pushes you into the 40% or 45% higher rate band, only the portion above the threshold is taxed at the higher rate.`,
   },
   {
     question: "Will a pay rise automatically push me into a higher tax bracket?",
     answer:
-      "Not necessarily. The 40% higher-rate threshold is £50,270 for 2024/25, and the 45% additional-rate threshold is £125,140. Only income above these thresholds is taxed at the higher rates. A small raise may not cross these thresholds at all.",
+      "Not necessarily. The 40% higher-rate threshold is £125,570 for 2026-27, and the 45% additional-rate threshold is also £125,570. Only income above these thresholds is taxed at the higher rates. A small raise may not cross these thresholds at all.",
   },
   {
     question: "What is the Personal Allowance taper, and how does it affect my pay rise?",
@@ -53,37 +54,37 @@ export default function PayRisePage() {
         }}
       />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Pay Rise Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Negotiated a raise? See exactly how much lands in your bank each month — not just the headline number. Includes warnings when your raise crosses tax band thresholds.
       </p>
       <div className="mb-16">
         <UkPayRiseCalculator />
       </div>
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
         </div>
       </section>
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "Take-Home Pay Calculator", slug: "take-home-pay-calculator" },
@@ -93,12 +94,12 @@ export default function PayRisePage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

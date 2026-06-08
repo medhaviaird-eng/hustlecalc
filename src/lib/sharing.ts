@@ -158,7 +158,7 @@ export async function saveElementAsImage(elementId: string, filename: string = "
     link.click();
     return true;
   } catch (err) {
-    console.error('Failed to save as image:', err);
+    console.error('Failed to save as image:', err instanceof Error ? err.message : String(err));
     return false;
   }
 }

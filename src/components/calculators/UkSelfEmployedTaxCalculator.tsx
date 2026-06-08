@@ -9,21 +9,15 @@ import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { computeIncomeTax } from "@/lib/uk-tax-engine";
-import { TRADING_ALLOWANCE, CLASS4_NI_BANDS, STATE_PENSION } from "@/lib/uk-tax-data";
+import { TRADING_ALLOWANCE, CLASS4_NI_BANDS, CLASS2_NI_RATES } from "@/lib/uk-tax-data";
 import { validateCurrency } from "@/lib/validation";
 
-// Class 2 NIC 2024-25 (flat rate per week)
-const CLASS2_WEEKLY_RATE = 3.45;
-// Class 2 Small Profits Limit — trading profit above this threshold triggers Class 2 liability
-// This is distinct from the Class 4 lower profit limit
-const CLASS2_SMALL_PROFITS_LIMIT = 6725;
-
-// Quarterly payment due dates (tax year 2024-25)
+// Quarterly payment due dates (tax year 2026-27)
 const QUARTERLY_DUE_DATES = [
-  { q: "Q1", due: "14 Jan 2025" },
-  { q: "Q2", due: "31 Jul 2025" },
-  { q: "Q3", due: "31 Oct 2025" },
-  { q: "Q4", due: "31 Jan 2026" },
+  { q: "Q1", due: "14 Jan 2026" },
+  { q: "Q2", due: "31 Jul 2026" },
+  { q: "Q3", due: "31 Oct 2026" },
+  { q: "Q4", due: "31 Jan 2027" },
 ] as const;
 
 type ViewMode = "single" | "comparison" | "scenarios" | "saved";
@@ -84,15 +78,14 @@ function computeSelfEmployedTax(turnover: number, expenses: number, incomeTaxOve
   const netProfit = Math.max(0, tradingProfit - TRADING_ALLOWANCE);
   const isZeroProfit = netProfit <= 0;
 
-  // Class 2: flat rate per week if trading profit >= Small Profits Limit (£6,725 for 2024-25)
+  // Class 2: flat rate per week if trading profit >= Small Profits Limit (£6,725, frozen 2024-25 to 2026-27)
   // Class 2 is assessed on trading profit before the trading allowance deduction
   // Unlike Class 4, Class 2 uses a separate Small Profits Limit threshold
-  const class2Annual = tradingProfit >= CLASS2_SMALL_PROFITS_LIMIT
-    ? CLASS2_WEEKLY_RATE * 52
+  const class2Annual = tradingProfit >= CLASS2_NI_RATES.smallProfitsLimit
+    ? CLASS2_NI_RATES.weeklyRate * 52
     : 0;
 
-  // Class 4 NIC 2024-25: 9% on £12,570–£50,270, 2% above
-  // Using constants from uk-tax-data (CLASS4_NI_BANDS)
+  // Class 4 NIC 2026-27: main rate and thresholds from CLASS4_NI_BANDS (uk-tax-data)
   const class4FirstBand = Math.min(
     Math.max(0, netProfit - CLASS4_NI_BANDS.lowerProfitLimit),
     CLASS4_NI_BANDS.upperProfitLimit - CLASS4_NI_BANDS.lowerProfitLimit
@@ -130,7 +123,7 @@ const profitLossItems = [
 ] as const;
 
 const taxBreakdownItems = [
-  { label: `Class 2 NIC (flat £${CLASS2_WEEKLY_RATE.toFixed(2)}/wk)`, valueKey: "class2Annual" as const },
+  { label: `Class 2 NIC (flat £${CLASS2_NI_RATES.weeklyRate.toFixed(2)}/wk)`, valueKey: "class2Annual" as const },
   { label: `Class 4 NIC (${CLASS4_NI_BANDS.mainRate * 100}% + ${CLASS4_NI_BANDS.additionalRate * 100}%)`, valueKey: "class4Total" as const },
   { label: "Income tax", valueKey: "incomeTax" as const },
 ] as const;
@@ -246,13 +239,13 @@ export function UkSelfEmployedTaxCalculator() {
   }, [turnover, expenses]);
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1z"/>
             <path d="M1 10h22"/>
@@ -260,9 +253,9 @@ export function UkSelfEmployedTaxCalculator() {
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Self-Employment</p>
-            <h2 className="font-serif text-2xl text-primary mb-1">Self-Employed Tax Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Estimate your income tax and National Insurance as a sole trader</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Self-Employment</p>
+            <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Self-Employed Tax Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Estimate your income tax and National Insurance as a sole trader</p>
         </div>
       </div>
     </div>
@@ -290,28 +283,28 @@ export function UkSelfEmployedTaxCalculator() {
         }}
         helper={`Equipment, travel, home office, professional costs. Or use £${TRADING_ALLOWANCE.toLocaleString()} trading allowance`}
       />
-      <div className="bg-gradient-to-r from-primary/5 to-accent/5 border border-primary/20 rounded-card p-4 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200">
+      <div className="bg-gradient-to-r from-[var(--color-primary)]/5 to-[var(--color-accent)]/5 border border-[var(--color-primary)]/20 rounded-card p-4 hover:border-[var(--color-primary)]/30 hover:shadow-md hover:shadow-[var(--color-primary)]/5 transition-all duration-200">
         <div className="flex items-center gap-2 mb-1">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
             <circle cx="12" cy="12" r="10"/>
             <path d="M12 8v4M12 16h.01"/>
           </svg>
-          <p className="text-xs text-primary font-medium">Trading Allowance</p>
+          <p className="text-xs text-[var(--color-text-primary)] font-medium">Trading Allowance</p>
         </div>
-        <p className="text-xs text-secondary leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
           The first £{TRADING_ALLOWANCE.toLocaleString()} of expenses is tax-free. Your taxable profit is {formatGBP(Math.round(result.netProfit))}.
         </p>
       </div>
 
       {/* Save Scenario Section */}
-      <div className="bg-success/10 border border-success/30 rounded-card p-4">
+      <div className="bg-[var(--color-success)]/10 border border-[var(--color-success)]/30 rounded-card p-4">
         <div className="flex items-center gap-2 mb-2">
-          <svg className="w-4 h-4 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg className="w-4 h-4 text-[var(--color-success)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
             <polyline points="17 21 17 13 7 13 7 21"/>
             <polyline points="7 3 7 8 15 8"/>
           </svg>
-          <p className="text-xs uppercase tracking-wider text-success font-semibold">Save Scenario</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-success)] font-semibold">Save Scenario</p>
         </div>
         <div className="flex gap-2">
           <input
@@ -319,17 +312,17 @@ export function UkSelfEmployedTaxCalculator() {
             value={scenarioName}
             onChange={(e) => setScenarioName(e.target.value)}
             placeholder="e.g., Year 1, Client A..."
-            className="flex-1 px-3 py-2 text-sm border border-success/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-success focus:border-transparent"
+            className="flex-1 px-3 py-2 text-sm border border-[var(--color-success)]/40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-success)] focus-visible:border-transparent"
           />
-          <button
+          <button type="button"
             onClick={handleSaveScenario}
             disabled={!scenarioName.trim()}
-            className="px-4 py-2 bg-success text-white text-sm font-medium rounded-lg hover:bg-success disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-4 py-2 bg-[var(--color-success)] text-white text-sm font-medium rounded-lg hover:bg-[var(--color-success)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Save
           </button>
         </div>
-        <p className="text-xs text-success mt-2">Save your current inputs to compare later</p>
+        <p className="text-xs text-[var(--color-success)] mt-2">Save your current inputs to compare later</p>
       </div>
     </>
   );
@@ -350,48 +343,48 @@ export function UkSelfEmployedTaxCalculator() {
         variant={result.isZeroProfit ? "neutral" : "primary"}
       />
 
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:border-[var(--color-primary)]/30 hover:shadow-md hover:shadow-[var(--color-primary)]/5 transition-all duration-200">
         <div className="flex items-center gap-2">
-          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-4 h-4 text-[var(--color-text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">Profit & Loss</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Profit & Loss</p>
         </div>
         {profitLossItems.map((item) => (
-          <div key={item.label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-            <span className="text-sm text-secondary">{item.label}</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+          <div key={item.label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">{item.label}</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {item.prefix}{formatGBP(profitLossValues[item.valueKey as keyof typeof profitLossValues] as number)}
             </span>
           </div>
         ))}
-        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-          <span className="text-sm font-semibold text-primary">Taxable profit</span>
-          <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(result.netProfit))}</span>
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">Taxable profit</span>
+          <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">{formatGBP(Math.round(result.netProfit))}</span>
         </div>
       </div>
 
-      <div className="rounded-card border border-accent/30 bg-accent/5 p-5 flex flex-col gap-3 hover:border-accent/50 hover:shadow-md hover:shadow-accent/5 transition-all duration-200">
+      <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 p-5 flex flex-col gap-3 hover:border-[var(--color-accent)]/50 hover:shadow-md hover:shadow-[var(--color-accent)]/5 transition-all duration-200">
         <div className="flex items-center gap-2">
-          <svg className="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-accent font-medium">Tax Breakdown</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium">Tax Breakdown</p>
         </div>
         {taxBreakdownItems.map((item) => (
-          <div key={item.label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-accent/10 -mx-2 px-2 py-1.5 rounded">
-            <span className="text-sm text-secondary">{item.label}</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(result[item.valueKey as keyof SelfEmployedTaxResult] as number))}</span>
+          <div key={item.label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-accent)]/10 -mx-2 px-2 py-1.5 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">{item.label}</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(Math.round(result[item.valueKey as keyof SelfEmployedTaxResult] as number))}</span>
           </div>
         ))}
-        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-accent/10 -mx-2 px-2 py-1.5 rounded">
-          <span className="text-sm font-semibold text-primary">Total tax</span>
-          <span className="text-sm font-bold text-error tabular-nums">{formatGBP(Math.round(result.totalTax))}</span>
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-accent)]/10 -mx-2 px-2 py-1.5 rounded">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total tax</span>
+          <span className="text-sm font-bold text-[var(--color-error)] tabular-nums">{formatGBP(Math.round(result.totalTax))}</span>
         </div>
       </div>
 
       {viewMode === "single" && (
-        <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200">
+        <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:border-[var(--color-primary)]/30 hover:shadow-md hover:shadow-[var(--color-primary)]/5 transition-all duration-200">
           <LazyTaxBreakdownChart
             data={{
               incomeTax: result.incomeTax,
@@ -405,23 +398,23 @@ export function UkSelfEmployedTaxCalculator() {
         </div>
       )}
 
-      <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/5 p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-primary)]/5 to-[var(--color-accent)]/5 p-5 flex flex-col gap-3 hover:border-[var(--color-primary)]/30 hover:shadow-lg hover:shadow-[var(--color-primary)]/10 transition-all duration-300">
         <div className="flex items-center gap-2">
-          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-4 h-4 text-[var(--color-text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">Quarterly Payments</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Quarterly Payments</p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {QUARTERLY_DUE_DATES.map(({ q, due }) => (
-            <div key={q as string} className="flex items-center gap-2 bg-primary/5 px-3 py-2 rounded-lg hover:bg-primary/10 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 cursor-default">
-              <span className="text-xs font-bold text-primary bg-primary/20 px-1.5 py-0.5 rounded">{q}</span>
-              <span className="text-xs text-secondary">{due}</span>
-              <span className="ml-auto text-xs font-semibold text-primary tabular-nums">{formatGBP2(result.quarterly)}</span>
+            <div key={q as string} className="flex items-center gap-2 bg-[var(--color-primary)]/5 px-3 py-2 rounded-lg hover:bg-[var(--color-primary)]/10 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 cursor-default">
+              <span className="text-xs font-bold text-[var(--color-text-primary)] bg-[var(--color-primary)]/20 px-1.5 py-0.5 rounded">{q}</span>
+              <span className="text-xs text-[var(--color-text-secondary)]">{due}</span>
+              <span className="ml-auto text-xs font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP2(result.quarterly)}</span>
             </div>
           ))}
         </div>
-        <p className="text-xs text-secondary text-center pt-2 border-t border-primary/10">
+        <p className="text-xs text-[var(--color-text-secondary)] text-center pt-2 border-t border-[var(--color-primary)]/10">
           Pay via HMRC Self Assessment portal
         </p>
       </div>
@@ -438,15 +431,15 @@ export function UkSelfEmployedTaxCalculator() {
       />
 
       {/* View Mode Selector */}
-      <div className="flex items-center gap-2 bg-surface border border-primary/20 rounded-lg p-1">
+      <div className="flex items-center gap-2 bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-lg p-1">
         {VIEW_MODES.map((mode) => (
-          <button
+          <button type="button"
             key={mode}
             onClick={() => setViewMode(mode)}
             className={`flex-1 px-3 py-2 text-xs font-medium rounded-md transition-all ${
               viewMode === mode
-                ? "bg-primary text-white shadow-sm"
-                : "text-primary hover:bg-primary/10"
+                ? "bg-[var(--color-primary)] text-white shadow-sm"
+                : "text-[var(--color-text-primary)] hover:bg-[var(--color-primary)]/10"
             }`}
           >
             {mode === "single" ? "Single" : mode === "comparison" ? "Compare" : mode === "scenarios" ? "Scenarios" : "Saved"}
@@ -456,64 +449,64 @@ export function UkSelfEmployedTaxCalculator() {
 
       {/* Comparison View */}
       {viewMode === "comparison" && (
-        <div className="rounded-card border border-info/30 bg-info/5 p-6">
+        <div className="rounded-card border border-[var(--color-info)]/30 bg-[var(--color-info)]/5 p-6">
           <div className="flex items-center gap-2 mb-4">
-            <svg className="w-5 h-5 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="w-5 h-5 text-[var(--color-info)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
             </svg>
-            <h3 className="text-sm font-semibold text-info">Scenario Comparison</h3>
+            <h3 className="text-sm font-semibold text-[var(--color-info)]">Scenario Comparison</h3>
           </div>
-          <p className="text-xs text-info mb-4">Compare your current expenses vs. 50% of current expenses</p>
+          <p className="text-xs text-[var(--color-info)] mb-4">Compare your current expenses vs. 50% of current expenses</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Current Scenario */}
-            <div className="bg-white rounded-lg p-4 border border-info/20">
-              <p className="text-xs font-bold text-primary mb-3">Current ({formatGBP(expenses)} expenses)</p>
+            <div className="bg-white rounded-lg p-4 border border-[var(--color-info)]/20">
+              <p className="text-xs font-bold text-[var(--color-text-primary)] mb-3">Current ({formatGBP(expenses)} expenses)</p>
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-xs text-secondary">Taxable Profit</span>
-                  <span className="text-xs font-semibold text-primary">{formatGBP(Math.round(result.netProfit))}</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Taxable Profit</span>
+                  <span className="text-xs font-semibold text-[var(--color-text-primary)]">{formatGBP(Math.round(result.netProfit))}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-xs text-secondary">Total Tax</span>
-                  <span className="text-xs font-semibold text-error">{formatGBP(Math.round(result.totalTax))}</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Total Tax</span>
+                  <span className="text-xs font-semibold text-[var(--color-error)]">{formatGBP(Math.round(result.totalTax))}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-xs text-secondary">Monthly Take-Home</span>
-                  <span className="text-xs font-semibold text-success">{formatGBP2(result.netAfterTax / 12)}</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Monthly Take-Home</span>
+                  <span className="text-xs font-semibold text-[var(--color-success)]">{formatGBP2(result.netAfterTax / 12)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-xs text-secondary">Effective Tax Rate</span>
-                  <span className="text-xs font-semibold text-primary">{result.netProfit > 0 ? ((result.totalTax / result.netProfit) * 100).toFixed(1) : 0}%</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Effective Tax Rate</span>
+                  <span className="text-xs font-semibold text-[var(--color-text-primary)]">{result.netProfit > 0 ? ((result.totalTax / result.netProfit) * 100).toFixed(1) : 0}%</span>
                 </div>
               </div>
             </div>
             {/* Compare Scenario */}
-            <div className="bg-white rounded-lg p-4 border border-info/20">
-              <p className="text-xs font-bold text-primary mb-3">Compare ({formatGBP(compareScenario.expenses)} expenses)</p>
+            <div className="bg-white rounded-lg p-4 border border-[var(--color-info)]/20">
+              <p className="text-xs font-bold text-[var(--color-text-primary)] mb-3">Compare ({formatGBP(compareScenario.expenses)} expenses)</p>
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-xs text-secondary">Taxable Profit</span>
-                  <span className="text-xs font-semibold text-primary">{formatGBP(Math.round(compareScenario.result.netProfit))}</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Taxable Profit</span>
+                  <span className="text-xs font-semibold text-[var(--color-text-primary)]">{formatGBP(Math.round(compareScenario.result.netProfit))}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-xs text-secondary">Total Tax</span>
-                  <span className="text-xs font-semibold text-error">{formatGBP(Math.round(compareScenario.result.totalTax))}</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Total Tax</span>
+                  <span className="text-xs font-semibold text-[var(--color-error)]">{formatGBP(Math.round(compareScenario.result.totalTax))}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-xs text-secondary">Monthly Take-Home</span>
-                  <span className="text-xs font-semibold text-success">{formatGBP2(compareScenario.result.netAfterTax / 12)}</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Monthly Take-Home</span>
+                  <span className="text-xs font-semibold text-[var(--color-success)]">{formatGBP2(compareScenario.result.netAfterTax / 12)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-xs text-secondary">Effective Tax Rate</span>
-                  <span className="text-xs font-semibold text-primary">{compareScenario.result.netProfit > 0 ? ((compareScenario.result.totalTax / compareScenario.result.netProfit) * 100).toFixed(1) : 0}%</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Effective Tax Rate</span>
+                  <span className="text-xs font-semibold text-[var(--color-text-primary)]">{compareScenario.result.netProfit > 0 ? ((compareScenario.result.totalTax / compareScenario.result.netProfit) * 100).toFixed(1) : 0}%</span>
                 </div>
               </div>
             </div>
           </div>
-          <div className="mt-4 p-3 bg-info/10 rounded-lg">
+          <div className="mt-4 p-3 bg-[var(--color-info)]/10 rounded-lg">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-info">Difference in Monthly Take-Home</span>
-              <span className={`text-sm font-bold ${compareScenario.result.netAfterTax > result.netAfterTax ? 'text-success' : 'text-error'}`}>
+              <span className="text-xs font-semibold text-[var(--color-info)]">Difference in Monthly Take-Home</span>
+              <span className={`text-sm font-bold ${compareScenario.result.netAfterTax > result.netAfterTax ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]'}`}>
                 {compareScenario.result.netAfterTax > result.netAfterTax ? '+' : ''}{formatGBP2((compareScenario.result.netAfterTax - result.netAfterTax) / 12)}/month
               </span>
             </div>
@@ -535,32 +528,32 @@ export function UkSelfEmployedTaxCalculator() {
             {scenarioAnalysis.map((scenario) => {
               const isConservative = scenario.label.includes("Conservative");
               const isOptimistic = scenario.label.includes("Optimistic");
-              const bgClass = isConservative ? "bg-error/5 border-error/20" : isOptimistic ? "bg-success/5 border-success/20" : "bg-info/5 border-info/20";
-              const textClass = isConservative ? "text-error" : isOptimistic ? "text-success" : "text-info";
+              const bgClass = isConservative ? "bg-[var(--color-error)]/5 border-[var(--color-error)]/20" : isOptimistic ? "bg-[var(--color-success)]/5 border-[var(--color-success)]/20" : "bg-[var(--color-info)]/5 border-[var(--color-info)]/20";
+              const textClass = isConservative ? "text-[var(--color-error)]" : isOptimistic ? "text-[var(--color-success)]" : "text-[var(--color-info)]";
               return (
                 <div key={scenario.label} className={`rounded-lg p-4 border ${bgClass}`}>
                   <div className="flex items-center justify-between mb-3">
                     <p className={`text-xs font-bold ${textClass}`}>{scenario.label}</p>
-                    <p className="text-xs text-secondary">Expenses: {formatGBP(scenario.expenses)}</p>
+                    <p className="text-xs text-[var(--color-text-secondary)]">Expenses: {formatGBP(scenario.expenses)}</p>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div>
-                      <p className="text-xs text-secondary">Taxable Profit</p>
-                      <p className="text-sm font-semibold text-primary">{formatGBP(Math.round(scenario.result.netProfit))}</p>
+                      <p className="text-xs text-[var(--color-text-secondary)]">Taxable Profit</p>
+                      <p className="text-sm font-semibold text-[var(--color-text-primary)]">{formatGBP(Math.round(scenario.result.netProfit))}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-secondary">Total Tax</p>
-                      <p className="text-sm font-semibold text-error">{formatGBP(Math.round(scenario.result.totalTax))}</p>
+                      <p className="text-xs text-[var(--color-text-secondary)]">Total Tax</p>
+                      <p className="text-sm font-semibold text-[var(--color-error)]">{formatGBP(Math.round(scenario.result.totalTax))}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-secondary">Monthly Take-Home</p>
-                      <p className={`text-sm font-semibold ${isOptimistic ? "text-success" : "text-primary"}`}>
+                      <p className="text-xs text-[var(--color-text-secondary)]">Monthly Take-Home</p>
+                      <p className={`text-sm font-semibold ${isOptimistic ? "text-[var(--color-success)]" : "text-[var(--color-text-primary)]"}`}>
                         {formatGBP2(scenario.result.netAfterTax / 12)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-secondary">Tax Rate</p>
-                      <p className="text-sm font-semibold text-primary">
+                      <p className="text-xs text-[var(--color-text-secondary)]">Tax Rate</p>
+                      <p className="text-sm font-semibold text-[var(--color-text-primary)]">
                         {scenario.result.netProfit > 0 ? ((scenario.result.totalTax / scenario.result.netProfit) * 100).toFixed(1) : 0}%
                       </p>
                     </div>
@@ -572,7 +565,7 @@ export function UkSelfEmployedTaxCalculator() {
           <div className="mt-4 p-3 bg-[var(--color-purple)]/10 rounded-lg">
             <div className="flex justify-between items-center">
               <span className="text-xs font-semibold text-[var(--color-purple)]">Range of Monthly Take-Home</span>
-              <span className="text-sm font-bold text-primary">
+              <span className="text-sm font-bold text-[var(--color-text-primary)]">
                 {formatGBP2(scenarioAnalysis[0].result.netAfterTax / 12)} — {formatGBP2(scenarioAnalysis[2].result.netAfterTax / 12)}
               </span>
             </div>
@@ -582,39 +575,39 @@ export function UkSelfEmployedTaxCalculator() {
 
       {/* Saved Scenarios View */}
       {viewMode === "saved" && (
-        <div className="rounded-card border border-warning/30 bg-warning/5 p-6">
+        <div className="rounded-card border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 p-6">
           <div className="flex items-center gap-2 mb-4">
-            <svg className="w-5 h-5 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="w-5 h-5 text-[var(--color-warning)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
               <polyline points="17 21 17 13 7 13 7 21"/>
               <polyline points="7 3 7 8 15 8"/>
             </svg>
-            <h3 className="text-sm font-semibold text-warning">Saved Scenarios</h3>
+            <h3 className="text-sm font-semibold text-[var(--color-warning)]">Saved Scenarios</h3>
           </div>
           {savedScenarios.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-sm text-secondary mb-2">No saved scenarios yet</p>
-              <p className="text-xs text-secondary">Use the "Save Scenario" form above to save your calculations for later comparison</p>
+              <p className="text-sm text-[var(--color-text-secondary)] mb-2">No saved scenarios yet</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">Use the "Save Scenario" form above to save your calculations for later comparison</p>
             </div>
           ) : (
             <div className="space-y-3">
               {savedScenarios.map((scenario) => {
                 const savedResult = computeSelfEmployedTax(scenario.turnover, scenario.expenses);
                 return (
-                  <div key={scenario.id} className="bg-white rounded-lg p-4 border border-warning/20">
+                  <div key={scenario.id} className="bg-white rounded-lg p-4 border border-[var(--color-warning)]/20">
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <p className="text-sm font-semibold text-primary">{scenario.name}</p>
-                        <p className="text-xs text-secondary">
+                        <p className="text-sm font-semibold text-[var(--color-text-primary)]">{scenario.name}</p>
+                        <p className="text-xs text-[var(--color-text-secondary)]">
                           {formatGBP(scenario.turnover)} turnover, {formatGBP(scenario.expenses)} expenses
                         </p>
-                        <p className="text-xs text-secondary">
+                        <p className="text-xs text-[var(--color-text-secondary)]">
                           Saved {new Date(scenario.timestamp).toLocaleDateString()}
                         </p>
                       </div>
-                      <button
+                      <button type="button"
                         onClick={() => handleDeleteScenario(scenario.id)}
-                        className="text-error/70 hover:text-error p-1"
+                        className="text-[var(--color-error)]/70 hover:text-[var(--color-error)] p-1"
                         title="Delete scenario"
                       >
                         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -623,23 +616,23 @@ export function UkSelfEmployedTaxCalculator() {
                         </svg>
                       </button>
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <p className="text-xs text-secondary">Net Profit</p>
-                        <p className="text-sm font-semibold text-primary">{formatGBP(Math.round(savedResult.netProfit))}</p>
+                        <p className="text-xs text-[var(--color-text-secondary)]">Net Profit</p>
+                        <p className="text-sm font-semibold text-[var(--color-text-primary)]">{formatGBP(Math.round(savedResult.netProfit))}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-secondary">Total Tax</p>
-                        <p className="text-sm font-semibold text-error">{formatGBP(Math.round(savedResult.totalTax))}</p>
+                        <p className="text-xs text-[var(--color-text-secondary)]">Total Tax</p>
+                        <p className="text-sm font-semibold text-[var(--color-error)]">{formatGBP(Math.round(savedResult.totalTax))}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-secondary">Monthly</p>
-                        <p className="text-sm font-semibold text-success">{formatGBP2(savedResult.netAfterTax / 12)}</p>
+                        <p className="text-xs text-[var(--color-text-secondary)]">Monthly</p>
+                        <p className="text-sm font-semibold text-[var(--color-success)]">{formatGBP2(savedResult.netAfterTax / 12)}</p>
                       </div>
                     </div>
-                    <button
+                    <button type="button"
                       onClick={() => handleLoadScenario(scenario)}
-                      className="mt-3 w-full px-4 py-2 bg-primary text-white text-xs font-medium rounded-lg hover:bg-primary/90 transition-colors"
+                      className="mt-3 w-full px-4 py-2 bg-[var(--color-primary)] text-white text-xs font-medium rounded-lg hover:bg-[var(--color-primary)]/90 transition-colors"
                     >
                       Load This Scenario
                     </button>
@@ -647,9 +640,9 @@ export function UkSelfEmployedTaxCalculator() {
                 );
               })}
               {savedScenarios.length > 0 && (
-                <button
+                <button type="button"
                   onClick={() => persistScenarios([])}
-                  className="w-full mt-2 px-4 py-2 border border-error/30 text-error text-xs font-medium rounded-lg hover:bg-error/5 transition-colors"
+                  className="w-full mt-2 px-4 py-2 border border-[var(--color-error)]/30 text-[var(--color-error)] text-xs font-medium rounded-lg hover:bg-[var(--color-error)]/5 transition-colors"
                 >
                   Clear All Saved Scenarios
                 </button>

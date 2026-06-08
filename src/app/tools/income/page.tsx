@@ -21,18 +21,18 @@ export default function IncomePage() {
     <main className="max-w-[960px] mx-auto px-6 py-12">
       {/* Category badge */}
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           Category
         </span>
       </div>
 
       {/* Page title */}
-      <h1 className="font-serif text-3xl text-primary mb-5">
+      <h1 className="font-serif text-3xl text-[var(--color-text-primary)] mb-5">
         Income &amp; Freelance
       </h1>
 
       {/* Intro paragraph */}
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Most people overstate their income by ignoring taxes, benefits, commute time, and the true
         cost of self-employment. These tools reveal your real numbers — the ones that actually
         drive your financial decisions and show you exactly where you stand.
@@ -44,14 +44,14 @@ export default function IncomePage() {
           <Link
             key={tool.slug}
             href={`/tools/${tool.slug}`}
-            className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+            className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
           >
             <div className="flex items-start justify-between gap-3 mb-2">
-              <h2 className="font-sans font-semibold text-base text-primary leading-snug">
+              <h2 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug">
                 {tool.name}
               </h2>
               <svg
-                className="flex-shrink-0 mt-0.5 text-secondary group-hover:text-primary transition-colors"
+                className="flex-shrink-0 mt-0.5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors"
                 width="16"
                 height="16"
                 viewBox="0 0 16 16"
@@ -67,7 +67,7 @@ export default function IncomePage() {
                 />
               </svg>
             </div>
-            <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full leading-none bg-primary/10 text-primary">
+            <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full leading-none bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
               Income &amp; Freelance
             </span>
           </Link>
@@ -75,19 +75,19 @@ export default function IncomePage() {
       </div>
 
       {/* Related guide CTA */}
-      <div className="bg-primary/5 border border-primary/20 rounded-card p-6 flex items-center justify-between gap-4">
+      <div className="bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-6 flex items-center justify-between gap-4">
         <div>
-          <p className="font-sans font-semibold text-primary text-sm mb-1">
+          <p className="font-sans font-semibold text-[var(--color-primary)] text-sm mb-1">
             Read the Income Guide
           </p>
-          <p className="text-secondary text-sm leading-relaxed">
+          <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed">
             Understand your true earning power and how to negotiate, optimize, and grow your
             income strategically.
           </p>
         </div>
         <Link
           href="/guides/income"
-          className="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-primary text-white text-sm font-semibold no-underline transition-colors hover:bg-primary/90"
+          className="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-[var(--color-primary)] text-white text-sm font-semibold no-underline transition-colors hover:bg-[var(--color-primary)]/90"
         >
           Read Guide
         </Link>

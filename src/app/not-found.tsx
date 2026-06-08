@@ -13,8 +13,8 @@ export default function NotFound() {
         justifyContent: 'center',
         margin: 0,
         padding: '0 24px',
-        background: 'var(--color-background, #fff)',
-        color: 'var(--color-text-primary, #000)',
+        background: 'var(--color-bg, #fff)',
+        color: 'var(--color-text-primary)',
       }}
     >
       <div

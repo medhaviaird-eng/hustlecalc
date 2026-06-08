@@ -55,9 +55,9 @@ export function SliderInput({
   return (
     <div className={cn("flex flex-col gap-2 w-full", className)}>
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-primary">{label}</span>
+        <span className="text-sm font-medium text-[var(--color-text-primary)]">{label}</span>
         <span
-          className="text-base font-semibold text-primary tabular-nums"
+          className="text-base font-semibold text-[var(--color-text-primary)] tabular-nums"
           aria-live="polite"
           aria-atomic="true"
         >
@@ -66,16 +66,16 @@ export function SliderInput({
       </div>
 
       {/* Dual-track slider: invisible range input on top, visual track below */}
-      <div className="relative h-6 flex items-center focus-within:ring-2 focus-within:ring-primary/30 focus-within:ring-offset-2 focus-within:rounded-[8px]">
+      <div className="relative h-6 flex items-center focus-within:ring-2 focus-within:ring-[var(--color-primary)]/30 focus-within:ring-offset-2 focus-within:rounded-[8px]">
         {/* Visual track — always rendered beneath */}
         <div className={cn(
           "relative w-full h-1.5 rounded-full overflow-hidden",
-          error ? "bg-error/20" : "bg-primary/20"
+          error ? "bg-[var(--color-error)]/20" : "bg-[var(--color-primary)]/20"
         )}>
           <div
             className={cn(
               "absolute top-0 left-0 h-full rounded-full transition-all duration-75",
-              error ? "bg-error" : "bg-primary"
+              error ? "bg-[var(--color-error)]" : "bg-[var(--color-primary)]"
             )}
             style={{ width: `${percent}%` }}
           />
@@ -100,7 +100,7 @@ export function SliderInput({
         <div
           className={cn(
             "absolute w-6 h-6 rounded-full shadow-md pointer-events-none z-20 border-2 border-surface",
-            error ? "bg-error" : "bg-primary"
+            error ? "bg-[var(--color-error)]" : "bg-[var(--color-primary)]"
           )}
           style={{
             left: `calc(${percent}% - 12px)`,
@@ -113,15 +113,15 @@ export function SliderInput({
 
       {/* Min / Max labels */}
       <div className="flex justify-between">
-        <span className="text-xs text-secondary">{formatValue(min)}</span>
-        <span className="text-xs text-secondary">{formatValue(max)}</span>
+        <span className="text-xs text-[var(--color-text-secondary)]">{formatValue(min)}</span>
+        <span className="text-xs text-[var(--color-text-secondary)]">{formatValue(max)}</span>
       </div>
 
       {/* Optional helper text */}
       {error ? (
-        <span className="text-xs text-error" role="alert">{error}</span>
+        <span className="text-xs text-[var(--color-error)]" role="alert">{error}</span>
       ) : helper ? (
-        <span className="text-xs text-secondary">{helper}</span>
+        <span className="text-xs text-[var(--color-text-secondary)]">{helper}</span>
       ) : null}
     </div>
   );

@@ -1,5 +1,5 @@
 // src/lib/uk-tax-engine.ts
-import { UK_INCOME_TAX_BANDS, SCOTTISH_TAX_BANDS, NI_BANDS, STUDENT_LOAN_THRESHOLDS, EMPLOYER_NI_BANDS, STUDENT_LOAN_REPAYMENT_RATE, PENSION_ANNUAL_ALLOWANCE, PENSION_ALLOWANCE_TAPER_THRESHOLD, PENSION_ALLOWANCE_TAPER_MIN, MARRIAGE_ALLOWANCE } from './uk-tax-data';
+import { UK_INCOME_TAX_BANDS, SCOTTISH_TAX_BANDS, NI_BANDS, STUDENT_LOAN_THRESHOLDS, EMPLOYER_NI_BANDS, STUDENT_LOAN_REPAYMENT_RATE, POSTGRADUATE_LOAN_REPAYMENT_RATE, PENSION_ANNUAL_ALLOWANCE, PENSION_ALLOWANCE_TAPER_THRESHOLD, PENSION_ALLOWANCE_TAPER_MIN, MARRIAGE_ALLOWANCE } from './uk-tax-data';
 
 export type Country = 'england' | 'scotland' | 'wales' | 'northern_ireland';
 export type StudentLoanPlan = 'none' | 'plan1' | 'plan2' | 'plan4' | 'postgraduate';
@@ -15,8 +15,8 @@ export interface UkTaxInput {
 
 export function getPersonalAllowance(taxableIncome: number): number {
   const PA = UK_INCOME_TAX_BANDS.personalAllowance;
-  if (taxableIncome <= 100000) return PA;
-  const excess = taxableIncome - 100000;
+  if (taxableIncome <= UK_INCOME_TAX_BANDS.paTaperThreshold) return PA;
+  const excess = taxableIncome - UK_INCOME_TAX_BANDS.paTaperThreshold;
   const reduction = Math.floor(excess / 2);
   return Math.max(0, PA - reduction);
 }
@@ -123,6 +123,7 @@ export function computeTaxBands(grossAnnual: number, country: Country = 'england
 }
 
 function buildTaxBands(taxableIncome: number, bands: { name: string; threshold: number; rate: number }[]): TaxBandEntry[] {
+  if (!Number.isFinite(taxableIncome)) return [];
   const result: TaxBandEntry[] = [];
   let remaining = taxableIncome;
   let cumulativeTax = 0;
@@ -150,15 +151,18 @@ export function computeEmployeeNI(grossAnnual: number): number {
 }
 
 export function computeEmployerNI(grossAnnual: number): number {
+  if (!Number.isFinite(grossAnnual)) return 0;
   const niableIncome = Math.max(0, grossAnnual - EMPLOYER_NI_BANDS.secondaryThreshold);
   return niableIncome * EMPLOYER_NI_BANDS.rate;
 }
 
 export function computeStudentLoanRepayment(grossAnnual: number, plan: StudentLoanPlan): number {
-  if (plan === 'none') return 0;
+  if (plan === 'none' || !Number.isFinite(grossAnnual)) return 0;
   const threshold = STUDENT_LOAN_THRESHOLDS[plan];
   const niableIncome = Math.max(0, grossAnnual - threshold);
-  return niableIncome * STUDENT_LOAN_REPAYMENT_RATE;
+  // Plan 1, 2, 4: 9% | postgraduate: 6% (from April 2026)
+  const rate = plan === 'postgraduate' ? POSTGRADUATE_LOAN_REPAYMENT_RATE : STUDENT_LOAN_REPAYMENT_RATE;
+  return niableIncome * rate;
 }
 
 export interface UkTaxBreakdown {
@@ -200,7 +204,8 @@ export function computeFullUkTaxBreakdown(input: UkTaxInput): UkTaxBreakdown {
   const totalDeductions = input.pensionContributionAnnual + input.salarySacrificeAnnual + input.giftAidAnnual;
   const grossAfterPension = Math.max(0, grossAnnual - totalDeductions);
   const taxableIncome = grossAfterPension;
-  const personalAllowance = getPersonalAllowance(taxableIncome);
+  // Only show PA when there is income to apply it to
+  const personalAllowance = grossAnnual > 0 ? getPersonalAllowance(taxableIncome) : 0;
   const incomeTax = computeIncomeTax(taxableIncome, input.country);
   const ni = computeEmployeeNI(grossAfterPension);
   const studentLoan = computeStudentLoanRepayment(grossAnnual, input.studentLoanPlan);
@@ -241,14 +246,6 @@ export function formatGBP2(n: number): string {
   }).format(n);
 }
 
-export interface TaxBandEntry {
-  band: string;
-  rate: number;
-  taxableInBand: number;
-  taxInBand: number;
-  cumulativeTax: number;
-}
-
 export interface NIBandEntry {
   band: string;
   rate: number;
@@ -268,7 +265,7 @@ export function getMarginalRate(income: number, country: Country = 'england'): n
   }
   // England, Wales, NI
   // UK income tax bands are thresholds on taxable income (after personal allowance)
-  // Basic rate: 0 - 39450, Higher rate: 39451 - 125570, Additional rate: 125571+ (2026-27)
+  // Bands: Basic (≤ basicRate.threshold), Higher (≤ higherRate.threshold), Additional (above)
   const pa = getPersonalAllowance(income);
   const taxable = Math.max(0, income - pa);
   if (taxable <= UK_INCOME_TAX_BANDS.basicRate.threshold) return UK_INCOME_TAX_BANDS.basicRate.rate;
@@ -328,6 +325,7 @@ export function getIncomeTaxBands(taxableIncome: number, country: Country = 'eng
 }
 
 export function getNIBands(grossIncome: number): NIBandEntry[] {
+  if (!Number.isFinite(grossIncome)) return [];
   const niable = Math.max(0, grossIncome - NI_BANDS.primaryThreshold);
   if (niable <= 0) return [];
 
@@ -335,7 +333,7 @@ export function getNIBands(grossIncome: number): NIBandEntry[] {
   const upperBandIncome = Math.max(0, niable - (NI_BANDS.upperEarningsLimit - NI_BANDS.primaryThreshold));
 
   return [
-    { band: 'Primary Band (8%)', rate: NI_BANDS.rate, incomeInBand: lowerBandIncome, contribution: lowerBandIncome * NI_BANDS.rate },
+    { band: 'Primary Band (6%)', rate: NI_BANDS.rate, incomeInBand: lowerBandIncome, contribution: lowerBandIncome * NI_BANDS.rate },
     { band: 'Upper Band (2%)', rate: NI_BANDS.upperRate, incomeInBand: upperBandIncome, contribution: upperBandIncome * NI_BANDS.upperRate },
   ];
 }
@@ -403,7 +401,7 @@ export function computeMarriageAllowance(
   const { transferAmount, taxReductionRate, lowerEarnerUpperLimit } = MARRIAGE_ALLOWANCE;
 
   // The higher earner upper limit is the top of the basic rate band for the given nation.
-  // Scotland's basic rate band ends at £13,991 (2024-25), significantly lower than
+  // Scotland's basic rate band ends at £14,673 (2025-26), significantly lower than
   // England & Wales at £50,270. Using England's threshold for Scottish taxpayers
   // would incorrectly mark intermediate/higher rate Scottish taxpayers as eligible.
   const higherEarnerUpperLimit = country === 'scotland'

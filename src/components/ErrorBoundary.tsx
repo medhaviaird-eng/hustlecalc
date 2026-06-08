@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("ErrorBoundary caught an error:", error, errorInfo)
+    console.error("ErrorBoundary caught an error:", error?.message ?? String(error))
   }
 
   handleReset = () => {
@@ -41,8 +41,8 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-[300px] flex items-center justify-center p-8">
           <div className="text-center max-w-md">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-destructive/10 mb-6">
-              <AlertTriangle className="w-8 h-8 text-destructive" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[var(--color-error)]/10 mb-6">
+              <AlertTriangle className="w-8 h-8 text-[var(--color-error)]" />
             </div>
             <h2 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>
               Something went wrong

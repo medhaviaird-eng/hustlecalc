@@ -150,29 +150,29 @@ export function UkBuyVsRentCalculator() {
       <CalculatorActions calculatorName="UK Buy vs Rent Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-            <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-            <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
             <div className="relative flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                   <polyline points="9 22 9 12 15 12 15 22"/>
                 </svg>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-widest text-secondary mb-1">Property</p>
+                <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Property</p>
                 <div className="flex items-center gap-2">
-                  <h2 className="font-serif text-2xl text-primary mb-1">Buy vs Rent Calculator</h2>
+                  <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Buy vs Rent Calculator</h2>
                   {isLoading && (
-                    <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
+                    <span className="text-[10px] text-[var(--color-warning)] bg-[var(--color-warning)]/10 px-1.5 py-0.5 rounded border border-[var(--color-warning)]/20 font-medium">
                       syncing
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-secondary leading-relaxed">Compare the true cost of buying versus renting over 10 years</p>
+                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Compare the true cost of buying versus renting over 10 years</p>
               </div>
             </div>
           </div>
@@ -217,7 +217,7 @@ export function UkBuyVsRentCalculator() {
               min={5}
               max={30}
               step={1}
-              formatValue={(v) => `${v} years`}
+              formatValue={(v) => `${v} year${v !== 1 ? "s" : ""}`}
             />
 
             <InputField
@@ -293,7 +293,7 @@ export function UkBuyVsRentCalculator() {
         }
         right={
           <>
-            <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+            <div className="rounded-2xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary)]/95 to-[var(--color-primary)]/90 p-6 shadow-xl shadow-[var(--color-primary)]/20 hover:shadow-2xl hover:shadow-[var(--color-primary)]/25 hover:scale-[1.02] transition-all duration-300">
               <ResultCard
                 label={buyWins ? "Buying Wins" : "Renting Wins"}
                 value={formatGBP(Math.round(savings))}
@@ -302,50 +302,50 @@ export function UkBuyVsRentCalculator() {
               />
             </div>
 
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">10-Year Cost Summary</p>
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">10-Year Cost Summary</p>
               {[
                 { label: "Buying total cost", value: formatGBP(Math.round(totalBuyCost)) },
                 { label: "Renting total cost", value: formatGBP(Math.round(totalRentCost)) },
-                { label: "Difference", value: `${buyWins ? "" : "+"}${formatGBP(Math.round(savings))}`, color: buyWins ? "text-success" : "text-error" },
+                { label: "Difference", value: `${buyWins ? "" : "+"}${formatGBP(Math.round(savings))}`, color: buyWins ? "text-[var(--color-success)]" : "text-[var(--color-error)]" },
               ].map(({ label, value, color }) => (
-                <div key={label} className={`flex items-start justify-between gap-3 ${label === "Difference" ? "border-t border-primary/10 pt-3" : ""}`}>
-                  <span className="text-sm text-secondary">{label}</span>
-                  <span className={`text-sm font-semibold tabular-nums ${color || "text-primary"}`}>{value}</span>
+                <div key={label} className={`flex items-start justify-between gap-3 ${label === "Difference" ? "border-t border-[var(--color-primary)]/10 pt-3" : ""}`}>
+                  <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                  <span className={`text-sm font-semibold tabular-nums ${color || "text-[var(--color-text-primary)]"}`}>{value}</span>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Key Metrics</p>
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Key Metrics</p>
               {[
                 { label: "Loan amount", value: formatGBP(Math.round(loanAmt)) },
                 { label: "Monthly mortgage", value: `${formatGBP2(monthlyPayment)}/mo` },
-                { label: "Upfront costs (SDLT + deposit)", value: formatGBP(Math.round(stampDuty + depositAmt)), color: "text-error" },
-                { label: "Total mortgage interest (10yr)", value: formatGBP(Math.round(totalInterestPaid)), color: "text-error" },
+                { label: "Upfront costs (SDLT + deposit)", value: formatGBP(Math.round(stampDuty + depositAmt)), color: "text-[var(--color-error)]" },
+                { label: "Total mortgage interest (10yr)", value: formatGBP(Math.round(totalInterestPaid)), color: "text-[var(--color-error)]" },
                 { label: "Property value (yr 10)", value: formatGBP(Math.round(lastYear.propertyValue)) },
-                { label: "Equity at yr 10", value: formatGBP(Math.round(lastYear.equity)), color: "text-success" },
+                { label: "Equity at yr 10", value: formatGBP(Math.round(lastYear.equity)), color: "text-[var(--color-success)]" },
                 { label: "Mortgage outstanding (yr 10)", value: formatGBP(Math.round(lastYear.outstandingMortgage)) },
               ].map(({ label, value, color }) => (
                 <div key={label} className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-secondary">{label}</span>
+                  <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
                   <span className={`text-sm font-semibold tabular-nums ${color || ""}`}>{value}</span>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Break-Even Analysis</p>
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Break-Even Analysis</p>
               {[
                 { label: "Rent-to-mortgage ratio", value: `${(currentRatio * 100).toFixed(1)}%` },
                 { label: "Break-even rent", value: `${formatGBP2(Math.max(0, breakEvenMonthlyRent))}/mo` },
               ].map(({ label, value }) => (
                 <div key={label} className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-secondary">{label}</span>
-                  <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+                  <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{value}</span>
                 </div>
               ))}
-              <p className="text-xs text-secondary leading-relaxed">
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
                 At {formatGBP2(Math.max(0, breakEvenMonthlyRent))}/mo rent, buying and renting cost the same over 10 years.
               </p>
             </div>
@@ -354,34 +354,34 @@ export function UkBuyVsRentCalculator() {
       />
 
       <div className="flex flex-col gap-4">
-        <h2 className="font-serif text-2xl text-primary">Year-by-Year Breakdown</h2>
-        <div className="overflow-x-auto rounded-card border border-primary/20">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)]">Year-by-Year Breakdown</h2>
+        <div className="overflow-x-auto rounded-card border border-[var(--color-primary)]/20">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-surface border-b border-primary/20">
-                <th className="text-left px-4 py-3 text-xs font-medium text-primary">Year</th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-primary">Mortgage</th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-primary">Interest</th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-primary">Maint.</th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-primary">Property Value</th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-primary">Equity</th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-primary">Rent Cost</th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-primary">Cum. Buy</th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-primary">Cum. Rent</th>
+              <tr className="bg-[var(--color-surface)] border-b border-[var(--color-primary)]/20">
+                <th className="text-left px-4 py-3 text-xs font-medium text-[var(--color-text-primary)]">Year</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-primary)]">Mortgage</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-primary)]">Interest</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-primary)]">Maint.</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-primary)]">Property Value</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-primary)]">Equity</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-primary)]">Rent Cost</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-primary)]">Cum. Buy</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-primary)]">Cum. Rent</th>
               </tr>
             </thead>
             <tbody>
               {years.map((yr) => (
-                <tr key={yr.year} className="border-b border-primary/10 hover:bg-surface/60">
-                  <td className="px-4 py-3 font-medium text-primary tabular-nums">{yr.year}</td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.mortgagePayment))}</td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.interestPaid))}</td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.maintenanceCost))}</td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.propertyValue))}</td>
-                  <td className="text-right px-4 py-3 text-success font-semibold tabular-nums">{formatGBP(Math.round(yr.equity))}</td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.rentCost))}</td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.cumulativeBuyCost))}</td>
-                  <td className="text-right px-4 py-3 text-secondary tabular-nums">{formatGBP(Math.round(yr.cumulativeRentCost))}</td>
+                <tr key={yr.year} className="border-b border-[var(--color-primary)]/10 hover:bg-[var(--color-surface)]/60">
+                  <td className="px-4 py-3 font-medium text-[var(--color-text-primary)] tabular-nums">{yr.year}</td>
+                  <td className="text-right px-4 py-3 text-[var(--color-text-secondary)] tabular-nums">{formatGBP(Math.round(yr.mortgagePayment))}</td>
+                  <td className="text-right px-4 py-3 text-[var(--color-text-secondary)] tabular-nums">{formatGBP(Math.round(yr.interestPaid))}</td>
+                  <td className="text-right px-4 py-3 text-[var(--color-text-secondary)] tabular-nums">{formatGBP(Math.round(yr.maintenanceCost))}</td>
+                  <td className="text-right px-4 py-3 text-[var(--color-text-secondary)] tabular-nums">{formatGBP(Math.round(yr.propertyValue))}</td>
+                  <td className="text-right px-4 py-3 text-[var(--color-success)] font-semibold tabular-nums">{formatGBP(Math.round(yr.equity))}</td>
+                  <td className="text-right px-4 py-3 text-[var(--color-text-secondary)] tabular-nums">{formatGBP(Math.round(yr.rentCost))}</td>
+                  <td className="text-right px-4 py-3 text-[var(--color-text-secondary)] tabular-nums">{formatGBP(Math.round(yr.cumulativeBuyCost))}</td>
+                  <td className="text-right px-4 py-3 text-[var(--color-text-secondary)] tabular-nums">{formatGBP(Math.round(yr.cumulativeRentCost))}</td>
                 </tr>
               ))}
             </tbody>

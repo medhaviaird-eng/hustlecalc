@@ -184,20 +184,20 @@ export function CostOfLivingCalculator() {
   }));
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20 text-white">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M9 22V12h6v10" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M9 22V12h6v10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Expenses</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Cost of Living Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Compare the true cost of living between cities</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Expenses</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Cost of Living Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Compare the true cost of living between cities</p>
         </div>
       </div>
     </div>
@@ -239,9 +239,9 @@ export function CostOfLivingCalculator() {
 
       {/* Share button */}
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -255,7 +255,7 @@ export function CostOfLivingCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
             Shares all inputs via URL
           </p>
         )}
@@ -289,78 +289,78 @@ export function CostOfLivingCalculator() {
       <div
         className={`rounded-card border p-5 flex flex-col gap-2 ${
           isRicher
-            ? "border-error/20 bg-error/5"
-            : "border-success/20 bg-success/5"
+            ? "border-[var(--color-error)]/20 bg-[var(--color-error)]/5"
+            : "border-[var(--color-success)]/20 bg-[var(--color-success)]/5"
         }`}
       >
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Bottom Line
         </p>
         {isRicher ? (
-          <p className="text-sm text-primary leading-relaxed">
+          <p className="text-sm text-[var(--color-text-primary)] leading-relaxed">
             Moving to{" "}
             <span className="font-semibold">{targetCityData.label}</span> would require you to
             earn <span className="font-semibold">{formatCurrency(adjustedIncome)}</span> to
             match your current{" "}
             <span className="font-semibold">{formatCurrency(currentIncome)}</span> purchasing
             power — an extra{" "}
-            <span className="font-semibold text-error">{formatCurrency(incomeDelta)}/yr</span>.
+            <span className="font-semibold text-[var(--color-error)]">{formatCurrency(incomeDelta)}/yr</span>.
           </p>
         ) : (
-          <p className="text-sm text-primary leading-relaxed">
+          <p className="text-sm text-[var(--color-text-primary)] leading-relaxed">
             <span className="font-semibold">{targetCityData.label}</span> is{" "}
-            <span className="font-semibold text-success">{Math.abs(relativeDiff).toFixed(0)}% cheaper</span>{" "}
+            <span className="font-semibold text-[var(--color-success)]">{Math.abs(relativeDiff).toFixed(0)}% cheaper</span>{" "}
             than {currentCityData.label}. Your{" "}
             <span className="font-semibold">{formatCurrency(currentIncome)}</span> goes
             further — you&apos;d need{" "}
-            <span className="font-semibold text-success">{formatCurrency(adjustedIncome)}</span>{" "}
+            <span className="font-semibold text-[var(--color-success)]">{formatCurrency(adjustedIncome)}</span>{" "}
             equivalent, saving{" "}
-            <span className="font-semibold text-success">{formatCurrency(Math.abs(incomeDelta))}/yr</span>.
+            <span className="font-semibold text-[var(--color-success)]">{formatCurrency(Math.abs(incomeDelta))}/yr</span>.
           </p>
         )}
       </div>
 
       {/* Category breakdown */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-4">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-4">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Cost Breakdown by Category
         </p>
 
         <div className="flex flex-col gap-1">
-          <div className="grid grid-cols-3 mb-1">
-            <span className="text-xs text-secondary col-span-1">Category</span>
-            <span className="text-xs text-secondary text-right col-span-1">
+          <div className="grid grid-cols-2 sm:grid-cols-3 mb-1">
+            <span className="text-xs text-[var(--color-text-secondary)] col-span-1">Category</span>
+            <span className="text-xs text-[var(--color-text-secondary)] text-right col-span-1">
               {currentCityData.label.split(",")[0]}
             </span>
-            <span className="text-xs text-secondary text-right col-span-1">
+            <span className="text-xs text-[var(--color-text-secondary)] text-right col-span-1">
               {targetCityData.label.split(",")[0]}
             </span>
           </div>
 
           {categories.map((cat, i) => (
             <div key={cat.category}>
-              <div className="grid grid-cols-3 py-2 items-center">
+              <div className="grid grid-cols-2 sm:grid-cols-3 py-2 items-center">
                 <div className="flex items-center gap-2 col-span-1">
                   <span className="text-sm" aria-hidden="true">{cat.icon}</span>
-                  <span className="text-sm text-primary font-medium">{cat.category}</span>
+                  <span className="text-sm text-[var(--color-text-primary)] font-medium">{cat.category}</span>
                 </div>
-                <span className="text-sm text-secondary text-right tabular-nums col-span-1">
+                <span className="text-sm text-[var(--color-text-secondary)] text-right tabular-nums col-span-1">
                   {formatCurrency(cat.currentCost)}
                 </span>
                 <span className="text-sm text-right tabular-nums col-span-1">
-                  <span className={cat.delta > 0 ? "text-error font-semibold" : cat.delta < 0 ? "text-success font-semibold" : "text-secondary"}>
+                  <span className={cat.delta > 0 ? "text-[var(--color-error)] font-semibold" : cat.delta < 0 ? "text-[var(--color-success)] font-semibold" : "text-[var(--color-text-secondary)]"}>
                     {formatCurrency(cat.targetCost)}
                   </span>
                 </span>
               </div>
 
               {/* Delta bar */}
-              <div className="grid grid-cols-3 items-center gap-2 mb-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 items-center gap-2 mb-1">
                 <div />
-                <div className="relative h-1.5 bg-primary/10 rounded-full overflow-hidden col-span-2">
+                <div className="relative h-1.5 bg-[var(--color-primary)]/10 rounded-full overflow-hidden col-span-2">
                   {cat.delta !== 0 && (
                     <div
-                      className={`absolute top-0 h-full rounded-full ${cat.delta > 0 ? "bg-error/60" : "bg-success/60"}`}
+                      className={`absolute top-0 h-full rounded-full ${cat.delta > 0 ? "bg-[var(--color-error)]/60" : "bg-[var(--color-success)]/60"}`}
                       style={{
                         left: cat.delta < 0 ? "50%" : "50%",
                         width: `${Math.min(Math.abs(cat.deltaPercent) / 2, 50)}%`,
@@ -373,15 +373,15 @@ export function CostOfLivingCalculator() {
               </div>
 
               {i < categories.length - 1 && (
-                <div className="border-t border-primary/5" />
+                <div className="border-t border-[var(--color-primary)]/5" />
               )}
             </div>
           ))}
         </div>
 
-        <div className="border-t border-primary/10 pt-3 flex items-center justify-between">
-          <span className="text-xs text-secondary">Annual delta</span>
-          <span className={`text-sm font-bold tabular-nums ${incomeDelta > 0 ? "text-error" : "text-success"}`}>
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-center justify-between">
+          <span className="text-xs text-[var(--color-text-secondary)]">Annual delta</span>
+          <span className={`text-sm font-bold tabular-nums ${incomeDelta > 0 ? "text-[var(--color-error)]" : "text-[var(--color-success)]"}`}>
             {incomeDelta > 0 ? "+" : ""}{formatCurrency(
               categories.reduce((sum, c) => sum + c.delta, 0)
             )}
@@ -390,36 +390,36 @@ export function CostOfLivingCalculator() {
       </div>
 
       {/* City index comparison */}
-      <div className="rounded-card border border-primary/20 bg-surface p-4 flex flex-col gap-2">
-        <p className="text-xs text-secondary font-medium">Cost Index Reference</p>
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-4 flex flex-col gap-2">
+        <p className="text-xs text-[var(--color-text-secondary)] font-medium">Cost Index Reference</p>
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-col gap-1 flex-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-secondary">{currentCityData.label}</span>
-              <span className="text-xs font-bold text-primary">{currentCityData.index}</span>
+              <span className="text-xs text-[var(--color-text-secondary)]">{currentCityData.label}</span>
+              <span className="text-xs font-bold text-[var(--color-text-primary)]">{currentCityData.index}</span>
             </div>
-            <div className="relative h-2 bg-primary/10 rounded-full overflow-hidden">
+            <div className="relative h-2 bg-[var(--color-primary)]/10 rounded-full overflow-hidden">
               <div
-                className="absolute top-0 left-0 h-full bg-primary/40 rounded-full"
+                className="absolute top-0 left-0 h-full bg-[var(--color-primary)]/40 rounded-full"
                 style={{ width: `${(currentCityData.index / 140) * 100}%` }}
               />
             </div>
           </div>
-          <span className="text-xs text-secondary mx-2">→</span>
+          <span className="text-xs text-[var(--color-text-secondary)] mx-2">→</span>
           <div className="flex flex-col gap-1 flex-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-secondary">{targetCityData.label}</span>
-              <span className="text-xs font-bold text-primary">{targetCityData.index}</span>
+              <span className="text-xs text-[var(--color-text-secondary)]">{targetCityData.label}</span>
+              <span className="text-xs font-bold text-[var(--color-text-primary)]">{targetCityData.index}</span>
             </div>
-            <div className="relative h-2 bg-primary/10 rounded-full overflow-hidden">
+            <div className="relative h-2 bg-[var(--color-primary)]/10 rounded-full overflow-hidden">
               <div
-                className="absolute top-0 left-0 h-full bg-accent/60 rounded-full"
+                className="absolute top-0 left-0 h-full bg-[var(--color-accent)]/60 rounded-full"
                 style={{ width: `${(targetCityData.index / 140) * 100}%` }}
               />
             </div>
           </div>
         </div>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Chicago baseline = 100. Range: {Math.min(...Object.values(CITY_DATA).map(c => c.index))}–{Math.max(...Object.values(CITY_DATA).map(c => c.index))}
         </p>
       </div>

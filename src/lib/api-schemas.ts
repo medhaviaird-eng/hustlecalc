@@ -3,6 +3,7 @@
  */
 
 import { z } from "zod";
+import { STUDENT_LOAN_THRESHOLDS, CGT_RATES } from "./uk-tax-data";
 
 // ─── Common ──────────────────────────────────────────────────────────────────
 
@@ -12,7 +13,7 @@ export type Country = z.infer<typeof CountrySchema>;
 
 export const EmailSchema = z.string().email().max(255);
 
-export const SlugSchema = z.string().min(1).max(100);
+export const SlugSchema = z.string().min(1).max(100).regex(/^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/i, "Must be a valid slug (letters, numbers, hyphens, no leading/trailing hyphens)");
 
 export const SessionIdSchema = z.string().min(1, "Session ID required");
 
@@ -71,7 +72,8 @@ export const ChildBenefitSchema = z.object({
 
 export const NICreditsSchema = z.object({
   currentQualifyingYears: z.coerce.number().finite().int().min(0).max(52).default(0),
-  gapYears: z.array(z.string()).max(35).default([]),
+  // Tax year format: "YYYY-YY" e.g. "2024-25", validated with regex
+  gapYears: z.array(z.string().regex(/^\d{4}-\d{2}$/, "Must be tax year format YYYY-YY (e.g. 2024-25)")).max(35).default([]),
 });
 
 export const NIGapSchema = z.object({
@@ -85,7 +87,7 @@ export const StudentLoanSchema = z.object({
   loanType: z.enum(["none", "plan1", "plan2", "plan4", "postgraduate"]).default("none"),
   salary: z.coerce.number().finite().int().min(0).max(10_000_000).default(0),
   plan1Threshold: z.coerce.number().finite().int().min(0).max(100_000).default(24000),
-  plan2Threshold: z.coerce.number().finite().int().min(0).max(100_000).default(27295),
+  plan2Threshold: z.coerce.number().finite().int().min(0).max(100_000).default(STUDENT_LOAN_THRESHOLDS.plan2),
   plan4Threshold: z.coerce.number().finite().int().min(0).max(100_000).default(31495),
   postgraduateThreshold: z.coerce.number().finite().int().min(0).max(100_000).default(0),
 });
@@ -101,7 +103,6 @@ export const InheritanceSchema = z.object({
 });
 
 export const TaxCreditsSchema = z.object({
-  age: z.coerce.number().finite().int().min(16).max(70).default(30),
   isLoneParent: z.boolean().default(false),
   isDisabled: z.boolean().default(false),
   isSeverelyDisabled: z.boolean().default(false),
@@ -127,13 +128,13 @@ export const LifetimeISASchema = z.object({
 export const CryptoCGTSchema = z.object({
   disposalProceeds: z.coerce.number().finite().min(0).max(1_000_000_000).default(0),
   costBasis: z.coerce.number().finite().min(0).max(1_000_000_000).default(0),
-  annualGainUsed: z.coerce.number().finite().min(0).max(50_000).default(0),
+  annualGainUsed: z.coerce.number().finite().min(0).max(CGT_RATES.annualExemption).default(0),
   incomeTaxBand: z.enum(["basic", "higher", "additional"]).default("basic"),
 });
 
 export const CGTLossCarryForwardSchema = z.object({
   years: z.array(z.object({
-    year: z.string(),
+    year: z.string().regex(/^\d{4}-\d{2}$/, "Must be tax year format YYYY-YY (e.g. 2024-25)"),
     gains: z.coerce.number().finite().min(0),
     losses: z.coerce.number().finite().min(0),
   })).max(10).default([]),
@@ -152,21 +153,21 @@ export const CapitalGainsSchema = z.object({
   isRightToBuy: z.boolean().default(false),
   rightToBuyDiscount: z.coerce.number().finite().int().min(0).max(1_000_000_000).default(0),
   claimsBADR: z.boolean().default(false),
-  annualGainUsed: z.coerce.number().finite().int().min(0).max(3000).default(0),
+  annualGainUsed: z.coerce.number().finite().int().min(0).max(CGT_RATES.annualExemption).default(0),
   allowableLosses: z.coerce.number().finite().int().min(0).max(1_000_000_000).default(0),
-  previousYearLosses: z.coerce.number().finite().int().min(0).max(5000).default(0),
+  previousYearLosses: z.coerce.number().finite().int().min(0).max(5_000).default(0),  // Previous-year CGT loss cap (HMRC rule)
 });
 
 export const CapitalGainsCalculatorSchema = z.object({
   proceeds: z.coerce.number().finite().min(0).max(1_000_000_000).default(0),
   cost: z.coerce.number().finite().min(0).max(1_000_000_000).default(0),
   assetType: z.enum(["shares", "property", "other"]).default("shares"),
-  annualGainUsed: z.coerce.number().finite().min(0).max(50_000).default(0),
+  annualGainUsed: z.coerce.number().finite().min(0).max(CGT_RATES.annualExemption).default(0),
   incomeTaxBand: z.enum(["basic", "higher", "additional"]).default("basic"),
 });
 
 export const StampDutySchema = z.object({
-  propertyPrice: z.coerce.number().finite().int().min(0).max(100_000_000).default(350000),
+  propertyPrice: z.coerce.number().finite().int().min(0).max(100_000_000).default(0),
   isFirstTimeBuyer: z.boolean().default(false),
   isAdditionalProperty: z.boolean().default(false),
   country: CountrySchema.default("england"),

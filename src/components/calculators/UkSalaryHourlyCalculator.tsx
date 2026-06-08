@@ -129,19 +129,19 @@ export function UkSalaryHourlyCalculator() {
       <CalculatorActions calculatorName="UK Salary & Hourly Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
       header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-accent/10 rounded-full blur-2xl" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-accent)]/10 border border-[var(--color-primary)]/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-primary)]/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-accent)]/10 rounded-full blur-2xl" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary)]/70 flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
               <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
               </svg>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-primary">Salary to Hourly Calculator</h2>
-              <p className="text-sm text-secondary mt-0.5">Convert annual salary to hourly rate with tax calculations</p>
+              <h2 className="text-xl font-bold text-[var(--color-text-primary)]">Salary to Hourly Calculator</h2>
+              <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">Convert annual salary to hourly rate with tax calculations</p>
             </div>
           </div>
         </div>
@@ -178,7 +178,7 @@ export function UkSalaryHourlyCalculator() {
             min={1}
             max={52}
             step={1}
-            formatValue={(v) => `${v} weeks`}
+            formatValue={(v) => `${v} week${v !== 1 ? "s" : ""}`}
           />
           <SelectField
             label="Country"
@@ -188,11 +188,11 @@ export function UkSalaryHourlyCalculator() {
           />
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-primary">Include commute cost</span>
-              <button
+              <span className="text-sm font-medium text-[var(--color-text-primary)]">Include commute cost</span>
+              <button type="button"
                 onClick={() => update("includeCommute", !inputs.includeCommute)}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
-                  inputs.includeCommute ? "bg-primary" : "bg-primary/20"
+                  inputs.includeCommute ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/20"
                 }`}
               >
                 <span
@@ -202,10 +202,10 @@ export function UkSalaryHourlyCalculator() {
                 />
               </button>
             </div>
-            <p className="text-xs text-secondary">Subtract return commute from your real hourly rate</p>
+            <p className="text-xs text-[var(--color-text-secondary)]">Subtract return commute from your real hourly rate</p>
           </div>
           {inputs.includeCommute && (
-            <div className="flex flex-col gap-4 p-4 bg-surface border border-primary/20 rounded-card">
+            <div className="flex flex-col gap-4 p-4 bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card">
               <SliderInput
                 label="Return commute cost"
                 value={inputs.commuteCostPerDay}
@@ -215,7 +215,7 @@ export function UkSalaryHourlyCalculator() {
                 step={0.50}
                 formatValue={(v) => `£${v.toFixed(2)}/day`}
               />
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-[var(--color-text-secondary)]">
                 Annual commute: {formatGBP(Math.round(commuteCostAnnual))}/yr — reduces hourly net to {formatGBP2(hourlyNetAfterCommute)}/hr
               </p>
             </div>
@@ -224,7 +224,7 @@ export function UkSalaryHourlyCalculator() {
       }
       right={
         <>
-          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary)]/95 to-[var(--color-primary)]/90 p-6 shadow-xl shadow-[var(--color-primary)]/20 hover:shadow-2xl hover:shadow-[var(--color-primary)]/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Real Hourly Rate"
               value={formatGBP2(inputs.includeCommute ? hourlyNetAfterCommute : hourlyNet)}
@@ -240,7 +240,7 @@ export function UkSalaryHourlyCalculator() {
             variant="neutral"
           />
 
-          <div className="rounded-2xl border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
+          <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:bg-[var(--color-primary)]/5 transition-colors">
             <LazyTaxBreakdownChart
               data={{
                 incomeTax: result.incomeTax,
@@ -253,13 +253,13 @@ export function UkSalaryHourlyCalculator() {
             />
           </div>
 
-          <div className="rounded-2xl border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
+          <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:bg-[var(--color-primary)]/5 transition-colors">
             <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <path d="M9 7h6m-6 4h6m-6 4h4" />
                 <rect x="3" y="3" width="18" height="18" rx="2" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Key Numbers</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Key Numbers</p>
             </div>
             {[
               { label: "Annual hours", value: Math.round(annualHours).toLocaleString() },
@@ -267,31 +267,31 @@ export function UkSalaryHourlyCalculator() {
               { label: "Effective tax rate", value: `${(result.effectiveRate * 100).toFixed(1)}%` },
               ...(inputs.includeCommute ? [{ label: "Commute cost/yr", value: `-${formatGBP(Math.round(commuteCostAnnual))}` }] : []),
             ].map(({ label, value }) => (
-              <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">{label}</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+              <div key={label} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{value}</span>
               </div>
             ))}
           </div>
 
-          <div className="rounded-2xl border border-primary/20 bg-surface p-5 hover:bg-primary/5 transition-colors">
+          <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 hover:bg-[var(--color-primary)]/5 transition-colors">
             <div className="flex items-center gap-2 mb-3">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
                 UK Average Comparison
               </p>
             </div>
-            <div className="w-full bg-primary/10 rounded-full h-2 mb-2">
+            <div className="w-full bg-[var(--color-primary)]/10 rounded-full h-2 mb-2">
               <div
-                className="bg-primary h-2 rounded-full"
+                className="bg-[var(--color-primary)] h-2 rounded-full"
                 style={{ width: `${Math.min(100, (inputs.grossAnnual / 55000) * 100)}%` }}
               />
             </div>
             <div className="flex justify-between">
-              <span className="text-xs text-secondary">UK avg: £38,400</span>
-              <span className="text-xs font-semibold text-primary">
+              <span className="text-xs text-[var(--color-text-secondary)]">UK avg: £38,400</span>
+              <span className="text-xs font-semibold text-[var(--color-text-primary)]">
                 {inputs.grossAnnual >= 38400 ? "+" : ""}{formatGBP(inputs.grossAnnual - 38400)}
               </span>
             </div>

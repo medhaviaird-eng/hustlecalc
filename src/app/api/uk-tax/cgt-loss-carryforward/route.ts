@@ -25,7 +25,15 @@ export async function POST(req: NextRequest) {
   if ("error" in parsed) return parsed.error;
 
   const { years, projectedGain, cgtRate } = parsed.data;
-  const validCgtRate = [0.10, 0.18, 0.20, 0.24, 0.28].includes(cgtRate) ? cgtRate : CGT_RATES.higherRate;
+  // Valid 2026-27 CGT rates: badr (14%), shares basic (18%), shares higher (24%), property basic (26%), property higher (32%)
+  const validCgtRates = [
+    CGT_RATES.badrRate,
+    CGT_RATES.basicRate,
+    CGT_RATES.higherRate,
+    CGT_RATES.basicRate + CGT_RATES.propertyAdditional,
+    CGT_RATES.higherRate + CGT_RATES.propertyAdditional,
+  ];
+  const validCgtRate = validCgtRates.includes(cgtRate) ? cgtRate : CGT_RATES.higherRate;
 
   const totalAccumulatedLosses = years.reduce((sum, y) => sum + Math.max(0, y.losses), 0);
   const totalGains = years.reduce((sum, y) => sum + Math.max(0, y.gains), 0);
@@ -59,10 +67,25 @@ export async function POST(req: NextRequest) {
   );
 }
 
+// OPTIONS /api/uk-tax/cgt-loss-carryforward — CORS preflight
+export async function OPTIONS(req: NextRequest) {
+  const preflight = handleCors(req);
+  if (preflight) return preflight;
+  return new NextResponse(null, { status: 204, headers: { ...corsHeaders(req), ...securityHeaders() } });
+}
+
 // GET /api/uk-tax/cgt-loss-carryforward — health
 export async function GET(req: NextRequest) {
   const preflight = handleCors(req);
   if (preflight) return preflight;
+  const key = getRateLimitKey(req);
+  const rl = checkRateLimit(key, CONFIG);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
+    );
+  }
 
   return NextResponse.json(
     { status: "ok", endpoint: "cgt-loss-carryforward", method: "POST required", taxYear: "2026-27" },

@@ -43,10 +43,18 @@
   --color-teal:      #14b8a6;
   --color-teal-50:    #f0fdfa;
   --color-teal-10:    rgba(20,184,166,0.10);
+  --color-rose:      #e11d48;
+  --color-rose-50:   #fff1f2;
+  --color-amber:      #F59E0B;
+  --color-amber-50:   #fffbeb;
 
   --shadow-card:       0 4px 24px rgba(0,0,0,0.08);
   --shadow-subtle:     0 2px 8px rgba(0,0,0,0.04);
   --shadow-input:      0 0 0 3px rgba(15,76,92,0.10);
+  --shadow-error-focus: 0 0 0 3px rgba(192,57,43,0.12);
+
+  /* Modal overlay — adapts to theme to create visual separation */
+  --color-modal-overlay: rgba(0,0,0,0.3);
   --radius-card:       12px;
   --radius-input:      8px;
 
@@ -110,6 +118,14 @@
   --color-teal:        #5eead4;
   --color-teal-50:     #134e4a;
   --color-teal-10:     rgba(94,234,212,0.10);
+  --color-amber:       #FBBF24;
+  --color-amber-50:    rgba(251,191,36,0.15);
+  --color-sky:         #0ea5e9;
+  --color-sky-50:      #f0f9ff;
+  --color-violet:      #8b5cf6;
+  --color-violet-50:   #f5f3ff;
+  --color-rose:        #fb7185;
+  --color-rose-50:     rgba(251,113,133,0.15);
   --color-primary-8:   rgba(61,157,184,0.12);
   --color-success-10:  rgba(72,187,120,0.15);
 
@@ -136,6 +152,10 @@
   --shadow-card:       0 4px 24px rgba(0,0,0,0.4);
   --shadow-subtle:     0 2px 8px rgba(0,0,0,0.3);
   --shadow-input:      0 0 0 3px rgba(61,157,184,0.20);
+  --shadow-error-focus: 0 0 0 3px rgba(252,129,129,0.12);
+
+  /* Modal overlay — lighter in dark mode for proper contrast */
+  --color-modal-overlay: rgba(255,255,255,0.08);
 }
 
 /* ── Base reset ─────────────────────────────────────────────── */

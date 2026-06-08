@@ -27,14 +27,14 @@ scripts/
 ## Key Rules
 
 - **Middleware Location**: Next.js 14 requires `middleware.ts` at PROJECT ROOT, not `src/middleware.ts`
-
+- **All UK tax rates/constants**: Define in `uk-tax-data.ts` — components and API routes import from there. Never hardcode financial constants in calculators or routes.
 - **Never fetch from `/api/uk-tax/*` AND compute client-side simultaneously** — pick one. Use the client-side engine (`uk-tax-engine.ts`) where it covers the calculation.
 - **`computeFullUkTaxBreakdown()`** — main client-side tax function; handles income tax, NI, student loan for all UK countries.
 - **`computeTaxBands()`** — tax band breakdown with cumulative tax; used by `TaxBandsChart`.
 - **`getMarginalRate()`** — marginal rate for salary sacrifice, bonus calculations.
 - **`TaxBandEntry`** — shared interface exported from `uk-tax-engine.ts`; do not redefine locally.
 - **Syncing badges** — only on calculators using genuinely complex API routes (CGT, inheritance, NI projections, etc.). Pure client-side calculators have no badge.
-- **Rate limiting** — 100 req/min per IP/UA on all routes.
+- **Rate limiting** — 100 req/min per IP/UA on all routes. Requires `TRUSTED_PROXY=true` when behind a reverse proxy to prevent IP spoofing.
 - **Embed domains** — must be allowlisted in `ALLOWED_EMBED_DOMAINS` env var (comma-separated).
 
 ## API Routes (15 active)
@@ -74,8 +74,9 @@ These routes have been deleted — do not recreate them:
 ## Environment Variables
 
 ```env
-CORS_ALLOWED_ORIGINS=       # Comma-separated allowed origins for partner sites
+CORS_ALLOWED_ORIGINS=       # Comma-separated allowed origins for partner sites (required for cross-origin API access)
 ALLOWED_EMBED_DOMAINS=     # Comma-separated domains allowed to embed widgets
+TRUSTED_PROXY=true         # Set when behind a reverse proxy to prevent IP spoofing of rate limit keys
 DEPLOY=true                # Set for standalone output
 ```
 

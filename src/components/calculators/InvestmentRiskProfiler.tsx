@@ -21,7 +21,7 @@ import {
   type RiskProfile,
 } from "@/lib/investment-rules";
 
-const LazyRiskChart = dynamic(() => import("./charts/RiskProfileChart").then((m) => m.RiskProfileChart), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> });
+const LazyRiskChart = dynamic(() => import("./charts/RiskProfileChart").then((m) => m.RiskProfileChart), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-[var(--color-primary)]/5" /> });
 
 const FUND_DESCRIPTIONS: Record<string, string> = {
   VTI: "Total US stock market — broad, low-cost, everywhere",
@@ -210,19 +210,19 @@ export function InvestmentRiskProfiler() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-[var(--color-orange-50)] border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[rgba(249,115,22,0.10)] rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-orange-50)] border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-orange-50)] rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-orange-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-warning)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Investing</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Investment Risk Profiler</h2>
-          <p className="text-sm text-secondary leading-relaxed">Assess your investment risk tolerance</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Investing</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Investment Risk Profiler</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Assess your investment risk tolerance</p>
         </div>
       </div>
     </div>
@@ -230,7 +230,7 @@ export function InvestmentRiskProfiler() {
 
   const left = (
     <Card className="space-y-6">
-      <h2 className="font-serif text-xl text-primary">Your Financial Profile</h2>
+      <h2 className="font-serif text-xl text-[var(--color-text-primary)]">Your Financial Profile</h2>
 
       <SliderInput
         label="Current age"
@@ -239,7 +239,7 @@ export function InvestmentRiskProfiler() {
         min={18}
         max={80}
         step={1}
-        formatValue={(v) => `${v} years old`}
+        formatValue={(v) => `${v} year${v !== 1 ? "s" : ""} old`}
       />
 
       <SliderInput
@@ -249,13 +249,13 @@ export function InvestmentRiskProfiler() {
         min={30}
         max={80}
         step={1}
-        formatValue={(v) => `${v} years old`}
+        formatValue={(v) => `${v} year${v !== 1 ? "s" : ""} old`}
         helper={`${yearsToRetirement} years to grow`}
       />
 
       <InputField
         label="Current liquid savings"
-        prefix="$"
+        prefix="£"
         value={inputs.currentSavings.toString()}
         onChange={function(val) {
           const raw = val.replace(/[^0-9.]/g, "");
@@ -266,7 +266,7 @@ export function InvestmentRiskProfiler() {
 
       <InputField
         label="Monthly investment contribution"
-        prefix="$"
+        prefix="£"
         value={inputs.monthlyContribution.toString()}
         onChange={function(val) {
           const raw = val.replace(/[^0-9.]/g, "");
@@ -277,7 +277,7 @@ export function InvestmentRiskProfiler() {
 
       <InputField
         label="Annual income"
-        prefix="$"
+        prefix="£"
         value={inputs.annualIncome.toString()}
         onChange={function(val) {
           const raw = val.replace(/[^0-9.]/g, "");
@@ -288,7 +288,7 @@ export function InvestmentRiskProfiler() {
 
       <InputField
         label="Annual expenses"
-        prefix="$"
+        prefix="£"
         value={inputs.annualExpenses.toString()}
         onChange={function(val) {
           const raw = val.replace(/[^0-9.]/g, "");
@@ -311,14 +311,15 @@ export function InvestmentRiskProfiler() {
       />
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-primary">
+        <label htmlFor="emergencyFundStatus" className="text-sm font-medium text-[var(--color-text-primary)]">
           Emergency fund status
         </label>
         <div className="relative">
           <select
+            id="emergencyFundStatus"
             value={inputs.emergencyFundStatus}
             onChange={(e) => update("emergencyFundStatus", e.target.value)}
-            className="w-full h-[52px] rounded-input border border-primary/20 bg-surface px-4 text-base text-primary appearance-none cursor-pointer focus:outline-none focus:border-primary focus:shadow-input pr-10"
+            className="w-full h-[52px] rounded-input border border-[var(--color-primary)]/20 bg-[var(--color-surface)] px-4 text-base text-[var(--color-text-primary)] appearance-none cursor-pointer focus:outline-none focus:border-[var(--color-primary)] focus:shadow-input pr-10"
           >
             {EMERGENCY_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -326,21 +327,21 @@ export function InvestmentRiskProfiler() {
               </option>
             ))}
           </select>
-          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-secondary">
+          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--color-text-secondary)]">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
               <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
         </div>
-        <span className="text-xs text-secondary">
+        <span className="text-xs text-[var(--color-text-secondary)]">
           Fully funded = 6+ months of expenses saved
         </span>
       </div>
 
       <div className="pt-2 flex flex-col gap-2">
-        <button
+        <button type="button"
           onClick={handleShareResult}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200 w-fit"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200 w-fit"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -348,7 +349,7 @@ export function InvestmentRiskProfiler() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary">Shares all inputs via URL</p>
+          <p className="text-xs text-[var(--color-text-secondary)]">Shares all inputs via URL</p>
         )}
       </div>
     </Card>
@@ -373,8 +374,8 @@ export function InvestmentRiskProfiler() {
       />
 
       {/* 3. Recommended Funds */}
-      <div className="rounded-card border border-accent/30 bg-accent/5 p-5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">
+      <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-3">
           Recommended Funds
         </p>
         <div className="flex flex-col gap-2.5">
@@ -383,10 +384,10 @@ export function InvestmentRiskProfiler() {
             return (
               <div key={ticker} className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded">
+                  <span className="text-xs font-mono font-semibold text-[var(--color-text-primary)] bg-[var(--color-primary)]/10 px-2 py-0.5 rounded">
                     {ticker}
                   </span>
-                  <span className="text-xs text-secondary leading-relaxed">
+                  <span className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
                     {FUND_DESCRIPTIONS[ticker] ?? "Broad-market index fund"}
                   </span>
                 </div>
@@ -395,7 +396,7 @@ export function InvestmentRiskProfiler() {
                     href={link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-accent font-medium hover:underline flex-shrink-0"
+                    className="text-xs text-[var(--color-accent)] font-medium hover:underline flex-shrink-0"
                   >
                     Learn more →
                   </a>
@@ -407,19 +408,19 @@ export function InvestmentRiskProfiler() {
       </div>
 
       {/* 4. Account Priority */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-3">
           Account Priority
         </p>
         <ol className="flex flex-col gap-3">
           {accountPriority.map((account, i) => (
             <li key={account} className="flex items-start gap-3">
-              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary text-white text-xs font-semibold flex items-center justify-center leading-none mt-0.5">
+              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[var(--color-primary)] text-white text-xs font-semibold flex items-center justify-center leading-none mt-0.5">
                 {i + 1}
               </span>
               <div>
-                <span className="text-sm font-semibold text-primary">{account}</span>
-                <span className="text-xs text-secondary block mt-0.5 leading-relaxed">
+                <span className="text-sm font-semibold text-[var(--color-text-primary)]">{account}</span>
+                <span className="text-xs text-[var(--color-text-secondary)] block mt-0.5 leading-relaxed">
                   {ACCOUNT_EXPLANATIONS[account]}
                 </span>
               </div>
@@ -432,26 +433,26 @@ export function InvestmentRiskProfiler() {
       <div
         className={`rounded-card border p-5 ${
           savingsRate >= 0.2
-            ? "border-success/30 bg-success/10"
+            ? "border-[var(--color-success)]/30 bg-[var(--color-success)]/10"
             : savingsRate >= 0.1
-            ? "border-warning/30 bg-warning/10"
-            : "border-error/30 bg-error/10"
+            ? "border-[var(--color-warning)]/30 bg-[var(--color-warning)]/10"
+            : "border-[var(--color-error)]/30 bg-[var(--color-error)]/10"
         }`}
       >
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-1.5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-1.5">
           Savings Rate Signal
         </p>
-        <p className="text-sm text-primary leading-relaxed">
+        <p className="text-sm text-[var(--color-text-primary)] leading-relaxed">
           {formatPercent(savingsRate, 0)} savings rate — {savingsRateMsg}
         </p>
       </div>
 
       {/* 6. Market Note */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-1.5">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-1.5">
           Current Market Note
         </p>
-        <p className="text-sm text-secondary leading-relaxed">
+        <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
           {signal.signal.charAt(0).toUpperCase() + signal.signal.slice(1)}: {signal.advice}
         </p>
       </div>
@@ -462,31 +463,31 @@ export function InvestmentRiskProfiler() {
       </div>
 
       {/* 8. Projected Values Table */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-3">
           Portfolio Projection
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-primary/10">
-                <th className="text-left pb-2 text-xs text-secondary font-medium">Year</th>
-                <th className="text-right pb-2 text-xs text-secondary font-medium">Conservative</th>
-                <th className="text-right pb-2 text-xs text-secondary font-medium">Recommended</th>
-                <th className="text-right pb-2 text-xs text-secondary font-medium">Aggressive</th>
+              <tr className="border-b border-[var(--color-primary)]/10">
+                <th className="text-left pb-2 text-xs text-[var(--color-text-secondary)] font-medium">Year</th>
+                <th className="text-right pb-2 text-xs text-[var(--color-text-secondary)] font-medium">Conservative</th>
+                <th className="text-right pb-2 text-xs text-[var(--color-text-secondary)] font-medium">Recommended</th>
+                <th className="text-right pb-2 text-xs text-[var(--color-text-secondary)] font-medium">Aggressive</th>
               </tr>
             </thead>
             <tbody>
               {projectedRows.map((row) => (
-                <tr key={row.year} className="border-b border-primary/5 last:border-0">
-                  <td className="py-2.5 text-primary font-medium">{row.year}</td>
-                  <td className="py-2.5 text-right text-secondary tabular-nums">
+                <tr key={row.year} className="border-b border-[var(--color-primary)]/5 last:border-0">
+                  <td className="py-2.5 text-[var(--color-text-primary)] font-medium">{row.year}</td>
+                  <td className="py-2.5 text-right text-[var(--color-text-secondary)] tabular-nums">
                     {formatCurrency(row.conservative)}
                   </td>
-                  <td className="py-2.5 text-right text-accent font-semibold tabular-nums">
+                  <td className="py-2.5 text-right text-[var(--color-accent)] font-semibold tabular-nums">
                     {formatCurrency(row.recommended)}
                   </td>
-                  <td className="py-2.5 text-right text-secondary tabular-nums">
+                  <td className="py-2.5 text-right text-[var(--color-text-secondary)] tabular-nums">
                     {formatCurrency(row.aggressive)}
                   </td>
                 </tr>
@@ -494,22 +495,22 @@ export function InvestmentRiskProfiler() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-secondary mt-3 leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] mt-3 leading-relaxed">
           Projections use 7% annual return. Past performance does not guarantee future results.
         </p>
       </div>
 
       {/* Related Guide */}
-      <div className="bg-primary/5 border border-primary/20 rounded-card p-4">
-        <p className="font-sans font-semibold text-primary text-sm mb-1">
+      <div className="bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-4">
+        <p className="font-sans font-semibold text-[var(--color-text-primary)] text-sm mb-1">
           Read the Investing Guide
         </p>
-        <p className="text-xs text-secondary mb-3 leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] mb-3 leading-relaxed">
           Understand the fundamentals behind risk profiles, portfolio construction, and tax-advantaged investing.
         </p>
         <a
           href="/guides/investing"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-accent transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-accent)] transition-colors"
         >
           Read Guide →
         </a>

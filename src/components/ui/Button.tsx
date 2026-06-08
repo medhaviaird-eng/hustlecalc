@@ -13,13 +13,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-white hover:bg-primary/90",
+    "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary)]/90",
   secondary:
-    "border border-primary text-primary hover:bg-primary/5",
+    "border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5",
   ghost:
-    "text-primary hover:bg-primary/5",
+    "text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5",
   accent:
-    "bg-accent text-black hover:bg-accent/90",
+    "bg-[var(--color-accent)] text-black hover:bg-[var(--color-accent)]/90",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -33,6 +33,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        type="button"
         disabled={disabled}
         className={cn(
           "inline-flex items-center justify-center gap-2 rounded-[8px]",

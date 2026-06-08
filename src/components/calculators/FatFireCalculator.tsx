@@ -187,20 +187,20 @@ export function FatFireCalculator() {
   // -- Render -----------------------------------------------------------------
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <line x1="12" y1="1" x2="12" y2="23"/>
             <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Fat FIRE Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Calculate your Fat FIRE number for an early retirement with a higher spending target</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Fat FIRE Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate your Fat FIRE number for an early retirement with a higher spending target</p>
         </div>
       </div>
     </div>
@@ -209,7 +209,7 @@ export function FatFireCalculator() {
   const left = (
     <>
       <Card className="space-y-6">
-        <h2 className="font-serif text-xl text-primary">Your Financial Goals</h2>
+        <h2 className="font-serif text-xl text-[var(--color-text-primary)]">Your Financial Goals</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <InputField
             label="Desired annual spending in retirement"
@@ -268,13 +268,15 @@ export function FatFireCalculator() {
 
   const right = (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ResultCard
-          label="Fat FIRE Number"
-          value={formatCurrency(fatFINumber)}
-          sublabel={`Based on ${formatCurrency(inputs.desiredAnnualSpending)}/yr at ${inputs.withdrawalRate}% withdrawal rate`}
-          variant="primary"
-        />
+      <ResultCard
+        label="Fat FIRE Number"
+        value={formatCurrency(fatFINumber)}
+        sublabel={`Based on ${formatCurrency(inputs.desiredAnnualSpending)}/yr at ${inputs.withdrawalRate}% withdrawal rate`}
+        variant="primary"
+        valueSize="lg"
+        className="w-full"
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
         <ResultCard
           label="Years to Fat FIRE"
           value={
@@ -290,12 +292,14 @@ export function FatFireCalculator() {
               : "Your savings exceed your Fat FIRE number"
           }
           variant="accent"
+          className="flex flex-col"
         />
         <ResultCard
           label="Savings Rate"
           value={formatPercent(currentSavingsRate)}
           sublabel={`${formatCurrency(annualSavings)}/yr savings rate`}
           variant="neutral"
+          className="flex flex-col"
         />
       </div>
 
@@ -303,18 +307,17 @@ export function FatFireCalculator() {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h3 className="font-serif text-xl text-primary">Compound Growth Projection</h3>
+              <h3 className="font-serif text-xl text-[var(--color-text-primary)]">Compound Growth Projection</h3>
             </div>
-            <p className="text-sm text-secondary">
+            <p className="text-sm text-[var(--color-text-secondary)]">
               Your {formatCurrency(inputs.currentSavings)} growing at {inputs.annualReturn}% with{" "}
               {formatCurrency(annualSavings)}/yr in new savings
             </p>
           </div>
 
-          <button
-            type="button"
+          <button type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
           >
             {shareCopied ? (
               <>
@@ -337,7 +340,7 @@ export function FatFireCalculator() {
         {/* Bar chart */}
         <div className="relative h-48">
           {/* Y-axis label */}
-          <div className="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-xs text-secondary pr-2">
+          <div className="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-xs text-[var(--color-text-secondary)] pr-2">
             <span>{formatCurrency(maxChartValue)}</span>
             <span>{formatCurrency(maxChartValue * 0.5)}</span>
             <span>{formatCurrency(maxChartValue * 0.25)}</span>
@@ -358,7 +361,7 @@ export function FatFireCalculator() {
                   <div className="w-full flex flex-col justify-end h-full">
                     <div
                       className={`w-full rounded-t transition-all duration-300 ${
-                        isFI ? "bg-accent" : i === 0 ? "bg-primary/40" : "bg-primary"
+                        isFI ? "bg-[var(--color-accent)]" : i === 0 ? "bg-[var(--color-primary)]/40" : "bg-[var(--color-primary)]"
                       }`}
                       style={{
                         height: `${barPercent}%`,
@@ -367,7 +370,7 @@ export function FatFireCalculator() {
                     />
                   </div>
                   {i % 5 === 0 && (
-                    <span className="text-xs text-secondary absolute -bottom-5">{point.year}y</span>
+                    <span className="text-xs text-[var(--color-text-secondary)] absolute -bottom-5">{point.year}y</span>
                   )}
                 </div>
               );
@@ -376,14 +379,14 @@ export function FatFireCalculator() {
         </div>
 
         {/* Legend */}
-        <div className="flex items-center justify-center gap-6 text-xs text-secondary">
+        <div className="flex items-center justify-center gap-6 text-xs text-[var(--color-text-secondary)]">
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 bg-primary rounded-sm" />
+            <div className="w-3 h-3 bg-[var(--color-primary)] rounded-sm" />
             <span>Portfolio growth</span>
           </div>
           {fiYearInProjection !== null && (
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 bg-accent rounded-sm" />
+              <div className="w-3 h-3 bg-[var(--color-accent)] rounded-sm" />
               <span>
                 Fat FIRE in ~{fiYearInProjection} {fiYearInProjection === 1 ? "year" : "years"}
               </span>
@@ -394,34 +397,27 @@ export function FatFireCalculator() {
 
       {/* -- Monthly investment needed -- */}
       {monthlyInvestmentNeeded20yrs !== null && (
-        <Card className="border-l-4 border-l-accent bg-accent/5">
-          <p className="text-sm font-semibold text-primary mb-1">
-            Monthly Investment Needed for Fat FIRE in 20 Years
-          </p>
-          <p className="text-xs text-secondary leading-relaxed mb-3">
-            Based on compound growth at {inputs.annualReturn}% annual return — assuming no change
-            to current savings rate
-          </p>
-          <div className="flex-shrink-0 text-right">
-            <p className="font-serif text-3xl text-primary tabular-nums">
-              {monthlyInvestmentNeeded20yrs > 0
-                ? formatCurrency(monthlyInvestmentNeeded20yrs)
-                : "Already there!"}
-            </p>
-            <p className="text-xs text-secondary">per month</p>
-          </div>
-        </Card>
+        <ResultCard
+          label="Monthly Investment Needed"
+          value={
+            monthlyInvestmentNeeded20yrs > 0
+              ? formatCurrency(monthlyInvestmentNeeded20yrs)
+              : "Already there!"
+          }
+          sublabel={`Per month for Fat FIRE in 20 years at ${inputs.annualReturn}% return`}
+          variant="accent"
+        />
       )}
 
       {/* -- Withdrawal rate sensitivity -- */}
       <Card className="space-y-4">
         <div className="flex items-center gap-2">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-[var(--color-text-primary)] flex-shrink-0">
             <path d="M10 2L12.5 7.5H18L13.5 11L15.5 17L10 13.5L4.5 17L6.5 11L2 7.5H7.5L10 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-          <h3 className="font-serif text-xl text-primary">Withdrawal Rate Sensitivity</h3>
+          <h3 className="font-serif text-xl text-[var(--color-text-primary)]">Withdrawal Rate Sensitivity</h3>
         </div>
-        <p className="text-sm text-secondary">
+        <p className="text-sm text-[var(--color-text-secondary)]">
           See how your Fat FIRE number and timeline change at different safe withdrawal rates.
           Higher withdrawal rates offer more flexibility but may require a larger buffer.
         </p>
@@ -429,20 +425,20 @@ export function FatFireCalculator() {
           {sensitivityResults.map((result) => (
             <div
               key={result.rate}
-              className={`rounded-[10px] border p-4 text-center transition-all hover:bg-primary/5 ${
+              className={`rounded-[10px] border p-4 text-center transition-all hover:bg-[var(--color-primary)]/5 ${
                 result.rate === 4
-                  ? "border-primary/40 bg-primary/5"
-                  : "border-primary/10 bg-surface"
+                  ? "border-[var(--color-primary)]/40 bg-[var(--color-primary)]/5"
+                  : "border-[var(--color-primary)]/10 bg-[var(--color-surface)]"
               }`}
             >
-              <p className="text-xs uppercase tracking-wider text-primary mb-2">{result.label}</p>
-              <p className="font-serif text-2xl text-primary mb-1">
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-2">{result.label}</p>
+              <p className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">
                 {formatCurrency(result.fiNumber)}
               </p>
-              <p className="text-xs text-secondary mb-2">{result.description}</p>
-              <div className="border-t border-primary/10 pt-2">
-                <p className="text-xs text-secondary">Years to Fat FIRE</p>
-                <p className="font-semibold text-primary">
+              <p className="text-xs text-[var(--color-text-secondary)] mb-2">{result.description}</p>
+              <div className="border-t border-[var(--color-primary)]/10 pt-2">
+                <p className="text-xs text-[var(--color-text-secondary)]">Years to Fat FIRE</p>
+                <p className="font-semibold text-[var(--color-text-primary)]">
                   {result.years < 0
                     ? "Adjust inputs"
                     : result.years === 0
@@ -454,7 +450,7 @@ export function FatFireCalculator() {
           ))}
         </div>
         {sensitivityResults[1].years !== sensitivityResults[0].years && (
-          <p className="text-xs text-secondary">
+          <p className="text-xs text-[var(--color-text-secondary)]">
             A 1% lower withdrawal rate ({sensitivityResults[0].rate}% vs {sensitivityResults[1].rate}%) requires{" "}
             <strong>{formatCurrency(sensitivityResults[1].fiNumber - sensitivityResults[0].fiNumber)}</strong>{" "}
             more in savings but extends sustainability.

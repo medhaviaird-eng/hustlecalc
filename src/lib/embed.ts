@@ -278,6 +278,74 @@ export const CALCULATOR_MAP: Record<string, CalculatorEntry> = {
     name: "UK Mortgage Overpayment Calculator",
     importFn: () => import("@/components/calculators/UkMortgageOverpaymentCalculator"),
   },
+  "uk-childcare-voucher-comparison": {
+    name: "UK Childcare Voucher Comparison Calculator",
+    importFn: () => import("@/components/calculators/UkChildcareVoucherComparison"),
+  },
+  "uk-cost-of-living": {
+    name: "UK Cost of Living Calculator",
+    importFn: () => import("@/components/calculators/UkCostOfLivingCalculator"),
+  },
+  "uk-free-trial-tracker": {
+    name: "UK Free Trial Tracker",
+    importFn: () => import("@/components/calculators/UkFreeTrialTracker"),
+  },
+  "uk-savings-account-comparison": {
+    name: "UK Savings Account Comparison Calculator",
+    importFn: () => import("@/components/calculators/UkSavingsAccountComparison"),
+  },
+  "uk-shared-parental-leave": {
+    name: "UK Shared Parental Leave Calculator",
+    importFn: () => import("@/components/calculators/UkSharedParentalLeaveCalculator"),
+  },
+  "uk-pension-withdrawal": {
+    name: "UK Pension Withdrawal Calculator",
+    importFn: () => import("@/components/calculators/UkPensionWithdrawalCalculator"),
+  },
+  "uk-visa-salary": {
+    name: "UK Visa Salary Calculator",
+    importFn: () => import("@/components/calculators/UkVisaSalaryCalculator"),
+  },
+  "uk-wedding-budget": {
+    name: "UK Wedding Budget Calculator",
+    importFn: () => import("@/components/calculators/UkWeddingBudgetCalculator"),
+  },
+  "uk-airbnb": {
+    name: "UK Airbnb Calculator",
+    importFn: () => import("@/components/calculators/UkAirbnbCalculator"),
+  },
+  "uk-council-tax": {
+    name: "UK Council Tax Calculator",
+    importFn: () => import("@/components/calculators/UkCouncilTaxCalculator"),
+  },
+  "uk-debt-payoff-priority": {
+    name: "UK Debt Payoff Priority Calculator",
+    importFn: () => import("@/components/calculators/UkDebtPayoffPriorityCalculator"),
+  },
+  "uk-landlord-profit": {
+    name: "UK Landlord Profit Calculator",
+    importFn: () => import("@/components/calculators/UkLandlordProfitCalculator"),
+  },
+  "uk-maternity-pay": {
+    name: "UK Maternity Pay Calculator",
+    importFn: () => import("@/components/calculators/UkMaternityPayCalculator"),
+  },
+  "uk-remittance": {
+    name: "UK Remittance Calculator",
+    importFn: () => import("@/components/calculators/UkRemittanceCalculator"),
+  },
+  "uk-subscription": {
+    name: "UK Subscription Calculator",
+    importFn: () => import("@/components/calculators/UkSubscriptionCalculator"),
+  },
+  "uk-tax-code-checker": {
+    name: "UK Tax Code Checker",
+    importFn: () => import("@/components/calculators/UkTaxCodeChecker"),
+  },
+  "uk-universal-credit": {
+    name: "UK Universal Credit Calculator",
+    importFn: () => import("@/components/calculators/UkUniversalCreditCalculator"),
+  },
 };
 
 export type CalculatorSlug = keyof typeof CALCULATOR_MAP;

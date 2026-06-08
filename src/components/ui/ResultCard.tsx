@@ -10,15 +10,22 @@ export interface ResultCardProps extends HTMLAttributes<HTMLDivElement> {
   value: string;
   sublabel?: string;
   variant?: ResultCardVariant;
+  valueSize?: "sm" | "md" | "lg";
 }
 
 const variantClasses: Record<ResultCardVariant, string> = {
   primary:
-    "border border-primary/20 bg-primary/5",
+    "border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5",
   accent:
-    "border border-accent/30 bg-accent/5",
+    "border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5",
   neutral:
-    "border border-primary/20 bg-surface",
+    "border border-[var(--color-primary)]/20 bg-[var(--color-surface)]",
+};
+
+const valueSizeClasses = {
+  sm: "text-xl sm:text-2xl lg:text-3xl",
+  md: "text-2xl sm:text-3xl lg:text-4xl",
+  lg: "text-3xl sm:text-4xl lg:text-5xl",
 };
 
 export function ResultCard({
@@ -26,6 +33,7 @@ export function ResultCard({
   value,
   sublabel,
   variant = "neutral",
+  valueSize = "md",
   className,
   ...props
 }: ResultCardProps) {
@@ -48,7 +56,7 @@ export function ResultCard({
   return (
     <div
       className={cn(
-        "rounded-card p-6 text-center transition-all duration-200 hover:shadow-card hover:scale-[1.01]",
+        "flex flex-col flex-1 rounded-card p-6 text-center transition-all duration-200 hover:shadow-card hover:scale-[1.01]",
         variantClasses[variant],
         className
       )}
@@ -56,31 +64,32 @@ export function ResultCard({
     >
       {/* Label */}
       <p
-        className="text-xs uppercase tracking-wider text-primary mb-2"
+        className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-2"
         aria-label={`Result: ${label}`}
       >
         {label}
       </p>
 
       {/* Value */}
-      <p className="font-serif text-2xl sm:text-3xl lg:text-4xl text-primary animate-count-up leading-tight mb-3">
+      <p className={`font-serif ${valueSizeClasses[valueSize]} text-[var(--color-text-primary)] animate-count-up leading-tight mb-3`}>
         {value}
       </p>
 
       {/* Sublabel */}
       {sublabel && (
-        <p className="text-sm text-secondary mb-4">{sublabel}</p>
+        <p className="text-sm text-[var(--color-text-secondary)] mb-4 break-words flex-1">{sublabel}</p>
       )}
 
       {/* Copy button + attribution */}
       <button
+        type="button"
         onClick={handleCopy}
         className={cn(
           "inline-flex items-center gap-1.5 text-xs font-medium transition-all duration-200",
-          "rounded-full border px-3 py-1.5 mb-1",
+          "rounded-full border px-3 py-1.5 mb-1 mt-auto",
           copied
-            ? "border-success/40 text-success bg-success/10"
-            : "border-primary/30 text-primary bg-surface hover:border-primary/60 hover:bg-primary/5"
+            ? "border-[var(--color-success)]/40 text-[var(--color-success)] bg-[var(--color-success)]/10"
+            : "border-[var(--color-primary)]/30 text-[var(--color-text-primary)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5"
         )}
         aria-label="Copy result to clipboard"
       >
@@ -133,7 +142,7 @@ export function ResultCard({
         )}
       </button>
 
-      <p className="text-xs text-secondary/70 mt-0.5">via GrindStack</p>
+      <p className="text-xs text-[var(--color-text-secondary)]/70 mt-0.5">via GrindStack</p>
     </div>
   );
 }

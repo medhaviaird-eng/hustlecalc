@@ -12,7 +12,7 @@ const faqItems = [
   {
     question: "Why does my take-home pay not match what HMRC calculates?",
     answer:
-      "This calculator uses 2024-25 tax bands and assumes a full tax year. If you started mid-year, have multiple jobs, or have a tax code with a suffix (BR, D0, NT, etc.), your deductions will differ. Use our Emergency Tax Calculator for mid-year jobs.",
+      "This calculator uses 2026-27 tax bands and assumes a full tax year. If you started mid-year, have multiple jobs, or have a tax code with a suffix (BR, D0, NT, etc.), your deductions will differ. Use our Emergency Tax Calculator for mid-year jobs.",
   },
   {
     question: "What's the difference between Plan 1 and Plan 2 student loans?",
@@ -55,16 +55,16 @@ export default function TakeHomePayPage() {
       <CalculatorSchemaMarkup metadata={{ name: "UK Take-Home Pay Calculator", description: "Calculate your exact UK monthly take-home pay. Shows income tax, National Insurance, student loan repayments, and pension contributions in one place.", url: "/tools/uk/take-home-pay-calculator", category: "UK Tax" }} />
 
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
 
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Take-Home Pay Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
-        Enter your gross salary and see exactly what lands in your bank each month. Includes income tax, National Insurance, student loan repayments, and pension contributions — all using 2024-25 UK tax bands.
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
+        Enter your gross salary and see exactly what lands in your bank each month. Includes income tax, National Insurance, student loan repayments, and pension contributions - all using 2026-27 UK tax bands.
       </p>
 
       <div className="mb-16">
@@ -72,16 +72,16 @@ export default function TakeHomePayPage() {
       </div>
 
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
@@ -89,7 +89,7 @@ export default function TakeHomePayPage() {
       </section>
 
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "Income Tax Calculator", slug: "income-tax-calculator" },
@@ -100,12 +100,12 @@ export default function TakeHomePayPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

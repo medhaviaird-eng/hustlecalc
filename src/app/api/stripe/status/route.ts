@@ -1,13 +1,19 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { stripe } from '@/lib/stripe'
 import { checkRateLimit, getRateLimitKey } from '@/lib/rateLimit'
 import { corsHeaders, handleCors, securityHeaders } from '@/lib/cors'
+import { validateQuery } from '@/lib/api-validation'
 
 const CONFIG = { windowMs: 60_000, maxRequests: 30 }
 
 const PRICE_ID = process.env.STRIPE_PRICE_ID
+
+const EmailQuerySchema = z.object({
+  email: z.string().email(),
+})
 
 export async function GET(req: NextRequest) {
   const preflight = handleCors(req)
@@ -22,14 +28,11 @@ export async function GET(req: NextRequest) {
     )
   }
 
+  const validated = validateQuery(req, EmailQuerySchema)
+  if ('error' in validated) return validated.error
+  const { email } = validated.data
+
   try {
-    const { searchParams } = new URL(req.url)
-    const email = searchParams.get('email')
-
-    if (!email) {
-      return NextResponse.json({ subscribed: false, error: 'Email is required' }, { status: 400, headers: { ...corsHeaders(req), ...securityHeaders() } })
-    }
-
     if (!stripe) {
       return NextResponse.json({ subscribed: false, error: 'Stripe not configured' }, { status: 500, headers: { ...corsHeaders(req), ...securityHeaders() } })
     }
@@ -51,9 +54,16 @@ export async function GET(req: NextRequest) {
 
     const subscribed = subscriptions.data.length > 0
 
-    return NextResponse.json({ subscribed }, { headers: { ...corsHeaders(req), ...securityHeaders() } })
+    return NextResponse.json({ subscribed }, { headers: { 'X-RateLimit-Remaining': String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } })
   } catch (error) {
-    console.error('Stripe status check error:', error)
+    console.error('Stripe status check error:', error instanceof Error ? error.message : String(error))
     return NextResponse.json({ subscribed: false, error: 'Failed to check status' }, { status: 500, headers: { ...corsHeaders(req), ...securityHeaders() } })
   }
+}
+
+// OPTIONS — CORS preflight
+export async function OPTIONS(req: NextRequest) {
+  const preflight = handleCors(req);
+  if (preflight) return preflight;
+  return new NextResponse(null, { status: 204, headers: { ...corsHeaders(req), ...securityHeaders() } });
 }

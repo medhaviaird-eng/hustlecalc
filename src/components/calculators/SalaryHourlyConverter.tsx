@@ -121,20 +121,20 @@ export function SalaryHourlyConverter() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-[var(--color-teal-10)] border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[rgba(20,184,166,0.10)] rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-teal-10)] border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-teal-10)] rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-teal-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-teal)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <line x1="12" y1="1" x2="12" y2="23"/>
             <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Salary to Hourly Converter</h2>
-          <p className="text-sm text-secondary leading-relaxed">Convert annual salary to hourly rate and vice versa</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Income</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Salary to Hourly Converter</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Convert annual salary to hourly rate and vice versa</p>
         </div>
       </div>
     </div>
@@ -144,10 +144,10 @@ export function SalaryHourlyConverter() {
     <>
       {/* Source toggle */}
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-primary">Input type</span>
+        <span className="text-sm font-medium text-[var(--color-text-primary)]">Input type</span>
         <div className="flex gap-2">
           {(["salary", "hourly"] as InputSource[]).map((src) => (
-            <button
+            <button type="button"
               key={src}
               onClick={() => {
                 lastEditedRef.current = src;
@@ -155,8 +155,8 @@ export function SalaryHourlyConverter() {
               }}
               className={`flex-1 h-11 rounded-input border text-sm font-medium transition-all duration-200 ${
                 lastEditedRef.current === src
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-primary/20 text-secondary hover:border-primary/40"
+                  ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-text-primary)]"
+                  : "border-[var(--color-primary)]/20 text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]/40"
               }`}
             >
               {src === "salary" ? "Annual Salary" : "Hourly Rate"}
@@ -229,15 +229,15 @@ export function SalaryHourlyConverter() {
         min={48}
         max={52}
         step={1}
-        formatValue={(v) => `${v} weeks`}
+        formatValue={(v) => `${v} week${v !== 1 ? "s" : ""}`}
         helper="Standard is 52. Use 50 for 2 weeks PTO, 48 for 4 weeks PTO"
       />
 
       {/* Share button */}
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -251,7 +251,7 @@ export function SalaryHourlyConverter() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
             Shares all inputs via URL
           </p>
         )}
@@ -262,8 +262,8 @@ export function SalaryHourlyConverter() {
   const right = (
     <>
       {/* Conversion grid — Annual / Monthly / Biweekly / Weekly / Hourly */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-4">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-4">
           Income Breakdown
         </p>
         <div className="grid grid-cols-2 gap-x-6 gap-y-3">
@@ -275,15 +275,15 @@ export function SalaryHourlyConverter() {
             { label: "Hourly", value: `${formatCurrency(displayHourly)}/hr` },
           ].map((item) => (
             <div key={item.label} className="flex flex-col gap-0.5">
-              <span className="text-xs text-secondary">{item.label}</span>
-              <span className="text-lg font-semibold text-primary tabular-nums">
+              <span className="text-xs text-[var(--color-text-secondary)]">{item.label}</span>
+              <span className="text-lg font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {item.value}
               </span>
             </div>
           ))}
         </div>
-        <div className="mt-3 pt-3 border-t border-primary/10">
-          <p className="text-xs text-secondary">
+        <div className="mt-3 pt-3 border-t border-[var(--color-primary)]/10">
+          <p className="text-xs text-[var(--color-text-secondary)]">
             Based on {hoursPerWeek}h/week · {weeksPerYear} weeks/year
             {lastEditedRef.current === "salary"
               ? " · derived from annual salary"
@@ -293,103 +293,103 @@ export function SalaryHourlyConverter() {
       </div>
 
       {/* After-tax estimate table */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           After-Tax Estimate
         </p>
 
         <table className="w-full text-sm">
           <tbody className="divide-y divide-primary/5">
             <tr>
-              <td className="py-2 text-secondary">Gross annual</td>
-              <td className="py-2 text-right font-medium text-primary tabular-nums">
+              <td className="py-2 text-[var(--color-text-secondary)]">Gross annual</td>
+              <td className="py-2 text-right font-medium text-[var(--color-text-primary)] tabular-nums">
                 {formatCurrency(displayAnnual)}
               </td>
             </tr>
             <tr>
-              <td className="py-2 text-secondary">FICA (7.65%)</td>
-              <td className="py-2 text-right font-medium text-warning tabular-nums">
+              <td className="py-2 text-[var(--color-text-secondary)]">FICA (7.65%)</td>
+              <td className="py-2 text-right font-medium text-[var(--color-warning)] tabular-nums">
                 -{formatCurrency(fica.total)}
               </td>
             </tr>
             <tr>
-              <td className="py-2 text-secondary">Federal est. (marginal)</td>
-              <td className="py-2 text-right font-medium text-warning tabular-nums">
+              <td className="py-2 text-[var(--color-text-secondary)]">Federal est. (marginal)</td>
+              <td className="py-2 text-right font-medium text-[var(--color-warning)] tabular-nums">
                 -{formatCurrency(federalTax)}
               </td>
             </tr>
-            <tr className="border-t border-primary/20">
-              <td className="pt-2 font-semibold text-primary">Net annual</td>
-              <td className="pt-2 text-right font-bold text-primary tabular-nums">
+            <tr className="border-t border-[var(--color-primary)]/20">
+              <td className="pt-2 font-semibold text-[var(--color-text-primary)]">Net annual</td>
+              <td className="pt-2 text-right font-bold text-[var(--color-text-primary)] tabular-nums">
                 {formatCurrency(netAnnual)}
               </td>
             </tr>
           </tbody>
         </table>
 
-        <div className="border-t border-primary/10 pt-3 space-y-1">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 space-y-1">
           <div className="flex justify-between">
-            <span className="text-xs text-secondary">Net monthly</span>
-            <span className="text-xs font-medium text-primary tabular-nums">
+            <span className="text-xs text-[var(--color-text-secondary)]">Net monthly</span>
+            <span className="text-xs font-medium text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(netMonthly)}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-xs text-secondary">Net weekly</span>
-            <span className="text-xs font-medium text-primary tabular-nums">
+            <span className="text-xs text-[var(--color-text-secondary)]">Net weekly</span>
+            <span className="text-xs font-medium text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(netWeekly)}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-xs text-secondary">Net hourly</span>
-            <span className="text-xs font-medium text-primary tabular-nums">
+            <span className="text-xs text-[var(--color-text-secondary)]">Net hourly</span>
+            <span className="text-xs font-medium text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(netHourly)}/hr
             </span>
           </div>
         </div>
 
-        <p className="text-xs text-secondary/70 leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)]/70 leading-relaxed">
           Federal tax is a rough marginal estimate for a single filer. State taxes not included.
         </p>
       </div>
 
       {/* FICA breakdown */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           FICA Breakdown
         </p>
 
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-sm text-secondary">Social Security</span>
-              <p className="text-xs text-secondary/70">6.2% up to ${FICA_SS_WAGE_BASE.toLocaleString()}</p>
+              <span className="text-sm text-[var(--color-text-secondary)]">Social Security</span>
+              <p className="text-xs text-[var(--color-text-secondary)]/70">6.2% up to ${FICA_SS_WAGE_BASE.toLocaleString()}</p>
             </div>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(fica.ss)}
             </span>
           </div>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-sm text-secondary">Medicare</span>
-              <p className="text-xs text-secondary/70">1.45% (no wage base)</p>
+              <span className="text-sm text-[var(--color-text-secondary)]">Medicare</span>
+              <p className="text-xs text-[var(--color-text-secondary)]/70">1.45% (no wage base)</p>
             </div>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(fica.medicare)}
             </span>
           </div>
         </div>
 
-        <div className="border-t border-primary/10 pt-2 flex justify-between">
-          <span className="text-sm font-medium text-primary">Total FICA</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-2 flex justify-between">
+          <span className="text-sm font-medium text-[var(--color-text-primary)]">Total FICA</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(fica.total)}
           </span>
         </div>
 
         {displayAnnual > FICA_SS_WAGE_BASE && (
-          <div className="mt-1 p-2.5 rounded-input bg-primary/5 border border-primary/20">
-            <p className="text-xs text-secondary leading-relaxed">
+          <div className="mt-1 p-2.5 rounded-input bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20">
+            <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
               You&apos;ve exceeded the Social Security wage base ({formatCurrency(FICA_SS_WAGE_BASE)}).
               No additional SS tax applies to income above this threshold.
             </p>

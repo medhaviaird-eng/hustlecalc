@@ -1,5 +1,6 @@
 // src/app/tools/uk/bonus-calculator/page.tsx
 import type { Metadata } from "next";
+import { NI_BANDS, EMPLOYER_NI_BANDS } from "@/lib/uk-tax-data";
 import { UkBonusCalculator } from "@/components/calculators/UkBonusCalculator";
 import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
@@ -17,7 +18,7 @@ export default function BonusCalculatorPage() {
     },
     {
       question: "Do I pay National Insurance on my bonus?",
-      answer: "Yes. Bonuses count as earnings for National Insurance purposes. They attract NI at 8% (employee) up to the upper earnings limit and 2% (employee) above that, and 13.8% employer NI on top. This is why the 'cost to employer' figure is often significantly higher than the 'net to employee' figure.",
+      answer: `Yes. Bonuses count as earnings for National Insurance purposes. They attract NI at ${(NI_BANDS.rate * 100).toFixed(0)}% (employee) up to the upper earnings limit and ${(NI_BANDS.upperRate * 100).toFixed(0)}% (employee) above that, and ${(EMPLOYER_NI_BANDS.rate * 100).toFixed(1)}% employer NI on top. This is why the 'cost to employer' figure is often significantly higher than the 'net to employee' figure.`,
     },
     {
       question: "When is bonus tax applied — at payout or over the year?",
@@ -50,37 +51,37 @@ export default function BonusCalculatorPage() {
         }}
       />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Bonus Tax Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Bonuses are taxed at your marginal rate — see exactly what hits your bank account and what your employer actually pays.
       </p>
       <div className="mb-16">
         <UkBonusCalculator />
       </div>
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
         </div>
       </section>
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "Pay Rise Calculator", slug: "pay-rise-calculator" },
@@ -90,12 +91,12 @@ export default function BonusCalculatorPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

@@ -24,7 +24,7 @@ export default function UniversalCreditPage() {
     },
     {
       question: "What is the Universal Credit work allowance?",
-      answer: "The work allowance is £404 per month (2024/25 rates) for those with children, a limited capability for work, or caring responsibilities. This amount is ignored before the taper applies — meaning you can earn up to £404/month and your UC is not reduced by the taper. After the work allowance, the 55% taper kicks in.",
+      answer: "The work allowance is £404 per month (2026/27 rates) for those with children, a limited capability for work, or caring responsibilities. This amount is ignored before the taper applies — meaning you can earn up to £404/month and your UC is not reduced by the taper. After the work allowance, the 55% taper kicks in.",
     },
     {
       question: "Does Universal Credit affect Child Benefit?",
@@ -61,37 +61,37 @@ export default function UniversalCreditPage() {
         }}
       />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Universal Credit Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Estimate your monthly Universal Credit entitlement based on your household, children, housing costs, health, and income. See how earnings affect the taper and find your breakeven point.
       </p>
       <div className="mb-16">
         <UkUniversalCreditCalculator />
       </div>
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
         </div>
       </section>
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "UK Take-Home Pay Calculator", slug: "take-home-pay-calculator" },
@@ -101,12 +101,12 @@ export default function UniversalCreditPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

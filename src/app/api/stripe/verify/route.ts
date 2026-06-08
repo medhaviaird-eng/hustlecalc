@@ -44,7 +44,14 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ verified: false, reason: 'Payment not completed' }, { status: 403, headers: { ...corsHeaders(req), ...securityHeaders() } })
   } catch (error) {
-    console.error('Session verification error:', error)
+    console.error('Session verification error:', error instanceof Error ? error.message : String(error))
     return NextResponse.json({ verified: false, error: 'Verification failed' }, { status: 500, headers: { ...corsHeaders(req), ...securityHeaders() } })
   }
+}
+
+// OPTIONS — CORS preflight
+export async function OPTIONS(req: NextRequest) {
+  const preflight = handleCors(req);
+  if (preflight) return preflight;
+  return new NextResponse(null, { status: 204, headers: { ...corsHeaders(req), ...securityHeaders() } });
 }

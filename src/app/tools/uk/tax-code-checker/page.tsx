@@ -25,7 +25,7 @@ const faqItems = [
       "A T suffix means HMRC is actively reviewing your personal allowance — often because your income is over £100,000, you have complex tax reliefs, or there is an outstanding issue. Tax is withheld at a higher rate pending review. Contact HMRC (0300 200 3310) or log into your personal tax account to resolve it promptly.",
   },
   {
-    question: "Why does my code say BR when I earn below £50,270?",
+    question: "Why does my code say BR when I earn below £51,810?",
     answer:
       "BR is used when your personal allowance is being used up by another source — another job, a workplace pension, or taxable benefits. It doesn\'t necessarily mean you\'re a higher rate taxpayer. Check your P45 or PAYE notice for the full picture.",
   },
@@ -59,15 +59,15 @@ export default function TaxCodeCheckerPage() {
       />
 
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
 
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Tax Code Checker
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Enter your tax code to see what it means, how much personal allowance you have, and how much tax you&apos;re estimated to pay. Works for 1257L, BR, D0, D1, 0T, NT, M, N, and T codes.
       </p>
 
@@ -76,16 +76,16 @@ export default function TaxCodeCheckerPage() {
       </div>
 
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
@@ -93,7 +93,7 @@ export default function TaxCodeCheckerPage() {
       </section>
 
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "Emergency Tax Calculator", slug: "emergency-tax-calculator" },
@@ -104,12 +104,12 @@ export default function TaxCodeCheckerPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

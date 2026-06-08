@@ -27,16 +27,19 @@ export async function POST(req: NextRequest) {
   const { birthYear, birthMonth } = parsed.data;
 
   let spa: number;
-  if (birthYear < 1954) {
+  if (birthYear < 1954 || (birthYear === 1954 && birthMonth < 12)) {
     spa = 65;
+  } else if (birthYear === 1954 && birthMonth === 12) {
+    // 6 Dec 1954 – 5 Apr 1955: SPA 66 starts
+    spa = 66;
   } else if (birthYear >= 1955 && birthYear <= 1959) {
     spa = 66;
   } else if (birthYear >= 1960 && birthYear <= 1966) {
     spa = 67;
-  } else if (birthYear >= 1967 && birthYear <= 1976) {
+  } else if (birthYear >= 1967 && birthYear <= 1977) {
     spa = 68;
   } else {
-    spa = birthYear === 1977 ? 68 : 69;
+    spa = 69;
   }
 
   const spaDate = new Date(birthYear + spa, birthMonth - 1, 1);
@@ -74,6 +77,14 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const preflight = handleCors(req);
   if (preflight) return preflight;
+  const key = getRateLimitKey(req);
+  const rl = checkRateLimit(key, CONFIG);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
+    );
+  }
 
   return NextResponse.json(
     { status: "ok", endpoint: "state-pension-age", method: "POST required", taxYear: "2026-27" },

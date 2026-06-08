@@ -170,23 +170,23 @@ export function PslfCalculator() {
 
   // Gradient header
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-blue-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-info/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-info)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-info)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-info)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20 text-white">
           {/* Graduation cap / loan icon */}
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 4L2 9l10 5 10-5-10-5z" stroke="white" strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M2 9v6c0 1.1 4.5 2 10 2s10-.9 10-2V9" stroke="white" strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M17 13v4c0 1.1-2.2 2-5 2s-5-.9-5-2v-4" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="17" cy="15" r="2" fill="white" />
+            <path d="M12 4L2 9l10 5 10-5-10-5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M2 9v6c0 1.1 4.5 2 10 2s10-.9 10-2V9" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M17 13v4c0 1.1-2.2 2-5 2s-5-.9-5-2v-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="17" cy="15" r="2" fill="currentColor" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Debt</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">PSLF Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Calculate Public Service Loan Forgiveness savings</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Debt</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">PSLF Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate Public Service Loan Forgiveness savings</p>
         </div>
       </div>
     </div>
@@ -282,9 +282,9 @@ export function PslfCalculator() {
 
       {/* Share button */}
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -298,7 +298,7 @@ export function PslfCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
             Shares all inputs via URL
           </p>
         )}
@@ -309,29 +309,29 @@ export function PslfCalculator() {
   // Right: Results
   const right = (
     <div className="flex flex-col gap-4">
-      <p className="text-xs uppercase tracking-wider text-secondary font-medium mb-1">
+      <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)] font-medium mb-1">
         Side-by-Side Comparison
       </p>
 
       {/* Best plan badge */}
       {bestPlan && (
-        <div className="rounded-card border border-accent/40 bg-accent/5 px-5 py-3 flex items-center gap-3">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 text-accent" aria-hidden="true">
+        <div className="rounded-card border border-[var(--color-accent)]/40 bg-[var(--color-accent)]/5 px-5 py-3 flex items-center gap-3">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 text-[var(--color-accent)]" aria-hidden="true">
             <path d="M9 1l2.09 4.26L16 6.14l-3.5 3.41.83 4.81L9 12.25l-4.33 2.11.83-4.81L2 6.14l4.91-.88L9 1z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           </svg>
           <div>
-            <p className="text-sm font-semibold text-primary">Best plan: {bestPlan.name}</p>
-            <p className="text-xs text-secondary">Lowest net cost after forgiveness</p>
+            <p className="text-sm font-semibold text-[var(--color-text-primary)]">Best plan: {bestPlan.name}</p>
+            <p className="text-xs text-[var(--color-text-secondary)]">Lowest net cost after forgiveness</p>
           </div>
         </div>
       )}
 
       {/* PSLF advantage callout */}
       {pslfAdvantage > 0 && inputs.employmentType !== "private" && (
-        <div className="rounded-card border border-success/30 bg-success/5 px-5 py-3">
-          <p className="text-sm font-semibold text-success mb-0.5">PSLF Advantage</p>
-          <p className="text-xs text-secondary leading-relaxed">
-            PSLF saves you <span className="font-semibold text-success">{formatCurrency(pslfAdvantage)}</span> vs SAVE — because PSLF forgiveness is tax-free while SAVE forgiveness is taxed as income.
+        <div className="rounded-card border border-[var(--color-success)]/30 bg-[var(--color-success)]/5 px-5 py-3">
+          <p className="text-sm font-semibold text-[var(--color-success)] mb-0.5">PSLF Advantage</p>
+          <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+            PSLF saves you <span className="font-semibold text-[var(--color-success)]">{formatCurrency(pslfAdvantage)}</span> vs SAVE — because PSLF forgiveness is tax-free while SAVE forgiveness is taxed as income.
           </p>
         </div>
       )}
@@ -347,13 +347,13 @@ export function PslfCalculator() {
       ))}
 
       {/* Detailed breakdown */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Detailed Comparison
         </p>
 
         {/* Header row */}
-        <div className="grid grid-cols-4 gap-2 text-xs text-secondary font-medium border-b border-primary/10 pb-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-[var(--color-text-secondary)] font-medium border-b border-[var(--color-primary)]/10 pb-2">
           <span>Plan</span>
           <span className="text-right">Monthly</span>
           <span className="text-right">Forgiven</span>
@@ -361,39 +361,39 @@ export function PslfCalculator() {
         </div>
 
         {plans.map((plan) => (
-          <div key={plan.key} className="grid grid-cols-4 gap-2 text-xs items-start">
-            <span className={`font-medium ${plan.isBest ? "text-accent" : "text-primary"}`}>
+          <div key={plan.key} className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs items-start">
+            <span className={`font-medium ${plan.isBest ? "text-[var(--color-accent)]" : "text-[var(--color-text-primary)]"}`}>
               {plan.name}
               {plan.isBest && " ★"}
             </span>
-            <span className="text-right text-primary tabular-nums">
+            <span className="text-right text-[var(--color-text-primary)] tabular-nums">
               {plan.monthly === 0 ? "$0" : formatCurrency(plan.monthly, 0)}
             </span>
-            <span className="text-right text-warning tabular-nums">
+            <span className="text-right text-[var(--color-warning)] tabular-nums">
               {plan.forgiven === 0 ? "—"
                 : plan.taxOnForgiven > 0
                 ? `${formatCurrency(plan.forgiven, 0)}*`
                 : formatCurrency(plan.forgiven, 0)}
             </span>
-            <span className="text-right text-secondary">
+            <span className="text-right text-[var(--color-text-secondary)]">
               {plan.debtFreeLabel}
             </span>
           </div>
         ))}
 
-        <p className="text-xs text-secondary leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
           * SAVE forgiveness is taxed as income (~22% tax). PSLF forgiveness is tax-free.
         </p>
       </div>
 
       {/* Warning */}
-      <div className="rounded-card border border-warning/30 bg-warning/5 px-5 py-4">
+      <div className="rounded-card border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 px-5 py-4">
         <div className="flex items-start gap-3">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5 text-warning" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5 text-[var(--color-warning)]" aria-hidden="true">
             <path d="M8 1L1 14h14L8 1z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
             <path d="M8 6v4M8 11.5v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
-          <p className="text-xs text-secondary leading-relaxed">
+          <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
             These are estimates. Consult your student loan servicer for your actual numbers. PSLF requires 120 qualifying payments while employed at a qualifying employer.
           </p>
         </div>

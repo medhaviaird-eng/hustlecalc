@@ -22,10 +22,10 @@ export const LazyTaxBreakdownChart = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Where Your Money Goes
         </p>
-        <div className="h-52 animate-pulse rounded-xl bg-primary/5" />
+        <div className="h-52 animate-pulse rounded-xl bg-[var(--color-primary)]/5" />
       </div>
     ),
   }
@@ -37,10 +37,10 @@ export const LazyAmortizationChart = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Amortization Schedule
         </p>
-        <div className="h-80 animate-pulse rounded-xl bg-primary/5" />
+        <div className="h-80 animate-pulse rounded-xl bg-[var(--color-primary)]/5" />
       </div>
     ),
   }

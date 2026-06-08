@@ -169,20 +169,20 @@ export function FreelanceTaxCalculator() {
   // ── Render ───────────────────────────────────────────────────────────────────
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-violet-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-violet-500/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-purple)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-purple)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-violet-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-purple)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34" />
             <polygon points="18 2 22 6 12 16 8 16 8 12 18 2" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Freelance Tax Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Estimate your quarterly taxes and take-home as a freelancer</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Income</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Freelance Tax Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Estimate your quarterly taxes and take-home as a freelancer</p>
         </div>
       </div>
     </div>
@@ -216,11 +216,11 @@ export function FreelanceTaxCalculator() {
       {/* Home office toggle */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-primary">Home office deduction</span>
-          <button
+          <span className="text-sm font-medium text-[var(--color-text-primary)]">Home office deduction</span>
+          <button type="button"
             onClick={() => update("homeOfficeEnabled", !inputs.homeOfficeEnabled)}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
-              inputs.homeOfficeEnabled ? "bg-primary" : "bg-primary/20"
+              inputs.homeOfficeEnabled ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/20"
             }`}
             role="switch"
             aria-checked={inputs.homeOfficeEnabled}
@@ -232,7 +232,7 @@ export function FreelanceTaxCalculator() {
             />
           </button>
         </div>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Simplified method: $5/sqft, up to 300 sqft (max $1,500)
         </p>
       </div>
@@ -275,9 +275,9 @@ export function FreelanceTaxCalculator() {
       />
 
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -291,7 +291,7 @@ export function FreelanceTaxCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">Shares all inputs via URL</p>
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">Shares all inputs via URL</p>
         )}
       </div>
     </Card>
@@ -309,30 +309,30 @@ export function FreelanceTaxCalculator() {
 
       {/* Total Annual Tax breakdown */}
       <Card className="space-y-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Total Annual Tax
         </p>
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Federal income tax</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Federal income tax</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(federalTax)}
           </span>
         </div>
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">State income tax</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">State income tax</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(stateTax)}
           </span>
         </div>
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Self-employment tax</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Self-employment tax</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(seTaxTotal)}
           </span>
         </div>
-        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-          <span className="text-sm font-semibold text-primary">Total</span>
-          <span className="text-sm font-bold text-primary tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total</span>
+          <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(totalTax)}
           </span>
         </div>
@@ -348,7 +348,7 @@ export function FreelanceTaxCalculator() {
 
       {/* Effective Tax Rate with color indicator */}
       <div
-        className="rounded-card border bg-surface p-5 text-center"
+        className="rounded-card border bg-[var(--color-surface)] p-5 text-center"
         style={{
           borderColor: getEffectiveColor(effectiveRate) + "40",
           backgroundColor: getEffectiveColor(effectiveRate) + "08",
@@ -366,7 +366,7 @@ export function FreelanceTaxCalculator() {
         >
           {formatPercent(effectiveRate)}
         </p>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           {effectiveRate < 0.25
             ? "Reasonable effective rate"
             : effectiveRate < 0.35
@@ -377,24 +377,24 @@ export function FreelanceTaxCalculator() {
 
       {/* SE Tax breakdown */}
       <Card className="space-y-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Self-Employment Tax Breakdown
         </p>
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Social Security (12.4% on first $168,600)</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Social Security (12.4% on first $168,600)</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(seTaxSS)}
           </span>
         </div>
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Medicare (2.9% on all income)</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Medicare (2.9% on all income)</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(seTaxMedicare)}
           </span>
         </div>
-        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-          <span className="text-sm font-semibold text-primary">Total SE Tax</span>
-          <span className="text-sm font-bold text-primary tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total SE Tax</span>
+          <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(seTaxTotal)}
           </span>
         </div>
@@ -402,7 +402,7 @@ export function FreelanceTaxCalculator() {
 
       {/* Quarterly payment schedule */}
       <Card className="space-y-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Quarterly Payment Schedule
         </p>
         <div className="flex flex-col gap-2">
@@ -414,12 +414,12 @@ export function FreelanceTaxCalculator() {
           ].map(({ q, due, amount }) => (
             <div key={q} className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
+                <span className="text-xs font-semibold text-[var(--color-text-primary)] bg-[var(--color-primary)]/10 px-1.5 py-0.5 rounded">
                   {q}
                 </span>
-                <span className="text-sm text-secondary">{due}</span>
+                <span className="text-sm text-[var(--color-text-secondary)]">{due}</span>
               </div>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {formatCurrency(amount)}
               </span>
             </div>

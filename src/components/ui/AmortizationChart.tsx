@@ -62,7 +62,7 @@ export function AmortizationChart({
   
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
         Amortization Schedule
       </p>
 
@@ -111,7 +111,7 @@ export function AmortizationChart({
                 border: "1px solid var(--color-border)",
                 borderRadius: "10px",
                 fontSize: "12px",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                boxShadow: "var(--shadow-card)",
               }}
               itemStyle={{ color: "var(--color-text-primary)" }}
             />
@@ -143,23 +143,23 @@ export function AmortizationChart({
       </div>
 
       {showTotal && entries.length > 0 && (
-        <div className="flex items-center justify-between gap-3 border-t border-primary/10 pt-2">
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--color-primary)]/10 pt-2">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: principalColor }} />
-              <span className="text-xs text-secondary">Principal</span>
+              <span className="text-xs text-[var(--color-text-secondary)]">Principal</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: interestColor }} />
-              <span className="text-xs text-secondary">Interest</span>
+              <span className="text-xs text-[var(--color-text-secondary)]">Interest</span>
             </div>
           </div>
           <div className="flex gap-3 text-xs tabular-nums">
-            <span className="font-semibold text-primary">
+            <span className="font-semibold text-[var(--color-text-primary)]">
               {formatCurrency(Math.round(entries[entries.length - 1]?.totalPrincipal))}
             </span>
-            <span className="text-secondary">vs</span>
-            <span className="font-semibold text-warning">
+            <span className="text-[var(--color-text-secondary)]">vs</span>
+            <span className="font-semibold text-[var(--color-warning)]">
               {formatCurrency(Math.round(entries[entries.length - 1]?.totalInterest))}
             </span>
           </div>

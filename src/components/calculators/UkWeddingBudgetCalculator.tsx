@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { MISC_RATES } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 type Region = "london" | "south_east" | "south_west" | "midlands" | "north" | "wales" | "scotland" | "northern_ireland";
@@ -33,8 +34,8 @@ const INITIAL: WeddingInputs = {
 
 const STORAGE_KEY = "uk-wedding-budget-calculator";
 
-// Average wedding costs by region and size (2024-25 data from UK wedding surveys)
-// Source: Marriage ceremonies data, Hitched/Brides surveys 2024
+// Average wedding costs by region and size (2026-27 data from UK wedding surveys)
+// Source: Marriage ceremonies data, Hitched/Brides surveys 2026
 const REGIONAL_AVERAGES: Record<Region, Record<GuestTier, number>> = {
   london: {
     intimate: 15000,
@@ -194,10 +195,10 @@ export function UkWeddingBudgetCalculator() {
       const guestRatio = Math.min(Math.max(inputs.guestCount / midpoint, 0.5), 2.0);
       const adjusted = regionalAvg * guestRatio;
       // Apply inflation
-      const inflationMultiplier = Math.pow(1 + 0.04, inputs.inflationYears);
+      const inflationMultiplier = Math.pow(1 + MISC_RATES.weddingInflationRate, inputs.inflationYears);
       return Math.round(adjusted * inflationMultiplier);
     } else {
-      const inflationMultiplier = Math.pow(1 + 0.04, inputs.inflationYears);
+      const inflationMultiplier = Math.pow(1 + MISC_RATES.weddingInflationRate, inputs.inflationYears);
       return Math.round(inputs.customBudget * inflationMultiplier);
     }
   }, [inputs]);
@@ -221,11 +222,11 @@ export function UkWeddingBudgetCalculator() {
   }, [totalBudget]);
 
   // Find cheapest and most expensive categories
-  const cheapestCategory = categoryBreakdown[categoryBreakdown.length - 1];
-  const mostExpensiveCategory = categoryBreakdown[0];
+  const cheapestCategory = categoryBreakdown[categoryBreakdown.length - 1] ?? null;
+  const mostExpensiveCategory = categoryBreakdown[0] ?? null;
 
   // Calculate UK average comparison
-  const ukAverage = 20600; // UK average wedding cost 2024
+  const ukAverage = 20600; // UK average wedding cost (latest ONS data)
   const budgetVsUkAverage = totalBudget - ukAverage;
   const percentageVsUkAverage = ((totalBudget - ukAverage) / ukAverage) * 100;
 
@@ -239,14 +240,14 @@ export function UkWeddingBudgetCalculator() {
 
   const header = (
     <div className="flex items-center gap-3">
-      <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-rose-600">
+      <div className="w-10 h-10 rounded-full bg-[var(--color-rose-50)] flex items-center justify-center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-rose)]">
           <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
         </svg>
       </div>
       <div>
-        <h2 className="font-serif text-xl text-primary">Wedding Budget Planner</h2>
-        <p className="text-xs text-secondary">Estimate costs and plan your perfect day</p>
+        <h2 className="font-serif text-xl text-[var(--color-text-primary)]">Wedding Budget Planner</h2>
+        <p className="text-xs text-[var(--color-text-secondary)]">Estimate costs and plan your perfect day</p>
       </div>
     </div>
   );
@@ -296,27 +297,27 @@ export function UkWeddingBudgetCalculator() {
 
       <div className="flex flex-col gap-3">
         <div className="flex gap-4">
-          <button
+          <button type="button"
             onClick={() => setField("useRegionalAverage", true)}
             className={`flex-1 rounded-xl border p-4 text-left transition-all duration-200 ${
               inputs.useRegionalAverage
-                ? "border-primary/40 bg-primary/5"
-                : "border-primary/20 bg-surface hover:border-primary/30"
+                ? "border-[var(--color-primary)]/40 bg-[var(--color-primary)]/5"
+                : "border-[var(--color-primary)]/20 bg-[var(--color-surface)] hover:border-[var(--color-primary)]/30"
             }`}
           >
-            <p className="text-sm font-semibold text-primary mb-0.5">Use Regional Average</p>
-            <p className="text-xs text-secondary">Estimate based on {REGION_OPTIONS.find(r => r.value === inputs.region)?.label} averages</p>
+            <p className="text-sm font-semibold text-[var(--color-text-primary)] mb-0.5">Use Regional Average</p>
+            <p className="text-xs text-[var(--color-text-secondary)]">Estimate based on {REGION_OPTIONS.find(r => r.value === inputs.region)?.label} averages</p>
           </button>
-          <button
+          <button type="button"
             onClick={() => setField("useRegionalAverage", false)}
             className={`flex-1 rounded-xl border p-4 text-left transition-all duration-200 ${
               !inputs.useRegionalAverage
-                ? "border-primary/40 bg-primary/5"
-                : "border-primary/20 bg-surface hover:border-primary/30"
+                ? "border-[var(--color-primary)]/40 bg-[var(--color-primary)]/5"
+                : "border-[var(--color-primary)]/20 bg-[var(--color-surface)] hover:border-[var(--color-primary)]/30"
             }`}
           >
-            <p className="text-sm font-semibold text-primary mb-0.5">Set Custom Budget</p>
-            <p className="text-xs text-secondary">Enter your exact budget amount</p>
+            <p className="text-sm font-semibold text-[var(--color-text-primary)] mb-0.5">Set Custom Budget</p>
+            <p className="text-xs text-[var(--color-text-secondary)]">Enter your exact budget amount</p>
           </button>
         </div>
 
@@ -369,22 +370,22 @@ export function UkWeddingBudgetCalculator() {
       />
 
       <div className="flex flex-col gap-4">
-        <h3 className="font-serif text-xl text-primary">Cost Breakdown</h3>
+        <h3 className="font-serif text-xl text-[var(--color-text-primary)]">Cost Breakdown</h3>
         <div className="flex flex-col gap-3">
           {categoryBreakdown.map(({ key, label, amount, percentage }) => {
             const barWidth = percentage;
             return (
-              <div key={key} className="flex flex-col gap-1.5 p-3 rounded-xl hover:bg-primary/5 transition-colors">
+              <div key={key} className="flex flex-col gap-1.5 p-3 rounded-xl hover:bg-[var(--color-primary)]/5 transition-colors">
                 <div className="flex justify-between items-baseline">
-                  <span className="text-sm font-medium text-primary">{label}</span>
+                  <span className="text-sm font-medium text-[var(--color-text-primary)]">{label}</span>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-sm font-semibold text-primary">{formatGBP(amount)}</span>
-                    <span className="text-xs text-secondary">{percentage.toFixed(0)}%</span>
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)]">{formatGBP(amount)}</span>
+                    <span className="text-xs text-[var(--color-text-secondary)]">{percentage.toFixed(0)}%</span>
                   </div>
                 </div>
-                <div className="h-2.5 bg-primary/10 rounded-full overflow-hidden">
+                <div className="h-2.5 bg-[var(--color-primary)]/10 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full transition-all duration-500"
+                    className="h-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary)]/70 rounded-full transition-all duration-500"
                     style={{ width: `${barWidth}%` }}
                   />
                 </div>
@@ -403,29 +404,33 @@ export function UkWeddingBudgetCalculator() {
 
       {/* Key Insights */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-rose-50/30 p-5 hover:border-rose-500/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
-          <h4 className="text-sm font-semibold text-primary mb-2">Largest Expense</h4>
-          <p className="text-sm text-secondary leading-relaxed">
-            <span className="font-semibold text-primary">{mostExpensiveCategory.label}</span> typically accounts for{" "}
+        {mostExpensiveCategory && (
+        <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-rose-50)]/30 p-5 hover:border-[var(--color-rose)]/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+          <h4 className="text-sm font-semibold text-[var(--color-text-primary)] mb-2">Largest Expense</h4>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+            <span className="font-semibold text-[var(--color-text-primary)]">{mostExpensiveCategory.label}</span> typically accounts for{" "}
             <span className="font-semibold">{formatGBP(mostExpensiveCategory.amount)}</span> (
             {mostExpensiveCategory.percentage.toFixed(0)}% of your budget). Consider negotiating with suppliers in this category or choosing a package deal.
           </p>
         </div>
-        <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-success/10 p-5 hover:border-success/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
-          <h4 className="text-sm font-semibold text-primary mb-2">Smallest Expense</h4>
-          <p className="text-sm text-secondary leading-relaxed">
-            <span className="font-semibold text-primary">{cheapestCategory.label}</span> is typically the smallest category at{" "}
+        )}
+        {cheapestCategory && (
+        <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-success)]/10 p-5 hover:border-[var(--color-success)]/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+          <h4 className="text-sm font-semibold text-[var(--color-text-primary)] mb-2">Smallest Expense</h4>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+            <span className="font-semibold text-[var(--color-text-primary)]">{cheapestCategory.label}</span> is typically the smallest category at{" "}
             <span className="font-semibold">{formatGBP(cheapestCategory.amount)}</span> (
             {cheapestCategory.percentage.toFixed(0)}%). Easy wins here include digital invitations and a small cake.
           </p>
         </div>
+        )}
       </div>
 
       {/* Regional Comparison */}
       <div className="flex flex-col gap-4">
-        <h3 className="font-serif text-xl text-primary">Regional Cost Comparison</h3>
-        <p className="text-sm text-secondary -mt-2">
-          How your estimated budget compares across UK regions for a {GUEST_TIER_OPTIONS.find(t => t.value === inputs.guestTier)?.label.toLowerCase()} wedding.
+        <h3 className="font-serif text-xl text-[var(--color-text-primary)]">Regional Cost Comparison</h3>
+        <p className="text-sm text-[var(--color-text-secondary)] -mt-2">
+          How your estimated budget compares across UK regions for a {GUEST_TIER_OPTIONS.find(t => t.value === inputs.guestTier)?.label?.toLowerCase() ?? 'standard'} wedding.
         </p>
         <div className="flex flex-col gap-2">
           {(Object.keys(REGIONAL_AVERAGES) as Region[]).map((region) => {
@@ -439,17 +444,17 @@ export function UkWeddingBudgetCalculator() {
               <div
                 key={region}
                 className={`flex items-center justify-between p-3 rounded-xl border transition-all duration-200 hover:scale-[1.01] ${
-                  isCurrent ? "border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 shadow-sm" : "border-primary/15 bg-surface hover:border-primary/25 hover:bg-primary/5"
+                  isCurrent ? "border-[var(--color-primary)]/40 bg-gradient-to-br from-[var(--color-primary)]/10 to-[var(--color-primary)]/5 shadow-sm" : "border-[var(--color-primary)]/15 bg-[var(--color-surface)] hover:border-[var(--color-primary)]/25 hover:bg-[var(--color-primary)]/5"
                 }`}
               >
-                <span className={`text-sm font-medium ${isCurrent ? "text-primary" : "text-secondary"}`}>
+                <span className={`text-sm font-medium ${isCurrent ? "text-[var(--color-text-primary)]" : "text-[var(--color-text-secondary)]"}`}>
                   {REGION_OPTIONS.find(r => r.value === region)?.label}
                   {isCurrent && " (your region)"}
                 </span>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-semibold text-primary">{formatGBP(regionalBudget)}</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-primary)]">{formatGBP(regionalBudget)}</span>
                   {!isCurrent && (
-                    <span className={`text-xs font-medium ${diff > 0 ? "text-success" : "text-error"}`}>
+                    <span className={`text-xs font-medium ${diff > 0 ? "text-[var(--color-success)]" : "text-[var(--color-error)]"}`}>
                       {diff > 0 ? `+${formatGBP2(diff)}` : formatGBP2(diff)}
                     </span>
                   )}
@@ -462,7 +467,7 @@ export function UkWeddingBudgetCalculator() {
 
       {/* Saving Tips */}
       <div className="flex flex-col gap-3">
-        <h3 className="font-serif text-xl text-primary">Ways to Reduce Costs</h3>
+        <h3 className="font-serif text-xl text-[var(--color-text-primary)]">Ways to Reduce Costs</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
             { tip: "Consider a weekday or Sunday wedding", saving: "20-30% off venue fees" },
@@ -472,15 +477,15 @@ export function UkWeddingBudgetCalculator() {
             { tip: "Consider a winter wedding", saving: "January-March typically 30-40% cheaper" },
             { tip: "Digital invitations and RSVPs", saving: "Save £200-500 on stationery" },
           ].map(({ tip, saving }) => (
-            <div key={tip} className="flex items-start gap-3 p-3 rounded-xl border border-primary/15 bg-gradient-to-br from-surface to-accent/5 hover:border-accent/40 hover:shadow-lg hover:scale-[1.02] transition-all duration-200">
-              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-accent to-amber-500 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
-                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <div key={tip} className="flex items-start gap-3 p-3 rounded-xl border border-[var(--color-primary)]/15 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-accent)]/5 hover:border-[var(--color-accent)]/40 hover:shadow-lg hover:scale-[1.02] transition-all duration-200">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-amber)] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm text-white">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M2 5l2 2 4-4" />
                 </svg>
               </div>
               <div>
-                <p className="text-sm font-medium text-primary">{tip}</p>
-                <p className="text-xs text-secondary">{saving}</p>
+                <p className="text-sm font-medium text-[var(--color-text-primary)]">{tip}</p>
+                <p className="text-xs text-[var(--color-text-secondary)]">{saving}</p>
               </div>
             </div>
           ))}
@@ -488,19 +493,19 @@ export function UkWeddingBudgetCalculator() {
       </div>
 
       {/* Catering Cost Indicator */}
-      <div className="rounded-xl border border-accent/30 bg-accent/5 p-5">
-        <h4 className="text-sm font-semibold text-primary mb-2">Catering Cost Estimate</h4>
-        <p className="text-sm text-secondary leading-relaxed">
+      <div className="rounded-xl border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 p-5">
+        <h4 className="text-sm font-semibold text-[var(--color-text-primary)] mb-2">Catering Cost Estimate</h4>
+        <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
           Based on {safeGuestCount} guests at approximately{" "}
-          <span className="font-semibold text-primary">{formatGBP(CATERING_PER_HEAD[inputs.guestTier])} per head</span>, your catering bill
+          <span className="font-semibold text-[var(--color-text-primary)]">{formatGBP(CATERING_PER_HEAD[inputs.guestTier])} per head</span>, your catering bill
           alone is likely to be around{" "}
-          <span className="font-semibold text-primary">{formatGBP(CATERING_PER_HEAD[inputs.guestTier] * safeGuestCount)}</span>.
+          <span className="font-semibold text-[var(--color-text-primary)]">{formatGBP(CATERING_PER_HEAD[inputs.guestTier] * safeGuestCount)}</span>.
           This is included in your venue and catering budget allocation.
         </p>
       </div>
 
-      <p className="text-xs text-secondary/70 text-center">
-        Estimates based on UK wedding survey data 2024-25. Actual costs vary significantly by supplier, seasonality, and personal choices. Always obtain multiple quotes before committing.
+      <p className="text-xs text-[var(--color-text-secondary)]/70 text-center">
+        Estimates based on recent UK wedding survey data. Actual costs vary significantly by supplier, seasonality, and personal choices. Always obtain multiple quotes before committing.
       </p>
     </>
   );

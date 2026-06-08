@@ -9,45 +9,11 @@ import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
 import { CalculatorActions } from "@/components/CalculatorActions";
+import { UNIVERSAL_CREDIT } from "@/lib/uk-tax-data";
 
-// ─── UK Universal Credit Rates 2024/25 ───────────────────────────────────────
-// Source: gov.uk, DWP Universal Credit rates April 2024
+// ─── UK Universal Credit Rates 2026/27 ───────────────────────────────────────
+// All values from UNIVERSAL_CREDIT in uk-tax-data.ts (gov.uk, DWP April 2026)
 // All values are monthly unless otherwise stated.
-
-const STANDARD_ALLOWANCES: Record<string, number> = {
-  "single-25-plus": 311.86,
-  "single-18-24": 262.69,
-  "couple-25-plus": 519.59,
-  "couple-18-24": 411.51,
-};
-
-const CHILD_RATES = {
-  // First child born BEFORE 6 April 2017
-  firstOlder: 287.78,
-  // First child born ON OR AFTER 6 April 2017
-  firstYounger: 333.33,
-  // Second and subsequent children (all ages)
-  subsequent: 287.78,
-};
-
-const DISABLED_CHILD_RATES = {
-  lower: 156.11,
-  middle: 442.31,
-};
-
-const CARER_ELEMENT = 204.86;
-
-const CAPACITY_FOR_WORK_RATES = {
-  limited: 132.89,
-  severelyLimited: 359.26,
-};
-
-const WORK_ALLOWANCES = {
-  withHousing: 404.0,
-  withLimitedCapability: 404.0,
-  withBoth: 404.0,
-  none: 0,
-};
 
 const CHILD_BIRTH_DATES = [
   { value: "before-april-2017", label: "Before 6 April 2017" },
@@ -63,12 +29,6 @@ const CAPACITY_OPTIONS = [
 const CARER_OPTIONS = [
   { value: "no", label: "No" },
   { value: "yes", label: "Yes — I care for someone" },
-];
-
-const HOUSING_OPTIONS = [
-  { value: "rent", label: "Private or social renting" },
-  { value: "owner", label: "Owner-occupier (mortgage)" },
-  { value: "none", label: "No housing costs" },
 ];
 
 type HouseholdType = "single-25-plus" | "single-18-24" | "couple-25-plus" | "couple-18-24";
@@ -96,25 +56,23 @@ function calculateUC(params: {
   const safeOtherIncome = Number.isFinite(otherIncome) ? Math.max(0, otherIncome) : 0;
 
   // 1. Standard allowance
-  const standardAllowance = STANDARD_ALLOWANCES[householdType] ?? 0;
+  const standardAllowance = UNIVERSAL_CREDIT.standardAllowances[householdType] ?? 0;
 
   // 2. Child elements
-  const childElements = children.reduce((sum, child) => {
-    const baseRate = child.bornAfterApril2017 ? CHILD_RATES.firstYounger : CHILD_RATES.firstOlder;
-    const subsequentRate = CHILD_RATES.subsequent;
-    // First child gets first-child rate; subsequent children get subsequent rate
-    // We track this by index in the array
-    const isFirstChild = children.indexOf(child) === 0;
-    const baseChildAmount = isFirstChild ? baseRate : subsequentRate;
-    const disabledAmount = DISABLED_CHILD_RATES[child.disabled as keyof typeof DISABLED_CHILD_RATES] ?? 0;
+  // gov.uk confirmed structure: basePerChild (303.94) + firstBornSupplement (47.94) for first child
+  const firstChildAmount = UNIVERSAL_CREDIT.childElement.basePerChild + UNIVERSAL_CREDIT.childElement.firstBornSupplement;
+  const subsequentChildAmount = UNIVERSAL_CREDIT.childElement.basePerChild;
+  const childElements = children.reduce((sum, child, index) => {
+    const baseChildAmount = index === 0 ? firstChildAmount : subsequentChildAmount;
+    const disabledAmount = UNIVERSAL_CREDIT.disabledChildAddition[child.disabled as keyof typeof UNIVERSAL_CREDIT.disabledChildAddition] ?? 0;
     return sum + baseChildAmount + disabledAmount;
   }, 0);
 
   // 3. Carer element
-  const carerElement = isCarer ? CARER_ELEMENT : 0;
+  const carerElement = isCarer ? UNIVERSAL_CREDIT.carerElement : 0;
 
   // 4. Capacity for work element
-  const capacityElement = capacity !== "none" ? (CAPACITY_FOR_WORK_RATES[capacity as keyof typeof CAPACITY_FOR_WORK_RATES] ?? 0) : 0;
+  const capacityElement = capacity !== "none" ? (UNIVERSAL_CREDIT.capacityForWorkElement[capacity as keyof typeof UNIVERSAL_CREDIT.capacityForWorkElement] ?? 0) : 0;
 
   // 5. Housing element (eligible rent up to LHA rates — simplified)
   // Using national average caps; actual LHA varies by region and bedroom entitlement
@@ -126,13 +84,13 @@ function calculateUC(params: {
   // 7. Work allowance (the amount of earnings that are ignored before taper applies)
   // Applies to those with children, disabled, or carer responsibilities
   const hasWorkAllowance = children.length > 0 || capacity !== "none" || isCarer;
-  const workAllowance = hasWorkAllowance ? WORK_ALLOWANCES.withHousing : 0;
+  const workAllowance = hasWorkAllowance ? UNIVERSAL_CREDIT.workAllowance : 0;
 
   // 8. Calculate tapered income
   // First: subtract work allowance from earnings
   const earningsAfterWorkAllowance = Math.max(0, safeEarnings - workAllowance);
   // Then: apply 55% taper if work allowance applies, otherwise 100% taper (no disregard)
-  const taperRate = workAllowance > 0 ? 0.55 : 1.0;
+  const taperRate = workAllowance > 0 ? UNIVERSAL_CREDIT.taperRate : UNIVERSAL_CREDIT.noWorkAllowanceTaper;
   const taperAmount = earningsAfterWorkAllowance * taperRate;
 
   // 9. Other income reduces UC pound-for-pound (no taper)
@@ -173,15 +131,8 @@ function calculateUC(params: {
 }
 
 function rentCappedByType(householdType: HouseholdType, rent: number): number {
-  // Simplified LHA caps — actual caps vary by local authority and bedroom entitlement
-  // Updated to 2024/25 approximate 1-bedroom rates (conservative national average; London is higher)
-  const lhaCapByType: Record<string, number> = {
-    "single-25-plus": 950,
-    "single-18-24": 950,
-    "couple-25-plus": 1100,
-    "couple-18-24": 1100,
-  };
-  const cap = lhaCapByType[householdType] ?? 950;
+  // LHA caps vary by local authority and bedroom entitlement; these are approximate national averages
+  const cap = UNIVERSAL_CREDIT.lhaCaps[householdType] ?? 950;
   return Math.min(rent, cap);
 }
 
@@ -196,7 +147,7 @@ function buildMonthlyProfile(
   const points: { label: string; earnings: number; uc: number }[] = [];
   const addPoint = (label: string, earnings: number) => {
     const afterAllowance = Math.max(0, earnings - workAllowance);
-    const taperRate = workAllowance > 0 ? 0.55 : 1.0;
+    const taperRate = workAllowance > 0 ? UNIVERSAL_CREDIT.taperRate : UNIVERSAL_CREDIT.noWorkAllowanceTaper;
     const taper = afterAllowance * taperRate;
     const reduction = taper + otherIncome;
     const uc = Math.max(0, totalBeforeIncome - reduction);
@@ -228,7 +179,7 @@ function formatMonthlyProfile(
   return points.map((point) => {
     if (point.label === "Your earnings") {
       const afterAllowance = Math.max(0, currentEarnings - workAllowance);
-      const taperRate = workAllowance > 0 ? 0.55 : 1.0;
+      const taperRate = workAllowance > 0 ? UNIVERSAL_CREDIT.taperRate : UNIVERSAL_CREDIT.noWorkAllowanceTaper;
       const taper = afterAllowance * taperRate;
       const reduction = taper + otherIncome;
       const uc = Math.max(0, totalBeforeIncome - reduction);
@@ -293,13 +244,13 @@ export function UkUniversalCreditCalculator() {
   }
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-warning/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-warning)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-warning flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-warning)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M12 2L2 7l10 5 10-5-10-5z" />
             <path d="M2 17l10 5 10-5" />
@@ -307,9 +258,9 @@ export function UkUniversalCreditCalculator() {
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Benefits</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Universal Credit Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Estimate your UK UC entitlement and see how income affects your payments</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Benefits</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Universal Credit Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Estimate your UK UC entitlement and see how income affects your payments</p>
         </div>
       </div>
     </div>
@@ -327,15 +278,6 @@ export function UkUniversalCreditCalculator() {
             { value: "couple-25-plus", label: "Couple, 25 or over" },
             { value: "couple-18-24", label: "Couple, 18–24" },
           ]}
-        />
-
-        <SelectField
-          label="Housing situation"
-          value={children.length > 0 ? "rent" : "rent"}
-          onChange={() => {}}
-          options={HOUSING_OPTIONS}
-          disabled
-          helper="Housing element included automatically when rent is entered below"
         />
 
         <InputField
@@ -372,12 +314,12 @@ export function UkUniversalCreditCalculator() {
         />
 
         {/* Children section */}
-        <div className="border-t border-primary/20 pt-6">
+        <div className="border-t border-[var(--color-primary)]/20 pt-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-sans font-semibold text-base text-primary">Children</h3>
-            <button
+            <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)]">Children</h3>
+            <button type="button"
               onClick={() => setShowChildren((v) => !v)}
-              className="text-sm text-primary hover:underline"
+              className="text-sm text-[var(--color-text-primary)] hover:underline"
             >
               {showChildren ? "Hide children" : "Add children"}
             </button>
@@ -386,15 +328,15 @@ export function UkUniversalCreditCalculator() {
           {showChildren && (
             <div className="flex flex-col gap-4">
               {children.length === 0 && (
-                <p className="text-sm text-secondary italic">No children added yet.</p>
+                <p className="text-sm text-[var(--color-text-secondary)] italic">No children added yet.</p>
               )}
               {children.map((child, i) => (
-                <div key={i} className="bg-surface border border-primary/20 rounded-card p-4 flex flex-col gap-3">
+                <div key={i} className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card p-4 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs uppercase tracking-wider text-primary font-medium">Child {i + 1}</p>
-                    <button
+                    <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Child {i + 1}</p>
+                    <button type="button"
                       onClick={() => removeChild(i)}
-                      className="text-xs text-error hover:text-error/80 transition-colors"
+                      className="text-xs text-[var(--color-error)] hover:text-[var(--color-error)]/80 transition-colors"
                     >
                       Remove
                     </button>
@@ -417,9 +359,9 @@ export function UkUniversalCreditCalculator() {
                   />
                 </div>
               ))}
-              <button
+              <button type="button"
                 onClick={addChild}
-                className="self-start text-sm px-4 py-2 rounded-full border border-primary/30 text-primary hover:bg-primary hover:text-white transition-colors"
+                className="self-start text-sm px-4 py-2 rounded-full border border-[var(--color-primary)]/30 text-[var(--color-text-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-colors"
               >
                 + Add child
               </button>
@@ -428,8 +370,8 @@ export function UkUniversalCreditCalculator() {
         </div>
 
         {/* Health & care section */}
-        <div className="border-t border-primary/20 pt-6 flex flex-col gap-4">
-          <h3 className="font-sans font-semibold text-base text-primary">Health &amp; Care</h3>
+        <div className="border-t border-[var(--color-primary)]/20 pt-6 flex flex-col gap-4">
+          <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)]">Health &amp; Care</h3>
           <SelectField
             label="Health condition or disability"
             value={capacity}
@@ -462,30 +404,30 @@ export function UkUniversalCreditCalculator() {
         </div>
 
         {result.breakevenEarnings > 0 && (
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all">
-            <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 shadow-sm hover:shadow-md hover:border-[var(--color-primary)]/30 transition-all duration-300">
+            <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Breakeven Point</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Breakeven Point</p>
             </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">UC ends when earnings reach</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-[var(--color-text-secondary)]">UC ends when earnings reach</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {formatGBP(Math.round(result.breakevenEarnings))}/mo
               </span>
             </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Annual equivalent</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-[var(--color-text-secondary)]">Annual equivalent</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {formatGBP(Math.round(result.breakevenEarnings * 12))}/yr
               </span>
             </div>
             {result.hasWorkAllowance && (
-              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-                <span className="text-sm text-secondary">Work allowance</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
+              <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg">
+                <span className="text-sm text-[var(--color-text-secondary)]">Work allowance</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                   {formatGBP(result.workAllowance)}/mo ignored
                 </span>
               </div>
@@ -493,56 +435,56 @@ export function UkUniversalCreditCalculator() {
           </div>
         )}
 
-        <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all">
-          <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+        <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 shadow-sm hover:shadow-md hover:border-[var(--color-primary)]/30 transition-all duration-300">
+          <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
               <path d="M9 11l3 3L22 4" />
               <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
             </svg>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">UC Entitlement Breakdown</p>
+            <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">UC Entitlement Breakdown</p>
           </div>
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-            <span className="text-sm text-secondary">Standard allowance</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg">
+            <span className="text-sm text-[var(--color-text-secondary)]">Standard allowance</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatGBP(result.standardAllowance)}
             </span>
           </div>
           {result.childElements > 0 && (
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Children element</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-[var(--color-text-secondary)]">Children element</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {formatGBP(result.childElements)}
               </span>
             </div>
           )}
           {result.housingElement > 0 && (
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Housing element</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-[var(--color-text-secondary)]">Housing element</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {formatGBP(result.housingElement)}
               </span>
             </div>
           )}
           {result.carerElement > 0 && (
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Carer element</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-[var(--color-text-secondary)]">Carer element</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {formatGBP(result.carerElement)}
               </span>
             </div>
           )}
           {result.capacityElement > 0 && (
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm text-secondary">Health element</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm text-[var(--color-text-secondary)]">Health element</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {formatGBP(result.capacityElement)}
               </span>
             </div>
           )}
-          <div className="border-t border-primary/10 pt-2 mt-1">
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg">
-              <span className="text-sm font-semibold text-primary">Total before income</span>
-              <span className="text-sm font-bold text-primary tabular-nums">
+          <div className="border-t border-[var(--color-primary)]/10 pt-2 mt-1">
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg">
+              <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total before income</span>
+              <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
                 {formatGBP(result.totalBeforeIncome)}
               </span>
             </div>
@@ -550,32 +492,32 @@ export function UkUniversalCreditCalculator() {
         </div>
 
         {result.totalIncomeReduction > 0 && (
-          <div className="rounded-card border border-info/40 bg-info/10 p-5 flex flex-col gap-2 hover:shadow-md transition-all">
-            <p className="text-xs uppercase tracking-wider text-info font-medium mb-1">Income Reduction Applied</p>
+          <div className="rounded-card border border-[var(--color-info)]/40 bg-[var(--color-info)]/10 p-5 flex flex-col gap-2 shadow-sm hover:shadow-md transition-all duration-300">
+            <p className="text-xs uppercase tracking-wider text-[var(--color-info)] font-medium mb-1">Income Reduction Applied</p>
             <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-info">Taper ({result.taperRate * 100}%)</span>
-              <span className="text-sm font-semibold text-info tabular-nums">
+              <span className="text-sm text-[var(--color-info)]">Taper ({result.taperRate * 100}%)</span>
+              <span className="text-sm font-semibold text-[var(--color-info)] tabular-nums">
                 -{formatGBP(Math.round(result.taperAmount))}
               </span>
             </div>
             {result.earningsAfterWorkAllowance > 0 && (
               <div className="flex items-start justify-between gap-3">
-                <span className="text-xs text-info">
+                <span className="text-xs text-[var(--color-info)]">
                   Earnings after work allowance: {formatGBP(Math.round(result.earningsAfterWorkAllowance))}
                 </span>
               </div>
             )}
             {otherIncome > 0 && (
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-info">Other income</span>
-                <span className="text-sm font-semibold text-info tabular-nums">
+                <span className="text-sm text-[var(--color-info)]">Other income</span>
+                <span className="text-sm font-semibold text-[var(--color-info)] tabular-nums">
                   -{formatGBP(otherIncome)}
                 </span>
               </div>
             )}
-            <div className="flex items-start justify-between gap-3 pt-1 border-t border-info/40">
-              <span className="text-sm font-semibold text-info">Total reduction</span>
-              <span className="text-sm font-bold text-info tabular-nums">
+            <div className="flex items-start justify-between gap-3 pt-1 border-t border-[var(--color-info)]/40">
+              <span className="text-sm font-semibold text-[var(--color-info)]">Total reduction</span>
+              <span className="text-sm font-bold text-[var(--color-info)] tabular-nums">
                 -{formatGBP(Math.round(result.totalIncomeReduction))}
               </span>
             </div>
@@ -584,13 +526,13 @@ export function UkUniversalCreditCalculator() {
 
         {/* Monthly income profile chart */}
         {result.breakevenEarnings > 0 && result.totalBeforeIncome > 0 && (
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:shadow-md hover:border-primary/30 transition-all">
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 shadow-sm hover:shadow-md hover:border-[var(--color-primary)]/30 transition-all duration-300">
             <div className="flex items-center gap-2 mb-1">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <path d="M3 3v18h18" />
                 <path d="M18 9l-5 5-4-4-3 3" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">UC vs Earnings</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">UC vs Earnings</p>
             </div>
             <div className="flex flex-col gap-2">
               {profilePoints.map((point, i) => {
@@ -603,30 +545,30 @@ export function UkUniversalCreditCalculator() {
                 const isCurrentEarnings = point.label === "Your earnings";
 
                 return (
-                  <div key={i} className={`flex items-center gap-3 group transition-all duration-200 hover:bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg ${isCurrentEarnings ? "bg-primary/10" : ""}`}>
-                    <span className="text-xs text-secondary tabular-nums w-24 flex-shrink-0 text-right" style={{ whiteSpace: "pre-line" }}>
+                  <div key={i} className={`flex items-center gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/10 -mx-2 px-2 py-1.5 rounded-lg ${isCurrentEarnings ? "bg-[var(--color-primary)]/10" : ""}`}>
+                    <span className="text-xs text-[var(--color-text-secondary)] tabular-nums w-24 flex-shrink-0 text-right" style={{ whiteSpace: "pre-line" }}>
                       {point.label}
                     </span>
                     <div className="flex-1 flex flex-col gap-1">
                       <div className="flex items-center gap-2">
-                        <div className="w-full bg-primary/10 rounded-full h-2 overflow-hidden">
+                        <div className="w-full bg-[var(--color-primary)]/10 rounded-full h-2 overflow-hidden">
                           <div
-                            className={`h-2 rounded-full transition-all duration-500 ${isCurrentEarnings ? "bg-primary" : "bg-primary/50"}`}
+                            className={`h-2 rounded-full transition-all duration-500 ${isCurrentEarnings ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/50"}`}
                             style={{ width: `${barWidth}%` }}
                           />
                         </div>
-                        <span className="text-xs text-secondary tabular-nums w-16 text-right flex-shrink-0">
+                        <span className="text-xs text-[var(--color-text-secondary)] tabular-nums w-16 text-right flex-shrink-0">
                           {formatGBP(Math.round(point.earnings))}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="w-full bg-accent/10 rounded-full h-1.5 overflow-hidden">
+                        <div className="w-full bg-[var(--color-accent)]/10 rounded-full h-1.5 overflow-hidden">
                           <div
-                            className="bg-accent h-1.5 rounded-full transition-all duration-500"
+                            className="bg-[var(--color-accent)] h-1.5 rounded-full transition-all duration-500"
                             style={{ width: `${ucBarWidth}%` }}
                           />
                         </div>
-                        <span className={`text-xs tabular-nums w-16 text-right flex-shrink-0 ${point.uc > 0 ? "text-accent" : "text-secondary"}`}>
+                        <span className={`text-xs tabular-nums w-16 text-right flex-shrink-0 ${point.uc > 0 ? "text-[var(--color-accent)]" : "text-[var(--color-text-secondary)]"}`}>
                           {formatGBP(Math.round(point.uc))}
                         </span>
                       </div>
@@ -634,16 +576,16 @@ export function UkUniversalCreditCalculator() {
                   </div>
                 );
               })}
-              <div className="flex items-center gap-2 mt-1 pt-2 border-t border-primary/10">
-                <span className="text-xs text-secondary w-24 flex-shrink-0" />
+              <div className="flex items-center gap-2 mt-1 pt-2 border-t border-[var(--color-primary)]/10">
+                <span className="text-xs text-[var(--color-text-secondary)] w-24 flex-shrink-0" />
                 <div className="flex items-center gap-4 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-2 bg-primary rounded-full" />
-                    <span className="text-xs text-secondary">Earnings</span>
+                    <div className="w-3 h-2 bg-[var(--color-primary)] rounded-full" />
+                    <span className="text-xs text-[var(--color-text-secondary)]">Earnings</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-1.5 bg-accent rounded-full" />
-                    <span className="text-xs text-secondary">UC entitlement</span>
+                    <div className="w-3 h-1.5 bg-[var(--color-accent)] rounded-full" />
+                    <span className="text-xs text-[var(--color-text-secondary)]">UC entitlement</span>
                   </div>
                 </div>
               </div>
@@ -652,17 +594,17 @@ export function UkUniversalCreditCalculator() {
         )}
 
         {result.ucEntitlement === 0 && result.totalBeforeIncome > 0 && (
-          <div className="rounded-card border border-success/40 bg-success/10 p-5 flex flex-col gap-2">
-            <p className="text-xs uppercase tracking-wider text-success font-medium">Not Eligible for UC</p>
-            <p className="text-xs text-success leading-relaxed">
+          <div className="rounded-card border border-[var(--color-success)]/40 bg-[var(--color-success)]/10 p-5 flex flex-col gap-2">
+            <p className="text-xs uppercase tracking-wider text-[var(--color-success)] font-medium">Not Eligible for UC</p>
+            <p className="text-xs text-[var(--color-success)] leading-relaxed">
               Your income is above the UC threshold. You may still be eligible for other benefits such as Working Tax Credit, Child Tax Credit, or Housing Benefit — use our other calculators to check.
             </p>
           </div>
         )}
 
         {result.totalBeforeIncome === 0 && (
-          <div className="rounded-card border border-primary/20 bg-surface p-5 text-center">
-            <p className="text-sm text-secondary">Enter your household details to see your UC estimate.</p>
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 text-center">
+            <p className="text-sm text-[var(--color-text-secondary)]">Enter your household details to see your UC estimate.</p>
           </div>
         )}
       </>
@@ -675,13 +617,13 @@ export function UkUniversalCreditCalculator() {
         <CalculatorActions calculatorName="Universal Credit" resultsSummary={resultsSummary} />
         {/* Taper explanation banner — outside the shell */}
         {result.hasWorkAllowance && (
-          <div className="bg-info/10 border border-info/40 rounded-card p-4 flex items-start gap-3">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info mt-0.5 flex-shrink-0">
+          <div className="bg-[var(--color-info)]/10 border border-[var(--color-info)]/40 rounded-card p-4 flex items-start gap-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-info)] mt-0.5 flex-shrink-0">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            <div className="text-sm text-info">
+            <div className="text-sm text-[var(--color-info)]">
               <strong>How the UC taper works:</strong> You keep £1 of UC for every £1 you earn above your work allowance of{" "}
               <strong>{formatGBP(result.workAllowance)}/month</strong>. After that, UC reduces by 55p per £1 earned. Other income reduces UC pound-for-pound.
             </div>

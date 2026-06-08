@@ -26,7 +26,6 @@ const CHILDCARE_OPTIONS = [
 ];
 
 const INITIAL = {
-  age: 30,
   isLoneParent: false,
   isDisabled: false,
   isSeverelyDisabled: false,
@@ -159,13 +158,13 @@ export function UkTaxCreditChecker() {
   const displayTotalTaxCredits = apiResult?.totalTaxCredits ?? totalTaxCredits;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
             <circle cx="9" cy="7" r="4"/>
@@ -174,16 +173,16 @@ export function UkTaxCreditChecker() {
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Benefits</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Benefits</p>
           <div className="flex items-center gap-2">
-            <h2 className="font-serif text-2xl text-primary">Tax Credit Checker</h2>
+            <h2 className="font-serif text-2xl text-[var(--color-text-primary)]">Tax Credit Checker</h2>
             {isLoading && (
-              <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
+              <span className="text-[10px] text-[var(--color-warning)] bg-[var(--color-warning)]/10 px-1.5 py-0.5 rounded border border-[var(--color-warning)]/20 font-medium">
                 syncing
               </span>
             )}
           </div>
-          <p className="text-sm text-secondary leading-relaxed">Estimate your Working Tax Credit and Child Tax Credit entitlement</p>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Estimate your Working Tax Credit and Child Tax Credit entitlement</p>
         </div>
       </div>
     </div>
@@ -229,46 +228,46 @@ export function UkTaxCreditChecker() {
       />
 
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-          <span className="text-sm font-medium text-primary">Lone parent</span>
-          <button
+        <div className="flex items-center justify-between group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+          <span className="text-sm font-medium text-[var(--color-text-primary)]">Lone parent</span>
+          <button type="button"
             onClick={() => update("isLoneParent", !inputs.isLoneParent)}
-            className={`w-12 h-6 rounded-full transition-colors ${inputs.isLoneParent ? "bg-primary" : "bg-primary/20"}`}
+            className={`w-12 h-6 rounded-full transition-colors ${inputs.isLoneParent ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/20"}`}
           >
             <div className={`w-5 h-5 rounded-full bg-white transition-transform ${inputs.isLoneParent ? "translate-x-6" : "translate-x-0.5"}`} />
           </button>
         </div>
 
-        <div className="flex items-center justify-between group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-          <span className="text-sm font-medium text-primary">Disabled worker</span>
-          <button
+        <div className="flex items-center justify-between group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+          <span className="text-sm font-medium text-[var(--color-text-primary)]">Disabled worker</span>
+          <button type="button"
             onClick={() => update("isDisabled", !inputs.isDisabled)}
-            className={`w-12 h-6 rounded-full transition-colors ${inputs.isDisabled ? "bg-primary" : "bg-primary/20"}`}
+            className={`w-12 h-6 rounded-full transition-colors ${inputs.isDisabled ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/20"}`}
           >
             <div className={`w-5 h-5 rounded-full bg-white transition-transform ${inputs.isDisabled ? "translate-x-6" : "translate-x-0.5"}`} />
           </button>
         </div>
 
-        <div className="flex items-center justify-between group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-          <span className="text-sm font-medium text-primary">Severely disabled</span>
-          <button
+        <div className="flex items-center justify-between group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+          <span className="text-sm font-medium text-[var(--color-text-primary)]">Severely disabled</span>
+          <button type="button"
             onClick={() => update("isSeverelyDisabled", !inputs.isSeverelyDisabled)}
-            className={`w-12 h-6 rounded-full transition-colors ${inputs.isSeverelyDisabled ? "bg-primary" : "bg-primary/20"}`}
+            className={`w-12 h-6 rounded-full transition-colors ${inputs.isSeverelyDisabled ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/20"}`}
           >
             <div className={`w-5 h-5 rounded-full bg-white transition-transform ${inputs.isSeverelyDisabled ? "translate-x-6" : "translate-x-0.5"}`} />
           </button>
         </div>
       </div>
 
-      <div className="bg-gradient-to-r from-warning/10 to-warning/10 border border-warning/30 rounded-xl p-5 hover:shadow-lg hover:shadow-warning/10 transition-all duration-300">
+      <div className="bg-gradient-to-r from-[var(--color-warning)]/10 to-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-xl p-5 hover:shadow-lg hover:shadow-[var(--color-warning)]/10 transition-all duration-300">
         <div className="flex items-start gap-3">
-          <svg className="w-5 h-5 text-warning mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-5 h-5 text-[var(--color-warning)] mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div>
-            <p className="text-sm font-semibold text-warning mb-1">Estimate Only</p>
-            <p className="text-xs text-warning leading-relaxed">
-              Tax credit amounts shown are estimates based on 2024-25 rates. Use the official <a href="https://www.gov.uk/tax-credits-calculator" target="_blank" rel="noopener noreferrer" className="underline font-medium hover:text-warning">HMRC tax credits calculator</a> for precise figures.
+            <p className="text-sm font-semibold text-[var(--color-warning)] mb-1">Estimate Only</p>
+            <p className="text-xs text-[var(--color-warning)] leading-relaxed">
+              Tax credit amounts shown are estimates based on 2026-27 rates. Use the official <a href="https://www.gov.uk/tax-credits-calculator" target="_blank" rel="noopener noreferrer" className="underline font-medium hover:text-[var(--color-warning)]">HMRC tax credits calculator</a> for precise figures.
             </p>
           </div>
         </div>
@@ -278,7 +277,7 @@ export function UkTaxCreditChecker() {
 
   const right = (
     <>
-      <div className="rounded-xl bg-gradient-to-br from-amber-500/10 via-primary/5 to-rose-500/10 border border-primary/20 p-5 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 transition-all duration-300 hover:scale-[1.01]">
+      <div className="rounded-xl bg-gradient-to-br from-[var(--color-amber)]/10 via-[var(--color-primary)]/5 to-[var(--color-rose)]/10 border border-[var(--color-primary)]/20 p-5 hover:shadow-lg hover:shadow-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/30 transition-all duration-300 hover:scale-[1.01]">
         <ResultCard
           label="Estimated Tax Credits"
           value={displayTotalTaxCredits > 0 ? formatGBP(Math.round(displayTotalTaxCredits)) : "£0"}
@@ -288,27 +287,27 @@ export function UkTaxCreditChecker() {
       </div>
 
       {displayTotalTaxCredits > 0 && (
-        <div className="rounded-xl border border-primary/20 bg-surface p-4 hover:shadow-md hover:border-primary/30 transition-all duration-300">
+        <div className="rounded-xl border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-4 hover:shadow-md hover:border-[var(--color-primary)]/30 transition-all duration-300">
           <ResultCard
             label="Tax Credits Breakdown"
-            value={`${formatGBP(Math.round(displayWtcAfterIncome))} WTC + ${formatGBP(Math.round(displayCtcAfterIncome))} CTC`}
-            sublabel="Working Tax Credit + Child Tax Credit"
+            value={`${formatGBP(Math.round(displayWtcAfterIncome))} + ${formatGBP(Math.round(displayCtcAfterIncome))}`}
+            sublabel="WTC + CTC (after income taper)"
             variant="neutral"
           />
         </div>
       )}
 
       {isAboveThreshold && (
-        <div className="rounded-xl border border-error/50 bg-gradient-to-br from-error/10 to-error/5 p-5 hover:shadow-lg hover:shadow-error/10 transition-all duration-300">
+        <div className="rounded-xl border border-[var(--color-error)]/50 bg-gradient-to-br from-[var(--color-error)]/10 to-[var(--color-error)]/5 p-5 hover:shadow-lg hover:shadow-[var(--color-error)]/10 transition-all duration-300">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-full bg-error/20 flex items-center justify-center flex-shrink-0">
-              <svg className="w-4 h-4 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-8 h-8 rounded-full bg-[var(--color-error)]/20 flex items-center justify-center flex-shrink-0">
+              <svg className="w-4 h-4 text-[var(--color-error)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div>
-              <p className="text-sm font-semibold text-error">Income Above Threshold</p>
-              <p className="text-xs text-error mt-1 leading-relaxed">
+              <p className="text-sm font-semibold text-[var(--color-error)]">Income Above Threshold</p>
+              <p className="text-xs text-[var(--color-error)] mt-1 leading-relaxed">
                 At {formatGBP(inputs.annualIncome)}/year, your income exceeds the 100% taper threshold ({formatGBP(WORKING_TAX_CREDIT.secondThreshold)}). You may not qualify for tax credits.
               </p>
             </div>
@@ -316,119 +315,119 @@ export function UkTaxCreditChecker() {
         </div>
       )}
 
-      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 transition-all duration-300">
+      <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/30 transition-all duration-300">
         <div className="flex items-center gap-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>
           </svg>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
             Working Tax Credit Elements
           </p>
         </div>
-        <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-          <span className="text-sm text-secondary">Basic element</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+        <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+          <span className="text-sm text-[var(--color-text-secondary)]">Basic element</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatGBP(WORKING_TAX_CREDIT.basicElement)}
           </span>
         </div>
         {inputs.hoursPerWeek >= 30 && (
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-            <span className="text-sm text-secondary">30+ hours element</span>
-            <span className="text-sm font-semibold text-success tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">30+ hours element</span>
+            <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">
               +{formatGBP(WORKING_TAX_CREDIT.hoursElement)}
             </span>
           </div>
         )}
         {inputs.isLoneParent && (
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-            <span className="text-sm text-secondary">Lone parent element</span>
-            <span className="text-sm font-semibold text-success tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">Lone parent element</span>
+            <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">
               +{formatGBP(WORKING_TAX_CREDIT.loneParentElement)}
             </span>
           </div>
         )}
         {inputs.isDisabled && (
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-            <span className="text-sm text-secondary">Disability element</span>
-            <span className="text-sm font-semibold text-success tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">Disability element</span>
+            <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">
               +{formatGBP(WORKING_TAX_CREDIT.disabilityElement)}
             </span>
           </div>
         )}
         {inputs.isSeverelyDisabled && (
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-            <span className="text-sm text-secondary">Severe disability</span>
-            <span className="text-sm font-semibold text-success tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">Severe disability</span>
+            <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">
               +{formatGBP(WORKING_TAX_CREDIT.severeDisabilityElement)}
             </span>
           </div>
         )}
         {childcareElement > 0 && (
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-            <span className="text-sm text-secondary">Childcare element (70%)</span>
-            <span className="text-sm font-semibold text-success tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">Childcare element (70%)</span>
+            <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">
               +{formatGBP(Math.round(childcareElement))}
             </span>
           </div>
         )}
-        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-          <span className="text-sm font-semibold text-primary">WTC Total (before taper)</span>
-          <span className="text-sm font-bold text-primary tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">WTC Total (before taper)</span>
+          <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
             {formatGBP(wtcEntitlement)}
           </span>
         </div>
       </div>
 
       {numChildren > 0 && (
-        <div className="rounded-xl border border-rose-200/60 bg-gradient-to-br from-rose-50/50 to-rose-50/20 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-rose-500/10 hover:border-rose-300/60 transition-all duration-300">
+        <div className="rounded-xl border border-[var(--color-rose)]/30 bg-gradient-to-br from-[var(--color-rose-50)]/50 to-[var(--color-rose-50)]/20 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-[var(--color-rose)]/10 hover:border-[var(--color-rose)]/60 transition-all duration-300">
           <div className="flex items-center gap-2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-rose-600">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-rose)]">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
               <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
-            <p className="text-xs uppercase tracking-wider text-rose-700 font-medium">
+            <p className="text-xs uppercase tracking-wider text-[var(--color-rose)] font-medium">
               Child Tax Credit Elements
             </p>
           </div>
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-            <span className="text-sm text-secondary">Family element</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">Family element</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatGBP(CHILD_TAX_CREDIT.familyElement)}
             </span>
           </div>
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-            <span className="text-sm text-secondary">Children ({numChildren})</span>
-            <span className="text-sm font-semibold text-success tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">Children ({numChildren})</span>
+            <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">
               +{formatGBP(numChildren * CHILD_TAX_CREDIT.childElement)}
             </span>
           </div>
-          <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-            <span className="text-sm font-semibold text-primary">CTC Total</span>
-            <span className="text-sm font-bold text-primary tabular-nums">
+          <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">CTC Total</span>
+            <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
               {formatGBP(ctcEntitlement)}
             </span>
           </div>
         </div>
       )}
 
-      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-2 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 transition-all duration-300">
+      <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-2 hover:shadow-lg hover:shadow-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/30 transition-all duration-300">
         <div className="flex items-center gap-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
             <line x1="12" y1="1" x2="12" y2="23"/>
             <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
           </svg>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
             Income Thresholds
           </p>
         </div>
-        <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-          <span className="text-xs text-secondary">Taper starts (41%)</span>
-          <span className="text-xs font-semibold text-primary">{formatGBP(WORKING_TAX_CREDIT.firstThreshold)}</span>
+        <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+          <span className="text-xs text-[var(--color-text-secondary)]">Taper starts (41%)</span>
+          <span className="text-xs font-semibold text-[var(--color-text-primary)]">{formatGBP(WORKING_TAX_CREDIT.firstThreshold)}</span>
         </div>
-        <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-          <span className="text-xs text-secondary">100% taper threshold</span>
-          <span className="text-xs font-semibold text-primary">{formatGBP(WORKING_TAX_CREDIT.secondThreshold)}</span>
+        <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+          <span className="text-xs text-[var(--color-text-secondary)]">100% taper threshold</span>
+          <span className="text-xs font-semibold text-[var(--color-text-primary)]">{formatGBP(WORKING_TAX_CREDIT.secondThreshold)}</span>
         </div>
       </div>
     </>

@@ -6,7 +6,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
-import { NI_BANDS, EMPLOYER_NI_BANDS } from "@/lib/uk-tax-data";
+import { NI_BANDS, EMPLOYER_NI_BANDS, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
 import { validateCurrency, validatePositiveNumber, clampNumber } from "@/lib/validation";
 import { TaxBreakdownChart, TaxBreakdownData } from "@/components/ui/TaxBreakdownChart";
 import { CalculatorActions } from "@/components/CalculatorActions";
@@ -33,7 +33,7 @@ interface BonusScenario {
 function calcBonusMetrics(salary: number, bonus: number, country: Country, marginalRateOverride?: number) {
   if (!Number.isFinite(salary) || !Number.isFinite(bonus) || salary < 0 || bonus < 0) {
     return {
-      marginalRate: 0.2,
+      marginalRate: UK_INCOME_TAX_BANDS.basicRate.rate,
       taxOnBonus: 0,
       niOnLower: 0,
       niOnUpper: 0,
@@ -299,29 +299,29 @@ export function UkBonusCalculator() {
       <CalculatorActions calculatorName="UK Bonus Calculator" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
               </svg>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
-              <h2 className="font-serif text-2xl text-primary mb-1">Bonus Calculator</h2>
-              <p className="text-sm text-secondary leading-relaxed">Calculate your net bonus after tax and National Insurance</p>
+              <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Income</p>
+              <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Bonus Calculator</h2>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate your net bonus after tax and National Insurance</p>
             </div>
           </div>
         </div>
       }
       left={
         <>
-          <div className="rounded-xl bg-surface border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+          <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary)]/15 p-5 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 transition-all duration-300">
             <InputField
               label="Your annual salary"
               prefix="£"
@@ -331,7 +331,7 @@ export function UkBonusCalculator() {
           </div>
 
           {viewMode === "grosspay" ? (
-            <div className="rounded-xl bg-surface border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+            <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary)]/15 p-5 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 transition-all duration-300">
               <InputField
                 label="Target net bonus amount"
                 prefix="£"
@@ -344,7 +344,7 @@ export function UkBonusCalculator() {
               />
             </div>
           ) : (
-            <div className="rounded-xl bg-surface border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+            <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary)]/15 p-5 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 transition-all duration-300">
               <InputField
                 label={viewMode === "comparison" ? "Bonus amount (Scenario A)" : "Bonus amount"}
                 prefix="£"
@@ -354,7 +354,7 @@ export function UkBonusCalculator() {
             </div>
           )}
 
-          <div className="rounded-xl bg-surface border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+          <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary)]/15 p-5 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 transition-all duration-300">
             <SelectField
               label="Country"
               value={country}
@@ -363,7 +363,7 @@ export function UkBonusCalculator() {
             />
           </div>
 
-          <div className="rounded-xl bg-surface border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+          <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary)]/15 p-5 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 transition-all duration-300">
             <SelectField
               label="Load saved scenario"
               value={selectedScenarioId}
@@ -378,10 +378,10 @@ export function UkBonusCalculator() {
                 {scenarios
                   .filter(s => !PRESET_SCENARIOS.find(p => p.id === s.id))
                   .map(s => (
-                    <button
+                    <button type="button"
                       key={s.id}
                       onClick={() => handleDeleteScenario(s.id)}
-                      className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full hover:bg-primary/20 transition-colors"
+                      className="inline-flex items-center gap-1 text-xs bg-[var(--color-primary)]/10 text-[var(--color-text-primary)] px-2 py-0.5 rounded-full hover:bg-[var(--color-primary)]/20 transition-colors"
                     >
                       {s.name} x
                     </button>
@@ -392,10 +392,10 @@ export function UkBonusCalculator() {
 
           {viewMode === "comparison" && (
             <>
-              <div className="border-t border-primary/10 pt-4">
-                <p className="text-xs uppercase tracking-wider text-info font-medium mb-3">Scenario B -- compare side-by-side</p>
+              <div className="border-t border-[var(--color-primary)]/10 pt-4">
+                <p className="text-xs uppercase tracking-wider text-[var(--color-info)] font-medium mb-3">Scenario B -- compare side-by-side</p>
               </div>
-              <div className="rounded-xl bg-surface border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+              <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary)]/15 p-5 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 transition-all duration-300">
                 <InputField
                   label="Salary (Scenario B)"
                   prefix="£"
@@ -406,7 +406,7 @@ export function UkBonusCalculator() {
                   }}
                 />
               </div>
-              <div className="rounded-xl bg-surface border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+              <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary)]/15 p-5 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 transition-all duration-300">
                 <InputField
                   label="Bonus amount (Scenario B)"
                   prefix="£"
@@ -417,7 +417,7 @@ export function UkBonusCalculator() {
                   }}
                 />
               </div>
-              <div className="rounded-xl bg-surface border border-primary/15 p-5 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+              <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary)]/15 p-5 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 transition-all duration-300">
                 <SelectField
                   label="Country (Scenario B)"
                   value={compareCountry}
@@ -428,11 +428,11 @@ export function UkBonusCalculator() {
             </>
           )}
 
-          <div className="rounded-xl bg-surface border border-primary/15 p-4 hover:border-primary/25 hover:shadow-lg transition-all duration-300">
+          <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary)]/15 p-4 hover:border-[var(--color-primary)]/25 hover:shadow-lg transition-all duration-300">
             {!showSave ? (
-              <button
+              <button type="button"
                 onClick={() => setShowSave(true)}
-                className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors group"
+                className="flex items-center gap-2 text-sm text-[var(--color-text-primary)] hover:text-[var(--color-text-primary)]/80 transition-colors group"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
@@ -449,20 +449,20 @@ export function UkBonusCalculator() {
                     value={scenarioName}
                     onChange={(e) => setScenarioName(e.target.value)}
                     placeholder="Scenario name..."
-                    className="w-full text-sm border border-primary/20 rounded-lg px-3 py-2 bg-surface focus:outline-none focus:border-primary"
+                    className="w-full text-sm border border-[var(--color-primary)]/20 rounded-lg px-3 py-2 bg-[var(--color-surface)] focus:outline-none focus:border-[var(--color-primary)]"
                     onKeyDown={(e) => e.key === "Enter" && handleSaveScenario()}
                     autoFocus
                   />
                 </div>
-                <button
+                <button type="button"
                   onClick={handleSaveScenario}
-                  className="px-4 py-2 text-xs bg-primary text-white rounded-lg hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-sm"
+                  className="px-4 py-2 text-xs bg-[var(--color-primary)] text-white rounded-lg hover:bg-[var(--color-primary)]/90 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-sm"
                 >
                   Save
                 </button>
-                <button
+                <button type="button"
                   onClick={() => { setShowSave(false); setScenarioName(""); }}
-                  className="px-3 py-2 text-xs text-secondary hover:text-primary transition-colors"
+                  className="px-3 py-2 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
                 >
                   Cancel
                 </button>
@@ -471,49 +471,49 @@ export function UkBonusCalculator() {
           </div>
 
           {viewMode === "grosspay" && (
-            <div className="bg-gradient-to-r from-info/10 to-info/5 border border-info/20 rounded-xl p-4 hover:shadow-md transition-shadow">
+            <div className="bg-gradient-to-r from-[var(--color-info)]/10 to-[var(--color-info)]/5 border border-[var(--color-info)]/20 rounded-xl p-4 hover:shadow-md transition-shadow">
               <div className="flex items-start gap-3">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info mt-0.5 flex-shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-info)] mt-0.5 flex-shrink-0">
                   <circle cx="12" cy="12" r="10" />
                   <path d="M12 16v-4M12 8h.01" />
                 </svg>
-                <p className="text-xs text-info leading-relaxed">
+                <p className="text-xs text-[var(--color-info)] leading-relaxed">
                   <strong>Gross-up explained:</strong> When a bonus is "grossed up", your employer calculates the pre-tax bonus amount needed so that after tax deductions, you receive a specific net amount. This is common for guaranteed bonuses, retention payments, or when employers want to compensate for a net rather than gross amount.
                 </p>
               </div>
             </div>
           )}
 
-          <div className="bg-gradient-to-r from-warning/10 to-warning/5 border border-warning/30 rounded-xl p-4 hover:shadow-md transition-shadow">
+          <div className="bg-gradient-to-r from-[var(--color-warning)]/10 to-[var(--color-warning)]/5 border border-[var(--color-warning)]/30 rounded-xl p-4 hover:shadow-md transition-shadow">
             <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-warning)] mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v4M12 16h.01" />
               </svg>
-              <p className="text-xs text-warning leading-relaxed">
+              <p className="text-xs text-[var(--color-warning)] leading-relaxed">
                 <strong>BR tax code:</strong> If your bonus is paid under a BR/D0 tax code, it may all be taxed at 20% or 40% respectively -- not your true marginal rate. Use HMRC's tax checker if unsure.
               </p>
             </div>
           </div>
 
           {viewMode === "comparison" && compareCalc && (
-            <div className="bg-gradient-to-r from-info/10 to-info/5 border border-info/20 rounded-xl p-4 hover:shadow-md transition-shadow">
-              <p className="text-xs text-info font-medium mb-2">Comparison</p>
+            <div className="bg-gradient-to-r from-[var(--color-info)]/10 to-[var(--color-info)]/5 border border-[var(--color-info)]/20 rounded-xl p-4 hover:shadow-md transition-shadow">
+              <p className="text-xs text-[var(--color-info)] font-medium mb-2">Comparison</p>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-info">Scenario A</p>
-                  <p className="text-sm font-bold text-info">Net: {formatGBP2(calculations.netBonus)}</p>
-                  <p className="text-xs text-info">Keep: {calculations.keepPercentage.toFixed(1)}%</p>
+                  <p className="text-xs text-[var(--color-info)]">Scenario A</p>
+                  <p className="text-sm font-bold text-[var(--color-info)]">Net: {formatGBP2(calculations.netBonus)}</p>
+                  <p className="text-xs text-[var(--color-info)]">Keep: {calculations.keepPercentage.toFixed(1)}%</p>
                 </div>
                 <div>
-                  <p className="text-xs text-info">Scenario B</p>
-                  <p className="text-sm font-bold text-info">Net: {formatGBP2(compareCalc.netBonus)}</p>
-                  <p className="text-xs text-info">Keep: {compareCalc.keepPercentage.toFixed(1)}%</p>
+                  <p className="text-xs text-[var(--color-info)]">Scenario B</p>
+                  <p className="text-sm font-bold text-[var(--color-info)]">Net: {formatGBP2(compareCalc.netBonus)}</p>
+                  <p className="text-xs text-[var(--color-info)]">Keep: {compareCalc.keepPercentage.toFixed(1)}%</p>
                 </div>
               </div>
-              <div className="border-t border-info/20 mt-2 pt-2 flex justify-between">
-                <span className="text-xs text-info">Net difference</span>
-                <span className="text-sm font-bold text-info">
+              <div className="border-t border-[var(--color-info)]/20 mt-2 pt-2 flex justify-between">
+                <span className="text-xs text-[var(--color-info)]">Net difference</span>
+                <span className="text-sm font-bold text-[var(--color-info)]">
                   {formatGBP2(Math.abs(calculations.netBonus - compareCalc.netBonus))}
                 </span>
               </div>
@@ -525,7 +525,7 @@ export function UkBonusCalculator() {
         <>
           {viewMode === "grosspay" && grossUpCalc && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+              <div className="rounded-2xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary)]/95 to-[var(--color-primary)]/90 p-6 shadow-xl shadow-[var(--color-primary)]/20 hover:shadow-2xl hover:shadow-[var(--color-primary)]/25 hover:scale-[1.02] transition-all duration-300">
                 <ResultCard
                   label="Required Gross Bonus"
                   value={formatGBP2(grossUpCalc.requiredGross)}
@@ -534,42 +534,42 @@ export function UkBonusCalculator() {
                 />
               </div>
 
-              <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
-                <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-300">
+                <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                     <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Deductions on Grossed-Up Bonus</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Deductions on Grossed-Up Bonus</p>
                 </div>
                 {[
-                  { label: "Income tax", value: `-${formatGBP(Math.round(grossUpCalc.taxOnBonus))}`, color: "text-error" },
-                  { label: "National Insurance", value: `-${formatGBP2(grossUpCalc.totalNiOnBonus)}`, color: "text-error" },
-                  { label: "Total deductions", value: formatGBP(Math.round(grossUpCalc.taxOnBonus + grossUpCalc.totalNiOnBonus)), color: "text-error", bold: true },
-                  { label: "Net bonus", value: formatGBP2(grossUpCalc.netBonus), color: "text-success", bold: true },
+                  { label: "Income tax", value: `-${formatGBP(Math.round(grossUpCalc.taxOnBonus))}`, color: "text-[var(--color-error)]" },
+                  { label: "National Insurance", value: `-${formatGBP2(grossUpCalc.totalNiOnBonus)}`, color: "text-[var(--color-error)]" },
+                  { label: "Total deductions", value: formatGBP(Math.round(grossUpCalc.taxOnBonus + grossUpCalc.totalNiOnBonus)), color: "text-[var(--color-error)]", bold: true },
+                  { label: "Net bonus", value: formatGBP2(grossUpCalc.netBonus), color: "text-[var(--color-success)]", bold: true },
                 ].map(({ label, value, color, bold }) => (
-                  <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
-                    <span className="text-sm text-secondary">{label}</span>
+                  <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-[var(--color-primary)]/10 pt-3" : ""}`}>
+                    <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
                     <span className={`text-sm font-semibold tabular-nums ${color || ""}`}>{value}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
-                <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-300">
+                <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                     <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
                     <circle cx="9" cy="7" r="4" />
                     <path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Employer Cost</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Employer Cost</p>
                 </div>
                 {[
                   { label: "Gross bonus paid", value: formatGBP2(grossUpCalc.requiredGross) },
                   { label: "Employer's NI", value: `+${formatGBP2(grossUpCalc.employerNIOnBonus)}` },
                   { label: "Total employer cost", value: formatGBP2(grossUpCalc.requiredGross + grossUpCalc.employerNIOnBonus), bold: true },
                 ].map(({ label, value, bold }) => (
-                  <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
-                    <span className="text-sm text-secondary">{label}</span>
+                  <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-[var(--color-primary)]/10 pt-3" : ""}`}>
+                    <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
                     <span className={`text-sm font-semibold tabular-nums ${bold ? "font-bold" : ""}`}>{value}</span>
                   </div>
                 ))}
@@ -579,7 +579,7 @@ export function UkBonusCalculator() {
 
           {viewMode !== "grosspay" && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+              <div className="rounded-2xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary)]/95 to-[var(--color-primary)]/90 p-6 shadow-xl shadow-[var(--color-primary)]/20 hover:shadow-2xl hover:shadow-[var(--color-primary)]/25 hover:scale-[1.02] transition-all duration-300">
                 <ResultCard
                   label="Net Bonus"
                   value={formatGBP2(calculations.netBonus)}
@@ -592,80 +592,80 @@ export function UkBonusCalculator() {
                 <TaxBreakdownChart data={bonusChartData} grossAnnual={bonusAmount} />
               )}
 
-              <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
-                <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-300">
+                <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                     <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Bonus Deductions</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Bonus Deductions</p>
                 </div>
                 {[
-                  { label: `Income tax (${(calculations.marginalRate * 100).toFixed(0)}%)`, value: `-${formatGBP(Math.round(calculations.taxOnBonus))}`, color: "text-error" },
-                  { label: "National Insurance", value: `-${formatGBP2(calculations.totalNiOnBonus)}`, color: "text-error" },
-                  { label: "Total deductions", value: formatGBP(Math.round(calculations.taxOnBonus + calculations.totalNiOnBonus)), color: "text-error", bold: true },
+                  { label: `Income tax (${(calculations.marginalRate * 100).toFixed(0)}%)`, value: `-${formatGBP(Math.round(calculations.taxOnBonus))}`, color: "text-[var(--color-error)]" },
+                  { label: "National Insurance", value: `-${formatGBP2(calculations.totalNiOnBonus)}`, color: "text-[var(--color-error)]" },
+                  { label: "Total deductions", value: formatGBP(Math.round(calculations.taxOnBonus + calculations.totalNiOnBonus)), color: "text-[var(--color-error)]", bold: true },
                 ].map(({ label, value, color, bold }) => (
-                  <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
-                    <span className="text-sm text-secondary">{label}</span>
+                  <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-[var(--color-primary)]/10 pt-3" : ""}`}>
+                    <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
                     <span className={`text-sm font-semibold tabular-nums ${color || ""}`}>{value}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
-                <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-300">
+                <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M12 6v6l4 2" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">As a % of Gross</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">As a % of Gross</p>
                 </div>
                 {[
-                  { label: "You keep", value: `${calculations.keepPercentage.toFixed(1)}%`, color: "text-success" },
-                  { label: "HMRC takes", value: `${calculations.taxPercentage.toFixed(1)}%`, color: "text-error" },
+                  { label: "You keep", value: `${calculations.keepPercentage.toFixed(1)}%`, color: "text-[var(--color-success)]" },
+                  { label: "HMRC takes", value: `${calculations.taxPercentage.toFixed(1)}%`, color: "text-[var(--color-error)]" },
                 ].map(({ label, value, color }) => (
-                  <div key={label} className="flex items-start justify-between gap-3 group hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
-                    <span className="text-sm text-secondary">{label}</span>
+                  <div key={label} className="flex items-start justify-between gap-3 group hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors">
+                    <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
                     <span className={`text-sm font-semibold tabular-nums ${color}`}>{value}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
-                <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-300">
+                <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                     <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
                     <circle cx="9" cy="7" r="4" />
                     <path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Employer Cost</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Employer Cost</p>
                 </div>
                 {[
                   { label: "Bonus paid", value: formatGBP(bonusAmount) },
                   { label: "Employer's NI on bonus", value: `+${formatGBP2(calculations.employerNIOnBonus)}` },
                   { label: "Total employer cost", value: formatGBP2(bonusAmount + calculations.employerNIOnBonus), bold: true },
                 ].map(({ label, value, bold }) => (
-                  <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
-                    <span className="text-sm text-secondary">{label}</span>
+                  <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-[var(--color-primary)]/10 pt-3" : ""}`}>
+                    <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
                     <span className={`text-sm font-semibold tabular-nums ${bold ? "font-bold" : ""}`}>{value}</span>
                   </div>
                 ))}
               </div>
 
               {viewMode === "comparison" && compareCalc && (
-                <div className="rounded-2xl border border-info/30 bg-gradient-to-br from-info/10 to-info/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
-                  <div className="flex items-center gap-2 pb-2 border-b border-info/50">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
+                <div className="rounded-2xl border border-[var(--color-info)]/30 bg-gradient-to-br from-[var(--color-info)]/10 to-[var(--color-info)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+                  <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-info)]/50">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-info)]">
                       <path d="M18 20V10M12 20V4M6 20v-6" />
                     </svg>
-                    <p className="text-xs uppercase tracking-wider text-info font-medium">Scenario B Results</p>
+                    <p className="text-xs uppercase tracking-wider text-[var(--color-info)] font-medium">Scenario B Results</p>
                   </div>
                   {[
-                    { label: "Net bonus", value: formatGBP2(compareCalc.netBonus), color: "text-info" },
-                    { label: "You keep", value: `${compareCalc.keepPercentage.toFixed(1)}%`, color: "text-info" },
-                    { label: "Employer cost", value: formatGBP2(compareBonus + compareCalc.employerNIOnBonus), color: "text-info" },
-                    { label: "Net difference (A - B)", value: formatGBP2(calculations.netBonus - compareCalc.netBonus), color: "text-info", bold: true },
+                    { label: "Net bonus", value: formatGBP2(compareCalc.netBonus), color: "text-[var(--color-info)]" },
+                    { label: "You keep", value: `${compareCalc.keepPercentage.toFixed(1)}%`, color: "text-[var(--color-info)]" },
+                    { label: "Employer cost", value: formatGBP2(compareBonus + compareCalc.employerNIOnBonus), color: "text-[var(--color-info)]" },
+                    { label: "Net difference (A - B)", value: formatGBP2(calculations.netBonus - compareCalc.netBonus), color: "text-[var(--color-info)]", bold: true },
                   ].map(({ label, value, color, bold }) => (
-                    <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-info/10 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-info/20 pt-3" : ""}`}>
+                    <div key={label} className={`flex items-start justify-between gap-3 group hover:bg-[var(--color-info)]/10 -mx-2 px-2 py-1.5 rounded-lg transition-colors ${bold ? "border-t border-[var(--color-info)]/20 pt-3" : ""}`}>
                       <span className={`text-sm ${color}`}>{label}</span>
                       <span className={`text-sm font-semibold tabular-nums ${color} ${bold ? "font-bold" : ""}`}>{value}</span>
                     </div>

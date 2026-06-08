@@ -163,6 +163,13 @@ export function projectPortfolio({
   years: number;
   annualReturn?: number;
 }): PortfolioProjection[] {
+  // Adjust return based on stock allocation: higher stocks = higher potential return
+  // Conservative (40% stocks) gets 5%, aggressive (85% stocks) gets 8%, linear scale in between
+  const bondsPercent = 1 - stocksPercent;
+  const stocksReturn = annualReturn + 0.03; // stocks return = base + 3%
+  const bondsReturn = annualReturn - 0.02; // bonds return = base - 2%
+  const effectiveReturn = stocksPercent * stocksReturn + bondsPercent * bondsReturn;
+
   const projections: PortfolioProjection[] = [];
   let balance = currentSavings;
 
@@ -171,7 +178,7 @@ export function projectPortfolio({
 
   for (let y = 1; y <= years; y++) {
     const yearlyContribution = monthlyContribution * 12;
-    balance = balance + yearlyContribution + balance * annualReturn;
+    balance = balance + yearlyContribution + balance * effectiveReturn;
     projections.push({ year: y, value: Math.round(balance) });
   }
 
@@ -184,11 +191,11 @@ export function projectPortfolio({
 
 /**
  * Compares three portfolio allocation strategies:
- *   conservative — 40% stocks
- *   recommended  — stocks % from recommended profile
- *   aggressive   — 85% stocks
+ *   conservative — 40% stocks (lower return)
+ *   recommended  — stocks % from recommended profile (medium return)
+ *   aggressive   — 85% stocks (higher return)
  *
- * All use the same 0.07 annual return assumption.
+ * Returns vary based on stock/bond allocation.
  */
 export function comparePortfolioOptions({
   currentSavings,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ISA_LIMITS } from "@/lib/uk-tax-data";
+import { ISA_LIMITS, LISA_RATES } from "@/lib/uk-tax-data";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rateLimit";
 import { corsHeaders, handleCors, securityHeaders } from "@/lib/cors";
 import { validateBody } from "@/lib/api-validation";
@@ -8,20 +8,22 @@ import { LifetimeISASchema } from "@/lib/api-schemas";
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
 
 const LISA_ANNUAL_LIMIT = ISA_LIMITS.lifetime;
-const LISA_BONUS_RATE = 0.25;
-const LISA_WITHDRAWAL_PENALTY = 0.0625;
+const LISA_BONUS_RATE = LISA_RATES.bonusRate;
+const LISA_WITHDRAWAL_PENALTY = LISA_RATES.withdrawalPenaltyRate;
 
 function calcLisaBalance(annualContribution: number, growthRate: number, years: number, includeBonus: boolean): number {
   const capped = Math.min(annualContribution, LISA_ANNUAL_LIMIT);
   const bonus = includeBonus ? capped * LISA_BONUS_RATE : 0;
   const annualInflow = capped + bonus;
   const r = growthRate / 100;
+  if (r <= -1) return 0; // negative rate ≥100% would cause numerical overflow
   if (r === 0) return annualInflow * years;
   return annualInflow * ((Math.pow(1 + r, years) - 1) / r);
 }
 
 function calcWithdrawalPenalty(balance: number, goal: string): { penalty: number; netProceeds: number } {
-  if (goal === "first_home") {
+  // Penalty-free withdrawals: first home purchase OR age 60+ (retirement)
+  if (goal === "first_home" || goal === "retirement") {
     return { penalty: 0, netProceeds: balance };
   }
   const penalty = balance * LISA_WITHDRAWAL_PENALTY;
@@ -80,6 +82,14 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const preflight = handleCors(req);
   if (preflight) return preflight;
+  const key = getRateLimitKey(req);
+  const rl = checkRateLimit(key, CONFIG);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
+    );
+  }
 
   return NextResponse.json(
     { status: "ok", endpoint: "lifetime-isa", method: "POST required", taxYear: "2026-27" },

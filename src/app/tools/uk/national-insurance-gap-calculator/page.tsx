@@ -21,7 +21,7 @@ const faqItems = [
   {
     question: "How much does it cost to fill an NI gap?",
     answer:
-      "Class 3 voluntary NICs cost £15.85 per week (£824.20 per year) for 2024/25. Class 2 NICs are cheaper at around £3.45 per week (£179.40/year) but only available if you have self-employment profits of at least £8,580/year. You get tax relief on voluntary contributions at your marginal rate — so a basic-rate taxpayer effectively pays £659/year for Class 3.",
+      "Class 3 voluntary NICs cost £15.85 per week (£824.20 per year) for 2026-27. Class 2 NICs are cheaper at around £3.45 per week (£179.40/year) but only available if you have self-employment profits of at least £8,580/year. You get tax relief on voluntary contributions at your marginal rate — so a basic-rate taxpayer effectively pays £659/year for Class 3.",
   },
   {
     question: "Is it worth filling NI gaps?",
@@ -31,7 +31,7 @@ const faqItems = [
   {
     question: "How far back can you make backdated NI contributions?",
     answer:
-      "You have a 6-year window to make voluntary contributions for any missing tax year. For example, in 2024/25, you can currently still make contributions for 2018-19 onwards. Earlier years may still be fillable under specific transitional rules. After the 6-year window closes, gaps become permanent and cannot be filled — which is why checking your NI record regularly is important.",
+      "You have a 6-year window to make voluntary contributions for any missing tax year. For example, in 2026/27, you can currently still make contributions for 2020-21 onwards. Earlier years may still be fillable under specific transitional rules. After the 6-year window closes, gaps become permanent and cannot be filled — which is why checking your NI record regularly is important.",
   },
 ];
 
@@ -57,31 +57,31 @@ export default function NationalInsuranceGapPage() {
         }}
       />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">🇬🇧 United Kingdom</span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">UK National Insurance Gap Calculator</h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">UK National Insurance Gap Calculator</h1>
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Check your NI record, calculate how many years you need for the full State Pension, and see whether filling gaps with voluntary contributions is worth it.
       </p>
       <div className="mb-16"><UkNationalInsuranceGapCalculator /></div>
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
         </div>
       </section>
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "State Pension Forecast", slug: "state-pension-forecast-calculator" },
@@ -91,12 +91,12 @@ export default function NationalInsuranceGapPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   const prrAmount = residenceRelief === "full" ? grossGain
     : residenceRelief === "partial" ? Math.min(residenceReliefAmount, grossGain)
     : 0;
-  const lettingRelief = hasLetPropertyElection ? Math.min(40_000, grossGain - prrAmount) : 0;
+  const lettingRelief = hasLetPropertyElection ? Math.min(CGT_RATES.lettingReliefMax, grossGain - prrAmount) : 0;
   const adjustedGain = grossGain - prrAmount - lettingRelief;
 
   // Right-to-buy
@@ -47,17 +47,18 @@ export async function POST(req: NextRequest) {
   // Losses
   const currentYearLosses = Math.min(allowableLosses, totalGain);
   const afterLosses = Math.max(0, totalGain - currentYearLosses);
-  const previousYearLossUsed = Math.min(previousYearLosses, Math.min(5_000, afterLosses));
+  const previousYearLossUsed = Math.min(previousYearLosses, Math.min(CGT_RATES.previousYearLossCap, afterLosses));
   const afterPrevLosses = Math.max(0, afterLosses - previousYearLossUsed);
   const exemptionUsed = Math.min(annualGainUsed, Math.min(CGT_RATES.annualExemption, afterPrevLosses));
   const taxableGain = Math.max(0, afterPrevLosses - exemptionUsed);
 
-  // CGT rate
-  const cgtRate = assetType === "business" && claimsBADR ? 0.10
-    : assetType === "property" ? (incomeTaxBand === "basic" ? 0.18 : 0.28)
-    : incomeTaxBand === "basic" ? 0.10
-    : incomeTaxBand === "higher" ? 0.20
-    : 0.24;
+  // CGT rate — uses CGT_RATES from uk-tax-data.ts (2026-27: basic 18%, higher 24%, property +8% surcharge)
+  // Note: CGT has no "additional" rate band — incomeTaxBand="additional" falls through to higherRate (24%)
+  const cgtRate = assetType === "business" && claimsBADR ? CGT_RATES.badrRate  // 14% from April 2025
+    : assetType === "property" ? (incomeTaxBand === "basic" ? CGT_RATES.basicRate + CGT_RATES.propertyAdditional : CGT_RATES.higherRate + CGT_RATES.propertyAdditional)
+    : incomeTaxBand === "basic" ? CGT_RATES.basicRate
+    : incomeTaxBand === "higher" ? CGT_RATES.higherRate
+    : CGT_RATES.higherRate;
 
   const cgt = taxableGain * cgtRate;
   const netProceeds = proceeds - cgt;
@@ -78,6 +79,14 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const preflight = handleCors(req);
   if (preflight) return preflight;
+  const key = getRateLimitKey(req);
+  const rl = checkRateLimit(key, CONFIG);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
+    );
+  }
 
   return NextResponse.json(
     { status: "ok", endpoint: "capital-gains", method: "POST required", taxYear: "2026-27" },

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useEffect } from "react";
+import { cn } from "@/lib/utils";
 
 interface CalculatorShellProps {
   /** Full decorative header — icon, title, description */
@@ -59,7 +60,7 @@ export function CalculatorShell({
   }, [calculatorSlug]);
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       {/* Decorative header */}
       <div
         className="flex items-center gap-3 animate-slide-up"
@@ -70,9 +71,13 @@ export function CalculatorShell({
 
       {/* Two-column layout: inputs (left) + results (right, sticky) */}
       {/* Mobile: single column stacked. md+: 55/45 split. lg+: sticky results column. */}
-      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-8 lg:gap-10 items-start max-w-[1400px] mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-6 lg:gap-8 items-start max-w-[1400px] mx-auto">
         {/* Left: Inputs */}
-        <div className={`flex flex-col gap-${leftGap}`}>{left}</div>
+        <div className={cn("flex flex-col", {
+          "gap-4": leftGap === 4,
+          "gap-5": leftGap === 5,
+          "gap-6": leftGap === 6,
+        })}>{left}</div>
 
         {/* Right: Results — sticky on large screens, stacked below inputs on mobile/tablet */}
         <div className="lg:sticky lg:top-8 flex flex-col gap-4">{right}</div>

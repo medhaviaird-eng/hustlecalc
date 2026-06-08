@@ -86,19 +86,19 @@ export function LifeEnergyCalculator() {
     : "";
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-violet-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-violet-500/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-purple)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-purple)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-violet-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-purple)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20 text-white">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Lifestyle</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Life Energy Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Calculate the true energy cost of your decisions</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Lifestyle</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Life Energy Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate the true energy cost of your decisions</p>
         </div>
       </div>
     </div>
@@ -135,18 +135,18 @@ export function LifeEnergyCalculator() {
 
       {/* Quick presets */}
       <div className="flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-secondary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)] font-medium">
           Quick presets
         </p>
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((preset) => (
-            <button
+            <button type="button"
               key={preset.label}
               onClick={() => handlePreset(preset)}
               className={`inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1.5 border transition-all duration-150 ${
                 activePreset === preset.label
-                  ? "border-accent bg-accent/10 text-accent"
-                  : "border-primary/30 text-secondary bg-surface hover:border-primary/50 hover:text-primary"
+                  ? "border-[var(--color-accent)] bg-[var(--color-accent)]/10 text-[var(--color-accent)]"
+                  : "border-[var(--color-primary)]/30 text-[var(--color-text-secondary)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/50 hover:text-[var(--color-text-primary)]"
               }`}
             >
               <span role="img" aria-hidden="true">{preset.emoji}</span>
@@ -159,9 +159,9 @@ export function LifeEnergyCalculator() {
 
       {/* Share button */}
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -175,7 +175,7 @@ export function LifeEnergyCalculator() {
           {copied ? "Copied!" : "Copy share text"}
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
             Shares via URL: {shareUrl}
           </p>
         )}
@@ -186,14 +186,14 @@ export function LifeEnergyCalculator() {
   const right = (
     <div className="flex flex-col gap-4">
       {/* Screenshot-optimized hero result */}
-      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center">
-        <p className="text-xs uppercase tracking-wider text-primary mb-2">
+      <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5 p-6 text-center">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-2">
           Hours of Your Life
         </p>
-        <p className="font-serif text-5xl md:text-6xl text-primary leading-tight mb-3">
+        <p className="font-serif text-5xl md:text-6xl text-[var(--color-text-primary)] leading-tight mb-3">
           {inputs.hourlyRate > 0 ? formatLifeHours(lifeHours) : "—"}
         </p>
-        <p className="text-sm text-secondary mb-4">
+        <p className="text-sm text-[var(--color-text-secondary)] mb-4">
           {inputs.hourlyRate > 0 && inputs.price > 0
             ? `${formatCurrency(inputs.price)} at ${formatCurrency(inputs.hourlyRate)}/hr`
             : "Enter rate and price to calculate"}
@@ -201,11 +201,11 @@ export function LifeEnergyCalculator() {
 
         {/* Work days / weeks equivalent */}
         {inputs.hourlyRate > 0 && inputs.price > 0 && lifeHours > 0 && (
-          <div className="border-t border-primary/10 pt-3 mt-1">
-            <p className="text-xs text-secondary mb-1">
+          <div className="border-t border-[var(--color-primary)]/10 pt-3 mt-1">
+            <p className="text-xs text-[var(--color-text-secondary)] mb-1">
               Equivalent to
             </p>
-            <p className="font-semibold text-sm text-primary">
+            <p className="font-semibold text-sm text-[var(--color-text-primary)]">
               {workWeeks >= 1
                 ? `${workWeeks.toFixed(1)} full work weeks`
                 : workDays >= 1
@@ -215,45 +215,45 @@ export function LifeEnergyCalculator() {
           </div>
         )}
 
-        <p className="text-xs text-secondary/70 mt-3">
+        <p className="text-xs text-[var(--color-text-secondary)]/70 mt-3">
           via GrindStack
         </p>
       </div>
 
       {/* Comparison card */}
       {inputs.hourlyRate > 0 && inputs.price > 0 && lifeHours > 0 && (
-        <div className="rounded-2xl border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
             How Others Experience This
           </p>
           <div className="flex flex-col gap-2">
             {inputs.price <= 10 && (
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">Avg American — coffee</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">~0.3 hrs</span>
+                <span className="text-sm text-[var(--color-text-secondary)]">Avg American — coffee</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">~0.3 hrs</span>
               </div>
             )}
             {inputs.price >= 900 && inputs.price <= 1100 && (
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">Avg American — flagship phone</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">~3 hrs</span>
+                <span className="text-sm text-[var(--color-text-secondary)]">Avg American — flagship phone</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">~3 hrs</span>
               </div>
             )}
             {inputs.price >= 2500 && inputs.price <= 3500 && (
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">Avg American — vacation</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">~1–2 wks</span>
+                <span className="text-sm text-[var(--color-text-secondary)]">Avg American — vacation</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">~1–2 wks</span>
               </div>
             )}
             {inputs.price >= 4000 && inputs.price <= 6000 && (
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-secondary">Avg American — car down payment</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">~2–3 wks</span>
+                <span className="text-sm text-[var(--color-text-secondary)]">Avg American — car down payment</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">~2–3 wks</span>
               </div>
             )}
             <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-secondary">Your life hours</span>
-              <span className="text-sm font-bold text-accent tabular-nums">
+              <span className="text-sm text-[var(--color-text-secondary)]">Your life hours</span>
+              <span className="text-sm font-bold text-[var(--color-accent)] tabular-nums">
                 {formatLifeHours(lifeHours)}
               </span>
             </div>
@@ -263,16 +263,16 @@ export function LifeEnergyCalculator() {
 
       {/* Share text preview */}
       {inputs.hourlyRate > 0 && inputs.price > 0 && lifeHours > 0 && (
-        <div className="rounded-2xl border border-primary/20 bg-surface p-4 flex flex-col gap-2">
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-4 flex flex-col gap-2">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
             Share Text Preview
           </p>
-          <p className="text-xs text-secondary leading-relaxed">
+          <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
             {`"This $${inputs.price} purchase costs me ${formatLifeHours(lifeHours)} of my life at my real hourly rate (via @grindstack)"`}
           </p>
-          <button
+          <button type="button"
             onClick={handleCopyShare}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:text-accent/80 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent)]/80 transition-colors"
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
               <rect x="1" y="3" width="7" height="8" rx="1" stroke="currentColor" strokeWidth="1.25"/>
@@ -285,8 +285,8 @@ export function LifeEnergyCalculator() {
 
       {/* Empty state prompt */}
       {inputs.hourlyRate === 0 && (
-        <div className="rounded-2xl border border-primary/10 bg-surface p-5 text-center">
-          <p className="text-sm text-secondary">
+        <div className="rounded-2xl border border-[var(--color-primary)]/10 bg-[var(--color-surface)] p-5 text-center">
+          <p className="text-sm text-[var(--color-text-secondary)]">
             Enter your real hourly rate above to see how many hours of your life this costs.
           </p>
         </div>

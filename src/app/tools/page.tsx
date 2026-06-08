@@ -44,14 +44,6 @@ const categories = [
   "Special Tools",
 ];
 
-const categoryColors: Record<string, string> = {
-  "FIRE & Retirement": "bg-primary/10 text-primary",
-  "Income & Freelance": "bg-accent/30 text-primary",
-  "Debt & Loans": "bg-error/10 text-error",
-  "Investments & Risk": "bg-success/10 text-success",
-  "Special Tools": "bg-primary/10 text-primary",
-};
-
 export const metadata: Metadata = {
   title: "All Calculators — GrindStack",
   description:
@@ -63,13 +55,13 @@ export default function AllToolsPage() {
     <main className="max-w-[960px] mx-auto px-6 py-12">
       {/* Page header */}
       <div className="mb-10">
-        <p className="text-xs font-medium text-secondary uppercase tracking-widest mb-3">
+        <p className="text-xs font-medium text-[var(--color-text-secondary)] uppercase tracking-widest mb-3">
           All Calculators
         </p>
-        <h1 className="font-serif text-3xl text-primary mb-4">
+        <h1 className="font-serif text-3xl text-[var(--color-text-primary)] mb-4">
           Every Tool in One Place
         </h1>
-        <p className="text-secondary text-base leading-relaxed max-w-2xl">
+        <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl">
           From calculating your FIRE number to understanding your real hourly rate,
           GrindStack has a calculator for every financial decision.
         </p>
@@ -80,20 +72,20 @@ export default function AllToolsPage() {
         const tools = allTools.filter((t) => t.category === category);
         return (
           <section key={category} className="mb-12">
-            <h2 className="font-serif text-xl text-primary mb-4">{category}</h2>
+            <h2 className="font-serif text-xl text-[var(--color-text-primary)] mb-4">{category}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {tools.map((tool) => (
                 <Link
                   key={tool.slug}
                   href={`/tools/${tool.slug}`}
-                  className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+                  className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
-                    <h3 className="font-sans font-semibold text-base text-primary group-hover:text-primary leading-snug">
+                    <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] group-hover:text-[var(--color-primary)] leading-snug">
                       {tool.name}
                     </h3>
                     <svg
-                      className="flex-shrink-0 mt-0.5 text-secondary group-hover:text-primary transition-colors"
+                      className="flex-shrink-0 mt-0.5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors"
                       width="16"
                       height="16"
                       viewBox="0 0 16 16"
@@ -110,7 +102,7 @@ export default function AllToolsPage() {
                     </svg>
                   </div>
                   <span
-                    className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full leading-none ${categoryColors[category]}`}
+                    className="inline-block text-xs font-medium px-2 py-0.5 rounded-full leading-none text-[var(--color-primary)] bg-[var(--color-primary)]/10"
                   >
                     {category}
                   </span>
@@ -122,8 +114,8 @@ export default function AllToolsPage() {
       })}
 
       {/* Bottom CTA */}
-      <div className="mt-8 bg-surface rounded-card border border-primary/20 p-6 text-center">
-        <p className="text-secondary text-sm mb-3">Want to learn before you calculate?</p>
+      <div className="mt-8 bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-6 text-center">
+        <p className="text-[var(--color-text-secondary)] text-sm mb-3">Want to learn before you calculate?</p>
         <Link
           href="/guides"
           className="btn-secondary inline-flex items-center gap-2 text-sm"

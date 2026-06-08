@@ -13,14 +13,14 @@ export default function AirbnbCalculatorPage() {
     <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Airbnb Calculator", description: "Calculate whether short-letting your property via Airbnb makes financial sense. Compare gross and net yield against long-let rent.", url: "/tools/uk/airbnb-calculator", category: "UK Finance" }} />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         Airbnb Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Is short-letting worth it? See your net income after management fees, cleaning, voids, and fixed costs — and how it compares to a traditional Assured Shorthold Tenancy (AST).
       </p>
       <div className="mb-16">
@@ -29,7 +29,7 @@ export default function AirbnbCalculatorPage() {
 
       {/* FAQ */}
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">Frequently Asked Questions</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Frequently Asked Questions</h2>
         <div className="flex flex-col gap-4">
           {[
             {
@@ -53,9 +53,9 @@ export default function AirbnbCalculatorPage() {
               a: "Since 2023, many London boroughs and other local authorities require planning permission for short-term lets exceeding 90 nights per year. You must register with your local authority in Scotland. Always check before listing.",
             },
           ].map(({ q, a }) => (
-            <div key={q} className="bg-surface border border-primary/20 rounded-card p-5 flex flex-col gap-2">
-              <h3 className="text-sm font-semibold text-primary">{q}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{a}</p>
+            <div key={q} className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card p-5 flex flex-col gap-2">
+              <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">{q}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{a}</p>
             </div>
           ))}
         </div>
@@ -63,7 +63,7 @@ export default function AirbnbCalculatorPage() {
 
       {/* Related calculators */}
       <section>
-        <h2 className="font-serif text-xl text-primary mb-4">Related Calculators</h2>
+        <h2 className="font-serif text-xl text-[var(--color-text-primary)] mb-4">Related Calculators</h2>
         <div className="flex flex-wrap gap-3">
           {[
             { name: "Landlord Profit Calculator", slug: "landlord-profit-calculator" },
@@ -74,7 +74,7 @@ export default function AirbnbCalculatorPage() {
             <a
               key={slug}
               href={`/tools/uk/${slug}`}
-              className="text-sm px-4 py-2 rounded-full border border-primary/30 bg-surface text-primary hover:bg-primary hover:text-white transition-colors"
+              className="text-sm px-4 py-2 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-colors"
             >
               {name}
             </a>

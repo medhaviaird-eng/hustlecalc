@@ -9,14 +9,15 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { Button } from "@/components/ui/Button";
 import dynamic from "next/dynamic";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
+import { UK_INCOME_TAX_BANDS, TAX_FREE_CHILDCARE } from "@/lib/uk-tax-data";
 import { clampNumber } from "@/lib/validation";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
-const LazyChildcareCostChart = dynamic(() => import("./charts/ChildcareCostChart").then((m) => m.ChildcareCostChart), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> });
-const LazyChildcareProjectionChart = dynamic(() => import("./charts/ChildcareProjectionChart").then((m) => m.ChildcareProjectionChart), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> });
+const LazyChildcareCostChart = dynamic(() => import("./charts/ChildcareCostChart").then((m) => m.ChildcareCostChart), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-[var(--color-primary)]/5" /> });
+const LazyChildcareProjectionChart = dynamic(() => import("./charts/ChildcareProjectionChart").then((m) => m.ChildcareProjectionChart), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-[var(--color-primary)]/5" /> });
 
-const TAX_FREE_CHILDCARE_ANNUAL_LIMIT = 10000;
-const TAX_FREE_CHILDCARE_RATE = 0.20;
+const TAX_FREE_CHILDCARE_ANNUAL_LIMIT = TAX_FREE_CHILDCARE.maxAnnualCostPerChild;
+const TAX_FREE_CHILDCARE_RATE = UK_INCOME_TAX_BANDS.basicRate.rate;
 
 type NurseryType = "nursery" | "childminder" | "au_pair";
 type Region = "london" | "rest_of_uk";
@@ -240,22 +241,22 @@ Support: ${formatGBP(result.totalSupport)}/year
   }
 
   const scenarioPanels = scenarioMode !== "single" ? (
-    <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
+    <div className="rounded-2xl border border-[var(--color-primary)]/15 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${scenarioMode === "best" ? "bg-success/20" : scenarioMode === "worst" ? "bg-error/20" : "bg-warning/20"}`}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={scenarioMode === "best" ? "text-success" : scenarioMode === "worst" ? "text-error" : "text-warning"}>
+        <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${scenarioMode === "best" ? "bg-[var(--color-success)]/20" : scenarioMode === "worst" ? "bg-[var(--color-error)]/20" : "bg-[var(--color-warning)]/20"}`}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={scenarioMode === "best" ? "text-[var(--color-success)]" : scenarioMode === "worst" ? "text-[var(--color-error)]" : "text-[var(--color-warning)]"}>
             {scenarioMode === "best" ? <><polyline points="20 6 9 17 4 12"/></> : scenarioMode === "worst" ? <><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></> : <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></>}
           </svg>
         </div>
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           {scenarioMode === "best" ? "Best Case" : scenarioMode === "worst" ? "Worst Case" : "Expected Case"} Scenario
         </p>
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          { key: "best", label: "Best Case", cost: scenarios.best.annualNetCost, note: "TFC + 30h + vouchers", bg: "bg-success/10 border-success/30", text: "text-success", subtext: "text-success" },
-          { key: "expected", label: "Expected", cost: scenarios.expected.annualNetCost, note: "TFC + partial vouchers", bg: "bg-warning/10 border-warning/30", text: "text-warning", subtext: "text-warning" },
-          { key: "worst", label: "Worst Case", cost: scenarios.worst.annualNetCost, note: "No support", bg: "bg-error/10 border-error/30", text: "text-error", subtext: "text-error" },
+          { key: "best", label: "Best Case", cost: scenarios.best.annualNetCost, note: "TFC + 30h + vouchers", bg: "bg-[var(--color-success)]/10 border-[var(--color-success)]/30", text: "text-[var(--color-success)]", subtext: "text-[var(--color-success)]" },
+          { key: "expected", label: "Expected", cost: scenarios.expected.annualNetCost, note: "TFC + partial vouchers", bg: "bg-[var(--color-warning)]/10 border-[var(--color-warning)]/30", text: "text-[var(--color-warning)]", subtext: "text-[var(--color-warning)]" },
+          { key: "worst", label: "Worst Case", cost: scenarios.worst.annualNetCost, note: "No support", bg: "bg-[var(--color-error)]/10 border-[var(--color-error)]/30", text: "text-[var(--color-error)]", subtext: "text-[var(--color-error)]" },
         ].map(({ key, label, cost, note, bg, text, subtext }) => (
           <div key={key} className={`${bg} border rounded-lg p-3`}>
             <p className={`text-xs font-medium mb-1 ${text}`}>{label}</p>
@@ -264,8 +265,8 @@ Support: ${formatGBP(result.totalSupport)}/year
           </div>
         ))}
       </div>
-      <div className="flex gap-4 text-xs text-secondary">
-        <span>Saving vs worst case: <strong className="text-success">{formatGBP(scenarios.worst.annualNetCost - scenarios.best.annualNetCost)}/yr</strong></span>
+      <div className="flex gap-4 text-xs text-[var(--color-text-secondary)]">
+        <span>Saving vs worst case: <strong className="text-[var(--color-success)]">{formatGBP(scenarios.worst.annualNetCost - scenarios.best.annualNetCost)}/yr</strong></span>
         <span>Expected range: <strong>{formatGBP(scenarios.best.annualNetCost)} - {formatGBP(scenarios.worst.annualNetCost)}</strong></span>
       </div>
     </div>
@@ -278,13 +279,13 @@ Support: ${formatGBP(result.totalSupport)}/year
       <CalculatorActions calculatorName="Childcare Cost" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-rose-500/10 border border-primary/15 p-6">
-            <div className="absolute -top-8 -right-8 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl" />
-            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-            <div className="absolute top-4 right-4 w-2 h-2 bg-rose-500/30 rounded-full" />
-            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-rose)]/10 border border-[var(--color-primary)]/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-rose)]10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-rose)]30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
             <div className="relative flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-rose)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
                 <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
                   <circle cx="9" cy="7" r="4" />
@@ -292,9 +293,9 @@ Support: ${formatGBP(result.totalSupport)}/year
                 </svg>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-widest text-secondary mb-1">Family Planning</p>
-                <h2 className="font-serif text-2xl text-primary mb-1">Childcare Cost Calculator</h2>
-                <p className="text-sm text-secondary leading-relaxed">Calculate the true cost of childcare with government support, free hours, and projections</p>
+                <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Family Planning</p>
+                <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Childcare Cost Calculator</h2>
+                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate the true cost of childcare with government support, free hours, and projections</p>
               </div>
             </div>
           </div>
@@ -311,15 +312,16 @@ Support: ${formatGBP(result.totalSupport)}/year
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Download CSV
               </Button>
-              <label className="flex items-center gap-2 text-sm text-secondary cursor-pointer">
-                <input type="checkbox" checked={compareMode} onChange={e => setCompareMode(e.target.checked)} className="rounded border-primary/30 text-primary" />
+              <label className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)] cursor-pointer">
+                <input type="checkbox" checked={compareMode} onChange={e => setCompareMode(e.target.checked)} className="rounded border-[var(--color-primary)]/30 text-[var(--color-text-primary)]" />
                 Compare Mode
               </label>
               <div className="flex items-center gap-2 ml-auto">
                 <select
+                  aria-label="Scenario mode"
                   value={scenarioMode}
                   onChange={e => setScenarioMode(e.target.value as typeof scenarioMode)}
-                  className="text-sm border border-primary/20 rounded px-2 py-1 bg-surface text-primary"
+                  className="text-sm border border-[var(--color-primary)]/20 rounded px-2 py-1 bg-[var(--color-surface)] text-[var(--color-text-primary)]"
                 >
                   <option value="single">Single View</option>
                   <option value="best">Best Case</option>
@@ -330,8 +332,8 @@ Support: ${formatGBP(result.totalSupport)}/year
             </div>
 
             {compareMode && (
-              <div className="rounded-card border-2 border-dashed border-primary/30 bg-primary/5 p-4">
-                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Comparison Scenario</p>
+              <div className="rounded-card border-2 border-dashed border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 p-4">
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-3">Comparison Scenario</p>
                 <div className="grid grid-cols-2 gap-4">
                   <InputField
                     label="Hours per week"
@@ -344,8 +346,8 @@ Support: ${formatGBP(result.totalSupport)}/year
                     onChange={v => { const raw = v.replace(/[^0-9]/g, ""); updateCompare("numChildren", Math.min(10, Math.max(1, Number(raw) || 1))); }}
                   />
                 </div>
-                <div className="mt-2 text-sm text-secondary">
-                  Net cost: <strong className="text-primary">{formatGBP(compareResult?.annualNetCost ?? 0)}/yr</strong>
+                <div className="mt-2 text-sm text-[var(--color-text-secondary)]">
+                  Net cost: <strong className="text-[var(--color-text-primary)]">{formatGBP(compareResult?.annualNetCost ?? 0)}/yr</strong>
                 </div>
               </div>
             )}
@@ -416,25 +418,25 @@ Support: ${formatGBP(result.totalSupport)}/year
             />
 
             {/* Government Support */}
-            <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-surface to-green-50/30 p-5 flex flex-col gap-4">
+            <div className="rounded-2xl border border-[var(--color-primary)]/15 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-success)]/30 p-5 flex flex-col gap-4">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Government Support</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Government Support</p>
               </div>
-              <label className="flex items-start gap-3 cursor-pointer hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <input type="checkbox" checked={inputs.eligible30Hours} onChange={e => update("eligible30Hours", e.target.checked)} className="mt-0.5 accent-primary" />
+              <label className="flex items-start gap-3 cursor-pointer hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                <input type="checkbox" checked={inputs.eligible30Hours} onChange={e => update("eligible30Hours", e.target.checked)} className="mt-0.5 accent-[var(--color-primary)]" />
                 <div>
-                  <span className="text-sm font-medium text-primary">30 Hours Free Childcare</span>
-                  <p className="text-xs text-secondary mt-0.5">Income-based. Children aged 3-4 in England. Both parents working min. 16h/week at NLW.</p>
+                  <span className="text-sm font-medium text-[var(--color-text-primary)]">30 Hours Free Childcare</span>
+                  <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">Income-based. Children aged 3-4 in England. Both parents working min. 16h/week at NLW.</p>
                 </div>
               </label>
-              <label className="flex items-start gap-3 cursor-pointer hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <input type="checkbox" checked={inputs.useTaxFreeChildcare} onChange={e => update("useTaxFreeChildcare", e.target.checked)} className="mt-0.5 accent-primary" />
+              <label className="flex items-start gap-3 cursor-pointer hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                <input type="checkbox" checked={inputs.useTaxFreeChildcare} onChange={e => update("useTaxFreeChildcare", e.target.checked)} className="mt-0.5 accent-[var(--color-primary)]" />
                 <div>
-                  <span className="text-sm font-medium text-primary">Tax-Free Childcare</span>
-                  <p className="text-xs text-secondary mt-0.5">20% top-up on childcare costs up to £10,000/child/year (£2,000 saved max).</p>
+                  <span className="text-sm font-medium text-[var(--color-text-primary)]">Tax-Free Childcare</span>
+                  <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">20% top-up on childcare costs up to {formatGBP(TAX_FREE_CHILDCARE.maxAnnualCostPerChild)}/child/year ({formatGBP(TAX_FREE_CHILDCARE.maxAnnualCostPerChild * TAX_FREE_CHILDCARE_RATE)} saved max).</p>
                 </div>
               </label>
               <InputField
@@ -454,7 +456,7 @@ Support: ${formatGBP(result.totalSupport)}/year
                 placeholder="Scenario name..."
                 value={scenarioLabel}
                 onChange={e => setScenarioLabel(e.target.value)}
-                className="flex-1 text-sm border border-primary/20 rounded px-3 py-2 bg-surface text-primary"
+                className="flex-1 text-sm border border-[var(--color-primary)]/20 rounded px-3 py-2 bg-[var(--color-surface)] text-[var(--color-text-primary)]"
               />
               <Button variant="primary" size="sm" onClick={saveScenario} className="whitespace-nowrap">
                 Save Scenario
@@ -463,16 +465,16 @@ Support: ${formatGBP(result.totalSupport)}/year
 
             {/* Saved scenarios */}
             {savedScenarios.length > 0 && (
-              <div className="rounded-card border border-primary/20 bg-surface p-4">
-                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">Saved Scenarios ({savedScenarios.length})</p>
+              <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-4">
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-2">Saved Scenarios ({savedScenarios.length})</p>
                 <div className="flex flex-col gap-2 max-h-40 overflow-y-auto">
                   {savedScenarios.map(s => (
-                    <div key={s.id} className="flex items-center justify-between gap-2 bg-primary/5 rounded p-2 hover:bg-primary/10 transition-colors">
+                    <div key={s.id} className="flex items-center justify-between gap-2 bg-[var(--color-primary)]/5 rounded p-2 hover:bg-[var(--color-primary)]/10 transition-colors">
                       <div className="flex-1 min-w-0 cursor-pointer" onClick={() => loadScenario(s)}>
-                        <p className="text-sm font-medium text-primary truncate">{s.label}</p>
-                        <p className="text-xs text-secondary">{s.inputs.numChildren} child(ren) · {s.inputs.region}</p>
+                        <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">{s.label}</p>
+                        <p className="text-xs text-[var(--color-text-secondary)]">{s.inputs.numChildren} child(ren) · {s.inputs.region}</p>
                       </div>
-                      <button onClick={() => deleteScenario(s.id)} className="text-error hover:text-error p-1">
+                      <button type="button" onClick={() => deleteScenario(s.id)} className="text-[var(--color-error)] hover:text-[var(--color-error)] p-1">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                       </button>
                     </div>
@@ -482,23 +484,23 @@ Support: ${formatGBP(result.totalSupport)}/year
             )}
 
             {inputs.childAge >= 3 && !inputs.eligible30Hours && (
-              <div className="bg-success/10 border border-success/40 rounded-card p-4">
-                <p className="text-xs text-success leading-relaxed">
+              <div className="bg-[var(--color-success)]/10 border border-[var(--color-success)]/40 rounded-card p-4">
+                <p className="text-xs text-[var(--color-success)] leading-relaxed">
                   <strong>15 free hours:</strong> Your child (age 3-4) qualifies for 15 free hours/week in England.
                   {inputs.region === "london" ? " London's higher nursery rates mean the saving is more valuable." : " Combined with Tax-Free Childcare, this covers most part-time nursery needs."}
                 </p>
               </div>
             )}
             {inputs.eligible30Hours && (
-              <div className="bg-success/10 border border-success/40 rounded-card p-4">
-                <p className="text-xs text-success leading-relaxed">
+              <div className="bg-[var(--color-success)]/10 border border-[var(--color-success)]/40 rounded-card p-4">
+                <p className="text-xs text-[var(--color-success)] leading-relaxed">
                   <strong>30 free hours active:</strong> {formatGBP(result.freeHoursSaving)}/week saving. Note: only applies during term-time; some providers charge a top-up fee during holidays.
                 </p>
               </div>
             )}
             {inputs.childAge < 3 && (
-              <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
-                <p className="text-xs text-warning leading-relaxed">
+              <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/40 rounded-card p-4">
+                <p className="text-xs text-[var(--color-warning)] leading-relaxed">
                   <strong>Free hours:</strong> Available for children aged 3-4 in England. Under 3s may qualify for 15 free hours if the parent is working 16h+/week.
                 </p>
               </div>
@@ -514,23 +516,23 @@ Support: ${formatGBP(result.totalSupport)}/year
                     { label: "Primary", cost: result.annualNetCost },
                     { label: "Compare", cost: compareResult?.annualNetCost ?? 0 },
                   ].map(({ label, cost }) => (
-                    <div key={label} className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-4">
-                      <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">{label}</p>
-                      <p className="font-serif text-2xl text-primary">{formatGBP(cost)}</p>
-                      <p className="text-xs text-secondary">Net/year</p>
+                    <div key={label} className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-4">
+                      <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-2">{label}</p>
+                      <p className="font-serif text-2xl text-[var(--color-text-primary)]">{formatGBP(cost)}</p>
+                      <p className="text-xs text-[var(--color-text-secondary)]">Net/year</p>
                     </div>
                   ))}
                 </div>
-                <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5">
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">Difference</p>
-                  <p className={`font-serif text-2xl ${(result.annualNetCost - (compareResult?.annualNetCost ?? 0)) > 0 ? "text-error" : "text-success"}`}>
+                <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5">
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-3">Difference</p>
+                  <p className={`font-serif text-2xl ${(result.annualNetCost - (compareResult?.annualNetCost ?? 0)) > 0 ? "text-[var(--color-error)]" : "text-[var(--color-success)]"}`}>
                     {(result.annualNetCost - (compareResult?.annualNetCost ?? 0)) > 0 ? "+" : ""}{formatGBP(result.annualNetCost - (compareResult?.annualNetCost ?? 0))}/yr
                   </p>
                 </div>
               </div>
             ) : (
               <>
-                <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+                <div className="rounded-2xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary)]/95 to-[var(--color-primary)]/90 p-6 shadow-xl shadow-[var(--color-primary)]/20 hover:shadow-2xl hover:shadow-[var(--color-primary)]/25 hover:scale-[1.02] transition-all duration-300">
                   <ResultCard
                     label="Weekly Net Cost"
                     value={formatGBP2(result.weeklyNetCost)}
@@ -541,12 +543,12 @@ Support: ${formatGBP(result.totalSupport)}/year
 
                 {/* Cost breakdown chart */}
                 {chartData.length > 0 && (
-                  <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
+                  <div className="rounded-2xl border border-[var(--color-primary)]/15 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3">
                     <div className="flex items-center gap-2">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                         <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
                       </svg>
-                      <p className="text-xs uppercase tracking-wider text-primary font-medium">Cost Breakdown</p>
+                      <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Cost Breakdown</p>
                     </div>
                     <div className="h-48">
                       <LazyChildcareCostChart data={chartData} />
@@ -555,53 +557,53 @@ Support: ${formatGBP(result.totalSupport)}/year
                 )}
 
                 {/* Government support breakdown */}
-                <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-surface to-green-50/30 p-5 flex flex-col gap-3">
+                <div className="rounded-2xl border border-[var(--color-primary)]/15 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-success)]/30 p-5 flex flex-col gap-3">
                   <div className="flex items-center gap-2">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                       <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                     </svg>
-                    <p className="text-xs uppercase tracking-wider text-primary font-medium">Government Support</p>
+                    <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Government Support</p>
                   </div>
                   {[
                     { label: "15/30 free hours", value: result.freeHoursSaving * 52 },
                     ...(inputs.useTaxFreeChildcare ? [{ label: "Tax-Free Childcare (20%)", value: result.taxFreeSaving }] : []),
                     ...(inputs.employerVoucherWeekly > 0 ? [{ label: "Employer vouchers", value: result.voucherAnnualSaving }] : []),
                   ].map(({ label, value }) => (
-                    <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                      <span className="text-sm text-secondary">{label}</span>
-                      <span className="text-sm font-semibold text-success tabular-nums">{formatGBP2(value)}/yr</span>
+                    <div key={label} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                      <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                      <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">{formatGBP2(value)}/yr</span>
                     </div>
                   ))}
-                  <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-                    <span className="text-sm font-semibold text-primary">Total support</span>
-                    <span className="text-sm font-bold text-success tabular-nums">{formatGBP2(result.totalSupport)}/yr</span>
+                  <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total support</span>
+                    <span className="text-sm font-bold text-[var(--color-success)] tabular-nums">{formatGBP2(result.totalSupport)}/yr</span>
                   </div>
                 </div>
 
                 {/* Annual summary */}
-                <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
+                <div className="rounded-2xl border border-[var(--color-primary)]/15 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3">
                   <div className="flex items-center gap-2">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                       <rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" />
                     </svg>
-                    <p className="text-xs uppercase tracking-wider text-primary font-medium">Annual Summary</p>
+                    <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Annual Summary</p>
                   </div>
                   {[
                     { label: "Gross annual cost", value: result.annualGrossCost },
                     { label: "Government support", value: -result.totalSupport },
                   ].map(({ label, value }) => (
-                    <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                      <span className="text-sm text-secondary">{label}</span>
-                      <span className={`text-sm font-semibold tabular-nums ${label === "Government support" ? "text-success" : "text-primary"}`}>{label === "Government support" ? `-${formatGBP2(result.totalSupport)}` : formatGBP2(result.annualGrossCost)}</span>
+                    <div key={label} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                      <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                      <span className={`text-sm font-semibold tabular-nums ${label === "Government support" ? "text-[var(--color-success)]" : "text-[var(--color-text-primary)]"}`}>{label === "Government support" ? `-${formatGBP2(result.totalSupport)}` : formatGBP2(result.annualGrossCost)}</span>
                     </div>
                   ))}
-                  <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-                    <span className="text-sm font-semibold text-primary">Net annual cost</span>
-                    <span className="text-sm font-bold text-primary tabular-nums">{formatGBP2(result.annualNetCost)}</span>
+                  <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)]">Net annual cost</span>
+                    <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">{formatGBP2(result.annualNetCost)}</span>
                   </div>
-                  <div className="bg-primary/5 rounded-lg p-3 mt-1">
-                    <p className="text-xs text-secondary">
-                      Effective hourly rate: <strong className="text-primary">{formatGBP(result.effectiveHourlyRate)}/hr</strong> (after all support)
+                  <div className="bg-[var(--color-primary)]/5 rounded-lg p-3 mt-1">
+                    <p className="text-xs text-[var(--color-text-secondary)]">
+                      Effective hourly rate: <strong className="text-[var(--color-text-primary)]">{formatGBP(result.effectiveHourlyRate)}/hr</strong> (after all support)
                     </p>
                   </div>
                 </div>
@@ -609,12 +611,12 @@ Support: ${formatGBP(result.totalSupport)}/year
             )}
 
             {/* Multi-year projection */}
-            <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
+            <div className="rounded-2xl border border-[var(--color-primary)]/15 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" />
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">{yearsToProject}-Year Cost Projection</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">{yearsToProject}-Year Cost Projection</p>
               </div>
               <SliderInput
                 label="Years to project"
@@ -628,9 +630,9 @@ Support: ${formatGBP(result.totalSupport)}/year
               <div className="h-40">
                 <LazyChildcareProjectionChart data={projectionData} />
               </div>
-              <div className="flex gap-4 text-xs text-secondary">
-                <span className="flex items-center gap-1"><span className="w-3 h-3 bg-primary rounded" />Gross</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-3 bg-success rounded" />Net</span>
+              <div className="flex gap-4 text-xs text-[var(--color-text-secondary)]">
+                <span className="flex items-center gap-1"><span className="w-3 h-3 bg-[var(--color-primary)] rounded" />Gross</span>
+                <span className="flex items-center gap-1"><span className="w-3 h-3 bg-[var(--color-success)] rounded" />Net</span>
               </div>
             </div>
           </>

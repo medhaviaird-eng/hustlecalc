@@ -52,7 +52,7 @@ export function TaxBandsChart({ bands, taxableIncome, personalAllowance, country
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
         Tax Band Breakdown
       </p>
 
@@ -83,14 +83,14 @@ export function TaxBandsChart({ bands, taxableIncome, personalAllowance, country
                 className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                 style={{ backgroundColor: BAND_COLORS[i % BAND_COLORS.length] }}
               />
-              <span className="text-xs text-secondary">{band.band}</span>
-              <span className="text-xs text-secondary/60">@ {(band.rate * 100).toFixed(0)}%</span>
+              <span className="text-xs text-[var(--color-text-secondary)]">{band.band}</span>
+              <span className="text-xs text-[var(--color-text-secondary)]/60">@ {(band.rate * 100).toFixed(0)}%</span>
             </div>
             <div className="flex items-center gap-4">
-              <span className="text-xs text-secondary tabular-nums">
+              <span className="text-xs text-[var(--color-text-secondary)] tabular-nums">
                 {formatGBP(Math.round(band.taxableInBand))}
               </span>
-              <span className="text-xs font-semibold text-primary tabular-nums w-20 text-right">
+              <span className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums w-20 text-right">
                 -{formatGBP(Math.round(band.taxInBand))}
               </span>
             </div>
@@ -99,16 +99,16 @@ export function TaxBandsChart({ bands, taxableIncome, personalAllowance, country
       </div>
 
       {personalAllowance > 0 && (
-        <div className="flex items-center justify-between gap-3 border-t border-primary/10 pt-2">
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--color-primary)]/10 pt-2">
           <div className="flex items-center gap-2">
             <span
               className="w-2.5 h-2.5 rounded-full flex-shrink-0"
               style={{ backgroundColor: "var(--color-border)" }}
             />
-            <span className="text-xs text-secondary">Personal Allowance</span>
-            <span className="text-xs text-secondary/60">@ 0%</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">Personal Allowance</span>
+            <span className="text-xs text-[var(--color-text-secondary)]/60">@ 0%</span>
           </div>
-          <span className="text-xs text-secondary tabular-nums">
+          <span className="text-xs text-[var(--color-text-secondary)] tabular-nums">
             {formatGBP(personalAllowance)}
           </span>
         </div>

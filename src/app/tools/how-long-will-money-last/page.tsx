@@ -53,20 +53,20 @@ export default function HowLongWillMoneyLastPage() {
     <main className="max-w-[960px] mx-auto px-6 py-12">
       {/* Breadcrumb */}
       <nav className="mb-4" aria-label="Breadcrumb">
-        <ol className="flex items-center gap-2 text-xs text-secondary">
+        <ol className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
           <li>
-            <Link href="/" className="hover:text-primary">
+            <Link href="/" className="hover:text-[var(--color-primary)]">
               Home
             </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link href="/tools/fire" className="hover:text-primary">
+            <Link href="/tools/fire" className="hover:text-[var(--color-primary)]">
               FIRE &amp; Retirement
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li className="text-primary font-medium" aria-current="page">
+          <li className="text-[var(--color-primary)] font-medium" aria-current="page">
             How Long Will My Money Last
           </li>
         </ol>
@@ -74,17 +74,17 @@ export default function HowLongWillMoneyLastPage() {
 
       {/* Category badge */}
       <div className="mb-4">
-        <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary uppercase tracking-widest">
+        <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] uppercase tracking-widest">
           FIRE &amp; Retirement
         </span>
       </div>
 
       {/* Page title */}
       <div className="mb-2">
-        <h1 className="font-serif text-3xl text-primary mb-2">
+        <h1 className="font-serif text-3xl text-[var(--color-text-primary)] mb-2">
           How Long Will My Money Last
         </h1>
-        <p className="text-secondary text-base leading-relaxed max-w-2xl">
+        <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl">
           Model how many years your retirement portfolio will last given your savings, withdrawal
           rate, expected investment returns, and inflation. Includes a year-by-year depletion table,
           risk assessment, and the 4% safe withdrawal baseline.
@@ -93,11 +93,11 @@ export default function HowLongWillMoneyLastPage() {
 
       {/* Disclaimer note */}
       <div className="mt-3 mb-6 bg-warning/10 border border-warning/30 rounded-[8px] px-4 py-3 flex items-start gap-2">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5 text-warning" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5 text-[var(--color-warning)]" aria-hidden="true">
           <path d="M8 1.5L14.5 12.5H1.5L8 1.5Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
           <path d="M8 6v3.5M8 11v.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
         </svg>
-        <p className="text-xs text-warning leading-relaxed">
+        <p className="text-xs text-[var(--color-warning)] leading-relaxed">
           <strong>Planning estimate only — not financial advice.</strong> This calculator uses
           simplified assumptions (constant returns, fixed withdrawals) and does not account for
           taxes, Social Security, pensions, or healthcare costs. Consult a financial advisor for
@@ -112,19 +112,19 @@ export default function HowLongWillMoneyLastPage() {
 
       {/* FAQ section */}
       <section className="mt-12" aria-labelledby="faq-heading">
-        <h2 id="faq-heading" className="font-serif text-2xl text-primary mb-6">
+        <h2 id="faq-heading" className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="space-y-4">
           {faqItems.map((item) => (
             <details
               key={item.question}
-              className="group bg-surface rounded-card border border-primary/20 p-5"
+              className="group bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5"
             >
-              <summary className="flex items-start justify-between gap-4 cursor-pointer list-none font-semibold text-primary text-base">
+              <summary className="flex items-start justify-between gap-4 cursor-pointer list-none font-semibold text-[var(--color-text-primary)] text-base">
                 {item.question}
                 <span
-                  className="flex-shrink-0 mt-0.5 text-primary transition-transform duration-200 group-open:rotate-180"
+                  className="flex-shrink-0 mt-0.5 text-[var(--color-primary)] transition-transform duration-200 group-open:rotate-180"
                   aria-hidden="true"
                 >
                   <svg
@@ -143,7 +143,7 @@ export default function HowLongWillMoneyLastPage() {
                   </svg>
                 </span>
               </summary>
-              <div className="mt-3 text-sm text-secondary leading-relaxed">
+              <div className="mt-3 text-sm text-[var(--color-text-secondary)] leading-relaxed">
                 {item.answer}
               </div>
             </details>
@@ -153,20 +153,20 @@ export default function HowLongWillMoneyLastPage() {
 
       {/* Related tools */}
       <section className="mt-12" aria-labelledby="related-heading">
-        <h2 id="related-heading" className="font-serif text-2xl text-primary mb-6">
+        <h2 id="related-heading" className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Related Tools
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Link
             href="/tools/life-expectancy"
-            className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+            className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
           >
             <div className="flex items-start justify-between gap-3 mb-1.5">
-              <h3 className="font-sans font-semibold text-base text-primary">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)]">
                 Life Expectancy Calculator
               </h3>
               <svg
-                className="flex-shrink-0 mt-0.5 text-secondary group-hover:text-primary transition-colors"
+                className="flex-shrink-0 mt-0.5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors"
                 width="16"
                 height="16"
                 viewBox="0 0 16 16"
@@ -182,7 +182,7 @@ export default function HowLongWillMoneyLastPage() {
                 />
               </svg>
             </div>
-            <p className="text-sm text-secondary leading-relaxed">
+            <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
               Estimate your life expectancy based on health, BMI, and family history. Use the
               result as your life expectancy input here.
             </p>
@@ -190,14 +190,14 @@ export default function HowLongWillMoneyLastPage() {
 
           <Link
             href="/tools/fire-calculator"
-            className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+            className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
           >
             <div className="flex items-start justify-between gap-3 mb-1.5">
-              <h3 className="font-sans font-semibold text-base text-primary">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)]">
                 FIRE Calculator
               </h3>
               <svg
-                className="flex-shrink-0 mt-0.5 text-secondary group-hover:text-primary transition-colors"
+                className="flex-shrink-0 mt-0.5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors"
                 width="16"
                 height="16"
                 viewBox="0 0 16 16"
@@ -213,7 +213,7 @@ export default function HowLongWillMoneyLastPage() {
                 />
               </svg>
             </div>
-            <p className="text-sm text-secondary leading-relaxed">
+            <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
               Find your FIRE number, years to financial independence, and a personalised
               portfolio recommendation.
             </p>

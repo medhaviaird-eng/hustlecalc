@@ -93,20 +93,20 @@ export function HelocCalculator() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-blue-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-info/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-info)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-info)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-info)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
             <polyline points="9 22 9 12 15 12 15 22"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Credit</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">HELOC Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Calculate your home equity line of credit payments</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Credit</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">HELOC Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate your home equity line of credit payments</p>
         </div>
       </div>
     </div>
@@ -115,7 +115,7 @@ export function HelocCalculator() {
   const left = (
     <Card className="space-y-6">
       <div className="flex flex-col gap-4">
-        <p className="text-xs uppercase tracking-widest text-secondary font-medium">
+        <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] font-medium">
           Property &amp; Existing Debt
         </p>
 
@@ -142,10 +142,10 @@ export function HelocCalculator() {
         />
       </div>
 
-      <div className="border-t border-primary/10" />
+      <div className="border-t border-[var(--color-primary)]/10" />
 
       <div className="flex flex-col gap-4">
-        <p className="text-xs uppercase tracking-widest text-secondary font-medium">
+        <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] font-medium">
           HELOC Details
         </p>
 
@@ -199,16 +199,16 @@ export function HelocCalculator() {
     <>
       {/* Capacity warning */}
       {exceedsMax && (
-        <div className="rounded-card border border-warning/30 bg-warning/5 p-5">
-          <p className="text-xs uppercase tracking-wider text-warning font-medium mb-2">
+        <div className="rounded-card border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 p-5">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-warning)] font-medium mb-2">
             Lender May Limit Approval
           </p>
-          <p className="font-serif text-xl text-primary leading-tight mb-1">
+          <p className="font-serif text-xl text-[var(--color-text-primary)] leading-tight mb-1">
             Requested {formatCurrency(helocAmount)}
           </p>
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-[var(--color-text-secondary)]">
             Max borrowing at 85% CLTV:{" "}
-            <span className="font-semibold text-primary">
+            <span className="font-semibold text-[var(--color-text-primary)]">
               {formatCurrency(maxBorrowing)}
             </span>
             . A lender may only approve up to this amount.
@@ -241,22 +241,22 @@ export function HelocCalculator() {
       />
 
       {/* Total interest */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <p className="text-xs uppercase tracking-wider text-primary mb-2">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-2">
           Total Interest Cost
         </p>
-        <p className="font-serif text-3xl text-error leading-tight mb-2 animate-count-up">
+        <p className="font-serif text-3xl text-[var(--color-error)] leading-tight mb-2 animate-count-up">
           {formatCurrency(totalInterest)}
         </p>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Total interest paid over the full life of the HELOC
         </p>
       </div>
 
       {/* vs Cash-out refinance */}
       {cashOutAmount > 0 && (
-        <div className="rounded-card border border-accent/30 bg-accent/5 p-5">
-          <p className="text-xs uppercase tracking-wider text-accent font-medium mb-3">
+        <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 p-5">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium mb-3">
             vs Cash-Out Refinance
           </p>
           <div className="flex flex-col gap-2">
@@ -279,16 +279,16 @@ export function HelocCalculator() {
             ].map((row) => (
               <div key={row.label} className="flex items-start justify-between gap-2">
                 <div className="flex flex-col">
-                  <span className="text-sm text-secondary">{row.label}</span>
-                  <span className="text-xs text-secondary/70">{row.note}</span>
+                  <span className="text-sm text-[var(--color-text-secondary)]">{row.label}</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]/70">{row.note}</span>
                 </div>
-                <span className="text-sm font-semibold text-primary tabular-nums ml-auto">
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums ml-auto">
                   {row.value}
                 </span>
               </div>
             ))}
-            <div className="border-t border-accent/20 pt-2 mt-1">
-              <p className="text-xs text-secondary leading-relaxed">
+            <div className="border-t border-[var(--color-accent)]/20 pt-2 mt-1">
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
                 Cash-out refinance locks in a fixed rate for the full repayment period, while a HELOC
                 offers flexibility with a variable rate that may change over time.
               </p>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import dynamic from "next/dynamic";
 import { getCalculatorBySlug } from "@/lib/embed";
 import { EmbedSnippetButton } from "@/components/EmbedSnippetButton";
@@ -10,10 +11,11 @@ interface WidgetPageProps {
 
 export async function generateMetadata({ params }: WidgetPageProps): Promise<Metadata> {
   const calculator = getCalculatorBySlug(params.slug);
-  if (!calculator) return { title: "Calculator Not Found — GrindStack Widget" };
+  if (!calculator) notFound();
+  const name = calculator.name;
   return {
-    title: `${calculator.name} Widget — GrindStack`,
-    description: `Embed GrindStack's ${calculator.name} on your website. Free, no sign-up.`,
+    title: `${name} Widget — GrindStack`,
+    description: `Embed GrindStack's ${name} on your website. Free, no sign-up.`,
     robots: "noindex",
   };
 }
@@ -39,6 +41,17 @@ function embedToPageSlug(embedSlug: string): string {
     "uk-capital-gains-loss-carryforward": "capital-gains-loss-carryforward-calculator",
     "uk-lifetime-isa": "lifetime-isa-decision-calculator",
     "uk-tax-credit": "tax-credit-checker",
+    "uk-childcare-voucher-comparison": "childcare-voucher-comparison",
+    "uk-free-trial-tracker": "free-trial-tracker",
+    "uk-savings-account-comparison": "savings-account-comparison",
+    "uk-shared-parental-leave": "shared-parental-leave-calculator",
+    "uk-wedding-budget": "wedding-budget-calculator",
+    "uk-debt-payoff-priority": "debt-payoff-priority-calculator",
+    "uk-maternity-pay": "maternity-pay-calculator",
+    "uk-remittance": "remittance-calculator",
+    "uk-subscription": "subscription-calculator",
+    "uk-tax-code-checker": "tax-code-checker",
+    "uk-universal-credit": "universal-credit-calculator",
   };
   if (SPECIAL_SLUGS[embedSlug]) return SPECIAL_SLUGS[embedSlug]!;
   // Default: strip "uk-" prefix and add "-calculator" suffix
@@ -59,22 +72,7 @@ function buildEmbedUrl(slug: string, searchParams: WidgetPageProps["searchParams
 export default function WidgetPage({ params, searchParams }: WidgetPageProps) {
   const calculator = getCalculatorBySlug(params.slug);
 
-  if (!calculator) {
-    return (
-      <div style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontFamily: "'DM Sans', system-ui, sans-serif",
-        color: "#5C6B7A",
-        fontSize: "16px",
-        backgroundColor: "#F7F5F2",
-      }}>
-        Calculator not found
-      </div>
-    );
-  }
+  if (!calculator) notFound();
 
   const embedUrl = buildEmbedUrl(params.slug, searchParams);
   const fullCalcUrl = `${process.env.NEXT_PUBLIC_BASE_URL ?? "https://grindstack.io"}/tools/uk/${embedToPageSlug(params.slug)}`;
@@ -83,14 +81,14 @@ export default function WidgetPage({ params, searchParams }: WidgetPageProps) {
   const LazyCalculator = dynamic(calculator.importFn as () => Promise<any>, {
     ssr: false,
     loading: () => (
-      <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', system-ui, sans-serif", color: "#5C6B7A", fontSize: "14px" }}>
+      <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', system-ui, sans-serif", color: "var(--color-text-secondary)", fontSize: "14px" }}>
         Loading calculator...
       </div>
     ),
   });
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#F7F5F2", padding: "16px" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: "var(--color-bg)", padding: "16px" }}>
       {/* Widget header bar */}
       <div style={{
         maxWidth: "960px",
@@ -102,7 +100,7 @@ export default function WidgetPage({ params, searchParams }: WidgetPageProps) {
         <span style={{
           fontFamily: "'DM Sans', system-ui, sans-serif",
           fontSize: "12px",
-          color: "#5C6B7A",
+          color: "var(--color-text-secondary)",
           display: "flex",
           alignItems: "center",
           gap: "4px",
@@ -128,7 +126,7 @@ export default function WidgetPage({ params, searchParams }: WidgetPageProps) {
         textAlign: "center",
         fontFamily: "'DM Sans', system-ui, sans-serif",
         fontSize: "11px",
-        color: "#9AA5B1",
+        color: "var(--color-text-secondary)",
       }}>
         <a
           href={fullCalcUrl}

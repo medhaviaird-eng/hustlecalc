@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NI_BANDS, EMPLOYER_NI_BANDS } from "@/lib/uk-tax-data";
 import { UkOvertimeCalculator } from "@/components/calculators/UkOvertimeCalculator";
 import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
@@ -13,14 +14,14 @@ export default function OvertimeCalculatorPage() {
     <main className="max-w-[1400px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Overtime Calculator", description: "Calculate annual overtime income in the UK. Supports time-and-a-half, double-time, and bank holiday rates.", url: "/tools/uk/overtime-calculator", category: "UK Finance" }} />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Overtime Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         See exactly how much overtime is worth each year — and what lands in your pocket after tax and NI. Supports time-and-a-half, double-time, and UK bank holiday rates.
       </p>
       <div className="mb-16">
@@ -29,7 +30,7 @@ export default function OvertimeCalculatorPage() {
 
       {/* FAQ */}
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">Frequently Asked Questions</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Frequently Asked Questions</h2>
         <div className="flex flex-col gap-4">
           {[
             {
@@ -46,7 +47,7 @@ export default function OvertimeCalculatorPage() {
             },
             {
               q: "What National Insurance do I pay on overtime?",
-              a: "Overtime is subject to Class 1 Employee National Insurance. You pay 8% on earnings between the Primary Threshold (£12,570) and the Upper Earnings Limit (£50,270), and 2% above that. Employer NI also applies at 13.8% on earnings above £9,100.",
+              a: `Overtime is subject to Class 1 Employee National Insurance. You pay ${(NI_BANDS.rate * 100).toFixed(0)}% on earnings between the Primary Threshold (£${NI_BANDS.primaryThreshold.toLocaleString()}) and the Upper Earnings Limit (£${NI_BANDS.upperEarningsLimit.toLocaleString()}), and ${(NI_BANDS.upperRate * 100).toFixed(0)}% above that. Employer NI also applies at ${(EMPLOYER_NI_BANDS.rate * 100).toFixed(1)}% on earnings above £${EMPLOYER_NI_BANDS.secondaryThreshold.toLocaleString()}.`,
             },
             {
               q: "Can my employer refuse to pay overtime?",
@@ -59,10 +60,10 @@ export default function OvertimeCalculatorPage() {
           ].map(({ q, a }) => (
             <div
               key={q}
-              className="bg-surface border border-primary/20 rounded-card p-5 flex flex-col gap-2"
+              className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card p-5 flex flex-col gap-2"
             >
-              <h3 className="text-sm font-semibold text-primary">{q}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{a}</p>
+              <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">{q}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{a}</p>
             </div>
           ))}
         </div>
@@ -70,7 +71,7 @@ export default function OvertimeCalculatorPage() {
 
       {/* Related calculators */}
       <section>
-        <h2 className="font-serif text-xl text-primary mb-4">Related Calculators</h2>
+        <h2 className="font-serif text-xl text-[var(--color-text-primary)] mb-4">Related Calculators</h2>
         <div className="flex flex-wrap gap-3">
           {[
             { name: "Salary Calculator", slug: "salary-calculator" },
@@ -81,7 +82,7 @@ export default function OvertimeCalculatorPage() {
             <a
               key={slug}
               href={`/tools/uk/${slug}`}
-              className="text-sm px-4 py-2 rounded-full border border-primary/30 bg-surface text-primary hover:bg-primary hover:text-white transition-colors"
+              className="text-sm px-4 py-2 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-colors"
             >
               {name}
             </a>

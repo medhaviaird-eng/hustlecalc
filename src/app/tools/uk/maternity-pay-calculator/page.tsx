@@ -1,23 +1,24 @@
 import type { Metadata } from "next";
+import { SMP_RATES } from "@/lib/uk-tax-data";
 import { UkMaternityPayCalculator } from "@/components/calculators/UkMaternityPayCalculator";
 import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "UK Maternity Pay Calculator — GrindStack",
   description:
-    "Calculate your UK Statutory Maternity Pay (SMP): 6 weeks at 90% earnings + 33 weeks at £184.03/week (2024-25). Compare self-employed SSP and freelance Maternity Allowance.",
+    `Calculate your UK Statutory Maternity Pay (SMP): 6 weeks at 90% earnings + 33 weeks at £${SMP_RATES.flatRate.toFixed(2)}/week (2026-27). Compare self-employed SSP and freelance Maternity Allowance.`,
 };
 
 const faqItems = [
   {
     question: "Am I eligible for Statutory Maternity Pay (SMP)?",
     answer:
-      "To qualify for SMP you must: (1) earn at least £123/week (2024-25 lower earnings limit), (2) have worked for the same employer for at least 26 weeks by the 15th week before the due date, (3) have been continuously employed up to the start of the 15th week before the due date, and (4) provide medical evidence (MAT B1 certificate).",
+      "To qualify for SMP you must: (1) earn at least £{SMP_RATES.earningsThreshold}/week, (2) have worked for the same employer for at least 26 weeks by the 15th week before the due date, (3) have been continuously employed up to the start of the 15th week before the due date, and (4) provide medical evidence (MAT B1 certificate).",
   },
   {
-    question: "What's the SMP rate for 2024-25?",
+    question: "What's the SMP rate for 2026-27?",
     answer:
-      "Weeks 1-6: 90% of your average weekly earnings (AWE). Weeks 7-39: £184.03/week (standard rate, 90% of AWE if that exceeds £184.03). Weeks 40-52: Unpaid. Total SMP = 39 weeks. Threshold: you must earn at least £123/week.",
+      `Weeks 1-6: 90% of your average weekly earnings (AWE). Weeks 7-39: £${SMP_RATES.flatRate.toFixed(2)}/week (standard rate, 90% of AWE if that exceeds £${SMP_RATES.flatRate.toFixed(2)}). Weeks 40-52: Unpaid. Total SMP = 39 weeks. Threshold: you must earn at least £${SMP_RATES.lowerEarningsLimit.toFixed(0)}/week.`,
   },
   {
     question: "Can my employer claim back SMP?",
@@ -27,7 +28,7 @@ const faqItems = [
   {
     question: "I'm self-employed — what maternity support can I get?",
     answer:
-      "Self-employed workers are not eligible for SMP. You may qualify for Maternity Allowance (MA) if you've paid Class 2 NICs for at least 26 weeks in the 66 weeks before the due date. MA pays up to £184.03/week for 39 weeks. You can also claim Statutory Sick Pay as a comparison if ill.",
+      `Self-employed workers are not eligible for SMP. You may qualify for Maternity Allowance (MA) if you've paid Class 2 NICs for at least 26 weeks in the 66 weeks before the due date. MA pays up to £${SMP_RATES.flatRate.toFixed(2)}/week for 39 weeks. You can also claim Statutory Sick Pay as a comparison if ill.`,
   },
   {
     question: "How does shared parental leave work with SMP?",
@@ -64,16 +65,16 @@ export default function MaternityPayCalculatorPage() {
       />
 
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
 
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Maternity Pay Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
-        Calculate exactly how much Statutory Maternity Pay you'll receive: 6 weeks at 90% of your earnings, then 33 weeks at the flat rate of £184.03/week (2024-25). See employer reclaim amounts and compare SMP to Maternity Allowance for the self-employed.
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
+        Calculate exactly how much Statutory Maternity Pay you'll receive: 6 weeks at 90% of your earnings, then 33 weeks at the flat rate of £${SMP_RATES.flatRate.toFixed(2)}/week (2026-27). See employer reclaim amounts and compare SMP to Maternity Allowance for the self-employed.
       </p>
 
       <div className="mb-16">
@@ -81,16 +82,16 @@ export default function MaternityPayCalculatorPage() {
       </div>
 
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
@@ -98,7 +99,7 @@ export default function MaternityPayCalculatorPage() {
       </section>
 
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "UK Childcare Cost Calculator", slug: "childcare-cost-calculator" },
@@ -109,12 +110,12 @@ export default function MaternityPayCalculatorPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

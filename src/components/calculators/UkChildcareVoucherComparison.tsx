@@ -7,27 +7,29 @@ import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
+import { UK_INCOME_TAX_BANDS, NI_BANDS, EMPLOYER_NI_BANDS, CHILDCARE_VOUCHER_LIMITS, TAX_FREE_CHILDCARE } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 type TaxBand = "basic" | "higher" | "additional";
 type SchemeOption = "vouchers_only" | "tfc_only" | "both";
 
 const TAX_BAND_OPTIONS = [
-  { value: "basic", label: "Basic rate (20%)" },
-  { value: "higher", label: "Higher rate (40%)" },
-  { value: "additional", label: "Additional rate (45%)" },
+  { value: "basic", label: `Basic rate (${(UK_INCOME_TAX_BANDS.basicRate.rate * 100).toFixed(0)}%)` },
+  { value: "higher", label: `Higher rate (${(UK_INCOME_TAX_BANDS.higherRate.rate * 100).toFixed(0)}%)` },
+  { value: "additional", label: `Additional rate (${(UK_INCOME_TAX_BANDS.additionalRate.rate * 100).toFixed(0)}%)` },
 ];
 
 const VOUCHER_EXEMPTIONS: Record<TaxBand, { weekly: number; annual: number }> = {
-  basic: { weekly: 55, annual: 2860 },
-  higher: { weekly: 28, annual: 1456 },
-  additional: { weekly: 25, annual: 1300 },
+  basic: { weekly: CHILDCARE_VOUCHER_LIMITS.basic, annual: CHILDCARE_VOUCHER_LIMITS.basic * 52 },
+  higher: { weekly: CHILDCARE_VOUCHER_LIMITS.higher, annual: CHILDCARE_VOUCHER_LIMITS.higher * 52 },
+  additional: { weekly: CHILDCARE_VOUCHER_LIMITS.additional, annual: CHILDCARE_VOUCHER_LIMITS.additional * 52 },
 };
 
+// Combined NI saving: employee (6%) + employer (13.8%) = 19.8% basic, 15.8% higher/additional
 const NI_SAVING_RATE: Record<TaxBand, number> = {
-  basic: 0.1385,
-  higher: 0.0285,
-  additional: 0.0285,
+  basic: NI_BANDS.rate + EMPLOYER_NI_BANDS.rate,
+  higher: NI_BANDS.upperRate + EMPLOYER_NI_BANDS.rate,
+  additional: NI_BANDS.upperRate + EMPLOYER_NI_BANDS.rate,
 };
 
 export function UkChildcareVoucherComparison() {
@@ -42,18 +44,18 @@ export function UkChildcareVoucherComparison() {
   const niSavingRate = NI_SAVING_RATE[taxBand];
 
   const annualVoucherBenefit = Math.min(employerVoucherWeekly * 52, voucherExemption.annual);
-  const voucherIncomeTaxSaving = annualVoucherBenefit * (taxBand === "basic" ? 0.20 : taxBand === "higher" ? 0.40 : 0.45);
+  const voucherIncomeTaxSaving = annualVoucherBenefit * (taxBand === "basic" ? UK_INCOME_TAX_BANDS.basicRate.rate : taxBand === "higher" ? UK_INCOME_TAX_BANDS.higherRate.rate : UK_INCOME_TAX_BANDS.additionalRate.rate);
   const voucherNISaving = annualVoucherBenefit * niSavingRate;
   const voucherTotalAnnualSaving = voucherIncomeTaxSaving + voucherNISaving;
 
-  const tfcEligibleCost = Math.min(annualChildcareCost, 10000 * numChildren);
-  const tfcTopUp = tfcEligibleCost * 0.20;
+  const tfcEligibleCost = Math.min(annualChildcareCost, TAX_FREE_CHILDCARE.maxAnnualCostPerChild * numChildren);
+  const tfcTopUp = tfcEligibleCost * UK_INCOME_TAX_BANDS.basicRate.rate;
   const tfcTotalAnnualSaving = tfcTopUp;
 
   const costsCoveredByVouchers = annualVoucherBenefit;
   const costsRemainingForTfc = Math.max(0, annualChildcareCost - costsCoveredByVouchers);
-  const tfcEligibleCostCombined = Math.min(costsRemainingForTfc, 10000 * numChildren);
-  const tfcTopUpCombined = tfcEligibleCostCombined * 0.20;
+  const tfcEligibleCostCombined = Math.min(costsRemainingForTfc, TAX_FREE_CHILDCARE.maxAnnualCostPerChild * numChildren);
+  const tfcTopUpCombined = tfcEligibleCostCombined * UK_INCOME_TAX_BANDS.basicRate.rate;
   const combinedTotalAnnualSaving = voucherTotalAnnualSaving + tfcTopUpCombined;
 
   const bestScheme: SchemeOption =
@@ -96,13 +98,13 @@ export function UkChildcareVoucherComparison() {
       <CalculatorActions calculatorName="Childcare Voucher" resultsSummary={resultsSummary} />
       <CalculatorShell
       header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-rose-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-rose-500/30 rounded-full" />
-          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-rose)]/10 border border-[var(--color-primary)]/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-rose)]10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-rose)]30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-rose)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                 <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
                 <circle cx="9" cy="7" r="4" />
@@ -110,9 +112,9 @@ export function UkChildcareVoucherComparison() {
               </svg>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Family Support</p>
-              <h2 className="font-serif text-2xl text-primary mb-1">Childcare Voucher Comparison</h2>
-              <p className="text-sm text-secondary leading-relaxed">Employer vouchers vs. Tax-Free Childcare — which saves you more?</p>
+              <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Family Support</p>
+              <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Childcare Voucher Comparison</h2>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Employer vouchers vs. Tax-Free Childcare — which saves you more?</p>
             </div>
           </div>
         </div>
@@ -148,10 +150,10 @@ export function UkChildcareVoucherComparison() {
             options={TAX_BAND_OPTIONS}
             helper={
               taxBand === "basic"
-                ? "Voucher exemption: £55/week (£2,860/year)"
+                ? `Voucher exemption: £${CHILDCARE_VOUCHER_LIMITS.basic}/week (£${CHILDCARE_VOUCHER_LIMITS.basic * 52}/year)`
                 : taxBand === "higher"
-                ? "Voucher exemption: £28/week (£1,456/year)"
-                : "Voucher exemption: £25/week (£1,300/year)"
+                ? `Voucher exemption: £${CHILDCARE_VOUCHER_LIMITS.higher}/week (£${CHILDCARE_VOUCHER_LIMITS.higher * 52}/year)`
+                : `Voucher exemption: £${CHILDCARE_VOUCHER_LIMITS.additional}/week (£${CHILDCARE_VOUCHER_LIMITS.additional * 52}/year)`
             }
           />
 
@@ -166,25 +168,25 @@ export function UkChildcareVoucherComparison() {
           />
 
           {employerVoucherWeekly > voucherExemption.weekly && (
-            <div className="bg-warning/10 border border-warning/30 rounded-card p-4 hover:shadow-md hover:bg-warning/10 transition-all">
+            <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-card p-4 hover:shadow-md hover:bg-[var(--color-warning)]/10 transition-all">
               <div className="flex items-start gap-2">
-                <svg className="w-4 h-4 text-warning mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="w-4 h-4 text-[var(--color-warning)] mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                <p className="text-xs text-warning leading-relaxed">
+                <p className="text-xs text-[var(--color-warning)] leading-relaxed">
                   <strong>Above exemption:</strong> The first {formatGBP(voucherExemption.weekly * 52)}/year is tax and NI-free. Amounts above this are treated as taxable income and attract full tax and NI — consider limiting to the exemption amount.
                 </p>
               </div>
             </div>
           )}
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-4 hover:shadow-lg hover:border-primary/30 transition-all">
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-4 hover:shadow-lg hover:border-[var(--color-primary)]/30 transition-all">
             <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Multi-Year Projection</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Multi-Year Projection</p>
             </div>
             <SliderInput
               label="Annual childcare cost inflation"
@@ -206,58 +208,58 @@ export function UkChildcareVoucherComparison() {
             />
           </div>
 
-          <div className="bg-gradient-to-br from-primary/5 to-primary/0 border border-primary/20 rounded-card p-4 hover:shadow-md hover:border-primary/30 transition-all">
+          <div className="bg-gradient-to-br from-[var(--color-primary)]/5 to-[var(--color-primary)]/0 border border-[var(--color-primary)]/20 rounded-card p-4 hover:shadow-md hover:border-[var(--color-primary)]/30 transition-all">
             <div className="flex items-center gap-2 mb-2">
-              <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="w-4 h-4 text-[var(--color-text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <p className="text-xs text-primary font-medium">Key rules</p>
+              <p className="text-xs text-[var(--color-text-primary)] font-medium">Key rules</p>
             </div>
-            <ul className="text-xs text-secondary space-y-1.5">
-              <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span><span>You cannot use both schemes for the same childcare costs</span></li>
-              <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span><span>Tax-Free Childcare: 20% top-up on up to £10,000/child/year</span></li>
-              <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span><span>Vouchers: tax+NI exempt within your band's weekly limit</span></li>
-              <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span><span>Both parents can each receive voucher exemption if both have employers</span></li>
-              <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span><span>Vouchers are deducted from childcare costs before TFC is calculated</span></li>
+            <ul className="text-xs text-[var(--color-text-secondary)] space-y-1.5">
+              <li className="flex items-start gap-2"><span className="text-[var(--color-text-primary)] mt-0.5">•</span><span>You cannot use both schemes for the same childcare costs</span></li>
+              <li className="flex items-start gap-2"><span className="text-[var(--color-text-primary)] mt-0.5">•</span><span>Tax-Free Childcare: 20% top-up on up to {formatGBP(TAX_FREE_CHILDCARE.maxAnnualCostPerChild)}/child/year</span></li>
+              <li className="flex items-start gap-2"><span className="text-[var(--color-text-primary)] mt-0.5">•</span><span>Vouchers: tax+NI exempt within your band's weekly limit</span></li>
+              <li className="flex items-start gap-2"><span className="text-[var(--color-text-primary)] mt-0.5">•</span><span>Both parents can each receive voucher exemption if both have employers</span></li>
+              <li className="flex items-start gap-2"><span className="text-[var(--color-text-primary)] mt-0.5">•</span><span>Vouchers are deducted from childcare costs before TFC is calculated</span></li>
             </ul>
           </div>
         </>
       }
       right={
         <>
-          <div className={`rounded-card border p-5 text-center transition-all ${bestScheme === "both" ? "border-success/60 bg-success/10 shadow-md hover:shadow-lg hover:border-success/60" : "border-primary/20 bg-surface shadow-sm hover:shadow-lg hover:border-primary/30"}`}>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium mb-1">Recommended Strategy</p>
-            <p className="font-serif text-2xl text-primary mb-1">{bestSchemeLabel}</p>
-            <p className="text-sm text-secondary">Save {formatGBP(Math.round(bestSchemeSaving))}/year</p>
+          <div className={`rounded-card border p-5 text-center transition-all ${bestScheme === "both" ? "border-[var(--color-success)]/60 bg-[var(--color-success)]/10 shadow-md hover:shadow-lg hover:border-[var(--color-success)]/60" : "border-[var(--color-primary)]/20 bg-[var(--color-surface)] shadow-sm hover:shadow-lg hover:border-[var(--color-primary)]/30"}`}>
+            <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-1">Recommended Strategy</p>
+            <p className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">{bestSchemeLabel}</p>
+            <p className="text-sm text-[var(--color-text-secondary)]">Save {formatGBP(Math.round(bestSchemeSaving))}/year</p>
           </div>
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 transition-all">
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 transition-all">
             <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Annual Savings Comparison</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Annual Savings Comparison</p>
             </div>
 
             {[
-              { scheme: "vouchers_only" as SchemeOption, label: "Employer Vouchers", sublabel: `Tax (${taxBand === "basic" ? "20%" : taxBand === "higher" ? "40%" : "45%"}) + NI saved`, saving: voucherTotalAnnualSaving, detail: `Income tax: ${formatGBP(Math.round(voucherIncomeTaxSaving))} · NI: ${formatGBP(Math.round(voucherNISaving))}` },
-              { scheme: "tfc_only" as SchemeOption, label: "Tax-Free Childcare", sublabel: "20% government top-up on eligible costs", saving: tfcTotalAnnualSaving, detail: `${formatGBP(Math.round(tfcTopUp))} on ${formatGBP(Math.round(tfcEligibleCost))} eligible spend` },
+              { scheme: "vouchers_only" as SchemeOption, label: "Employer Vouchers", sublabel: `Tax (${taxBand === "basic" ? `${(UK_INCOME_TAX_BANDS.basicRate.rate * 100).toFixed(0)}%` : taxBand === "higher" ? `${(UK_INCOME_TAX_BANDS.higherRate.rate * 100).toFixed(0)}%` : `${(UK_INCOME_TAX_BANDS.additionalRate.rate * 100).toFixed(0)}%`}) + NI saved`, saving: voucherTotalAnnualSaving, detail: `Income tax: ${formatGBP(Math.round(voucherIncomeTaxSaving))} · NI: ${formatGBP(Math.round(voucherNISaving))}` },
+              { scheme: "tfc_only" as SchemeOption, label: "Tax-Free Childcare", sublabel: `${(UK_INCOME_TAX_BANDS.basicRate.rate * 100).toFixed(0)}% government top-up on eligible costs`, saving: tfcTotalAnnualSaving, detail: `${formatGBP(Math.round(tfcTopUp))} on ${formatGBP(Math.round(tfcEligibleCost))} eligible spend` },
               { scheme: "both" as SchemeOption, label: "Both Schemes Combined", sublabel: "Vouchers + TFC on remaining costs", saving: combinedTotalAnnualSaving, detail: `Vouchers: ${formatGBP(Math.round(annualVoucherBenefit))} · TFC on remainder: ${formatGBP(Math.round(tfcTopUpCombined))}` },
             ].map(({ scheme, label, sublabel, saving, detail }) => (
-              <div key={scheme} className={`rounded-card p-3 border transition-all ${bestScheme === scheme ? "border-success/40 bg-success/10 shadow-md" : "border-primary/10 bg-primary/5 hover:border-primary/30 hover:shadow-sm"}`}>
+              <div key={scheme} className={`rounded-card p-3 border transition-all ${bestScheme === scheme ? "border-[var(--color-success)]/40 bg-[var(--color-success)]/10 shadow-md" : "border-[var(--color-primary)]/10 bg-[var(--color-primary)]/5 hover:border-[var(--color-primary)]/30 hover:shadow-sm"}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-semibold text-primary">{label}</p>
-                    <p className="text-xs text-secondary">{sublabel}</p>
+                    <p className="text-sm font-semibold text-[var(--color-text-primary)]">{label}</p>
+                    <p className="text-xs text-[var(--color-text-secondary)]">{sublabel}</p>
                   </div>
-                  <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(saving))}</span>
+                  <span className="text-sm font-bold text-[var(--color-success)] tabular-nums">{formatGBP(Math.round(saving))}</span>
                 </div>
-                <div className="mt-1 text-xs text-secondary"><span>{detail}</span></div>
+                <div className="mt-1 text-xs text-[var(--color-text-secondary)]"><span>{detail}</span></div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary)]/95 to-[var(--color-primary)]/90 p-6 shadow-xl shadow-[var(--color-primary)]/20 hover:shadow-2xl hover:shadow-[var(--color-primary)]/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Best Annual Saving"
               value={formatGBP(Math.round(bestSchemeSaving))}
@@ -266,31 +268,31 @@ export function UkChildcareVoucherComparison() {
             />
           </div>
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 transition-all">
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 transition-all">
             <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
                 <polyline points="16 7 22 7 22 13" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">{yearsToCompare}-Year Projection ({annualChildcareGrowth}% inflation)</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">{yearsToCompare}-Year Projection ({annualChildcareGrowth}% inflation)</p>
             </div>
             {[
               { label: "Employer vouchers total", value: totalVouchers5yr },
               { label: "Tax-Free Childcare total", value: totalTfc5yr },
               { label: "Both schemes combined total", value: totalBoth5yr, bold: true },
             ].map(({ label, value, bold }) => (
-              <div key={label} className={`flex items-start justify-between gap-3 group ${bold ? "border-t border-primary/10 pt-3" : ""}`}>
-                <span className="text-sm text-secondary group-hover:text-primary transition-colors">{label}</span>
-                <span className={`text-sm font-semibold tabular-nums ${bold ? "font-bold text-success" : "text-primary"}`}>{formatGBP(Math.round(value))}</span>
+              <div key={label} className={`flex items-start justify-between gap-3 group ${bold ? "border-t border-[var(--color-primary)]/10 pt-3" : ""}`}>
+                <span className="text-sm text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">{label}</span>
+                <span className={`text-sm font-semibold tabular-nums ${bold ? "font-bold text-[var(--color-success)]" : "text-[var(--color-text-primary)]"}`}>{formatGBP(Math.round(value))}</span>
               </div>
             ))}
             {totalBoth5yr > totalTfc5yr + 500 && totalBoth5yr > totalVouchers5yr + 500 && (
-              <div className="bg-success/10 border border-success/40 rounded-card p-3 mt-1 shadow-sm">
+              <div className="bg-[var(--color-success)]/10 border border-[var(--color-success)]/40 rounded-card p-3 mt-1 shadow-sm">
                 <div className="flex items-start gap-2">
-                  <svg className="w-4 h-4 text-success mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="w-4 h-4 text-[var(--color-success)] mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <p className="text-xs text-success">
+                  <p className="text-xs text-[var(--color-success)]">
                     <strong>Using both schemes</strong> saves an extra {formatGBP(Math.round(Math.max(0, totalBoth5yr - Math.max(totalVouchers5yr, totalTfc5yr))))} over {yearsToCompare} years vs. the next best option.
                   </p>
                 </div>
@@ -298,7 +300,7 @@ export function UkChildcareVoucherComparison() {
             )}
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/20 p-6">
+          <div className="rounded-2xl bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 p-6">
             <ResultCard
               label="Monthly Saving (Best Scheme)"
               value={formatGBP(Math.round(bestSchemeSaving / 12))}

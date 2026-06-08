@@ -6,12 +6,12 @@ import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structure
 export const metadata: Metadata = {
   title: "UK Skilled Worker Visa Salary Calculator — GrindStack",
   description:
-    "Check if your job offer meets the 2024 UK Skilled Worker visa salary threshold. Enter your SOC code, annual salary, and location to see if you meet the £38,700 (or £33,000 London) requirement.",
+    "Check if your job offer meets the UK Skilled Worker visa salary threshold. Enter your SOC code, annual salary, and location to see if you meet the £38,700 (or £33,000 London) requirement.",
 };
 
 const faqItems = [
   {
-    question: "What is the minimum salary for a Skilled Worker visa in 2024?",
+    question: "What is the minimum salary for a Skilled Worker visa?",
     answer:
       "The standard minimum is £38,700 per year (or £33,000 if your job is in London and the going rate is below that). However, the actual requirement is the higher of: £38,700, the going rate for your SOC code, or £23,200 if you are in a shortage occupation. Check your Certificate of Sponsorship (CoS) for the exact requirement.",
   },
@@ -65,16 +65,16 @@ export default function VisaSalaryCalculatorPage() {
 
       <CalculatorSchemaMarkup metadata={{ name: "UK Visa Salary Calculator", description: "Check if your salary meets the UK Skilled Worker Visa threshold including going rates for your occupation code.", url: "/tools/uk/visa-salary-calculator", category: "UK Finance" }} />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
 
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Skilled Worker Visa Salary Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
-        Enter your job details to check whether your salary meets the 2024 UK Skilled Worker visa requirements. Supports standard threshold (£38,700), London roles (£33,000+), and SOC code going rates from the Home Office.
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
+        Enter your job details to check whether your salary meets the UK Skilled Worker visa requirements. Supports standard threshold (£38,700), London roles (£33,000+), and SOC code going rates from the Home Office.
       </p>
 
       <div className="mb-16">
@@ -84,16 +84,16 @@ export default function VisaSalaryCalculatorPage() {
       </div>
 
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
@@ -101,7 +101,7 @@ export default function VisaSalaryCalculatorPage() {
       </section>
 
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "Income Tax Calculator", slug: "income-tax-calculator" },
@@ -112,12 +112,12 @@ export default function VisaSalaryCalculatorPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

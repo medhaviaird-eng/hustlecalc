@@ -87,36 +87,3 @@ export async function validateBody<T>(
 
   return { data: result.data };
 }
-
-/**
- * Helper to extract session ID from request body and validate.
- */
-export async function validateSessionId(
-  req: NextRequest
-): Promise<{ sessionId: string } | { error: NextResponse }> {
-  let raw: unknown;
-  try {
-    raw = await req.json();
-  } catch {
-    return {
-      error: NextResponse.json(
-        { error: "Invalid JSON body" },
-        { status: 400, headers: { ...corsHeaders(req), ...securityHeaders() } }
-      ),
-    };
-  }
-
-  const schema = z.object({ sessionId: z.string().min(1, "Session ID required") });
-  const result = schema.safeParse(raw);
-
-  if (!result.success) {
-    return {
-      error: NextResponse.json(
-        { verified: false, error: "Session ID required" },
-        { status: 400, headers: { ...corsHeaders(req), ...securityHeaders() } }
-      ),
-    };
-  }
-
-  return { sessionId: result.data.sessionId };
-}

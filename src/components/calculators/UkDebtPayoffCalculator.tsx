@@ -4,17 +4,13 @@ import { useState } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { SliderInput } from "@/components/ui/SliderInput";
-import { formatGBP } from "@/lib/uk-tax-engine";
+import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 interface Debt {
   name: string;
   balance: number;
   apr: number;
-}
-
-function formatGBP2(n: number): string {
-  return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 }
 
 function simulatePayoff(debts: Debt[], extraMonthly: number, strategy: 'avalanche' | 'snowball'): {
@@ -114,22 +110,22 @@ export function UkDebtPayoffCalculator() {
       <CalculatorActions calculatorName="Debt Payoff" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 <path d="M9 12l2 2 4-4" />
               </svg>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Debt Freedom</p>
-              <h2 className="font-serif text-2xl text-primary mb-1">Debt Payoff Calculator</h2>
-              <p className="text-sm text-secondary leading-relaxed">Compare avalanche vs snowball strategies to eliminate debt faster</p>
+              <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Debt Freedom</p>
+              <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Debt Payoff Calculator</h2>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Compare avalanche vs snowball strategies to eliminate debt faster</p>
             </div>
           </div>
         </div>
@@ -139,29 +135,29 @@ export function UkDebtPayoffCalculator() {
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <rect x="2" y="5" width="20" height="14" rx="2" />
                   <line x1="2" y1="10" x2="22" y2="10" />
                 </svg>
-                <span className="text-sm font-medium text-primary">Your Debts</span>
+                <span className="text-sm font-medium text-[var(--color-text-primary)]">Your Debts</span>
               </div>
-              <button onClick={addDebt} className="text-xs text-primary underline hover:no-underline hover:bg-primary/5 px-2 py-1 rounded transition-colors" disabled={debts.length >= 6}>
+              <button type="button" onClick={addDebt} className="text-xs text-[var(--color-text-primary)] underline hover:no-underline hover:bg-[var(--color-primary)]/5 px-2 py-1 rounded transition-colors" disabled={debts.length >= 6}>
                 + Add debt
               </button>
             </div>
             {debts.map((d, i) => (
-              <div key={i} className="grid grid-cols-3 gap-2 p-3 bg-surface border border-primary/10 rounded-card hover:bg-primary/5 transition-colors">
+              <div key={i} className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 bg-[var(--color-surface)] border border-[var(--color-primary)]/10 rounded-card hover:bg-[var(--color-primary)]/5 transition-colors">
                 <input
                   value={d.name}
                   onChange={e => updateDebt(i, 'name', e.target.value)}
-                  className="px-2 py-1 text-sm border border-primary/20 rounded bg-surface text-primary hover:border-primary/40 transition-colors"
+                  className="px-2 py-1 text-sm border border-[var(--color-primary)]/20 rounded bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:border-[var(--color-primary)]/40 transition-colors"
                   placeholder="Name"
                 />
                 <input
                   type="number"
                   value={d.balance || ''}
                   onChange={e => updateDebt(i, 'balance', e.target.value)}
-                  className="px-2 py-1 text-sm border border-primary/20 rounded bg-surface text-primary hover:border-primary/40 transition-colors"
+                  className="px-2 py-1 text-sm border border-[var(--color-primary)]/20 rounded bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:border-[var(--color-primary)]/40 transition-colors"
                   placeholder="Balance £"
                 />
                 <div className="flex items-center gap-1">
@@ -169,10 +165,10 @@ export function UkDebtPayoffCalculator() {
                     type="number"
                     value={d.apr || ''}
                     onChange={e => updateDebt(i, 'apr', e.target.value)}
-                    className="w-12 px-2 py-1 text-sm border border-primary/20 rounded bg-surface text-primary hover:border-primary/40 transition-colors"
+                    className="w-12 px-2 py-1 text-sm border border-[var(--color-primary)]/20 rounded bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:border-[var(--color-primary)]/40 transition-colors"
                     placeholder="APR%"
                   />
-                  <span className="text-xs text-secondary">%</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">%</span>
                 </div>
               </div>
             ))}
@@ -191,7 +187,7 @@ export function UkDebtPayoffCalculator() {
       }
       right={
         <>
-          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary)]/95 to-[var(--color-primary)]/90 p-6 shadow-xl shadow-[var(--color-primary)]/20 hover:shadow-2xl hover:shadow-[var(--color-primary)]/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Best Strategy"
               value={avalancheBetter ? "Avalanche" : "Snowball"}
@@ -204,12 +200,12 @@ export function UkDebtPayoffCalculator() {
             { label: "Avalanche (highest APR first)", strategy: "avalanche" as const, isBetter: avalancheBetter, result: avalanche },
             { label: "Snowball (smallest balance first)", strategy: "snowball" as const, isBetter: !avalancheBetter, result: snowball },
           ].map(({ label, isBetter, result }) => (
-            <div key={label} className={`rounded-card border p-5 flex flex-col gap-3 transition-colors ${isBetter ? "border-success/40 bg-success/10" : "border-primary/20 bg-surface hover:bg-primary/5"}`}>
+            <div key={label} className={`rounded-card border p-5 flex flex-col gap-3 transition-colors ${isBetter ? "border-[var(--color-success)]/40 bg-[var(--color-success)]/10" : "border-[var(--color-primary)]/20 bg-[var(--color-surface)] hover:bg-[var(--color-primary)]/5"}`}>
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isBetter ? "text-success" : "text-primary"}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isBetter ? "text-[var(--color-success)]" : "text-[var(--color-text-primary)]"}>
                   {isBetter ? <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /> : <><circle cx="12" cy="12" r="10" /><path d="M8 12h8M12 8v8" /></>}
                 </svg>
-                <p className={`text-xs uppercase tracking-wider font-medium ${isBetter ? "text-success" : "text-primary"}`}>
+                <p className={`text-xs uppercase tracking-wider font-medium ${isBetter ? "text-[var(--color-success)]" : "text-[var(--color-text-primary)]"}`}>
                   {label}
                 </p>
               </div>
@@ -218,17 +214,17 @@ export function UkDebtPayoffCalculator() {
                 { label: "Total interest", value: formatGBP(result.totalInterest) },
                 { label: "Total paid", value: formatGBP(result.totalPaid) },
               ].map(({ label, value }) => (
-                <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                  <span className="text-sm text-secondary">{label}</span>
-                  <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+                <div key={label} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                  <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{value}</span>
                 </div>
               ))}
             </div>
           ))}
 
-          <div className="rounded-card border border-primary/20 bg-surface p-5 hover:bg-primary/5 transition-colors">
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 hover:bg-[var(--color-primary)]/5 transition-colors">
             <div className="flex items-center gap-2 mb-3">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <line x1="8" y1="6" x2="21" y2="6" />
                 <line x1="8" y1="12" x2="21" y2="12" />
                 <line x1="8" y1="18" x2="21" y2="18" />
@@ -236,16 +232,16 @@ export function UkDebtPayoffCalculator() {
                 <line x1="3" y1="12" x2="3.01" y2="12" />
                 <line x1="3" y1="18" x2="3.01" y2="18" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Payoff Order (Avalanche)</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Payoff Order (Avalanche)</p>
             </div>
             <div className="flex flex-col gap-2">
               {[...debts].sort((a, b) => b.apr - a.apr).map((d, i) => (
-                <div key={i} className="flex items-center justify-between hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
+                <div key={i} className="flex items-center justify-between hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-primary/10 text-xs flex items-center justify-center text-primary font-medium">{i + 1}</span>
-                    <span className="text-sm text-secondary">{d.name}</span>
+                    <span className="w-5 h-5 rounded-full bg-[var(--color-primary)]/10 text-xs flex items-center justify-center text-[var(--color-text-primary)] font-medium">{i + 1}</span>
+                    <span className="text-sm text-[var(--color-text-secondary)]">{d.name}</span>
                   </div>
-                  <span className="text-sm font-semibold text-primary">{d.apr}% APR</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-primary)]">{d.apr}% APR</span>
                 </div>
               ))}
             </div>

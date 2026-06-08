@@ -69,20 +69,20 @@ export function RealHourlyRateCalculator() {
   // ── Render ───────────────────────────────────────────────────────────────────
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-[var(--color-teal-10)] border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[rgba(20,184,166,0.10)] rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-teal-10)] border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-teal-10)] rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-teal-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-teal)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Real Hourly Rate Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Discover your true hourly rate after taxes and expenses</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Income</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Real Hourly Rate Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Discover your true hourly rate after taxes and expenses</p>
         </div>
       </div>
     </div>
@@ -90,7 +90,7 @@ export function RealHourlyRateCalculator() {
 
   const left = (
     <Card className="space-y-6">
-      <h2 className="font-serif text-xl text-primary">Your Details</h2>
+      <h2 className="font-serif text-xl text-[var(--color-text-primary)]">Your Details</h2>
 
       <InputField
         label="Annual salary / income"
@@ -157,9 +157,9 @@ export function RealHourlyRateCalculator() {
       />
 
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -173,7 +173,7 @@ export function RealHourlyRateCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
             Shares all {Object.keys(inputs).length} inputs via URL
           </p>
         )}
@@ -200,33 +200,33 @@ export function RealHourlyRateCalculator() {
       </div>
 
       <Card className="flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Hidden Cost Breakdown
         </p>
 
         {/* Hidden work hours */}
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Hidden work hours</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Hidden work hours</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatPercent(hiddenWorkHoursPercent, 0)} of your time
           </span>
         </div>
 
         {/* Divider */}
-        <div className="border-t border-primary/10" />
+        <div className="border-t border-[var(--color-primary)]/10" />
 
         {/* Annual work costs */}
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Annual work costs</span>
-          <span className="text-sm font-semibold text-warning tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Annual work costs</span>
+          <span className="text-sm font-semibold text-[var(--color-warning)] tabular-nums">
             {formatCurrency(annualWorkCosts)}/yr
           </span>
         </div>
 
         {/* Taxes on income */}
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Taxes on income</span>
-          <span className="text-sm font-semibold text-error tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Taxes on income</span>
+          <span className="text-sm font-semibold text-[var(--color-error)] tabular-nums">
             {formatCurrency(taxesOnIncome)}/yr
           </span>
         </div>

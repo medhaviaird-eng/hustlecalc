@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ISA_LIMITS } from "@/lib/uk-tax-data";
 import { UkSavingsInterestTaxCalculator } from "@/components/calculators/UkSavingsInterestTaxCalculator";
 import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
@@ -18,7 +19,7 @@ const faqItems = [
   },
   {
     question: "Can I avoid savings tax by moving money into an ISA?",
-    answer: "Yes — moving savings into an ISA shelters all future interest from Income Tax. The PSA is separate from ISAs, so even if your interest exceeds £1,000, you can protect your savings by using your ISA allowance. The 2024/25 ISA allowance is £20,000 per person, and any interest earned within an ISA is completely tax-free regardless of your marginal rate.",
+    answer: `Yes — moving savings into an ISA shelters all future interest from Income Tax. The PSA is separate from ISAs, so even if your interest exceeds £1,000, you can protect your savings by using your ISA allowance. The 2026-27 ISA allowance is £${ISA_LIMITS.stocksAndShares.toLocaleString()} per person, and any interest earned within an ISA is completely tax-free regardless of your marginal rate.`,
   },
   {
     question: "How is savings interest taxed if I am a basic-rate taxpayer earning above the PSA?",
@@ -48,31 +49,31 @@ export default function SavingsTaxCalculatorPage() {
         }}
       />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">🇬🇧 United Kingdom</span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">UK Savings Interest Tax Calculator</h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">UK Savings Interest Tax Calculator</h1>
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         See how much of your savings interest is tax-free under the Personal Savings Allowance, and how much tax you owe on the rest.
       </p>
       <div className="mb-16"><UkSavingsInterestTaxCalculator /></div>
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
         </div>
       </section>
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "ISA Calculator", slug: "isa-calculator" },
@@ -82,12 +83,12 @@ export default function SavingsTaxCalculatorPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

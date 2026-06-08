@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { INHERITANCE_TAX } from "@/lib/uk-tax-data";
 import { UkInheritanceTaxCalculator } from "@/components/calculators/UkInheritanceTaxCalculator";
 import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 
@@ -12,12 +13,12 @@ const faqItems = [
   {
     question: "What is the Inheritance Tax nil-rate band?",
     answer:
-      "The standard nil-rate band is £325,000, meaning the first £325k of your estate is tax-free. This has been frozen at this level since 2009 and will remain frozen until April 2028.",
+      `The standard nil-rate band is £${INHERITANCE_TAX.nilRateBand.toLocaleString()}, meaning the first £${INHERITANCE_TAX.nilRateBand.toLocaleString()} of your estate is tax-free. This has been frozen at this level since 2009 and will remain frozen until April 2028.`,
   },
   {
     question: "What is the residence nil-rate band?",
     answer:
-      "If you pass your home to direct descendants (children, grandchildren), you may get an additional £175,000 nil-rate band (2024-25). This is being phased in and is means-tested for estates over £2 million.",
+      `If you pass your home to direct descendants (children, grandchildren), you may get an additional £${INHERITANCE_TAX.residenceNilRateBand.toLocaleString()} nil-rate band (2026-27). This is being phased in and is means-tested for estates over £2 million.`,
   },
   {
     question: "How do tapered gifts work?",
@@ -27,7 +28,7 @@ const faqItems = [
   {
     question: "Can I reduce my IHT bill?",
     answer:
-      "Yes. Strategies include: making regular gifts from surplus income, using the annual exemption (£3,000/year), leaving 10%+ to charity for a reduced 36% rate, and making lifetime gifts. Consult a financial adviser for personalized advice.",
+      `Yes. Strategies include: making regular gifts from surplus income, using the annual exemption (£${INHERITANCE_TAX.annualGiftExemption.toLocaleString()}/year), leaving 10%+ to charity for a reduced ${(INHERITANCE_TAX.reducedRate * 100).toFixed(0)}% rate, and making lifetime gifts. Consult a financial adviser for personalized advice.`,
   },
 ];
 
@@ -54,15 +55,15 @@ export default function InheritanceTaxCalculatorPage() {
       />
 
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
 
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Inheritance Tax Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Estimate your potential Inheritance Tax (IHT) liability. Enter your estate value, any gifts made in the last 7 years, and charity donations to see your estimated IHT bill.
       </p>
 
@@ -71,16 +72,16 @@ export default function InheritanceTaxCalculatorPage() {
       </div>
 
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
@@ -88,7 +89,7 @@ export default function InheritanceTaxCalculatorPage() {
       </section>
 
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "Capital Gains Tax Calculator", slug: "capital-gains-tax-calculator" },
@@ -97,12 +98,12 @@ export default function InheritanceTaxCalculatorPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

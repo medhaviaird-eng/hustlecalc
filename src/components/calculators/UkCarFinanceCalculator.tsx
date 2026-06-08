@@ -7,6 +7,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { clampNumber, validateCurrency } from "@/lib/validation";
+import { MISC_RATES } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 function formatGBP2(n: number): string {
@@ -57,7 +58,7 @@ export function UkCarFinanceCalculator() {
   const leaseTotal = deposit + leaseMonthly * termMonths;
 
   const hpRemainingBalance = remainingBalanceHP(hpLoan, aprHP, termMonths, monthsIntoContract);
-  const hpSettlementFee = hpRemainingBalance * 0.01;
+  const hpSettlementFee = hpRemainingBalance * MISC_RATES.carHpSettlementFeeRate;
   const hpEarlySettlementCost = hpRemainingBalance + hpSettlementFee;
   const hpSavedBySettling = Math.max(0, hpTotal - (deposit + hpMonthly * monthsIntoContract + hpEarlySettlementCost));
 
@@ -68,12 +69,12 @@ export function UkCarFinanceCalculator() {
       <CalculatorActions calculatorName="UK Car Finance Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/20 rounded-full blur-3xl" />
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/15 rounded-full blur-2xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-warning/5 rounded-full blur-3xl" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/15 rounded-full blur-2xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-[var(--color-warning)]/5 rounded-full blur-3xl" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20 ring-1 ring-white/10">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20 ring-1 ring-white/10">
               <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8c-.2.4-.2.8-.2 1.3v3.7c0 .6.4 1 1 1h2"/>
                 <circle cx="7" cy="17" r="2"/>
@@ -81,9 +82,9 @@ export function UkCarFinanceCalculator() {
               </svg>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Vehicle Financing</p>
-              <h2 className="font-serif text-2xl text-primary mb-1">Car Finance Calculator</h2>
-              <p className="text-sm text-secondary leading-relaxed">Compare HP, PCP and leasing costs side by side to find the best option for your budget</p>
+              <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Vehicle Financing</p>
+              <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Car Finance Calculator</h2>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Compare HP, PCP and leasing costs side by side to find the best option for your budget</p>
             </div>
           </div>
         </div>
@@ -109,8 +110,8 @@ export function UkCarFinanceCalculator() {
             formatValue={(v) => `£${v.toLocaleString()} (${price > 0 ? ((v / price) * 100).toFixed(0) : 0}%)`}
           />
 
-          <div className="p-4 bg-surface border border-primary/20 rounded-card flex flex-col gap-3 hover:border-primary/30 transition-colors">
-            <p className="text-sm font-semibold text-primary">Hire Purchase (HP)</p>
+          <div className="p-4 bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card flex flex-col gap-3 hover:border-[var(--color-primary)]/30 transition-colors">
+            <p className="text-sm font-semibold text-[var(--color-text-primary)]">Hire Purchase (HP)</p>
             <SliderInput
               label="HP APR"
               value={aprHP}
@@ -131,8 +132,8 @@ export function UkCarFinanceCalculator() {
             />
           </div>
 
-          <div className="p-4 bg-surface border border-primary/20 rounded-card flex flex-col gap-3 hover:border-primary/30 transition-colors">
-            <p className="text-sm font-semibold text-primary">PCP (Personal Contract Plan)</p>
+          <div className="p-4 bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card flex flex-col gap-3 hover:border-[var(--color-primary)]/30 transition-colors">
+            <p className="text-sm font-semibold text-[var(--color-text-primary)]">PCP (Personal Contract Plan)</p>
             <SliderInput
               label="PCP GFV (% of price)"
               value={gfvPercent}
@@ -153,8 +154,8 @@ export function UkCarFinanceCalculator() {
             />
           </div>
 
-          <div className="p-4 bg-surface border border-primary/20 rounded-card flex flex-col gap-3 hover:border-primary/30 transition-colors">
-            <p className="text-sm font-semibold text-primary">Leasing</p>
+          <div className="p-4 bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card flex flex-col gap-3 hover:border-[var(--color-primary)]/30 transition-colors">
+            <p className="text-sm font-semibold text-[var(--color-text-primary)]">Leasing</p>
             <SliderInput
               label="Monthly lease payment"
               value={leaseMonthly}
@@ -166,13 +167,13 @@ export function UkCarFinanceCalculator() {
             />
           </div>
 
-          <div className="relative rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-4 hover:border-primary/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300 overflow-hidden">
-            <div className="absolute -top-4 -right-4 w-20 h-20 bg-warning/10 rounded-full blur-2xl" />
+          <div className="relative rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-4 hover:border-[var(--color-primary)]/30 hover:shadow-lg hover:scale-[1.01] transition-all duration-300 overflow-hidden">
+            <div className="absolute -top-4 -right-4 w-20 h-20 bg-[var(--color-warning)]/10 rounded-full blur-2xl" />
             <div className="relative flex items-center justify-between">
-              <p className="text-sm font-semibold text-primary">Early Settlement (HP)</p>
-              <button
+              <p className="text-sm font-semibold text-[var(--color-text-primary)]">Early Settlement (HP)</p>
+              <button type="button"
                 onClick={() => setShowEarlySettlement(!showEarlySettlement)}
-                className="text-xs text-primary hover:text-primary/80 underline"
+                className="text-xs text-[var(--color-text-primary)] hover:text-[var(--color-text-primary)]/80 underline"
               >
                 {showEarlySettlement ? 'Hide' : 'Show'}
               </button>
@@ -180,7 +181,7 @@ export function UkCarFinanceCalculator() {
 
             {showEarlySettlement && (
               <>
-                <div className="bg-warning/10 border border-warning/30 rounded p-3 text-xs text-warning">
+                <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded p-3 text-xs text-[var(--color-warning)]">
                   Most HP agreements allow early settlement. The amount owed is the remaining balance plus a settlement fee (typically 1-2 months interest, max 18 days interest).
                 </div>
                 <SliderInput
@@ -194,16 +195,16 @@ export function UkCarFinanceCalculator() {
                 />
                 {[
                   { label: "Remaining balance", value: formatGBP(Math.round(hpRemainingBalance)) },
-                  { label: "Settlement fee (1%)", value: formatGBP(Math.round(hpSettlementFee)), color: "text-warning" },
+                  { label: "Settlement fee (1%)", value: formatGBP(Math.round(hpSettlementFee)), color: "text-[var(--color-warning)]" },
                   { label: "Total settlement cost", value: formatGBP(Math.round(hpEarlySettlementCost)), bold: true },
-                  { label: "Saved vs completing contract", value: formatGBP(Math.round(hpSavedBySettling)), color: "text-success" },
+                  { label: "Saved vs completing contract", value: formatGBP(Math.round(hpSavedBySettling)), color: "text-[var(--color-success)]" },
                 ].map(({ label, value, color, bold }) => (
-                  <div key={label} className={`flex justify-between text-sm ${bold ? 'font-semibold border-t border-primary/10 pt-3' : ''}`}>
-                    <span className="text-secondary">{label}</span>
+                  <div key={label} className={`flex justify-between text-sm ${bold ? 'font-semibold border-t border-[var(--color-primary)]/10 pt-3' : ''}`}>
+                    <span className="text-[var(--color-text-secondary)]">{label}</span>
                     <span className={`font-medium ${color || ''}`}>{value}</span>
                   </div>
                 ))}
-                <p className="text-xs text-secondary">
+                <p className="text-xs text-[var(--color-text-secondary)]">
                   Note: Actual settlement amounts may vary. Check your credit agreement for exact terms.
                 </p>
               </>
@@ -213,7 +214,7 @@ export function UkCarFinanceCalculator() {
       }
       right={
         <>
-          <div className="rounded-2xl bg-gradient-to-br from-success via-success/95 to-success/90 p-6 shadow-xl shadow-success/20 hover:shadow-2xl hover:shadow-success/25 hover:scale-[1.02] transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-[var(--color-success)] via-success/95 to-[var(--color-success)]/90 p-6 shadow-xl shadow-[var(--color-success)]/20 hover:shadow-2xl hover:shadow-[var(--color-success)]/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label="Cheapest Option"
               value={formatGBP2(Math.min(hpTotal, pcpTotalHandback, leaseTotal))}
@@ -222,43 +223,43 @@ export function UkCarFinanceCalculator() {
             />
           </div>
 
-          <div className="rounded-2xl border-l-4 border-success/30 bg-gradient-to-br from-success/10 via-surface to-success/10 p-5 flex flex-col gap-3 hover:border-success/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+          <div className="rounded-2xl border-l-4 border-[var(--color-success)]/30 bg-gradient-to-br from-[var(--color-success)]/10 via-[var(--color-surface)] to-[var(--color-success)]/10 p-5 flex flex-col gap-3 hover:border-[var(--color-success)]/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-success to-success/80 flex items-center justify-center shadow-sm">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[var(--color-success)] to-[var(--color-success)]/80 flex items-center justify-center shadow-sm">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                   <path d="M9 12l2 2 4-4"/>
                 </svg>
               </div>
-              <p className="text-xs uppercase tracking-wider text-success font-semibold">Hire Purchase</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-success)] font-semibold">Hire Purchase</p>
             </div>
             {[
               { label: "Monthly payment", value: formatGBP2(hpMonthly) },
               { label: "Total cost", value: formatGBP(Math.round(hpTotal)) },
               { label: "Total interest", value: formatGBP(Math.round(hpTotalInterest)) },
             ].map(({ label, value }) => (
-              <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">{label}</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+              <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+                <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{value}</span>
               </div>
             ))}
-            <p className="text-xs text-success mt-1 flex items-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
+            <p className="text-xs text-[var(--color-success)] mt-1 flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-success)]">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               You own the car at end
             </p>
           </div>
 
-          <div className="rounded-2xl border-l-4 border-warning/30 bg-gradient-to-br from-warning/80 via-surface to-warning/40 p-5 flex flex-col gap-3 hover:border-warning/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+          <div className="rounded-2xl border-l-4 border-[var(--color-warning)]/30 bg-gradient-to-br from-[var(--color-warning)]/80 via-[var(--color-surface)] to-[var(--color-warning)]/40 p-5 flex flex-col gap-3 hover:border-[var(--color-warning)]/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center shadow-sm">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-sm">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <circle cx="12" cy="12" r="10"/>
                   <path d="M12 8v4M12 16h.01"/>
                 </svg>
               </div>
-              <p className="text-xs uppercase tracking-wider text-warning font-semibold">PCP</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-warning)] font-semibold">PCP</p>
             </div>
             {[
               { label: "Monthly payment", value: formatGBP2(pcpMonthly) },
@@ -266,41 +267,41 @@ export function UkCarFinanceCalculator() {
               { label: "Total (hand back)", value: formatGBP(Math.round(pcpTotalHandback)) },
               { label: "Total (pay GFV)", value: formatGBP(Math.round(pcpTotalWithBalloon)) },
             ].map(({ label, value }) => (
-              <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">{label}</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+              <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+                <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{value}</span>
               </div>
             ))}
-            <p className="text-xs text-warning mt-1 flex items-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
+            <p className="text-xs text-[var(--color-warning)] mt-1 flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-warning)]">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               Return = no ownership. Pay GFV = you own it.
             </p>
           </div>
 
-          <div className="rounded-2xl border-l-4 border-info/30 bg-gradient-to-br from-info/80 via-surface to-info/40 p-5 flex flex-col gap-3 hover:border-blue-500/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+          <div className="rounded-2xl border-l-4 border-[var(--color-info)]/30 bg-gradient-to-br from-[var(--color-info)]/80 via-[var(--color-surface)] to-[var(--color-info)]/40 p-5 flex flex-col gap-3 hover:border-[var(--color-info)]/50 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[var(--color-teal)] to-[var(--color-teal)] flex items-center justify-center shadow-sm">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8c-.2.4-.2.8-.2 1.3v3.7c0 .6.4 1 1 1h2"/>
                   <circle cx="7" cy="17" r="2"/>
                   <circle cx="17" cy="17" r="2"/>
                 </svg>
               </div>
-              <p className="text-xs uppercase tracking-wider text-info font-semibold">Leasing</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-info)] font-semibold">Leasing</p>
             </div>
             {[
               { label: "Monthly payment", value: formatGBP2(leaseMonthly) },
               { label: "Total cost (with deposit)", value: formatGBP(Math.round(leaseTotal)) },
             ].map(({ label, value }) => (
-              <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">{label}</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+              <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+                <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{value}</span>
               </div>
             ))}
-            <p className="text-xs text-info mt-1 flex items-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
+            <p className="text-xs text-[var(--color-info)] mt-1 flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-info)]">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               Return car at end. No ownership. Mileage limits apply.

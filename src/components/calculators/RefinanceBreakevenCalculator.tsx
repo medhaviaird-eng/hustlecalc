@@ -94,20 +94,20 @@ export function RefinanceBreakevenCalculator() {
   const notRecommended = monthlySavings <= 0 || !breakevenMonths;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-sky-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-sky-500/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-teal)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-teal)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-sky-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-teal)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20 text-white">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3 9.5L12 4l9 5.5v9.5a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.5z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M9 21v-6h6v6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M3 9.5L12 4l9 5.5v9.5a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.5z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M9 21v-6h6v6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Debt</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Refinance Breakeven Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">See when refinancing your loan pays off</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Debt</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Refinance Breakeven Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">See when refinancing your loan pays off</p>
         </div>
       </div>
     </div>
@@ -117,7 +117,7 @@ export function RefinanceBreakevenCalculator() {
     <div className="flex flex-col gap-7">
       {/* Presets */}
       <div>
-        <p className="text-xs uppercase tracking-widest text-secondary font-medium mb-2">
+        <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] font-medium mb-2">
           Quick Presets
         </p>
         <div className="flex flex-wrap gap-2">
@@ -136,7 +136,7 @@ export function RefinanceBreakevenCalculator() {
 
       {/* Loan details */}
       <div className="flex flex-col gap-4">
-        <p className="text-xs uppercase tracking-widest text-secondary font-medium">
+        <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] font-medium">
           Current Loan
         </p>
 
@@ -173,10 +173,10 @@ export function RefinanceBreakevenCalculator() {
         />
       </div>
 
-      <div className="border-t border-primary/10" />
+      <div className="border-t border-[var(--color-primary)]/10" />
 
       <div className="flex flex-col gap-4">
-        <p className="text-xs uppercase tracking-widest text-secondary font-medium">
+        <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] font-medium">
           New Loan Terms
         </p>
 
@@ -192,7 +192,7 @@ export function RefinanceBreakevenCalculator() {
 
         {/* New loan term dropdown */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-primary" htmlFor="new-term">
+          <label className="text-sm font-medium text-[var(--color-text-primary)]" htmlFor="new-term">
             New loan term
           </label>
           <div className="relative flex items-center">
@@ -200,13 +200,13 @@ export function RefinanceBreakevenCalculator() {
               id="new-term"
               value={newTermYears}
               onChange={(e) => setNewTermYears(Number(e.target.value))}
-              className="w-full h-[52px] rounded-input border border-primary/20 bg-surface px-4 pr-10 text-base text-primary appearance-none cursor-pointer focus:outline-none focus:border-primary focus:shadow-input transition-colors duration-200"
+              className="w-full h-[52px] rounded-input border border-[var(--color-primary)]/20 bg-[var(--color-surface)] px-4 pr-10 text-base text-[var(--color-text-primary)] appearance-none cursor-pointer focus:outline-none focus:border-[var(--color-primary)] focus:shadow-input transition-colors duration-200"
             >
               <option value={15}>15 years</option>
               <option value={20}>20 years</option>
               <option value={30}>30 years</option>
             </select>
-            <span className="absolute right-3.5 text-secondary pointer-events-none">
+            <span className="absolute right-3.5 text-[var(--color-text-secondary)] pointer-events-none">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                 <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -228,9 +228,9 @@ export function RefinanceBreakevenCalculator() {
 
       {/* Share */}
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -244,7 +244,7 @@ export function RefinanceBreakevenCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">Shares all inputs via URL</p>
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">Shares all inputs via URL</p>
         )}
       </div>
     </div>
@@ -254,22 +254,22 @@ export function RefinanceBreakevenCalculator() {
     <div className="flex flex-col gap-4">
       {/* YES / NO badge */}
       {notRecommended ? (
-        <div className="rounded-card border border-error/30 bg-error/5 p-5 text-center">
-          <span className="inline-block text-sm font-semibold px-3 py-1 rounded-full bg-error/10 text-error mb-2">
+        <div className="rounded-card border border-[var(--color-error)]/30 bg-[var(--color-error)]/5 p-5 text-center">
+          <span className="inline-block text-sm font-semibold px-3 py-1 rounded-full bg-[var(--color-error)]/10 text-[var(--color-error)] mb-2">
             NOT Recommended
           </span>
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-[var(--color-text-secondary)]">
             {paymentIncreases
               ? `New payment would be ${formatCurrency(newMonthly - currentMonthly)} MORE per month`
               : "Refinancing does not appear to save you money with these terms."}
           </p>
         </div>
       ) : (
-        <div className="rounded-card border border-success/30 bg-success/5 p-5 text-center">
-          <span className="inline-block text-sm font-semibold px-3 py-1 rounded-full bg-success/10 text-success mb-2">
+        <div className="rounded-card border border-[var(--color-success)]/30 bg-[var(--color-success)]/5 p-5 text-center">
+          <span className="inline-block text-sm font-semibold px-3 py-1 rounded-full bg-[var(--color-success)]/10 text-[var(--color-success)] mb-2">
             {results.isWorthIt ? "Yes — Refinance" : "No — Wait"}
           </span>
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-[var(--color-text-secondary)]">
             {results.isWorthIt
               ? `Breakeven in ${breakevenMonths} months — refinancing pays off`
               : `Breakeven takes ${breakevenMonths} months — longer than the new loan term`}
@@ -305,14 +305,14 @@ export function RefinanceBreakevenCalculator() {
 
       {/* Payment increase warning */}
       {paymentIncreases && (
-        <div className="rounded-card border border-error/30 bg-error/5 p-5">
-          <p className="text-xs uppercase tracking-wider text-error font-medium mb-2">
+        <div className="rounded-card border border-[var(--color-error)]/30 bg-[var(--color-error)]/5 p-5">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-error)] font-medium mb-2">
             Payment Warning
           </p>
-          <p className="font-serif text-xl text-error leading-tight">
+          <p className="font-serif text-xl text-[var(--color-error)] leading-tight">
             +{formatCurrency(newMonthly - currentMonthly)}/month
           </p>
-          <p className="text-xs text-secondary mt-1">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1">
             New payment would be higher — refinancing is not recommended in this scenario.
           </p>
         </div>
@@ -337,8 +337,8 @@ export function RefinanceBreakevenCalculator() {
       />
 
       {/* Breakdown */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-4">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-4">
           Full Breakdown
         </p>
         <div className="flex flex-col gap-2.5">
@@ -371,14 +371,14 @@ export function RefinanceBreakevenCalculator() {
             },
           ].map((row) => (
             <div key={row.label} className="flex items-center justify-between">
-              <span className="text-sm text-secondary">{row.label}</span>
+              <span className="text-sm text-[var(--color-text-secondary)]">{row.label}</span>
               <span
                 className={`text-sm font-semibold tabular-nums ${
                   row.highlight
-                    ? "text-success"
+                    ? "text-[var(--color-success)]"
                     : row.danger
-                    ? "text-error"
-                    : "text-primary"
+                    ? "text-[var(--color-error)]"
+                    : "text-[var(--color-text-primary)]"
                 }`}
               >
                 {row.value}

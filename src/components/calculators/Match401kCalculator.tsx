@@ -112,19 +112,19 @@ export function Match401kCalculator() {
   const isMissingMatch = matchCapUncaptured > 0;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-green-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-success)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-success)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-green-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-success)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">401k Match Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">See how employer 401k matching grows your retirement savings</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">401k Match Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">See how employer 401k matching grows your retirement savings</p>
         </div>
       </div>
     </div>
@@ -201,15 +201,15 @@ export function Match401kCalculator() {
         min={18}
         max={60}
         step={1}
-        formatValue={(v) => `${v} years old`}
+        formatValue={(v) => `${v} year${v !== 1 ? "s" : ""} old`}
         helper={yearsToRetirement > 0 ? `${yearsToRetirement} years to age 65` : "At or past age 65"}
       />
 
       {/* Share button */}
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -223,7 +223,7 @@ export function Match401kCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
             Shares all inputs via URL
           </p>
         )}
@@ -247,19 +247,19 @@ export function Match401kCalculator() {
 
       {/* Warning: what's being left on the table */}
       {isMissingMatch && (
-        <div className="rounded-card border border-error/30 bg-error/5 px-5 py-4">
+        <div className="rounded-card border border-[var(--color-error)]/30 bg-[var(--color-error)]/5 px-5 py-4">
           <div className="flex items-start gap-3">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5 text-error" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5 text-[var(--color-error)]" aria-hidden="true">
               <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
               <path d="M8 4v5M8 10.5v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
             <div>
-              <p className="text-sm font-semibold text-error mb-0.5">
+              <p className="text-sm font-semibold text-[var(--color-error)] mb-0.5">
                 Leaving {formatCurrency(matchCapUncaptured)}/yr on the table
               </p>
-              <p className="text-xs text-secondary leading-relaxed">
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
                 At your current {contribPct}% contribution, your employer only matches up to {maxMatchPct}% of your salary. Contribute at least{" "}
-                <span className="font-semibold text-error">{fullMatchContribPct}%</span> to capture the full match.
+                <span className="font-semibold text-[var(--color-error)]">{fullMatchContribPct}%</span> to capture the full match.
               </p>
             </div>
           </div>
@@ -292,18 +292,18 @@ export function Match401kCalculator() {
       )}
 
       {/* Visual: contribution level vs full match */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Your Contribution Level
         </p>
 
         {/* Current vs full match bar */}
         <div className="space-y-2">
-          <div className="flex justify-between text-xs text-secondary mb-1">
+          <div className="flex justify-between text-xs text-[var(--color-text-secondary)] mb-1">
             <span>Your contribution</span>
-            <span className="font-medium text-primary">{contribPct}%</span>
+            <span className="font-medium text-[var(--color-text-primary)]">{contribPct}%</span>
           </div>
-          <div className="w-full bg-primary/10 rounded-full h-3 overflow-hidden">
+          <div className="w-full bg-[var(--color-primary)]/10 rounded-full h-3 overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{
@@ -312,9 +312,9 @@ export function Match401kCalculator() {
               }}
             />
           </div>
-          <div className="flex justify-between text-xs text-secondary mt-1">
+          <div className="flex justify-between text-xs text-[var(--color-text-secondary)] mt-1">
             <span>Full match capture</span>
-            <span className="font-medium text-primary">
+            <span className="font-medium text-[var(--color-text-primary)]">
               {isMissingMatch
                 ? `${Math.round((contribPct / maxMatchPct) * 100)}% of match`
                 : "100% — full match!"}
@@ -322,23 +322,23 @@ export function Match401kCalculator() {
           </div>
         </div>
 
-        <div className="border-t border-primary/10 pt-3 flex flex-col gap-2">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex flex-col gap-2">
           <div className="flex items-start justify-between gap-3">
-            <span className="text-sm text-secondary">Employer contributes</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+            <span className="text-sm text-[var(--color-text-secondary)]">Employer contributes</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(employerContrib)}/yr
             </span>
           </div>
           <div className="flex items-start justify-between gap-3">
-            <span className="text-sm text-secondary">Full match cap</span>
-            <span className="text-sm font-semibold text-secondary tabular-nums">
+            <span className="text-sm text-[var(--color-text-secondary)]">Full match cap</span>
+            <span className="text-sm font-semibold text-[var(--color-text-secondary)] tabular-nums">
               {formatCurrency(matchCap)}/yr
             </span>
           </div>
           {isMissingMatch && (
             <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-error font-medium">Missing out on</span>
-              <span className="text-sm font-bold text-error tabular-nums">
+              <span className="text-sm text-[var(--color-error)] font-medium">Missing out on</span>
+              <span className="text-sm font-bold text-[var(--color-error)] tabular-nums">
                 {formatCurrency(matchCapUncaptured)}/yr
               </span>
             </div>
@@ -348,12 +348,12 @@ export function Match401kCalculator() {
 
       {/* Info */}
       {!isMissingMatch && (
-        <div className="rounded-card border border-success/30 bg-success/5 px-5 py-4">
+        <div className="rounded-card border border-[var(--color-success)]/30 bg-[var(--color-success)]/5 px-5 py-4">
           <div className="flex items-start gap-3">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5 text-success" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="flex-shrink-0 mt-0.5 text-[var(--color-success)]" aria-hidden="true">
               <path d="M2 8.5l4 4 8-8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
               You're capturing the full employer match — that's the most important financial
               decision you can make before maxing out other accounts.
             </p>

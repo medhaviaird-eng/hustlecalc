@@ -8,6 +8,7 @@ import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP2 } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
+import { HMRC_THRESHOLDS } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 const MID_RATES: Record<string, number> = {
@@ -106,13 +107,13 @@ export function UkRemittanceCalculator() {
       <CalculatorActions calculatorName="Remittance" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-            <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-            <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
             <div className="relative flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <path d="M21 4H3a1 1 0 00-1 1v14a1 1 0 001 1h18a1 1 0 001-1V5a1 1 0 00-1-1z" />
                   <path d="M1 10h22" />
@@ -121,9 +122,9 @@ export function UkRemittanceCalculator() {
                 </svg>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-widest text-secondary mb-1">International Transfers</p>
-                <h2 className="font-serif text-2xl text-primary mb-1">Remittance Calculator</h2>
-                <p className="text-sm text-secondary leading-relaxed">Compare provider costs and exchange rates for international transfers</p>
+                <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">International Transfers</p>
+                <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Remittance Calculator</h2>
+                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Compare provider costs and exchange rates for international transfers</p>
               </div>
             </div>
           </div>
@@ -155,7 +156,7 @@ export function UkRemittanceCalculator() {
                 { value: "instant", label: "Instant (minutes)" },
               ]}
             />
-            <div className="bg-surface rounded-card border border-primary/20 p-4 text-xs text-secondary leading-relaxed">
+            <div className="bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-4 text-xs text-[var(--color-text-secondary)] leading-relaxed">
               <p><strong>Mid-market rate</strong> is the interbank exchange rate — the true, unmanipulated rate without any provider markup. All providers add their margin on top.</p>
               <p className="mt-2"><strong>Spread cost</strong> is the hidden fee built into the exchange rate itself, not shown as a separate charge.</p>
             </div>
@@ -176,15 +177,15 @@ export function UkRemittanceCalculator() {
               variant="primary"
             />
             {savings > 0.01 && (
-              <div className="rounded-card border border-success/40 bg-success/10 p-5 flex flex-col gap-2 hover:bg-success/20 transition-colors duration-200">
+              <div className="rounded-card border border-[var(--color-success)]/40 bg-[var(--color-success)]/10 p-5 flex flex-col gap-2 hover:bg-[var(--color-success)]/20 transition-colors duration-200">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="w-4 h-4 text-[var(--color-success)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-success font-medium">Savings vs worst option</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-success)] font-medium">Savings vs worst option</p>
                 </div>
-                <p className="text-xl font-bold text-success tabular-nums">{formatGBP2(savings)}</p>
-                <p className="text-xs text-success">
+                <p className="text-xl font-bold text-[var(--color-success)] tabular-nums">{formatGBP2(savings)}</p>
+                <p className="text-xs text-[var(--color-success)]">
                   {best.opt.label} saves {formatGBP2(savings)} compared to {worst.opt.label}
                 </p>
               </div>
@@ -194,35 +195,35 @@ export function UkRemittanceCalculator() {
       />
 
       {/* Comparison table */}
-      <div className="overflow-x-auto rounded-card border border-primary/20 hover:shadow-card transition-shadow duration-200">
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-primary/10 bg-surface">
-          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <div className="overflow-x-auto rounded-card border border-[var(--color-primary)]/20 hover:shadow-card transition-shadow duration-200">
+        <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--color-primary)]/10 bg-[var(--color-surface)]">
+          <svg className="w-4 h-4 text-[var(--color-text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          <span className="text-xs uppercase tracking-wider font-medium text-primary">Provider Comparison</span>
+          <span className="text-xs uppercase tracking-wider font-medium text-[var(--color-text-primary)]">Provider Comparison</span>
         </div>
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-surface">
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wider font-medium text-primary">Provider</th>
-              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-primary">Rate applied</th>
-              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-primary">Transfer fee</th>
-              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-primary">Spread cost</th>
-              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-primary">You get {sym}</th>
-              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-primary">Total cost (GBP)</th>
+            <tr className="bg-[var(--color-surface)]">
+              <th className="text-left px-4 py-3 text-xs uppercase tracking-wider font-medium text-[var(--color-text-primary)]">Provider</th>
+              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-[var(--color-text-primary)]">Rate applied</th>
+              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-[var(--color-text-primary)]">Transfer fee</th>
+              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-[var(--color-text-primary)]">Spread cost</th>
+              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-[var(--color-text-primary)]">You get {sym}</th>
+              <th className="text-right px-4 py-3 text-xs uppercase tracking-wider font-medium text-[var(--color-text-primary)]">Total cost (GBP)</th>
             </tr>
           </thead>
           <tbody>
             {results.map((r, i) => {
               const isBest = r.opt.provider === best.opt.provider && r.opt.spreadPct === best.opt.spreadPct;
               return (
-                <tr key={i} className={`${isBest ? "bg-success/10" : "border-t border-primary/10"} hover:bg-primary/5 transition-colors duration-150`}>
-                  <td className="px-4 py-3 font-medium text-primary">{isBest && <span className="mr-1">★</span>}{r.opt.label}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-secondary">{r.effectiveRate.toFixed(4)}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-secondary">{r.flatFeeGBP > 0 ? formatGBP2(r.flatFeeGBP) : "—"}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-secondary">{r.spreadCostGBP > 0.01 ? formatGBP2(r.spreadCostGBP) : "—"}</td>
-                  <td className="px-4 py-3 text-right font-semibold text-primary tabular-nums">{sym}{r.destinationAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                  <td className={`px-4 py-3 text-right tabular-nums font-semibold ${isBest ? "text-success" : "text-error"}`}>{formatGBP2(r.totalCostGBP)}</td>
+                <tr key={i} className={`${isBest ? "bg-[var(--color-success)]/10" : "border-t border-[var(--color-primary)]/10"} hover:bg-[var(--color-primary)]/5 transition-colors duration-150`}>
+                  <td className="px-4 py-3 font-medium text-[var(--color-text-primary)]">{isBest && <span className="mr-1">★</span>}{r.opt.label}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-[var(--color-text-secondary)]">{r.effectiveRate.toFixed(4)}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-[var(--color-text-secondary)]">{r.flatFeeGBP > 0 ? formatGBP2(r.flatFeeGBP) : "—"}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-[var(--color-text-secondary)]">{r.spreadCostGBP > 0.01 ? formatGBP2(r.spreadCostGBP) : "—"}</td>
+                  <td className="px-4 py-3 text-right font-semibold text-[var(--color-text-primary)] tabular-nums">{sym}{r.destinationAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  <td className={`px-4 py-3 text-right tabular-nums font-semibold ${isBest ? "text-[var(--color-success)]" : "text-[var(--color-error)]"}`}>{formatGBP2(r.totalCostGBP)}</td>
                 </tr>
               );
             })}
@@ -231,8 +232,8 @@ export function UkRemittanceCalculator() {
       </div>
 
       {/* Info box */}
-      <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
-        <p className="text-xs text-warning leading-relaxed">
+      <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/40 rounded-card p-4">
+        <p className="text-xs text-[var(--color-warning)] leading-relaxed">
           <strong>Wise:</strong> charges a transparent flat fee and uses the mid-market rate — no hidden spread. Usually the cheapest for most transfers. Wise is regulated by the FCA.
           <br /><br />
           <strong>Revolut:</strong> free tier (£500/month) uses the mid-market rate. Above that, a spread is applied (0.5% standard, 1% above £1,000/month). The effective rate depends on your subscription tier and transfer volume.
@@ -241,7 +242,7 @@ export function UkRemittanceCalculator() {
           <br /><br />
           <strong>Western Union / Remitly:</strong> competitive for cash pickup locations but generally more expensive than Wise for bank-account transfers.
           <br /><br />
-          <strong>HMRC gift rules:</strong> if you are gifting money overseas, be aware of overseas transfer rules. For regular remittances from the UK you may need to complete an FB92 customs declaration for amounts over £10,000.
+          <strong>HMRC gift rules:</strong> if you are gifting money overseas, be aware of overseas transfer rules. For regular remittances from the UK you may need to complete an FB92 customs declaration for amounts over {formatGBP2(HMRC_THRESHOLDS.fb92CashDeclaration)}.
         </p>
       </div>
     </>

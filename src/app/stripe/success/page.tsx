@@ -66,10 +66,10 @@ function SuccessContent() {
               </svg>
             </div>
           </div>
-          <h1 className="font-serif text-3xl text-primary mb-3">
+          <h1 className="font-serif text-3xl text-[var(--color-text-primary)] mb-3">
             Verifying your subscription...
           </h1>
-          <p className="text-secondary text-base">
+          <p className="text-[var(--color-text-secondary)] text-base">
             Please wait while we confirm your payment.
           </p>
         </div>
@@ -88,10 +88,10 @@ function SuccessContent() {
               </svg>
             </div>
           </div>
-          <h1 className="font-serif text-3xl text-primary mb-3">
+          <h1 className="font-serif text-3xl text-[var(--color-text-primary)] mb-3">
             Something went wrong
           </h1>
-          <p className="text-secondary text-base mb-8">
+          <p className="text-[var(--color-text-secondary)] text-base mb-8">
             We could not verify your payment. Please contact support or try again.
           </p>
           <a href="/pricing" className="btn-primary">Back to Pricing</a>
@@ -110,14 +110,14 @@ function SuccessContent() {
             </svg>
           </div>
         </div>
-        <h1 className="font-serif text-3xl text-primary mb-3">
+        <h1 className="font-serif text-3xl text-[var(--color-text-primary)] mb-3">
           Welcome to Pro!
         </h1>
-        <p className="text-secondary text-base mb-8">
+        <p className="text-[var(--color-text-secondary)] text-base mb-8">
           Your subscription is active. You now have full access to all Pro calculators.
         </p>
-        <div className="bg-surface border border-primary/10 rounded-lg p-6 mb-8">
-          <p className="text-sm text-secondary mb-4">
+        <div className="bg-[var(--color-surface)] border border-[var(--color-primary)]/10 rounded-lg p-6 mb-8">
+          <p className="text-sm text-[var(--color-text-secondary)] mb-4">
             Redirecting to home in a few seconds...
           </p>
           <div className="flex justify-center">
@@ -135,7 +135,7 @@ export default function SuccessPage() {
   return (
     <Suspense fallback={
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <p className="text-secondary">Loading...</p>
+        <p className="text-[var(--color-text-secondary)]">Loading...</p>
       </div>
     }>
       <SuccessContent />

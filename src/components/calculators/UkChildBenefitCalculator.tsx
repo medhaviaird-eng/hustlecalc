@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { InputField } from "@/components/ui/InputField";
@@ -15,14 +15,6 @@ export function UkChildBenefitCalculator() {
   const [numChildren, setNumChildren] = useState(2);
   const [householdIncome, setHouseholdIncome] = useState(65000);
 
-  // API result state
-  const [apiResult, setApiResult] = useState<{
-    grossBenefit: number; annualClawback: number; netBenefit: number;
-    monthlyNet: number; clawbackPercent: number;
-  } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-
   const firstChildRate = CHILD_BENEFIT_RATES.firstChild;
   const additionalChildRate = CHILD_BENEFIT_RATES.additionalChild;
   const hctcThreshold = CHILD_BENEFIT_RATES.hctcThreshold;
@@ -35,18 +27,18 @@ export function UkChildBenefitCalculator() {
   const incomeOverThreshold = Math.max(0, householdIncome - hctcThreshold);
   const clawbackBand = hctcCutoff - hctcThreshold;
   const clawbackPercentPerHundred = clawbackBand > 0
-    ? Math.min(1, (Math.ceil(incomeOverThreshold / 100) * 100) / clawbackBand * hctcRate)
+    ? Math.min(1, incomeOverThreshold / clawbackBand * hctcRate)
     : (householdIncome >= hctcCutoff ? 1 : 0);
   const annualClawback = grossBenefit * clawbackPercentPerHundred;
   const netBenefit = Math.max(0, grossBenefit - annualClawback);
   const monthlyNet = netBenefit / 12;
 
-  // Use API result when available, fall back to client computation
-  const displayGrossBenefit = apiResult?.grossBenefit ?? grossBenefit;
-  const displayAnnualClawback = apiResult?.annualClawback ?? annualClawback;
-  const displayNetBenefit = apiResult?.netBenefit ?? netBenefit;
-  const displayMonthlyNet = apiResult?.monthlyNet ?? monthlyNet;
-  const displayClawbackPercentPerHundred = apiResult ? (apiResult.annualClawback / Math.max(1, apiResult.grossBenefit)) * 100 : clawbackPercentPerHundred * 100;
+  // Client-side computed values
+  const displayGrossBenefit = grossBenefit;
+  const displayAnnualClawback = annualClawback;
+  const displayNetBenefit = netBenefit;
+  const displayMonthlyNet = monthlyNet;
+  const displayClawbackPercentPerHundred = clawbackPercentPerHundred * 100;
 
   const resultsSummary = `Children: ${numChildren} | Income: ${formatGBP(householdIncome)} | Net benefit: ${formatGBP(Math.round(displayNetBenefit))}/yr`;
 
@@ -58,36 +50,18 @@ export function UkChildBenefitCalculator() {
     netAnnual: displayNetBenefit,
   };
 
-  // API call for server-side computation and rate limiting
-  useEffect(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-    fetch("/api/uk-tax/child-benefit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ householdIncome, numChildren }),
-      signal: controller.signal,
-    })
-      .then((res) => { if (!res.ok) throw new Error("API error"); return res.json(); })
-      .then((data) => { if (!controller.signal.aborted) setApiResult(data); })
-      .catch((err) => { if (err.name === "AbortError") return; }).finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
-    return () => controller.abort();
-  }, [householdIncome, numChildren]);
-
   return (
     <>
       <CalculatorActions calculatorName="UK Child Benefit Calculator" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-rose-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-rose-500/30 rounded-full" />
-          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-rose)]/10 border border-[var(--color-primary)]/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-rose)]/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-rose)]/30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-rose)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                 <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
                 <circle cx="9" cy="7" r="4" />
@@ -95,16 +69,9 @@ export function UkChildBenefitCalculator() {
               </svg>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Family Support</p>
-              <div className="flex items-center gap-2">
-                <h2 className="font-serif text-2xl text-primary mb-1">Child Benefit Calculator</h2>
-                {isLoading && (
-                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
-                    syncing
-                  </span>
-                )}
-              </div>
-              <p className="text-sm text-secondary leading-relaxed">Calculate your child benefit and see any HCTC clawback</p>
+              <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Family Support</p>
+              <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Child Benefit Calculator</h2>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate your child benefit and see any HCTC clawback</p>
             </div>
           </div>
         </div>
@@ -130,26 +97,26 @@ export function UkChildBenefitCalculator() {
             }}
             helper="The higher earner's income. If you're the only earner, this is your income."
           />
-          <div className="bg-warning/10 border border-warning/20 rounded-card p-4 hover:bg-warning/20 hover:border-warning/40 hover:shadow-md transition-all duration-300">
+          <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/20 rounded-card p-4 hover:bg-[var(--color-warning)]/20 hover:border-[var(--color-warning)]/40 hover:shadow-md transition-all duration-300">
             <div className="flex items-start gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-warning)] mt-0.5 flex-shrink-0">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v4M12 16h.01" />
               </svg>
-              <p className="text-xs text-warning leading-relaxed">
-                <strong>2024-25 Child Benefit:</strong> {formatGBP(firstChildRate)}/yr for first child, {formatGBP(additionalChildRate)}/yr for each additional child. The "tax charge" (HCTC taper) claws back {Math.round(hctcRate * 100)}% of child benefit for every £100 your income exceeds {formatGBP(hctcThreshold)} — fully clawed back at {formatGBP(hctcCutoff)}+.
+              <p className="text-xs text-[var(--color-warning)] leading-relaxed">
+                <strong>2026-27 Child Benefit:</strong> {formatGBP(firstChildRate)}/yr for first child, {formatGBP(additionalChildRate)}/yr for each additional child. The "tax charge" (HCTC taper) claws back {Math.round(hctcRate * 100)}% of child benefit for every £100 your income exceeds {formatGBP(hctcThreshold)} — fully clawed back at {formatGBP(hctcCutoff)}+.
               </p>
             </div>
           </div>
           {householdIncome > hctcCutoff && (
-            <div className="bg-error/10 border border-error/20 rounded-card p-4 hover:bg-error/20 hover:border-error/40 hover:shadow-md transition-all duration-300">
+            <div className="bg-[var(--color-error)]/10 border border-[var(--color-error)]/20 rounded-card p-4 hover:bg-[var(--color-error)]/20 hover:border-[var(--color-error)]/40 hover:shadow-md transition-all duration-300">
               <div className="flex items-start gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error mt-0.5 flex-shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-error)] mt-0.5 flex-shrink-0">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="15" y1="9" x2="9" y2="15" />
                   <line x1="9" y1="9" x2="15" y2="15" />
                 </svg>
-                <p className="text-xs text-error leading-relaxed">
+                <p className="text-xs text-[var(--color-error)] leading-relaxed">
                   <strong>Full clawback:</strong> At {formatGBP(householdIncome)}/yr, HMRC will reclaim all {formatGBP(displayGrossBenefit)}/yr of child benefit through your tax return. You're effectively paying the charge to HMRC.
                 </p>
               </div>
@@ -168,47 +135,47 @@ export function UkChildBenefitCalculator() {
           {displayAnnualClawback > 0 && (
             <TaxBreakdownChart data={childBenefitChartData} grossAnnual={Math.round(displayGrossBenefit)} />
           )}
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/40 transition-all duration-300">
             <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                 <line x1="16" y1="2" x2="16" y2="6" />
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Child Benefit Breakdown</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Child Benefit Breakdown</p>
             </div>
-            <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-              <span className="text-sm text-secondary">First child ({formatGBP(firstChildRate)}/yr)</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(firstChild)}</span>
+            <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+              <span className="text-sm text-[var(--color-text-secondary)]">First child ({formatGBP(firstChildRate)}/yr)</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(firstChild)}</span>
             </div>
             {additionalChildren > 0 && (
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">{numChildren - 1}× additional ({formatGBP(additionalChildRate)}/yr)</span>
-                <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(additionalChildren)}</span>
+              <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                <span className="text-sm text-[var(--color-text-secondary)]">{numChildren - 1}× additional ({formatGBP(additionalChildRate)}/yr)</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(additionalChildren)}</span>
               </div>
             )}
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Gross annual benefit</span>
-              <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(displayGrossBenefit)}</span>
+            <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+              <span className="text-sm font-semibold text-[var(--color-text-primary)]">Gross annual benefit</span>
+              <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">{formatGBP(displayGrossBenefit)}</span>
             </div>
             {displayAnnualClawback > 0 && (
-              <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                <span className="text-sm text-secondary">HCTC clawback ({Math.round(displayClawbackPercentPerHundred)}%)</span>
-                <span className="text-sm font-semibold text-error tabular-nums">-{formatGBP(Math.round(displayAnnualClawback))}</span>
+              <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                <span className="text-sm text-[var(--color-text-secondary)]">HCTC clawback ({Math.round(displayClawbackPercentPerHundred)}%)</span>
+                <span className="text-sm font-semibold text-[var(--color-error)] tabular-nums">-{formatGBP(Math.round(displayAnnualClawback))}</span>
               </div>
             )}
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Net annual benefit</span>
-              <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(displayNetBenefit))}</span>
+            <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+              <span className="text-sm font-semibold text-[var(--color-text-primary)]">Net annual benefit</span>
+              <span className="text-sm font-bold text-[var(--color-success)] tabular-nums">{formatGBP(Math.round(displayNetBenefit))}</span>
             </div>
           </div>
-          <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/40 transition-all duration-300">
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/40 transition-all duration-300">
             <div className="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">HCTC Taper at Your Income</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">HCTC Taper at Your Income</p>
             </div>
             {[
               { income: 55000, label: "£55,000 — below taper" },
@@ -221,9 +188,9 @@ export function UkChildBenefitCalculator() {
               const clawback = grossBenefit * pct;
               const net = grossBenefit - clawback;
               return (
-                <div key={income} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                  <span className="text-sm text-secondary">{label}</span>
-                  <span className={`text-sm font-semibold tabular-nums ${income === householdIncome ? "text-primary" : "text-secondary"}`}>
+                <div key={income} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                  <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                  <span className={`text-sm font-semibold tabular-nums ${income === householdIncome ? "text-[var(--color-text-primary)]" : "text-[var(--color-text-secondary)]"}`}>
                     {formatGBP(Math.round(net))}
                   </span>
                 </div>

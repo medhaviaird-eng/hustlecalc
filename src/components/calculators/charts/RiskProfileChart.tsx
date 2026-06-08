@@ -18,8 +18,8 @@ interface RiskProfileChartProps {
 
 export function RiskProfileChart({ data }: RiskProfileChartProps) {
   return (
-    <div className="rounded-card border border-primary/20 bg-surface p-6">
-      <p className="text-xs uppercase tracking-wider text-primary font-medium mb-4">
+    <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-6">
+      <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-4">
         30-Year Portfolio Projection
       </p>
       <div className="h-[280px]">
@@ -31,7 +31,7 @@ export function RiskProfileChart({ data }: RiskProfileChartProps) {
             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-primary)" strokeOpacity={0.08} />
             <XAxis
               dataKey="year"
-              tick={{ fontSize: 12, fill: "var(--color-secondary)" }}
+              tick={{ fontSize: 12, fill: "var(--color-text-[var(--color-text-secondary)])" }}
               tickLine={false}
               axisLine={{ stroke: "var(--color-primary)", strokeOpacity: 0.15 }}
               label={{
@@ -39,11 +39,11 @@ export function RiskProfileChart({ data }: RiskProfileChartProps) {
                 position: "insideBottomRight",
                 offset: -5,
                 fontSize: 11,
-                fill: "var(--color-secondary)",
+                fill: "var(--color-text-[var(--color-text-secondary)])",
               }}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: "var(--color-secondary)" }}
+              tick={{ fontSize: 11, fill: "var(--color-text-[var(--color-text-secondary)])" }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) =>
@@ -70,12 +70,12 @@ export function RiskProfileChart({ data }: RiskProfileChartProps) {
               labelFormatter={(year: number) => `Year ${year}`}
             />
             <Legend
-              wrapperStyle={{ fontSize: 12, color: "var(--color-secondary)" }}
+              wrapperStyle={{ fontSize: 12, color: "var(--color-text-[var(--color-text-secondary)])" }}
             />
             <Line
               type="monotone"
               dataKey="conservative"
-              stroke="#94a3b8"
+              stroke="var(--color-text-[var(--color-text-secondary)])"
               strokeWidth={2}
               dot={false}
               name="Conservative (40/60)"
@@ -84,7 +84,7 @@ export function RiskProfileChart({ data }: RiskProfileChartProps) {
             <Line
               type="monotone"
               dataKey="recommended"
-              stroke="#2d6a4f"
+              stroke="var(--color-success)"
               strokeWidth={2.5}
               dot={false}
               name="Recommended"
@@ -93,7 +93,7 @@ export function RiskProfileChart({ data }: RiskProfileChartProps) {
             <Line
               type="monotone"
               dataKey="aggressive"
-              stroke="#c0392b"
+              stroke="var(--color-error)"
               strokeWidth={2}
               strokeDasharray="5 3"
               dot={false}
@@ -103,7 +103,7 @@ export function RiskProfileChart({ data }: RiskProfileChartProps) {
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-xs text-secondary text-center mt-3">
+      <p className="text-xs text-[var(--color-text-secondary)] text-center mt-3">
         Projected at 7% annual return. Does not account for inflation or taxes.
       </p>
     </div>

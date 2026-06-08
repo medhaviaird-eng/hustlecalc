@@ -111,12 +111,12 @@ export default function HomePage() {
     <>
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className="py-24 px-6 text-center max-w-[900px] mx-auto">
-        <h1 className="font-serif text-[clamp(40px,6vw,64px)] leading-[1.1] tracking-tight text-text-primary mb-5">
+        <h1 className="font-serif text-[clamp(40px,6vw,64px)] leading-[1.1] tracking-tight text-[var(--color-text-primary)] mb-5">
           Know your numbers.
           <br />
           Know what to do next.
         </h1>
-        <p className="text-base leading-relaxed text-text-secondary max-w-[560px] mx-auto mb-10">
+        <p className="text-base leading-relaxed text-[var(--color-text-secondary)] max-w-[560px] mx-auto mb-10">
           Financial calculators built for freelancers, side-hustlers, and FIRE pursuers.
           Not just a number — a plan.
         </p>
@@ -130,16 +130,16 @@ export default function HomePage() {
         </div>
 
         {/* ── Waitlist Form ────────────────────────────────── */}
-        <div className="mt-12 p-8 bg-surface rounded-2xl border border-border max-w-[480px] mx-auto">
-          <p className="text-xs text-primary font-semibold mb-2">
+        <div className="mt-12 p-8 bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] max-w-[480px] mx-auto">
+          <p className="text-xs text-[var(--color-text-primary)] font-semibold mb-2">
             Free FIRE Calculator PDF
           </p>
-          <h2 className="text-xl font-semibold text-text-primary mb-3 font-sans">
+          <h2 className="text-xl font-semibold text-[var(--color-text-primary)] mb-3 font-sans">
             Get early access + free FIRE calculator PDF
           </h2>
 
           {status === 'success' ? (
-            <div className="p-4 bg-success/10 rounded-lg text-success text-sm font-medium">
+            <div className="p-4 bg-[var(--color-success)]/10 rounded-lg text-[var(--color-success)] text-sm font-medium">
               You are on the list! Check your inbox for the PDF.
             </div>
           ) : (
@@ -150,7 +150,7 @@ export default function HomePage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="p-4 text-base border border-border rounded-lg bg-bg text-text-primary focus:outline-none focus:border-primary"
+                className="p-4 text-base border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
               />
               <button
                 type="submit"
@@ -160,11 +160,11 @@ export default function HomePage() {
                 {status === 'loading' ? 'Joining...' : 'Join the Waitlist'}
               </button>
               {status === 'error' && message && (
-                <p className="text-error text-xs">{message}</p>
+                <p className="text-[var(--color-error)] text-xs">{message}</p>
               )}
             </form>
           )}
-          <p className="text-xs text-text-secondary mt-3">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-3">
             No spam, ever. Unsubscribe anytime.
           </p>
         </div>
@@ -179,13 +179,13 @@ export default function HomePage() {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
           {valueProps.map(({ icon, title, description }) => (
             <div key={title} className="card-subtle">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-3">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] mb-3">
                 {icon}
               </div>
-              <h3 className="text-sm font-semibold text-text-primary mb-2 font-sans">
+              <h3 className="text-sm font-semibold text-[var(--color-text-primary)] mb-2 font-sans">
                 {title}
               </h3>
-              <p className="text-xs leading-relaxed text-text-secondary">
+              <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
                 {description}
               </p>
             </div>
@@ -197,16 +197,16 @@ export default function HomePage() {
       <section
         id="categories"
         aria-labelledby="categories-heading"
-        className="py-16 px-6 bg-surface border-t border-b border-border"
+        className="py-16 px-6 bg-[var(--color-surface)] border-t border-b border-[var(--color-border)]"
       >
         <div className="max-w-[1280px] mx-auto">
           <h2
             id="categories-heading"
-            className="font-serif text-[clamp(28px,4vw,36px)] text-text-primary mb-2 text-center"
+            className="font-serif text-[clamp(28px,4vw,36px)] text-[var(--color-text-primary)] mb-2 text-center"
           >
             Explore by category
           </h2>
-          <p className="text-base text-text-secondary text-center mb-12">
+          <p className="text-base text-[var(--color-text-secondary)] text-center mb-12">
             Find the right tool for where you are in your financial journey.
           </p>
 
@@ -223,17 +223,17 @@ export default function HomePage() {
                     className="w-8 h-1 rounded-sm mb-4"
                     style={{ backgroundColor: accent }}
                   />
-                  <h3 className="font-serif text-lg text-text-primary mb-2">
+                  <h3 className="font-serif text-lg text-[var(--color-text-primary)] mb-2">
                     {label}
                   </h3>
-                  <p className="text-sm leading-relaxed text-text-secondary mb-4 flex-1">
+                  <p className="text-sm leading-relaxed text-[var(--color-text-secondary)] mb-4 flex-1">
                     {description}
                   </p>
                   <ul className="list-none p-0 m-0">
                     {tools.map((tool) => (
                       <li
                         key={tool}
-                        className="text-xs text-text-secondary py-1 border-t border-border flex items-center gap-1.5"
+                        className="text-xs text-[var(--color-text-secondary)] py-1 border-t border-[var(--color-border)] flex items-center gap-1.5"
                       >
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                           <path d="M2 6l3 3 5-5" stroke="var(--color-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -256,14 +256,14 @@ export default function HomePage() {
             <path d="M14 3L25.258 23H2.742L14 3Z" fill="var(--color-primary)" />
             <path d="M14 10L20.258 21H7.742L14 10Z" fill="var(--color-accent)" />
           </svg>
-          <span className="font-serif text-lg text-text-primary">
+          <span className="font-serif text-lg text-[var(--color-text-primary)]">
             GrindStack
           </span>
         </Link>
-        <p className="text-xs text-text-secondary">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Know your numbers. Know what to do next.
         </p>
-        <p className="text-xs text-text-secondary max-w-[480px] leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] max-w-[480px] leading-relaxed">
           &copy; {new Date().getFullYear()} GrindStack. All calculators are for educational purposes only.
           Not financial advice. Consult a licensed professional before making financial decisions.
         </p>

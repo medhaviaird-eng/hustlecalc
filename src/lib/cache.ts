@@ -158,7 +158,7 @@ const cleanupTimer = setInterval(() => {
   cleanupCount++;
   if (cleanupCount % 12 === 0) {
     // Log every hour
-    console.log(`[Cache] Memory: ${getMemoryMB()}MB, Caches: ${globalCaches.size}, Cleaned: ${totalCleaned}`);
+    console.debug(`[Cache] Memory: ${getMemoryMB()}MB, Caches: ${globalCaches.size}, Cleaned: ${totalCleaned}`);
   }
 }, CLEANUP_INTERVAL_MS);
 cleanupTimer.unref();

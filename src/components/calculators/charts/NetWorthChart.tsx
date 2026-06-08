@@ -35,12 +35,12 @@ export function NetWorthChart({ data, netWorth }: NetWorthChartProps) {
         <CartesianGrid strokeDasharray="3 3" stroke="var(--color-primary)" strokeOpacity={0.08} vertical={false} />
         <XAxis
           dataKey="label"
-          tick={{ fontSize: 11, fill: "var(--color-secondary)" }}
+          tick={{ fontSize: 11, fill: "var(--color-text-secondary)" }}
           tickLine={false}
           axisLine={{ stroke: "var(--color-primary)", strokeOpacity: 0.15 }}
         />
         <YAxis
-          tick={{ fontSize: 11, fill: "var(--color-secondary)" }}
+          tick={{ fontSize: 11, fill: "var(--color-text-secondary)" }}
           tickLine={false}
           axisLine={false}
           tickFormatter={(v) =>

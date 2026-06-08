@@ -65,11 +65,13 @@ let _securityHeaders: Record<string, string> | null = null;
 export function securityHeaders(): Record<string, string> {
   if (!_securityHeaders) {
     _securityHeaders = Object.freeze({
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
       "X-Content-Type-Options": "nosniff",
-      "X-XSS-Protection": "1; mode=block",
+      "X-Frame-Options": "DENY",
       "Referrer-Policy": "strict-origin-when-cross-origin",
       "Cross-Origin-Opener-Policy": "same-origin",
       "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), vr=()",
     });
   }
   return _securityHeaders;

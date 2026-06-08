@@ -155,11 +155,11 @@ export function CoastFireCalculator() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <circle cx="12" cy="12" r="5"/>
             <line x1="12" y1="1" x2="12" y2="3"/>
@@ -173,9 +173,9 @@ export function CoastFireCalculator() {
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Coast FIRE Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Calculate how much you need saved to retire early without more contributions</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Coast FIRE Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate how much you need saved to retire early without more contributions</p>
         </div>
       </div>
     </div>
@@ -183,7 +183,7 @@ export function CoastFireCalculator() {
 
   const left = (
     <Card className="space-y-6">
-      <h2 className="font-serif text-xl text-primary">Your Retirement Timeline</h2>
+      <h2 className="font-serif text-xl text-[var(--color-text-primary)]">Your Retirement Timeline</h2>
       <SliderInput
         label="Current age"
         value={inputs.currentAge}
@@ -191,7 +191,7 @@ export function CoastFireCalculator() {
         min={18}
         max={60}
         step={1}
-        formatValue={(v) => `${v} years old`}
+        formatValue={(v) => `${v} year${v !== 1 ? "s" : ""} old`}
       />
 
       <SliderInput
@@ -201,7 +201,7 @@ export function CoastFireCalculator() {
         min={35}
         max={80}
         step={1}
-        formatValue={(v) => `${v} years old`}
+        formatValue={(v) => `${v} year${v !== 1 ? "s" : ""} old`}
         helper={`${yearsToRetirement} years away`}
       />
 
@@ -251,9 +251,9 @@ export function CoastFireCalculator() {
 
       {/* Share button */}
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -267,7 +267,7 @@ export function CoastFireCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
             Shares all inputs via URL
           </p>
         )}
@@ -277,98 +277,105 @@ export function CoastFireCalculator() {
 
   const right = (
     <>
-      {/* Coast Number — primary */}
+      {/* Coast FIRE Number — full width hero card */}
       <ResultCard
         label="Coast FIRE Number"
         value={`${formatCurrency(coastNumber)}`}
         sublabel={`Invested by age ${inputs.targetRetirementAge} — then let compound growth do the rest`}
         variant="primary"
+        valueSize="lg"
+        className="w-full"
       />
 
-      {/* Progress to coast */}
-      <div className="rounded-card border border-accent/30 bg-accent/5 p-6 text-center hover:bg-primary/5 transition-colors">
-        <p className="text-xs uppercase tracking-wider text-primary mb-2">
-          Progress to Coast
-        </p>
-        <p className="font-serif text-3xl md:text-4xl text-primary leading-tight mb-3">
-          {formatPercent(progressPercent / 100, 1)}
-        </p>
-        <p className="text-sm text-secondary mb-4">
-          {inputs.currentBalance >= coastNumber
-            ? "You've hit coast! You can stop saving and still retire on track."
-            : `${formatCurrency(coastNumber - inputs.currentBalance)} away from coast`}
-        </p>
-        {/* Progress bar */}
-        <div className="w-full bg-primary/10 rounded-full h-2 overflow-hidden">
+      {/* Progress + Years side by side */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+        {/* Progress to Coast */}
+        <ResultCard
+          label="Progress to Coast"
+          value={formatPercent(progressPercent / 100, 1)}
+          sublabel={
+            inputs.currentBalance >= coastNumber
+              ? "You've hit coast!"
+              : `${formatCurrency(coastNumber - inputs.currentBalance)} away`
+          }
+          variant="accent"
+          className="flex flex-col"
+        />
+
+        {/* Years until coast */}
+        <ResultCard
+          label="Years to Hit Coast"
+          value={
+            yearsUntilCoast !== null
+              ? yearsUntilCoast === 0
+                ? "Already there!"
+                : `~${formatYears(yearsUntilCoast)}`
+              : "Adjust savings"
+          }
+          sublabel={
+            yearsUntilCoast !== null && yearsUntilCoast > 0
+              ? `At ${formatCurrency(inputs.monthlySavings)}/mo`
+              : yearsUntilCoast === 0
+              ? "No more savings needed"
+              : "Increase monthly savings"
+          }
+          variant="neutral"
+          className="flex flex-col"
+        />
+      </div>
+
+      {/* Progress bar — shown below the grid */}
+      <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 p-5 text-center">
+        <div className="w-full bg-[var(--color-primary)]/10 rounded-full h-3 overflow-hidden mb-3">
           <div
-            className="bg-accent h-2 rounded-full transition-all duration-500"
+            className="bg-[var(--color-accent)] h-3 rounded-full transition-all duration-500"
             style={{ width: `${Math.min(100, progressPercent)}%` }}
           />
         </div>
-        <p className="text-xs text-secondary mt-2">
-          Current: {formatCurrency(inputs.currentBalance)} / {formatCurrency(coastNumber)}
+        <p className="text-xs text-[var(--color-text-secondary)]">
+          {formatCurrency(inputs.currentBalance)} / {formatCurrency(coastNumber)} — {formatPercent(progressPercent / 100, 1)} funded
         </p>
       </div>
 
-      {/* Years until coast */}
-      <ResultCard
-        label="Years to Hit Coast"
-        value={
-          yearsUntilCoast !== null
-            ? yearsUntilCoast === 0
-              ? "Already there!"
-              : `~${formatYears(yearsUntilCoast)}`
-            : "Adjust savings"
-        }
-        sublabel={
-          yearsUntilCoast !== null && yearsUntilCoast > 0
-            ? `At ${formatCurrency(inputs.monthlySavings)}/mo, you'll coast in ${formatYears(yearsUntilCoast)}`
-            : yearsUntilCoast === 0
-            ? "No more savings needed to hit your coast number"
-            : "Increase monthly savings to reach coast faster"
-        }
-        variant="neutral"
-      />
-
       {/* Comparison: coast vs keep saving */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:bg-[var(--color-primary)]/5 transition-colors">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Coast vs. Keep Saving
         </p>
         <div className="flex flex-col gap-2">
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-            <span className="text-sm text-secondary">If you coast (no more savings)</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">If you coast (no more savings)</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(coastBalanceAtRetirement)}
             </span>
           </div>
-          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-            <span className="text-sm text-secondary">If you keep saving until age {inputs.targetRetirementAge}</span>
-            <span className="text-sm font-semibold text-accent tabular-nums">
+          <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">If you keep saving until age {inputs.targetRetirementAge}</span>
+            <span className="text-sm font-semibold text-[var(--color-accent)] tabular-nums">
               {formatCurrency(keepSavingBalance)}
             </span>
           </div>
         </div>
-        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Extra from continued savings</span>
-          <span className="text-sm font-bold text-accent tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+          <span className="text-sm text-[var(--color-text-secondary)]">Extra from continued savings</span>
+          <span className="text-sm font-bold text-[var(--color-accent)] tabular-nums">
             +{formatCurrency(extraFromSaving)}
           </span>
         </div>
-        <p className="text-xs text-secondary leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
           Coast: you stop contributing and rely on growth. Keep saving: compound growth + continued contributions.
         </p>
       </div>
 
       {/* Savings advice */}
       {inputs.currentBalance < coastNumber && monthlyToReachCoast !== null && (
-        <div className="rounded-card border border-warning/30 bg-warning/5 p-5 flex flex-col gap-2 hover:bg-primary/5 transition-colors">
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <div className="rounded-card border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 p-5 flex flex-col gap-2 hover:bg-[var(--color-primary)]/5 transition-colors">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
             Savings Advice
           </p>
-          <p className="text-sm text-primary leading-relaxed">
+          <p className="text-sm text-[var(--color-text-primary)] leading-relaxed">
             To reach your coast number in roughly {Math.max(1, yearsToRetirement - 2)} years instead of {yearsToRetirement}, you'd need to save{" "}
-            <span className="font-semibold text-warning">{formatCurrency(monthlyToReachCoast)}/mo</span>.
+            <span className="font-semibold text-[var(--color-warning)]">{formatCurrency(monthlyToReachCoast)}/mo</span>.
           </p>
         </div>
       )}

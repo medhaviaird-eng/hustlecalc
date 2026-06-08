@@ -53,6 +53,13 @@ import { checkRateLimit, getRateLimitKey } from '@/lib/rateLimit'
 import { corsHeaders, handleCors, securityHeaders } from '@/lib/cors'
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 }
+const MAX_USER_KEY_LENGTH = 128;
+
+// Safely extract user key from header, with length limit to prevent memory exhaustion
+function getUserKey(req: NextRequest): string {
+  const raw = req.headers.get("x-user-id") ?? "";
+  return raw.slice(0, MAX_USER_KEY_LENGTH) || getRateLimitKey(req);
+}
 
 // GET /api/calculations — retrieve calculation history
 export async function GET(req: NextRequest) {
@@ -69,7 +76,7 @@ export async function GET(req: NextRequest) {
   }
 
   // User identification from header or IP fallback
-  const userKey = req.headers.get('x-user-id') ?? getRateLimitKey(req)
+  const userKey = getUserKey(req)
 
   const validated = validateQuery(req, CalculationsGetSchema);
   if ("error" in validated) return validated.error;
@@ -78,10 +85,13 @@ export async function GET(req: NextRequest) {
 
   const records = getCalculations(userKey, limit)
 
+  // Strip internal fields before returning
+  const publicRecords = records.map(({ id: _id, createdAt: _createdAt, ...rest }) => rest)
+
   return NextResponse.json(
     {
-      records,
-      count: records.length,
+      records: publicRecords,
+      count: publicRecords.length,
       userKey,
     },
     { headers: { 'X-RateLimit-Remaining': String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
@@ -107,7 +117,7 @@ export async function POST(req: NextRequest) {
 
   const { calculatorSlug, inputs, results } = validated.data;
 
-  const userKey = req.headers.get('x-user-id') ?? getRateLimitKey(req);
+  const userKey = getUserKey(req);
 
   const record = saveCalculation(userKey, { calculatorSlug, inputs: inputs ?? {}, results: results ?? {} })
 
@@ -119,4 +129,11 @@ export async function POST(req: NextRequest) {
     },
     { status: 201, headers: { 'X-RateLimit-Remaining': String(rl.remaining), ...corsHeaders(req), ...securityHeaders() } }
   )
+}
+
+// OPTIONS — CORS preflight
+export async function OPTIONS(req: NextRequest) {
+  const preflight = handleCors(req)
+  if (preflight) return preflight
+  return new NextResponse(null, { status: 204, headers: { ...corsHeaders(req), ...securityHeaders() } })
 }

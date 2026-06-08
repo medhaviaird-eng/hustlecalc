@@ -143,9 +143,9 @@ const FI_TYPES: Record<FIType, FITypeInfo> = {
     label: "Pre-FI",
     description:
       "You're in the early stages of your financial independence journey — and that's a great place to be. Focus on building an emergency fund, eliminating high-interest debt, and establishing consistent investment habits. Even small increases in your savings rate compound dramatically over time. Every dollar you save now is worth far more than a dollar saved later.",
-    colorClass: "text-primary",
-    bgClass: "bg-primary/5",
-    borderClass: "border-primary/30",
+    colorClass: "text-[var(--color-text-primary)]",
+    bgClass: "bg-[var(--color-primary)]/5",
+    borderClass: "border-[var(--color-primary)]/30",
   },
 };
 
@@ -242,20 +242,20 @@ export function FireReadinessQuiz() {
 
   // ── Header ──────────────────────────────────────────────────────────────────
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
       <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M9 11l3 3L22 4" />
             <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">FIRE Readiness Quiz</h2>
-          <p className="text-sm text-secondary leading-relaxed">Assess your financial independence readiness</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">FIRE Readiness Quiz</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Assess your financial independence readiness</p>
         </div>
       </div>
     </div>
@@ -266,9 +266,9 @@ export function FireReadinessQuiz() {
     <Card className="space-y-6">
       {/* Quiz complete summary */}
       <div className="text-center py-4">
-        <p className="text-xs uppercase tracking-wider text-secondary mb-2">Quiz Complete</p>
-        <p className="font-serif text-3xl text-primary mb-1">{fiTypeInfo.label}</p>
-        <p className="text-sm text-secondary">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">Quiz Complete</p>
+        <p className="font-serif text-3xl text-[var(--color-text-primary)] mb-1">{fiTypeInfo.label}</p>
+        <p className="text-sm text-[var(--color-text-secondary)]">
           Score: {score} / {totalQuestions * 3}
         </p>
       </div>
@@ -284,34 +284,34 @@ export function FireReadinessQuiz() {
     <Card className="space-y-6">
       {/* Progress */}
       <div className="flex items-center gap-3">
-        <div className="flex-1 h-1.5 bg-primary/20 rounded-full overflow-hidden">
+        <div className="flex-1 h-1.5 bg-[var(--color-primary)]/20 rounded-full overflow-hidden">
           <div
-            className="h-full bg-primary rounded-full transition-all duration-300"
+            className="h-full bg-[var(--color-primary)] rounded-full transition-all duration-300"
             style={{ width: `${(currentQuestion / totalQuestions) * 100}%` }}
           />
         </div>
-        <span className="text-xs text-secondary font-medium">
+        <span className="text-xs text-[var(--color-text-secondary)] font-medium">
           {currentQuestion + 1} of {totalQuestions}
         </span>
       </div>
 
       {/* Question */}
       <div>
-        <p className="text-xs uppercase tracking-wider text-secondary mb-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)] mb-3">
           Question {currentQuestion + 1}
         </p>
-        <h2 className="font-serif text-2xl text-primary mb-6 leading-snug">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6 leading-snug">
           {QUESTIONS[currentQuestion].question}
         </h2>
 
         {/* Options */}
         <div className="flex flex-col gap-3">
           {QUESTIONS[currentQuestion].options.map((opt) => (
-            <button
+            <button type="button"
               key={opt.value}
               onClick={() => handleSelect(opt.value)}
-              className="w-full text-left rounded-card border border-primary/20 bg-surface px-5 py-4 text-base text-primary
-                hover:border-primary/60 hover:bg-primary/5 hover:shadow-card
+              className="w-full text-left rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] px-5 py-4 text-base text-[var(--color-text-primary)]
+                hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 hover:shadow-card
                 transition-all duration-200 active:scale-[0.99]"
             >
               <div className="flex items-center justify-between gap-3">
@@ -322,7 +322,7 @@ export function FireReadinessQuiz() {
                   viewBox="0 0 16 16"
                   fill="none"
                   aria-hidden="true"
-                  className="text-secondary flex-shrink-0"
+                  className="text-[var(--color-text-secondary)] flex-shrink-0"
                 >
                   <path
                     d="M3 8h10M9 4l4 4-4 4"
@@ -354,16 +354,16 @@ export function FireReadinessQuiz() {
     <>
       {/* Primary result card */}
       <div className={`rounded-card border-2 ${fiTypeInfo.borderClass} ${fiTypeInfo.bgClass} p-6 text-center`}>
-        <p className="text-xs uppercase tracking-wider text-primary mb-2">Your FI Type</p>
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-2">Your FI Type</p>
         <p className={`font-serif text-4xl ${fiTypeInfo.colorClass} leading-tight mb-3`}>
           {fiTypeInfo.label}
         </p>
-        <p className="text-sm text-secondary leading-relaxed mb-4">
+        <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-4">
           {fiTypeInfo.description}
         </p>
-        <button
+        <button type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           {shareCopied ? (
             <>
@@ -384,19 +384,19 @@ export function FireReadinessQuiz() {
       </div>
 
       {/* Score breakdown */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <h3 className="font-serif text-lg text-primary mb-3">Score Breakdown</h3>
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <h3 className="font-serif text-lg text-[var(--color-text-primary)] mb-3">Score Breakdown</h3>
         <div className="flex flex-col gap-2">
           {QUESTIONS.map((q, i) => (
-            <div key={q.id} className="flex items-center justify-between gap-3 py-1.5 border-b border-primary/5 last:border-0">
-              <span className="text-xs text-secondary text-wrap max-w-[70%]">Q{q.id}: {q.question}</span>
+            <div key={q.id} className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--color-primary)]/5 last:border-0">
+              <span className="text-xs text-[var(--color-text-secondary)] text-wrap max-w-[70%]">Q{q.id}: {q.question}</span>
               <div className="flex items-center gap-2 flex-shrink-0">
                 <span className={`font-semibold text-xs ${
                   answers[i] === 3
                     ? "text-[var(--color-success)]"
                     : answers[i] === 0
                     ? "text-[var(--color-error)]"
-                    : "text-primary"
+                    : "text-[var(--color-text-primary)]"
                 }`}>
                   {answers[i]}/3
                 </span>
@@ -404,7 +404,7 @@ export function FireReadinessQuiz() {
                   {[0, 1, 2, 3].map((n) => (
                     <div
                       key={n}
-                      className={`w-1.5 h-1.5 rounded-full ${n <= answers[i] ? "bg-primary" : "bg-primary/20"}`}
+                      className={`w-1.5 h-1.5 rounded-full ${n <= answers[i] ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/20"}`}
                     />
                   ))}
                 </div>
@@ -412,22 +412,22 @@ export function FireReadinessQuiz() {
             </div>
           ))}
         </div>
-        <div className="mt-3 pt-3 border-t border-primary/10 flex items-center justify-between">
-          <span className="text-sm font-semibold text-primary">Total Score</span>
-          <span className="font-serif text-xl text-primary">{score} / {totalQuestions * 3}</span>
+        <div className="mt-3 pt-3 border-t border-[var(--color-primary)]/10 flex items-center justify-between">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total Score</span>
+          <span className="font-serif text-xl text-[var(--color-text-primary)]">{score} / {totalQuestions * 3}</span>
         </div>
       </div>
 
       {/* Next steps */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <h3 className="font-serif text-lg text-primary mb-3">Your Next Steps</h3>
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <h3 className="font-serif text-lg text-[var(--color-text-primary)] mb-3">Your Next Steps</h3>
         <ul className="flex flex-col gap-2">
           {nextSteps.map((step, i) => (
             <li key={i} className="flex items-start gap-3">
-              <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold mt-0.5">
+              <div className="flex-shrink-0 w-5 h-5 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center text-xs font-bold mt-0.5">
                 {i + 1}
               </div>
-              <p className="text-sm text-primary leading-relaxed">{step}</p>
+              <p className="text-sm text-[var(--color-text-primary)] leading-relaxed">{step}</p>
             </li>
           ))}
         </ul>
@@ -435,9 +435,9 @@ export function FireReadinessQuiz() {
     </>
   ) : (
     <Card className="text-center py-8">
-      <p className="text-xs uppercase tracking-wider text-secondary mb-2">Ready to start?</p>
-      <p className="font-serif text-xl text-primary mb-2">FIRE Readiness Quiz</p>
-      <p className="text-sm text-secondary">
+      <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">Ready to start?</p>
+      <p className="font-serif text-xl text-[var(--color-text-primary)] mb-2">FIRE Readiness Quiz</p>
+      <p className="text-sm text-[var(--color-text-secondary)]">
         Answer {totalQuestions} questions to discover your FI type and personalized next steps.
       </p>
     </Card>

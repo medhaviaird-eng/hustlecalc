@@ -78,29 +78,29 @@ export function UkCapitalGainsCalculator() {
       <CalculatorActions calculatorName="Capital Gains Tax" resultsSummary={resultsSummary} />
     <CalculatorShell
       header={
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+          <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+          <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                 <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
                 <polyline points="16 7 22 7 22 13"/>
               </svg>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-widest text-secondary mb-1">Investment Gains</p>
+              <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Investment Gains</p>
               <div className="flex items-center gap-2">
-                <h2 className="font-serif text-2xl text-primary mb-1">Capital Gains Tax Calculator</h2>
+                <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Capital Gains Tax Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
+                  <span className="text-[10px] text-[var(--color-warning)] bg-[var(--color-warning)]/10 px-1.5 py-0.5 rounded border border-[var(--color-warning)]/20 font-medium">
                     syncing
                   </span>
                 )}
               </div>
-              <p className="text-sm text-secondary leading-relaxed">Estimate CGT on your asset disposals</p>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Estimate CGT on your asset disposals</p>
             </div>
           </div>
         </div>
@@ -140,8 +140,8 @@ export function UkCapitalGainsCalculator() {
             value={incomeTaxBand}
             onChange={(e) => setIncomeTaxBand(e.target.value)}
             options={[
-              { value: "basic", label: "Basic rate (20%)" },
-              { value: "higher", label: "Higher rate (40%)" },
+              { value: "basic", label: `Basic rate (${(CGT_RATES.basicRate * 100).toFixed(0)}%)` },
+              { value: "higher", label: `Higher rate (${(CGT_RATES.higherRate * 100).toFixed(0)}%)` },
             ]}
           />
           <InputField
@@ -155,8 +155,8 @@ export function UkCapitalGainsCalculator() {
             helper={`Annual exemption: £${annualExemption.toLocaleString()}. ${clientRemainingExemption > 0 ? `${formatGBP(clientRemainingExemption)} remaining.` : "Fully used."}`}
           />
           {isProperty && (
-            <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
-              <p className="text-xs text-warning leading-relaxed">
+            <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/40 rounded-card p-4">
+              <p className="text-xs text-[var(--color-warning)] leading-relaxed">
                 <strong>Private Residence Relief:</strong> If this was your main home, you may qualify for full or partial PRR, significantly reducing or eliminating CGT. Consult a tax adviser.
               </p>
             </div>
@@ -166,11 +166,11 @@ export function UkCapitalGainsCalculator() {
       right={
         <>
           <div className="flex items-center gap-2 mb-2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-text-primary)]">
               <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
               <polyline points="16 7 22 7 22 13"/>
             </svg>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Capital Gains Tax</p>
+            <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Capital Gains Tax</p>
           </div>
           <ResultCard
             label="Estimated CGT"
@@ -181,39 +181,39 @@ export function UkCapitalGainsCalculator() {
           {displayTaxableGain > 0 && (
             <TaxBreakdownChart data={cgtChartData} grossAnnual={proceeds} />
           )}
-          <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Gain Breakdown</p>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-              <span className="text-sm text-secondary">Sale proceeds</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(proceeds)}</span>
+          <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+            <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Gain Breakdown</p>
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+              <span className="text-sm text-[var(--color-text-secondary)]">Sale proceeds</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(proceeds)}</span>
             </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-              <span className="text-sm text-secondary">Original cost</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">-{formatGBP(cost)}</span>
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+              <span className="text-sm text-[var(--color-text-secondary)]">Original cost</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">-{formatGBP(cost)}</span>
             </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-              <span className="text-sm text-secondary">Gross gain</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(displayGrossGain))}</span>
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+              <span className="text-sm text-[var(--color-text-secondary)]">Gross gain</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(Math.round(displayGrossGain))}</span>
             </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-              <span className="text-sm text-secondary">Annual exemption used</span>
-              <span className="text-sm font-semibold text-success tabular-nums">-{formatGBP(Math.min(displayGrossGain, apiResult?.remainingExemption ?? clientRemainingExemption))}</span>
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+              <span className="text-sm text-[var(--color-text-secondary)]">Annual exemption used</span>
+              <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">-{formatGBP(Math.min(displayGrossGain, apiResult?.remainingExemption ?? clientRemainingExemption))}</span>
             </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Taxable gain</span>
-              <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(Math.round(displayTaxableGain))}</span>
+            <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+              <span className="text-sm font-semibold text-[var(--color-text-primary)]">Taxable gain</span>
+              <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">{formatGBP(Math.round(displayTaxableGain))}</span>
             </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-              <span className="text-sm text-secondary">CGT rate</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">{(displayCgtRate * 100).toFixed(0)}%</span>
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+              <span className="text-sm text-[var(--color-text-secondary)]">CGT rate</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{(displayCgtRate * 100).toFixed(0)}%</span>
             </div>
-            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-              <span className="text-sm text-secondary">CGT owed</span>
-              <span className="text-sm font-bold text-error tabular-nums">{formatGBP(Math.round(displayCgt))}</span>
+            <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+              <span className="text-sm text-[var(--color-text-secondary)]">CGT owed</span>
+              <span className="text-sm font-bold text-[var(--color-error)] tabular-nums">{formatGBP(Math.round(displayCgt))}</span>
             </div>
-            <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-              <span className="text-sm font-semibold text-primary">Net after CGT</span>
-              <span className="text-sm font-bold text-success tabular-nums">{formatGBP(Math.round(displayNetProceeds))}</span>
+            <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+              <span className="text-sm font-semibold text-[var(--color-text-primary)]">Net after CGT</span>
+              <span className="text-sm font-bold text-[var(--color-success)] tabular-nums">{formatGBP(Math.round(displayNetProceeds))}</span>
             </div>
           </div>
         </>

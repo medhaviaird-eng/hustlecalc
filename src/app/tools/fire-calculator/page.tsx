@@ -51,20 +51,20 @@ export default function FireCalculatorPage() {
     <main className="max-w-[960px] mx-auto px-6 py-12">
       {/* Breadcrumb */}
       <nav className="mb-4" aria-label="Breadcrumb">
-        <ol className="flex items-center gap-2 text-xs text-secondary">
+        <ol className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
           <li>
-            <Link href="/" className="hover:text-primary">
+            <Link href="/" className="hover:text-[var(--color-primary)]">
               Home
             </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link href="/tools/fire" className="hover:text-primary">
+            <Link href="/tools/fire" className="hover:text-[var(--color-primary)]">
               FIRE &amp; Retirement
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li className="text-primary font-medium" aria-current="page">
+          <li className="text-[var(--color-primary)] font-medium" aria-current="page">
             FIRE Calculator
           </li>
         </ol>
@@ -72,17 +72,17 @@ export default function FireCalculatorPage() {
 
       {/* Category badge */}
       <div className="mb-4">
-        <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary uppercase tracking-widest">
+        <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] uppercase tracking-widest">
           FIRE &amp; Retirement
         </span>
       </div>
 
       {/* Page title */}
       <div className="mb-2">
-        <h1 className="font-serif text-3xl text-primary mb-2">
+        <h1 className="font-serif text-3xl text-[var(--color-text-primary)] mb-2">
           FIRE Calculator
         </h1>
-        <p className="text-secondary text-base leading-relaxed max-w-2xl">
+        <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl">
           Find your financial independence number, model your path, and get a personalised
           portfolio recommendation based on your age, income, and savings rate.
         </p>
@@ -97,7 +97,7 @@ export default function FireCalculatorPage() {
       <section className="mt-12" aria-labelledby="faq-heading">
         <h2
           id="faq-heading"
-          className="font-serif text-2xl text-primary mb-6"
+          className="font-serif text-2xl text-[var(--color-text-primary)] mb-6"
         >
           Frequently Asked Questions
         </h2>
@@ -105,12 +105,12 @@ export default function FireCalculatorPage() {
           {faqItems.map((item) => (
             <details
               key={item.question}
-              className="group bg-surface rounded-card border border-primary/20 p-5"
+              className="group bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5"
             >
-              <summary className="flex items-start justify-between gap-4 cursor-pointer list-none font-semibold text-primary text-base">
+              <summary className="flex items-start justify-between gap-4 cursor-pointer list-none font-semibold text-[var(--color-text-primary)] text-base">
                 {item.question}
                 <span
-                  className="flex-shrink-0 mt-0.5 text-primary"
+                  className="flex-shrink-0 mt-0.5 text-[var(--color-primary)]"
                   aria-hidden="true"
                 >
                   <svg
@@ -130,7 +130,7 @@ export default function FireCalculatorPage() {
                   </svg>
                 </span>
               </summary>
-              <p className="mt-3 text-sm text-secondary leading-relaxed">
+              <p className="mt-3 text-sm text-[var(--color-text-secondary)] leading-relaxed">
                 {item.answer}
               </p>
             </details>
@@ -150,7 +150,7 @@ export default function FireCalculatorPage() {
       <section className="mt-12" aria-labelledby="related-heading">
         <h2
           id="related-heading"
-          className="font-serif text-2xl text-primary mb-6"
+          className="font-serif text-2xl text-[var(--color-text-primary)] mb-6"
         >
           Related Tools
         </h2>
@@ -175,12 +175,12 @@ export default function FireCalculatorPage() {
             <Link
               key={tool.href}
               href={tool.href}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-semibold text-base text-primary mb-1">
+              <h3 className="font-semibold text-base text-[var(--color-text-primary)] mb-1">
                 {tool.name}
               </h3>
-              <p className="text-sm text-secondary leading-relaxed">{tool.desc}</p>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{tool.desc}</p>
             </Link>
           ))}
         </div>

@@ -16,9 +16,6 @@ export interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectEl
   placeholder?: string;
 }
 
-const DROPDOWN_ARROW_URI =
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M2%204l4%204%204-4%22%20stroke%3D%22%235C6B7A%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E";
-
 export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
   ({ label, options, helper, error, placeholder, className, id, ...props }, ref) => {
     const selectId = id ?? label.toLowerCase().replace(/\s+/g, "-");
@@ -27,7 +24,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
       <div className="flex flex-col gap-1.5 w-full">
         <label
           htmlFor={selectId}
-          className="text-sm font-medium text-primary"
+          className="text-sm font-medium text-[var(--color-text-primary)]"
         >
           {label}
         </label>
@@ -41,17 +38,16 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
             }
             aria-invalid={error ? "true" : undefined}
             className={cn(
-              "w-full h-[52px] rounded-input border border-primary/20 bg-surface px-4",
-              "text-base text-primary appearance-none",
+              "w-full h-[52px] rounded-input border border-[var(--color-primary)]/20 bg-[var(--color-surface)] px-4 pr-10",
+              "text-base text-[var(--color-text-primary)]",
               "transition-colors duration-200 cursor-pointer",
-              "focus:outline-none focus:border-primary focus:shadow-input",
-              "bg-[right_12px_center] bg-no-repeat pr-10",
+              "focus:outline-none focus:border-[var(--color-primary)] focus:shadow-input",
+              "appearance-none",
               error
-                ? "border-error focus:border-error focus:shadow-[0_0_0_3px_rgba(192,57,43,0.12)]"
+                ? "border-[var(--color-error)] focus:border-[var(--color-error)] focus:shadow-[var(--shadow-error-focus)]"
                 : "",
               className
             )}
-            style={{ backgroundImage: `url("${DROPDOWN_ARROW_URI}")` }}
             {...props}
           >
             {placeholder && (
@@ -65,14 +61,23 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
               </option>
             ))}
           </select>
+          {/* Chevron — uses currentColor so it adapts to dark mode */}
+          <span
+            className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[var(--color-text-secondary)]"
+            aria-hidden="true"
+          >
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2 4l4 4 4-4" />
+            </svg>
+          </span>
         </div>
 
         {error ? (
-          <span id={`${selectId}-error`} className="text-xs text-error" role="alert">
+          <span id={`${selectId}-error`} className="text-xs text-[var(--color-error)]" role="alert">
             {error}
           </span>
         ) : helper ? (
-          <span id={`${selectId}-helper`} className="text-xs text-secondary">
+          <span id={`${selectId}-helper`} className="text-xs text-[var(--color-text-secondary)]">
             {helper}
           </span>
         ) : null}

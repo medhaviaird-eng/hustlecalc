@@ -235,20 +235,20 @@ export function LoanPrepaymentCalculator() {
 
   // -- Gradient header ------------------------------------------------
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-sky-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-sky-500/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-teal)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-teal)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-sky-600 flex items-center justify-center shadow-lg shadow-primary/20">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-teal)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20 text-white">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
             <polyline points="9 22 9 12 15 12 15 22" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Debt</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Loan Prepayment Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">See how prepaying your loan saves interest and time</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Debt</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Loan Prepayment Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">See how prepaying your loan saves interest and time</p>
         </div>
       </div>
     </div>
@@ -317,16 +317,16 @@ export function LoanPrepaymentCalculator() {
 
       {/* Quick preset buttons */}
       <div>
-        <p className="text-xs font-medium text-secondary mb-2">Quick amounts</p>
+        <p className="text-xs font-medium text-[var(--color-text-secondary)] mb-2">Quick amounts</p>
         <div className="flex flex-wrap gap-2">
           {EXTRA_PRESETS.map((preset) => (
-            <button
+            <button type="button"
               key={preset}
               onClick={() => update("extraPayment", preset)}
               className={`inline-flex items-center justify-center rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200 ${
                 inputs.extraPayment === preset
-                  ? "bg-primary text-white"
-                  : "border border-primary/30 text-primary hover:bg-primary/5"
+                  ? "bg-[var(--color-primary)] text-white"
+                  : "border border-[var(--color-primary)]/30 text-[var(--color-text-primary)] hover:bg-[var(--color-primary)]/5"
               }`}
             >
               {formatCurrency(preset)}
@@ -337,9 +337,9 @@ export function LoanPrepaymentCalculator() {
 
       {/* Share button */}
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -353,7 +353,7 @@ export function LoanPrepaymentCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
             Shares all inputs via URL
           </p>
         )}
@@ -389,25 +389,25 @@ export function LoanPrepaymentCalculator() {
       />
 
       {/* Amortization shift */}
-      <div className="rounded-card border border-accent/30 bg-accent/5 p-5">
-        <p className="text-xs uppercase tracking-wider text-accent font-medium mb-2">
+      <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium mb-2">
           Extra Payment Breakdown
         </p>
-        <p className="text-sm text-secondary mb-3">
+        <p className="text-sm text-[var(--color-text-secondary)] mb-3">
           Of your extra payment, how much hits principal vs interest?
         </p>
         <div className="flex items-center gap-3">
           {/* Principal bar */}
           <div className="flex-1 flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-secondary">Principal</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+              <span className="text-xs text-[var(--color-text-secondary)]">Principal</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {amortizationShift.principalPercent}%
               </span>
             </div>
-            <div className="h-2 bg-primary/20 rounded-full overflow-hidden">
+            <div className="h-2 bg-[var(--color-primary)]/20 rounded-full overflow-hidden">
               <div
-                className="h-full bg-primary rounded-full transition-all duration-300"
+                className="h-full bg-[var(--color-primary)] rounded-full transition-all duration-300"
                 style={{ width: `${amortizationShift.principalPercent}%` }}
               />
             </div>
@@ -415,58 +415,58 @@ export function LoanPrepaymentCalculator() {
           {/* Interest bar */}
           <div className="flex-1 flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-secondary">Interest</span>
-              <span className="text-sm font-semibold text-warning tabular-nums">
+              <span className="text-xs text-[var(--color-text-secondary)]">Interest</span>
+              <span className="text-sm font-semibold text-[var(--color-warning)] tabular-nums">
                 {amortizationShift.interestPercent}%
               </span>
             </div>
-            <div className="h-2 bg-warning/20 rounded-full overflow-hidden">
+            <div className="h-2 bg-[var(--color-warning)]/20 rounded-full overflow-hidden">
               <div
-                className="h-full bg-warning rounded-full transition-all duration-300"
+                className="h-full bg-[var(--color-warning)] rounded-full transition-all duration-300"
                 style={{ width: `${amortizationShift.interestPercent}%` }}
               />
             </div>
           </div>
         </div>
-        <p className="text-xs text-secondary mt-3">
+        <p className="text-xs text-[var(--color-text-secondary)] mt-3">
           Early payments are mostly interest. Extra payments jump straight to principal.
         </p>
       </div>
 
       {/* Interactive amortization chart */}
       {chartSchedule.length > 0 && (
-        <div className="rounded-card border border-primary/20 bg-surface p-5">
+        <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
           <LazyAmortizationChart entries={chartSchedule} height={260} />
         </div>
       )}
 
       {/* Invest vs pay off */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-2">
           Pay Off vs Invest
         </p>
-        <p className="text-sm text-secondary mb-3">
+        <p className="text-sm text-[var(--color-text-secondary)] mb-3">
           If you invested your extra payment instead at 7% return...
         </p>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-secondary">Invested value after {investVsPayoff.investedValue > 0 ? withExtraSchedule.monthsSaved : 0} mo.</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+            <span className="text-sm text-[var(--color-text-secondary)]">Invested value after {investVsPayoff.investedValue > 0 ? withExtraSchedule.monthsSaved : 0} mo.</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(investVsPayoff.investedValue)}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-secondary">Interest saved by paying off</span>
-            <span className="text-sm font-semibold text-accent tabular-nums">
+            <span className="text-sm text-[var(--color-text-secondary)]">Interest saved by paying off</span>
+            <span className="text-sm font-semibold text-[var(--color-accent)] tabular-nums">
               {formatCurrency(investVsPayoff.interestSaved)}
             </span>
           </div>
         </div>
-        <div className="border-t border-primary/10 mt-3 pt-3">
-          <p className="text-xs text-secondary leading-relaxed">
+        <div className="border-t border-[var(--color-primary)]/10 mt-3 pt-3">
+          <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
             {investVsPayoff.investWins ? (
               <>
-                <span className="text-primary font-medium">
+                <span className="text-[var(--color-text-primary)] font-medium">
                   Investing slightly outperforms
                 </span>{" "}
                 paying off early at a 7% return assumption. This assumes consistent market
@@ -475,7 +475,7 @@ export function LoanPrepaymentCalculator() {
               </>
             ) : (
               <>
-                <span className="text-accent font-medium">
+                <span className="text-[var(--color-accent)] font-medium">
                   Paying off early wins
                 </span>{" "}
                 — your loan rate ({inputs.interestRate}%) likely exceeds typical investing

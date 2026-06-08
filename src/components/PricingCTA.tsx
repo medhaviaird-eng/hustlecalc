@@ -17,8 +17,8 @@ export function PricingCTA({ href, variant, label, trackingLabel }: PricingCTAPr
       onClick={() => trackButtonClick(trackingLabel, 'pricing page')}
       className={
         variant === 'primary'
-          ? 'block w-full text-center py-3 px-6 rounded-[8px] bg-primary text-white font-semibold text-sm no-underline transition-colors hover:bg-primary/90'
-          : 'block w-full text-center py-3 px-6 rounded-[8px] border border-border text-primary font-semibold text-sm no-underline transition-colors hover:bg-surface'
+          ? 'block w-full text-center py-3 px-6 rounded-[8px] bg-[var(--color-primary)] text-white font-semibold text-sm no-underline transition-colors hover:bg-[var(--color-primary)]/90'
+          : 'block w-full text-center py-3 px-6 rounded-[8px] border border-[var(--color-border)] text-primary font-semibold text-sm no-underline transition-colors hover:bg-surface'
       }
     >
       {label}

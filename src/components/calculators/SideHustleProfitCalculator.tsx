@@ -125,9 +125,9 @@ export function SideHustleProfitCalculator() {
   const worthIt = calcWorthItScore(afterTaxHourly);
 
   const worthItColorClasses: Record<string, string> = {
-    error: "text-error",
-    warning: "text-warning",
-    success: "text-success",
+    error: "text-[var(--color-error)]",
+    warning: "text-[var(--color-warning)]",
+    success: "text-[var(--color-success)]",
   };
 
   const shareUrl = buildShareUrl("/tools/side-hustle-profit", {
@@ -147,12 +147,12 @@ export function SideHustleProfitCalculator() {
   }, [afterTaxMonthly, afterTaxHourly]);
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-violet-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-violet-500/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-purple)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-purple)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-violet-600 flex items-center justify-center shadow-lg shadow-primary/20">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-purple)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20 text-white">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <polyline points="14,2 14,8 20,8" />
             <line x1="12" y1="18" x2="12" y2="12" />
@@ -160,9 +160,9 @@ export function SideHustleProfitCalculator() {
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Side Hustle Profit Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Calculate your true side hustle profits after expenses</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Income</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Side Hustle Profit Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate your true side hustle profits after expenses</p>
         </div>
       </div>
     </div>
@@ -291,21 +291,21 @@ export function SideHustleProfitCalculator() {
       />
 
       {/* Is it worth your time? score card */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Is It Worth Your Time?
         </p>
 
         {/* Score bar */}
         <div className="flex items-center gap-3">
-          <div className="flex-1 h-3 bg-primary/10 rounded-full overflow-hidden">
+          <div className="flex-1 h-3 bg-[var(--color-primary)]/10 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 worthIt.color === "error"
-                  ? "bg-error"
+                  ? "bg-[var(--color-error)]"
                   : worthIt.color === "warning"
-                  ? "bg-warning"
-                  : "bg-success"
+                  ? "bg-[var(--color-warning)]"
+                  : "bg-[var(--color-success)]"
               }`}
               style={{ width: `${(worthIt.score / 10) * 100}%` }}
             />
@@ -320,7 +320,7 @@ export function SideHustleProfitCalculator() {
         </p>
 
         {/* Rate context */}
-        <p className="text-xs text-secondary leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
           {afterTaxHourly < 15
             ? "Below $15/hr — consider whether the time could be better spent elsewhere."
             : afterTaxHourly < 30
@@ -332,68 +332,68 @@ export function SideHustleProfitCalculator() {
       </div>
 
       {/* Fee breakdown table */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Fee Breakdown
         </p>
 
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-primary/10">
-              <th className="text-left text-xs font-medium text-secondary pb-2">Item</th>
-              <th className="text-right text-xs font-medium text-secondary pb-2">Monthly</th>
-              <th className="text-right text-xs font-medium text-secondary pb-2">Annual</th>
+            <tr className="border-b border-[var(--color-primary)]/10">
+              <th className="text-left text-xs font-medium text-[var(--color-text-secondary)] pb-2">Item</th>
+              <th className="text-right text-xs font-medium text-[var(--color-text-secondary)] pb-2">Monthly</th>
+              <th className="text-right text-xs font-medium text-[var(--color-text-secondary)] pb-2">Annual</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-primary/5">
+          <tbody className="divide-y divide-[var(--color-primary)]/5">
             <tr>
-              <td className="py-2 text-secondary">Gross income</td>
-              <td className="py-2 text-right font-medium text-primary tabular-nums">
+              <td className="py-2 text-[var(--color-text-secondary)]">Gross income</td>
+              <td className="py-2 text-right font-medium text-[var(--color-text-primary)] tabular-nums">
                 {formatCurrency(inputs.grossMonthly)}
               </td>
-              <td className="py-2 text-right font-medium text-primary tabular-nums">
+              <td className="py-2 text-right font-medium text-[var(--color-text-primary)] tabular-nums">
                 {formatCurrency(inputs.grossMonthly * 12)}
               </td>
             </tr>
             {platformFeePct > 0 && (
               <tr>
-                <td className="py-2 text-secondary">Platform fee ({platformFeePct}%)</td>
-                <td className="py-2 text-right font-medium text-warning tabular-nums">
+                <td className="py-2 text-[var(--color-text-secondary)]">Platform fee ({platformFeePct}%)</td>
+                <td className="py-2 text-right font-medium text-[var(--color-warning)] tabular-nums">
                   -{formatCurrency(platformFeeAmount)}
                 </td>
-                <td className="py-2 text-right font-medium text-warning tabular-nums">
+                <td className="py-2 text-right font-medium text-[var(--color-warning)] tabular-nums">
                   -{formatCurrency(platformFeeAmount * 12)}
                 </td>
               </tr>
             )}
             {totalExpenses > 0 && (
               <tr>
-                <td className="py-2 text-secondary">Expenses</td>
-                <td className="py-2 text-right font-medium text-warning tabular-nums">
+                <td className="py-2 text-[var(--color-text-secondary)]">Expenses</td>
+                <td className="py-2 text-right font-medium text-[var(--color-warning)] tabular-nums">
                   -{formatCurrency(totalExpenses)}
                 </td>
-                <td className="py-2 text-right font-medium text-warning tabular-nums">
+                <td className="py-2 text-right font-medium text-[var(--color-warning)] tabular-nums">
                   -{formatCurrency(totalExpensesAnnual)}
                 </td>
               </tr>
             )}
             {inputs.taxRate > 0 && (
               <tr>
-                <td className="py-2 text-secondary">Taxes ({inputs.taxRate}%)</td>
-                <td className="py-2 text-right font-medium text-error tabular-nums">
+                <td className="py-2 text-[var(--color-text-secondary)]">Taxes ({inputs.taxRate}%)</td>
+                <td className="py-2 text-right font-medium text-[var(--color-error)] tabular-nums">
                   -{formatCurrency(taxAmount)}
                 </td>
-                <td className="py-2 text-right font-medium text-error tabular-nums">
+                <td className="py-2 text-right font-medium text-[var(--color-error)] tabular-nums">
                   -{formatCurrency(taxAmount * 12)}
                 </td>
               </tr>
             )}
-            <tr className="border-t border-primary/20">
-              <td className="pt-2 font-semibold text-primary">Net income</td>
-              <td className="pt-2 text-right font-bold text-primary tabular-nums">
+            <tr className="border-t border-[var(--color-primary)]/20">
+              <td className="pt-2 font-semibold text-[var(--color-text-primary)]">Net income</td>
+              <td className="pt-2 text-right font-bold text-[var(--color-text-primary)] tabular-nums">
                 {formatCurrency(afterTaxMonthly)}
               </td>
-              <td className="pt-2 text-right font-bold text-primary tabular-nums">
+              <td className="pt-2 text-right font-bold text-[var(--color-text-primary)] tabular-nums">
                 {formatCurrency(afterTaxAnnual)}
               </td>
             </tr>
@@ -401,8 +401,8 @@ export function SideHustleProfitCalculator() {
         </table>
 
         {platformFeePct > 0 && (
-          <div className="mt-2 p-3 rounded-input bg-warning/10 border border-warning/20">
-            <p className="text-xs text-warning font-medium">
+          <div className="mt-2 p-3 rounded-input bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/20">
+            <p className="text-xs text-[var(--color-warning)] font-medium">
               {formatCurrency(platformFeesAnnual)}/yr paid in platform fees
             </p>
           </div>

@@ -3,7 +3,7 @@
  *
  * @summary Calculate Capital Gains Tax on asset disposal proceeds.
  * @description Computes CGT based on proceeds, cost basis, asset type, and income tax band.
- *   Supports shares, property, and other assets. Uses the annual exemption (£3,000 for 2024-25).
+ *   Supports shares, property, and other assets. Uses the annual exemption (£3,000 for 2026-27).
  *
  * @tag UK Tax
  * @tag Capital Gains
@@ -22,10 +22,10 @@
  * @response 400 - Invalid JSON body
  * @response 429 - Rate limit exceeded (Retry-After header provided)
  *
- * @cgt-rates (2024-25)
+ * @cgt-rates (2026-27)
  *   Annual exemption: £3,000
- *   Basic rate: 10% (18% for property)
- *   Higher rate: 20% (24% for property)
+ *   Shares/other: basic 18%, higher 24%
+ *   Property: basic 26% (18%+8% surcharge), higher 32% (24%+8% surcharge)
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -47,7 +47,7 @@ function computeCGT(params: { proceeds: number; cost: number; assetType: string;
   const taxableGain = Math.max(0, grossGain - remainingExemption);
 
   const isProperty = assetType === "property";
-  const basicCGT = CGT_RATES.basicRate;
+  const basicCGT = isProperty ? CGT_RATES.basicRate + CGT_RATES.propertyAdditional : CGT_RATES.basicRate;
   const higherCGT = isProperty ? CGT_RATES.higherRate + CGT_RATES.propertyAdditional : CGT_RATES.higherRate;
   const cgtRate = incomeTaxBand === "higher" ? higherCGT : basicCGT;
   const cgt = taxableGain * cgtRate;
@@ -100,6 +100,14 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const preflight = handleCors(req);
   if (preflight) return preflight;
+  const key = getRateLimitKey(req);
+  const rl = checkRateLimit(key, CONFIG);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
+    );
+  }
 
   return NextResponse.json(
     { status: "ok", endpoint: "capital-gains-calculator", method: "POST required", taxYear: "2026-27" },

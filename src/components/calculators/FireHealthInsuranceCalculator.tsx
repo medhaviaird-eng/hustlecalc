@@ -122,20 +122,20 @@ export function FireHealthInsuranceCalculator() {
   const resultsSummary = `Annual health insurance cost: ${formatCurrency(annualCost)} (${formatCurrency(adjustedMonthlyPremium)}/month). FIRE-adjusted FI number: ${formatCurrency(fireAdjustedFINumber)} (base: ${formatCurrency(baseFINumber)}). ACA subsidy eligibility: ${acaEligible ? "potentially eligible" : "not currently eligible"}.`;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-rose-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-rose)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-rose)]10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-rose)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
             <path d="M12 5L9.04 7.96a2.17 2.17 0 000 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 013.08-.07c.83.78.83 2.13-.01 2.98l-2.07 1.95"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Health</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">FIRE Health Insurance Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Calculate health insurance costs in early retirement</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Health</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">FIRE Health Insurance Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate health insurance costs in early retirement</p>
         </div>
       </div>
     </div>
@@ -165,7 +165,7 @@ export function FireHealthInsuranceCalculator() {
           min={18}
           max={65}
           step={1}
-          formatValue={(v) => `${v} years old`}
+          formatValue={(v) => `${v} year${v !== 1 ? "s" : ""} old`}
           helper="Monthly premiums increase with age under ACA rules"
         />
       </div>
@@ -185,9 +185,9 @@ export function FireHealthInsuranceCalculator() {
 
       {/* ── Section divider ── */}
       <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '200ms' }}>
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        <span className="text-xs text-secondary/60 uppercase tracking-widest">Coverage</span>
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
+        <span className="text-xs text-[var(--color-text-secondary)]/60 uppercase tracking-widest">Coverage</span>
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
       </div>
 
       <div className="animate-slide-up" style={{ animationDelay: '250ms' }}>
@@ -217,19 +217,19 @@ export function FireHealthInsuranceCalculator() {
 
       {/* ── Section divider ── */}
       <div className="flex items-center gap-3 animate-slide-up" style={{ animationDelay: '350ms' }}>
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        <span className="text-xs text-secondary/60 uppercase tracking-widest">Lifestyle</span>
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
+        <span className="text-xs text-[var(--color-text-secondary)]/60 uppercase tracking-widest">Lifestyle</span>
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
       </div>
 
       {/* Tobacco use toggle */}
-      <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-1.5" style={{ animationDelay: '400ms' }}>
+      <div className="animate-slide-up rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-1.5" style={{ animationDelay: '400ms' }}>
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-primary">Tobacco use</span>
-          <button
+          <span className="text-sm font-medium text-[var(--color-text-primary)]">Tobacco use</span>
+          <button type="button"
             onClick={() => update("tobaccoUse", !inputs.tobaccoUse)}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 hover:scale-105 active:scale-95 ${
-              inputs.tobaccoUse ? "bg-primary" : "bg-primary/20"
+              inputs.tobaccoUse ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/20"
             }`}
             role="switch"
             aria-checked={inputs.tobaccoUse}
@@ -241,15 +241,15 @@ export function FireHealthInsuranceCalculator() {
             />
           </button>
         </div>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Tobacco surcharges can add 50% or more to monthly premiums under ACA rules
         </p>
       </div>
 
       <div className="pt-2 animate-slide-up" style={{ animationDelay: '450ms' }}>
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -263,7 +263,7 @@ export function FireHealthInsuranceCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">Shares all inputs via URL</p>
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">Shares all inputs via URL</p>
         )}
       </div>
     </div>
@@ -294,32 +294,32 @@ export function FireHealthInsuranceCalculator() {
       {/* ACA Subsidy Estimate */}
       <div
         className={`animate-slide-up rounded-card p-5 text-center border transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 ${
-          acaEligible ? "border-success/40 bg-success/10" : "border-primary/20 bg-surface"
+          acaEligible ? "border-[var(--color-success)]/40 bg-[var(--color-success)]/10" : "border-[var(--color-primary)]/20 bg-[var(--color-surface)]"
         }`}
         style={{ animationDelay: '200ms' }}
       >
         <p
           className={`text-xs uppercase tracking-wider font-medium mb-2 transition-colors duration-300 ${
-            acaEligible ? "text-success" : "text-primary"
+            acaEligible ? "text-[var(--color-success)]" : "text-[var(--color-text-primary)]"
           }`}
         >
           ACA Subsidy Estimate
         </p>
         {acaEligible ? (
           <>
-            <p className="font-serif text-3xl md:text-4xl animate-count-up leading-tight mb-2 text-success">
+            <p className="font-serif text-3xl md:text-4xl animate-count-up leading-tight mb-2 text-[var(--color-success)]">
               Potentially Eligible
             </p>
-            <p className="text-xs text-success leading-relaxed">
+            <p className="text-xs text-[var(--color-success)] leading-relaxed">
               Enroll via your state marketplace to access subsidies. Actual subsidy depends on income, family size, and plan selection.
             </p>
           </>
         ) : (
           <>
-            <p className="font-serif text-2xl md:text-3xl animate-count-up leading-tight mb-2 text-secondary">
+            <p className="font-serif text-2xl md:text-3xl animate-count-up leading-tight mb-2 text-[var(--color-text-secondary)]">
               Not Currently Eligible
             </p>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
               Income above 400% FPL. Full market rates apply.
             </p>
           </>
@@ -327,86 +327,86 @@ export function FireHealthInsuranceCalculator() {
       </div>
 
       {/* Monthly cost breakdown */}
-      <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5" style={{ animationDelay: '250ms' }}>
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="animate-slide-up rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5" style={{ animationDelay: '250ms' }}>
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Monthly Cost Breakdown
         </p>
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Base premium ({coverageLevel})</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Base premium ({coverageLevel})</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(baseMonthlyPremium)}/mo
           </span>
         </div>
         {tobaccoUse && (
           <div className="flex items-start justify-between gap-3">
-            <span className="text-sm text-secondary">Tobacco surcharge (50%)</span>
-            <span className="text-sm font-semibold text-error tabular-nums">
+            <span className="text-sm text-[var(--color-text-secondary)]">Tobacco surcharge (50%)</span>
+            <span className="text-sm font-semibold text-[var(--color-error)] tabular-nums">
               +{formatCurrency(baseMonthlyPremium * 0.5)}/mo
             </span>
           </div>
         )}
         {stateMultiplier !== 1.0 && (
           <div className="flex items-start justify-between gap-3">
-            <span className="text-sm text-secondary">
+            <span className="text-sm text-[var(--color-text-secondary)]">
               {stateMultiplier > 1 ? "State adjustment (higher)" : "State adjustment (lower)"}
             </span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {stateMultiplier > 1 ? "+" : "−"}
               {formatCurrency(Math.abs(baseMonthlyPremium * (stateMultiplier - 1)))}/mo
             </span>
           </div>
         )}
-        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-          <span className="text-sm font-semibold text-primary">Monthly total</span>
-          <span className="text-sm font-bold text-primary tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">Monthly total</span>
+          <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(adjustedMonthlyPremium)}/mo
           </span>
         </div>
-        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-          <span className="text-sm font-semibold text-primary">Annual total</span>
-          <span className="text-sm font-bold text-primary tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">Annual total</span>
+          <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(annualCost)}/yr
           </span>
         </div>
       </div>
 
       {/* Why This Matters */}
-      <div className="animate-slide-up rounded-card border border-accent/30 bg-gradient-to-br from-accent/5 to-accent/10 p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5" style={{ animationDelay: '300ms' }}>
+      <div className="animate-slide-up rounded-card border border-[var(--color-accent)]/30 bg-gradient-to-br from-[var(--color-accent)]/5 to-[var(--color-accent)]/10 p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5" style={{ animationDelay: '300ms' }}>
         <div className="flex items-start gap-2">
           <svg
             width="16"
             height="16"
             viewBox="0 0 16 16"
             fill="none"
-            className="flex-shrink-0 mt-0.5 text-accent"
+            className="flex-shrink-0 mt-0.5 text-[var(--color-accent)]"
             aria-hidden="true"
           >
             <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
             <path d="M8 4v5M8 10.5v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-accent font-medium">Why This Matters</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium">Why This Matters</p>
         </div>
-        <p className="text-xs text-secondary leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
           Health insurance is the #1 unexpected expense that derails FIRE plans. When you quit
           your job to pursue early retirement, you lose employer-sponsored coverage and face
           full market rates — often{" "}
-          <span className="font-semibold text-primary">{formatCurrency(annualCost)}/year</span>{" "}
+          <span className="font-semibold text-[var(--color-text-primary)]">{formatCurrency(annualCost)}/year</span>{" "}
           or more. This tool adjusts your FI number to include the true cost of coverage.
         </p>
-        <div className="border-t border-accent/10 pt-3 flex flex-col gap-1.5">
+        <div className="border-t border-[var(--color-accent)]/10 pt-3 flex flex-col gap-1.5">
           <div className="flex items-start justify-between gap-3">
-            <span className="text-xs text-secondary">Base FI number</span>
-            <span className="text-xs text-secondary tabular-nums">{formatCurrency(baseFINumber)}</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">Base FI number</span>
+            <span className="text-xs text-[var(--color-text-secondary)] tabular-nums">{formatCurrency(baseFINumber)}</span>
           </div>
           <div className="flex items-start justify-between gap-3">
-            <span className="text-xs text-secondary">Health cost adjustment</span>
-            <span className="text-xs text-accent font-semibold tabular-nums">
+            <span className="text-xs text-[var(--color-text-secondary)]">Health cost adjustment</span>
+            <span className="text-xs text-[var(--color-accent)] font-semibold tabular-nums">
               +{formatCurrency(fireAdjustedFINumber - baseFINumber)}
             </span>
           </div>
-          <div className="border-t border-accent/10 pt-1.5 flex items-start justify-between gap-3">
-            <span className="text-xs font-semibold text-primary">FIRE-adjusted target</span>
-            <span className="text-xs font-bold text-primary tabular-nums">
+          <div className="border-t border-[var(--color-accent)]/10 pt-1.5 flex items-start justify-between gap-3">
+            <span className="text-xs font-semibold text-[var(--color-text-primary)]">FIRE-adjusted target</span>
+            <span className="text-xs font-bold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(fireAdjustedFINumber)}
             </span>
           </div>
@@ -414,7 +414,7 @@ export function FireHealthInsuranceCalculator() {
       </div>
 
       {/* Estimate disclaimer */}
-      <p className="text-xs text-secondary/70 text-center animate-fade-in" style={{ animationDelay: '400ms' }}>
+      <p className="text-xs text-[var(--color-text-secondary)]/70 text-center animate-fade-in" style={{ animationDelay: '400ms' }}>
         All outputs are estimates, not actual insurance quotes. Consult healthcare.gov or your state marketplace for real quotes.
       </p>
     </div>

@@ -64,13 +64,13 @@ export default function GuidesPage() {
     <main className="max-w-[960px] mx-auto px-6 py-12">
       {/* Page header */}
       <div className="mb-10">
-        <p className="text-xs font-medium text-secondary uppercase tracking-widest mb-3">
+        <p className="text-xs font-medium text-[var(--color-text-secondary)] uppercase tracking-widest mb-3">
           All Guides
         </p>
-        <h1 className="font-serif text-3xl text-primary mb-4">
+        <h1 className="font-serif text-3xl text-[var(--color-text-primary)] mb-4">
           Supporting Guides
         </h1>
-        <p className="text-secondary text-base leading-relaxed max-w-2xl">
+        <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl">
           Six guides that go deeper than any calculator can — covering the concepts, strategies,
           and mental models behind smart financial decisions.
         </p>
@@ -91,8 +91,8 @@ export default function GuidesPage() {
       </div>
 
       {/* CTA */}
-      <div className="bg-primary/5 border border-primary/20 rounded-card p-6 text-center">
-        <p className="text-secondary text-sm mb-3">
+      <div className="bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-6 text-center">
+        <p className="text-[var(--color-text-secondary)] text-sm mb-3">
           Ready to calculate?
         </p>
         <Link

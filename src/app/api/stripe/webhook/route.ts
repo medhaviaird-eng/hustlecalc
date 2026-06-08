@@ -3,11 +3,26 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
 import Stripe from 'stripe'
-import { securityHeaders } from '@/lib/cors'
+import { corsHeaders, handleCors, securityHeaders } from '@/lib/cors'
 import { log, logError } from '@/lib/logger'
 import { getCorrelationId, buildLogContext } from '@/lib/correlation'
+import { checkRateLimit, getRateLimitKey } from '@/lib/rateLimit'
+
+const CONFIG = { windowMs: 60_000, maxRequests: 60 }
 
 export async function POST(request: NextRequest) {
+  const preflight = handleCors(request);
+  if (preflight) return preflight;
+
+  const key = getRateLimitKey(request);
+  const rl = checkRateLimit(key, CONFIG);
+  if (!rl.allowed) {
+    return new NextResponse(
+      JSON.stringify({ error: 'Too many requests' }),
+      { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(request), ...securityHeaders() } }
+    );
+  }
+
   const correlationId = getCorrelationId(request)
   const ctx = buildLogContext(request, { service: 'stripe', endpoint: 'webhook' })
 
@@ -15,7 +30,7 @@ export async function POST(request: NextRequest) {
 
   if (!stripe) {
     logError("Stripe not configured", ctx)
-    return NextResponse.json({ error: 'Stripe not configured' }, { status: 500, headers: securityHeaders() })
+    return NextResponse.json({ error: 'Stripe not configured' }, { status: 500, headers: { ...corsHeaders(request), ...securityHeaders() } })
   }
 
   const body = await request.text()
@@ -23,14 +38,14 @@ export async function POST(request: NextRequest) {
 
   if (!signature) {
     logError("Missing stripe-signature header", ctx)
-    return NextResponse.json({ error: 'Missing stripe-signature header' }, { status: 400, headers: securityHeaders() })
+    return NextResponse.json({ error: 'Missing stripe-signature header' }, { status: 400, headers: { ...corsHeaders(request), ...securityHeaders() } })
   }
 
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
 
   if (!webhookSecret) {
     logError("STRIPE_WEBHOOK_SECRET not configured", ctx)
-    return NextResponse.json({ error: 'Webhook not configured' }, { status: 500, headers: securityHeaders() })
+    return NextResponse.json({ error: 'Webhook not configured' }, { status: 500, headers: { ...corsHeaders(request), ...securityHeaders() } })
   }
 
   let event: Stripe.Event
@@ -39,7 +54,7 @@ export async function POST(request: NextRequest) {
     event = stripe.webhooks.constructEvent(body, signature, webhookSecret)
   } catch (err) {
     logError('Webhook signature verification failed', { ...ctx, error: err instanceof Error ? err.message : String(err) })
-    return NextResponse.json({ error: 'Invalid signature' }, { status: 400, headers: securityHeaders() })
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 400, headers: { ...corsHeaders(request), ...securityHeaders() } })
   }
 
   switch (event.type) {
@@ -106,5 +121,17 @@ export async function POST(request: NextRequest) {
       log(`Unhandled event: ${event.type}`, { ...ctx })
   }
 
-  return NextResponse.json({ received: true }, { headers: securityHeaders() })
+  return NextResponse.json({ received: true }, { headers: { ...corsHeaders(request), ...securityHeaders() } })
+}
+
+// OPTIONS — CORS preflight
+export async function OPTIONS(request: NextRequest) {
+  const preflight = handleCors(request);
+  if (preflight) return preflight;
+  return new NextResponse(null, { status: 204, headers: { ...corsHeaders(request), ...securityHeaders() } });
+}
+
+// GET — health check
+export async function GET(request: NextRequest) {
+  return NextResponse.json({ status: "webhook endpoint — POST only" }, { headers: { ...corsHeaders(request), ...securityHeaders() } })
 }

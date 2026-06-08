@@ -11,12 +11,12 @@ const faqItems = [
   {
     question: "What National Insurance do self-employed people pay in the UK?",
     answer:
-      "Self-employed individuals pay Class 2 NICs on profits above the Small Profits Threshold (£6,725 for 2024/25), at a rate of £3.45 per week. Class 4 NICs are also payable on profits above the lower limit (£12,570), at 9% on profits between £12,570 and £50,270, and 2% above £50,270. If your profits are below the Small Profits Threshold, you can still make voluntary Class 2 contributions to protect your state pension entitlement.",
+      "Self-employed individuals pay Class 2 NICs on profits above the Small Profits Threshold (£6,725 for 2026-27), at a rate of £3.45 per week. Class 4 NICs are also payable on profits above the lower limit (£12,570), at 6% on profits between £12,570 and £51,810, and 2% above £51,810. If your profits are below the Small Profits Threshold, you can still make voluntary Class 2 contributions to protect your state pension entitlement.",
   },
   {
     question: "When are self-assessment tax payments due for the self-employed?",
     answer:
-      "The tax year runs 6 April to 5 April. If you owe more than £1,000 in income tax, you pay it in two installments: 31 January during the tax year and 31 July after it. For example, tax on 2024/25 earnings is due by 31 January 2025 and 31 July 2025. You must register for self-assessment by 5 October following the end of the tax year to avoid penalties.",
+      "The tax year runs 6 April to 5 April. If you owe more than £1,000 in income tax, you pay it in two installments: 31 January during the tax year and 31 July after it. For example, tax on 2026/27 earnings is due by 31 January 2027 and 31 July 2027. You must register for self-assessment by 5 October following the end of the tax year to avoid penalties.",
   },
   {
     question: "Can I deduct business expenses from my self-employed income?",
@@ -52,31 +52,31 @@ export default function SelfEmployedTaxPage() {
       />
       <CalculatorSchemaMarkup metadata={{ name: "UK Self-Employed Tax Calculator", description: "Estimate your Class 2 + Class 4 NIC and income tax as a UK self-employed person. See your quarterly payment schedule.", url: "/tools/uk/self-employed-tax-calculator", category: "UK Tax" }} />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">🇬🇧 United Kingdom</span>
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">🇬🇧 United Kingdom</span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">UK Self-Employed Tax Calculator</h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">UK Self-Employed Tax Calculator</h1>
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Calculate your Class 2 and Class 4 National Insurance contributions, income tax, and quarterly payment schedule as a UK self-employed person.
       </p>
       <div className="mb-16"><UkSelfEmployedTaxCalculator /></div>
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
         </div>
       </section>
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "Sole Trader vs Limited Company Calculator", slug: "sole-trader-vs-limited-calculator" },
@@ -86,12 +86,12 @@ export default function SelfEmployedTaxPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

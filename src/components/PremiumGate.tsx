@@ -27,7 +27,7 @@ export function PremiumGate({ children, title }: PremiumGateProps) {
   // Show loading state while checking
   if (isPro === null) {
     return (
-      <div className="animate-pulse h-64 bg-surface rounded-card border border-border" />
+      <div className="animate-pulse h-64 bg-[var(--color-surface)] rounded-card border border-[var(--color-border)]" />
     )
   }
 
@@ -45,12 +45,12 @@ export function PremiumGate({ children, title }: PremiumGateProps) {
       </div>
 
       {/* Paywall overlay */}
-      <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-        <div className="max-w-md w-full mx-4 p-8 bg-surface rounded-card border border-border shadow-lg text-center">
+      <div className="absolute inset-0 flex items-center justify-center bg-[var(--color-bg)]/80 backdrop-blur-sm">
+        <div className="max-w-md w-full mx-4 p-8 bg-[var(--color-surface)] rounded-card border border-[var(--color-border)] shadow-lg text-center">
           {/* Lock icon */}
-          <div className="mb-6 inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10">
+          <div className="mb-6 inline-flex items-center justify-center w-14 h-14 rounded-full bg-[var(--color-primary)]/10">
             <svg
-              className="w-7 h-7 text-primary"
+              className="w-7 h-7 text-[var(--color-text-primary)]"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -64,11 +64,11 @@ export function PremiumGate({ children, title }: PremiumGateProps) {
             </svg>
           </div>
 
-          <h2 className="font-serif text-2xl text-primary mb-2">
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-2">
             {title || 'Pro Calculator'}
           </h2>
 
-          <p className="text-secondary text-sm leading-relaxed mb-6">
+          <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed mb-6">
             This calculator is part of GrindStack Pro. Upgrade to unlock access to all
             premium UK calculators including Visa Salary, Landlord Profit, and Crypto Tax.
           </p>
@@ -77,13 +77,13 @@ export function PremiumGate({ children, title }: PremiumGateProps) {
             <Link
               href="/api/stripe/checkout"
               onClick={() => trackProConversion(title ?? 'unknown')}
-              className="block w-full py-3 px-6 rounded-[8px] bg-primary text-white font-semibold text-sm no-underline transition-colors hover:bg-primary/90"
+              className="block w-full py-3 px-6 rounded-[8px] bg-[var(--color-primary)] text-white font-semibold text-sm no-underline transition-colors hover:bg-[var(--color-primary)]/90"
             >
               Upgrade to Pro — £5/month
             </Link>
             <Link
               href="/pricing"
-              className="block w-full py-3 px-6 rounded-[8px] border border-border text-primary font-semibold text-sm no-underline transition-colors hover:bg-surface"
+              className="block w-full py-3 px-6 rounded-[8px] border border-[var(--color-border)] text-[var(--color-text-primary)] font-semibold text-sm no-underline transition-colors hover:bg-[var(--color-surface)]"
             >
               View Pricing
             </Link>
@@ -99,7 +99,8 @@ export function PremiumGate({ children, title }: PremiumGateProps) {
                 // localStorage unavailable
               }
             }}
-            className="mt-6 text-xs text-secondary hover:text-primary no-underline underline"
+            className="mt-6 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] no-underline underline"
+            aria-label="Enable demo mode"
           >
             Enable demo mode
           </button>

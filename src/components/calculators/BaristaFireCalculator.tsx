@@ -8,6 +8,7 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatCurrency, formatPercent, formatYears, formatNumber } from "@/lib/numberFormat";
+import { MISC_RATES } from "@/lib/uk-tax-data";
 import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
 import { validateCurrency, validatePercentage, validatePositiveNumber } from "@/lib/validation";
 
@@ -103,8 +104,8 @@ export function BaristaFireCalculator() {
   // -- Core calculations -------------------------------------------------------
   const annualExpenses = inputs.targetFI / 25;
   const requiredAtFI = (annualExpenses - inputs.partTimeIncome) * 25;
-  const supportedExpenses = inputs.currentSavings * 0.04 + inputs.partTimeIncome;
-  const investmentCoverage = inputs.currentSavings * 0.04;
+  const supportedExpenses = inputs.currentSavings * MISC_RATES.safeWithdrawalRate + inputs.partTimeIncome;
+  const investmentCoverage = inputs.currentSavings * MISC_RATES.safeWithdrawalRate;
   const savingsNeeded = requiredAtFI - inputs.currentSavings;
   const savingsReduction = inputs.targetFI - requiredAtFI;
 
@@ -147,11 +148,11 @@ export function BaristaFireCalculator() {
 
   // -- Render ------------------------------------------------------------------
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
             <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/>
@@ -161,9 +162,9 @@ export function BaristaFireCalculator() {
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Barista FIRE Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Calculate your partial FIRE number for part-time work coverage</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Barista FIRE Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate your partial FIRE number for part-time work coverage</p>
         </div>
       </div>
     </div>
@@ -171,7 +172,7 @@ export function BaristaFireCalculator() {
 
   const left = (
     <Card className="space-y-6">
-      <h2 className="font-serif text-xl text-primary">Your Numbers</h2>
+      <h2 className="font-serif text-xl text-[var(--color-text-primary)]">Your Numbers</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <InputField
           label="Current savings / investments"
@@ -214,13 +215,14 @@ export function BaristaFireCalculator() {
 
   const right = (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ResultCard
-          label="Part-Time Income Offset"
-          value={formatCurrency(inputs.partTimeIncome)}
-          sublabel="Annual expenses covered by your part-time work"
-          variant="primary"
-        />
+      <ResultCard
+        label="Part-Time Income Offset"
+        value={formatCurrency(inputs.partTimeIncome)}
+        sublabel="Annual expenses covered by your part-time work"
+        variant="primary"
+        className="w-full"
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <ResultCard
           label="Amount Needed at FIRE"
           value={formatCurrency(Math.max(0, requiredAtFI))}
@@ -248,40 +250,40 @@ export function BaristaFireCalculator() {
       <Card className="space-y-5">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-[var(--color-text-primary)] flex-shrink-0">
               <path d="M3 14v-8l4-2 4 2 4-2v8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               <circle cx="17" cy="6" r="2" fill="currentColor"/>
             </svg>
-            <h3 className="font-serif text-xl text-primary mb-1">Savings Reduction</h3>
+            <h3 className="font-serif text-xl text-[var(--color-text-primary)] mb-1">Savings Reduction</h3>
           </div>
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-[var(--color-text-secondary)]">
             Barista FIRE reduces how much you need invested at retirement
           </p>
         </div>
 
         {/* Stats row */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-primary/5 transition-colors">
-            <p className="text-xs text-secondary uppercase tracking-wider">Traditional FI</p>
-            <p className="text-lg font-bold text-secondary line-through tabular-nums">
+          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-[var(--color-primary)]/5 transition-colors">
+            <p className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wider">Traditional FI</p>
+            <p className="text-lg font-bold text-[var(--color-text-secondary)] line-through tabular-nums">
               {formatCurrency(inputs.targetFI)}
             </p>
           </div>
-          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-primary/5 transition-colors">
-            <p className="text-xs text-secondary uppercase tracking-wider">Barista FI</p>
-            <p className="text-lg font-bold text-primary tabular-nums">
+          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-[var(--color-primary)]/5 transition-colors">
+            <p className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wider">Barista FI</p>
+            <p className="text-lg font-bold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(Math.max(0, requiredAtFI))}
             </p>
           </div>
-          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-primary/5 transition-colors">
-            <p className="text-xs text-secondary uppercase tracking-wider">Savings Reduction</p>
-            <p className="text-lg font-bold text-accent tabular-nums">
+          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-[var(--color-primary)]/5 transition-colors">
+            <p className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wider">Savings Reduction</p>
+            <p className="text-lg font-bold text-[var(--color-accent)] tabular-nums">
               {formatCurrency(Math.max(0, savingsReduction))}
             </p>
           </div>
-          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-primary/5 transition-colors">
-            <p className="text-xs text-secondary uppercase tracking-wider">Supported Expenses</p>
-            <p className="text-lg font-bold text-primary tabular-nums">
+          <div className="flex flex-col gap-1 p-3 rounded-lg hover:bg-[var(--color-primary)]/5 transition-colors">
+            <p className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wider">Supported Expenses</p>
+            <p className="text-lg font-bold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(supportedExpenses)}
             </p>
           </div>
@@ -289,17 +291,17 @@ export function BaristaFireCalculator() {
 
         {/* Progress bar */}
         <div>
-          <div className="flex justify-between text-xs text-secondary mb-1.5">
+          <div className="flex justify-between text-xs text-[var(--color-text-secondary)] mb-1.5">
             <span>Progress to Barista FI</span>
             <span>{formatPercent(progressPercent / 100, 1)}</span>
           </div>
-          <div className="w-full bg-primary/10 rounded-full h-3 overflow-hidden">
+          <div className="w-full bg-[var(--color-primary)]/10 rounded-full h-3 overflow-hidden">
             <div
-              className="bg-primary h-3 rounded-full transition-all duration-500"
+              className="bg-[var(--color-primary)] h-3 rounded-full transition-all duration-500"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <p className="text-xs text-secondary mt-1">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1">
             {formatCurrency(inputs.currentSavings)} saved of{" "}
             {formatCurrency(Math.max(0, requiredAtFI))} needed
             {savingsNeeded > 0 ? ` — ${formatCurrency(savingsNeeded)} more to go` : ""}
@@ -309,12 +311,12 @@ export function BaristaFireCalculator() {
 
       <Card className="space-y-5">
         <div className="flex items-center gap-2">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-[var(--color-text-primary)] flex-shrink-0">
             <path d="M2 17l5-5 4 3 4-6 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-          <h3 className="font-serif text-xl text-primary mb-1">Part-Time Income Effect</h3>
+          <h3 className="font-serif text-xl text-[var(--color-text-primary)] mb-1">Part-Time Income Effect</h3>
         </div>
-        <p className="text-sm text-secondary">
+        <p className="text-sm text-[var(--color-text-secondary)]">
           How your investments grow toward your reduced Barista FI number over{" "}
           {inputs.yearsToRetirement} years
         </p>
@@ -330,14 +332,14 @@ export function BaristaFireCalculator() {
                   <div className="w-full flex flex-col justify-end h-full">
                     <div
                       className={`w-full rounded-t transition-all duration-300 ${
-                        isFI ? "bg-accent" : "bg-primary"
+                        isFI ? "bg-[var(--color-accent)]" : "bg-[var(--color-primary)]"
                       }`}
                       style={{ height: `${barPercent}%`, minHeight: i % 5 === 0 ? "4px" : "0" }}
                       title={`Year ${point.year}: ${formatCurrency(point.value)}`}
                     />
                   </div>
                   {i % 5 === 0 && (
-                    <span className="text-xs text-secondary">{point.year}y</span>
+                    <span className="text-xs text-[var(--color-text-secondary)]">{point.year}y</span>
                   )}
                 </div>
               );
@@ -347,7 +349,7 @@ export function BaristaFireCalculator() {
           {/* FI line annotation */}
           <div className="absolute right-0 top-0 bottom-0 flex flex-col justify-center">
             <div
-              className="absolute border-l-2 border-dashed border-accent pointer-events-none"
+              className="absolute border-l-2 border-dashed border-[var(--color-accent)] pointer-events-none"
               style={{
                 left: 0,
                 height: `${(requiredAtFI / maxChartValue) * 100}%`,
@@ -356,32 +358,32 @@ export function BaristaFireCalculator() {
           </div>
         </div>
 
-        <p className="text-xs text-secondary text-center">
+        <p className="text-xs text-[var(--color-text-secondary)] text-center">
           Year-by-year growth at {inputs.annualReturn}% return — no additional contributions (part-time covers living expenses)
         </p>
 
         {/* Key milestones */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="flex flex-col gap-1 p-4 bg-primary/5 rounded-card border border-primary/10 hover:bg-primary/10 transition-colors cursor-default">
-            <p className="text-xs text-secondary uppercase tracking-wider">Investment Coverage</p>
-            <p className="text-xl font-bold text-primary tabular-nums">
+          <div className="flex flex-col gap-1 p-4 bg-[var(--color-primary)]/5 rounded-card border border-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/10 transition-colors cursor-default">
+            <p className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wider">Investment Coverage</p>
+            <p className="text-xl font-bold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(investmentCoverage)}
             </p>
-            <p className="text-xs text-secondary">Annual expenses your investments alone cover (4% rule)</p>
+            <p className="text-xs text-[var(--color-text-secondary)]">Annual expenses your investments alone cover (4% rule)</p>
           </div>
-          <div className="flex flex-col gap-1 p-4 bg-primary/5 rounded-card border border-primary/10 hover:bg-primary/10 transition-colors cursor-default">
-            <p className="text-xs text-secondary uppercase tracking-wider">Gap Reduction</p>
-            <p className="text-xl font-bold text-accent tabular-nums">
+          <div className="flex flex-col gap-1 p-4 bg-[var(--color-primary)]/5 rounded-card border border-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/10 transition-colors cursor-default">
+            <p className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wider">Gap Reduction</p>
+            <p className="text-xl font-bold text-[var(--color-accent)] tabular-nums">
               {formatCurrency(Math.max(0, savingsReduction))}
             </p>
-            <p className="text-xs text-secondary">How much less you need vs. traditional FIRE</p>
+            <p className="text-xs text-[var(--color-text-secondary)]">How much less you need vs. traditional FIRE</p>
           </div>
-          <div className="flex flex-col gap-1 p-4 bg-primary/5 rounded-card border border-primary/10 hover:bg-primary/10 transition-colors cursor-default">
-            <p className="text-xs text-secondary uppercase tracking-wider">FI Reached In</p>
-            <p className="text-xl font-bold text-primary tabular-nums">
+          <div className="flex flex-col gap-1 p-4 bg-[var(--color-primary)]/5 rounded-card border border-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/10 transition-colors cursor-default">
+            <p className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wider">FI Reached In</p>
+            <p className="text-xl font-bold text-[var(--color-text-primary)] tabular-nums">
               {fiYearInProjection !== null ? `~${fiYearInProjection} yrs` : "Adjust inputs"}
             </p>
-            <p className="text-xs text-secondary">Part-time income factored in</p>
+            <p className="text-xs text-[var(--color-text-secondary)]">Part-time income factored in</p>
           </div>
         </div>
       </Card>

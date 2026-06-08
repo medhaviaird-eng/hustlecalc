@@ -11,15 +11,16 @@ import { clampNumber } from "@/lib/validation";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 // -- Constants from uk-tax-data ----------------------------------------------
-const SMP_RATE = SMP_RATES.flatRate;             // £184.03/week (2024-25)
+const SMP_RATE = SMP_RATES.flatRate;             // £194.32/week (2026-27)
 const SMP_WEEKS_90PCT = SMP_RATES.standardRateWeeks;  // 6 weeks at 90%
 const SMP_WEEKS_FLAT = SMP_RATES.flatRateWeeks;        // 33 weeks at flat rate
-const SMP_WEEKS_UNPAID = 13;                     // Weeks 40-52 unpaid
+const SMP_WEEKS_UNPAID = SMP_RATES.unpaidWeeks;        // 13 weeks (40-52 unpaid)
 const SMP_TOTAL_WEEKS = SMP_WEEKS_90PCT + SMP_WEEKS_FLAT + SMP_WEEKS_UNPAID; // 52
-const SMP_THRESHOLD = 123;                       // Lower earnings limit £/week
-const SHPP_WEEKS = 2;                            // Statutory Paternity Pay weeks
+const SMP_THRESHOLD = SMP_RATES.lowerEarningsLimit;
+const SHPP_WEEKS = SMP_RATES.shppWeeks;             // 2 Statutory Paternity Pay weeks
+const SMP_AWE_RATE = SMP_RATES.standardRate;        // 90% of AWE for SMP
 const SHPP_RATE = SMP_RATE;                       // Same flat rate as SMP
-const SPL_WEEKS_MAX = 50;                         // max SPL weeks that can be shared
+const SPL_WEEKS_MAX = SMP_RATES.maxSplWeeks;       // 50 max SPL weeks that can be shared
 
 // -- Validation helpers -------------------------------------------------------
 function validateAwe(value: number): number {
@@ -34,7 +35,7 @@ function clampWeeks(value: number, min: number, max: number): number {
 // -- Helpers ------------------------------------------------------------------
 function smp90pct(awe: number): number {
   if (!Number.isFinite(awe) || awe <= 0) return 0;
-  return awe * 0.90;
+  return awe * SMP_AWE_RATE;
 }
 
 function smpFlat(awem: number): number {
@@ -220,20 +221,20 @@ export function UkSharedParentalLeaveCalculator() {
     <div className="flex flex-col gap-10">
       <CalculatorActions calculatorName="Shared Parental Leave" resultsSummary={resultsSummary} />
       {/* Decorative gradient header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 border border-primary/15 p-6">
-        <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-gradient-to-br from-primary/15 to-accent/10 blur-xl opacity-60" />
-        <div className="absolute -bottom-3 -left-3 w-16 h-16 rounded-full bg-gradient-to-tr from-accent/15 to-primary/10 blur-lg opacity-50" />
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-accent)]/10 border border-[var(--color-primary)]/15 p-6">
+        <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-gradient-to-br from-[var(--color-primary)]/15 to-[var(--color-accent)]/10 blur-xl opacity-60" />
+        <div className="absolute -bottom-3 -left-3 w-16 h-16 rounded-full bg-gradient-to-tr from-[var(--color-accent)]/15 to-[var(--color-primary)]/10 blur-lg opacity-50" />
         <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg ring-2 ring-primary/20">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary)]/70 flex items-center justify-center shadow-lg ring-2 ring-[var(--color-primary)]/20 text-white">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
               <circle cx="9" cy="7" r="4"/>
               <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
             </svg>
           </div>
           <div>
-            <h2 className="font-serif text-2xl text-primary">Shared Parental Leave &amp; Family Pay Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">Model SMP, Statutory Paternity Pay, and SPL scenarios for your family</p>
+            <h2 className="font-serif text-2xl text-[var(--color-text-primary)]">Shared Parental Leave &amp; Family Pay Calculator</h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">Model SMP, Statutory Paternity Pay, and SPL scenarios for your family</p>
           </div>
         </div>
       </div>
@@ -243,28 +244,29 @@ export function UkSharedParentalLeaveCalculator() {
         left={
           <>
             {/* Mother section */}
-            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-4 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-200">
+            <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-4 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-200">
               <div className="flex items-center gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <circle cx="12" cy="8" r="4"/>
                   <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Mother / Primary Parent</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Mother / Primary Parent</p>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-primary">Employment status</span>
+                <span className="text-sm font-medium text-[var(--color-text-primary)]">Employment status</span>
                 <select
                   value={mother.status}
                   onChange={(e) => setMother(m => ({ ...m, status: e.target.value as ParentStatus }))}
-                  className="w-full px-3 py-2.5 rounded-lg border border-primary/20 bg-surface text-sm text-primary hover:border-primary/40 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-surface)] text-sm text-[var(--color-text-primary)] hover:border-[var(--color-primary)]/40 focus-visible:border-[var(--color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]/20 transition-all duration-200 cursor-pointer"
+                  aria-label="Employment status"
                 >
                   <option value="employed">Employed (eligible for SMP)</option>
                   <option value="self_employed">Self-employed (not eligible for SMP)</option>
                   <option value="not_working">Not currently working</option>
                 </select>
                 {mother.status !== "employed" && (
-                  <span className="text-xs text-secondary">Only employees can claim SMP. Self-employed may qualify for Maternity Allowance.</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Only employees can claim SMP. Self-employed may qualify for Maternity Allowance.</span>
                 )}
               </div>
 
@@ -288,28 +290,29 @@ export function UkSharedParentalLeaveCalculator() {
             </div>
 
             {/* Father section */}
-            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-4 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-200">
+            <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-4 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-200">
               <div className="flex items-center gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <circle cx="12" cy="8" r="4"/>
                   <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Father / Partner</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Father / Partner</p>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-primary">Employment status</span>
+                <span className="text-sm font-medium text-[var(--color-text-primary)]">Employment status</span>
                 <select
                   value={father.status}
                   onChange={(e) => setFather(f => ({ ...f, status: e.target.value as ParentStatus }))}
-                  className="w-full px-3 py-2.5 rounded-lg border border-primary/20 bg-surface text-sm text-primary hover:border-primary/40 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-surface)] text-sm text-[var(--color-text-primary)] hover:border-[var(--color-primary)]/40 focus-visible:border-[var(--color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]/20 transition-all duration-200 cursor-pointer"
+                  aria-label="Employment status"
                 >
                   <option value="employed">Employed (eligible for ShPP + SPL)</option>
                   <option value="self_employed">Self-employed (ShPP/SPL not available)</option>
                   <option value="not_working">Not currently working</option>
                 </select>
                 {father.status !== "employed" && (
-                  <span className="text-xs text-secondary">Only employees qualify for ShPP and SPL. Self-employed partners cannot claim statutory parental pay.</span>
+                  <span className="text-xs text-[var(--color-text-secondary)]">Only employees qualify for ShPP and SPL. Self-employed partners cannot claim statutory parental pay.</span>
                 )}
               </div>
 
@@ -334,40 +337,42 @@ export function UkSharedParentalLeaveCalculator() {
 
             {/* SPL options */}
             {motherEligible && fatherEligible && (
-              <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-accent/5 p-5 flex flex-col gap-4 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-200">
+              <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-accent)]/5 p-5 flex flex-col gap-4 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-200">
                 <div className="flex items-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                     <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Leave Sharing Options</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Leave Sharing Options</p>
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  <label className="flex items-start gap-3 cursor-pointer">
+                  <label htmlFor="include-shpp" className="flex items-start gap-3 cursor-pointer">
                     <input
+                      id="include-shpp"
                       type="checkbox"
                       checked={includeShPP}
                       onChange={(e) => setIncludeShPP(e.target.checked)}
-                      className="mt-0.5 accent-primary"
+                      className="mt-0.5 accent-[var(--color-primary)]"
                     />
                     <div>
-                      <span className="text-sm font-medium text-primary">Include Statutory Paternity Pay (ShPP)</span>
-                      <p className="text-xs text-secondary mt-0.5">
+                      <span className="text-sm font-medium text-[var(--color-text-primary)]">Include Statutory Paternity Pay (ShPP)</span>
+                      <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
                         Father takes 2 weeks at £{SHPP_RATE.toFixed(2)}/week (or 90% AWE if lower). Non-transferable.
                       </p>
                     </div>
                   </label>
 
-                  <label className="flex items-start gap-3 cursor-pointer">
+                  <label htmlFor="include-spl" className="flex items-start gap-3 cursor-pointer">
                     <input
+                      id="include-spl"
                       type="checkbox"
                       checked={includeSPL}
                       onChange={(e) => setIncludeSPL(e.target.checked)}
-                      className="mt-0.5 accent-primary"
+                      className="mt-0.5 accent-[var(--color-primary)]"
                     />
                     <div>
-                      <span className="text-sm font-medium text-primary">Include Shared Parental Leave (SPL)</span>
-                      <p className="text-xs text-secondary mt-0.5">
+                      <span className="text-sm font-medium text-[var(--color-text-primary)]">Include Shared Parental Leave (SPL)</span>
+                      <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
                         Mother converts unused SMP flat-rate weeks into SPL. Father can take these as SPL pay.
                         Up to 50 weeks can be shared. Mother must keep ≥ 6 weeks SMP.
                       </p>
@@ -388,13 +393,13 @@ export function UkSharedParentalLeaveCalculator() {
                 )}
 
                 {includeSPL && splWeeksMotherTakes > 0 && (
-                  <div className="bg-primary/5 rounded-lg p-3 flex flex-col gap-1.5">
-                    <p className="text-xs font-medium text-primary">How SPL works in this scenario</p>
+                  <div className="bg-[var(--color-primary)]/5 rounded-lg p-3 flex flex-col gap-1.5">
+                    <p className="text-xs font-medium text-[var(--color-text-primary)]">How SPL works in this scenario</p>
                     <div className="flex items-start gap-2">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-secondary mt-0.5 flex-shrink-0">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-secondary)] mt-0.5 flex-shrink-0">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                       </svg>
-                      <p className="text-xs text-secondary leading-relaxed">
+                      <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
                         Mother keeps {SMP_WEEKS_90PCT}w @ 90% + {motherSPLKeeps}w flat-rate SMP.
                         Father receives {fatherSplWeeks}w SPL pay + {fatherShPPWeeks}w ShPP.
                         Total paid leave: {motherPaidWeeksKept + fatherSplWeeks + fatherShPPWeeks} weeks.
@@ -407,18 +412,18 @@ export function UkSharedParentalLeaveCalculator() {
 
             {/* Statutory rate reference card */}
             {motherEligible && (
-              <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-2 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-200">
+              <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-2 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-200">
                 <div className="flex items-center gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                     <rect x="2" y="5" width="20" height="14" rx="2"/>
                     <path d="M2 10h20"/>
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Statutory Rates 2024-25</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Statutory Rates 2026-27</p>
                 </div>
                 {STATUTORY_RATE_ROWS.map(({ period, rate }) => (
-                  <div key={period} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                    <span className="text-sm text-secondary">{period}</span>
-                    <span className="text-sm font-semibold text-primary tabular-nums text-right">{rate}</span>
+                  <div key={period} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                    <span className="text-sm text-[var(--color-text-secondary)]">{period}</span>
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums text-right">{rate}</span>
                   </div>
                 ))}
               </div>
@@ -442,41 +447,41 @@ export function UkSharedParentalLeaveCalculator() {
             {/* Mother SMP breakdown */}
             {motherEligible && (
               <>
-                <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-200">
+                <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-200">
                   <div className="flex items-center gap-2">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                       <circle cx="12" cy="8" r="4"/>
                       <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
                     </svg>
-                    <p className="text-xs uppercase tracking-wider text-primary font-medium">
+                    <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
                       Mother&apos;s SMP ({motherPaidWeeksKept} paid weeks)
                     </p>
                   </div>
-                  <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                    <span className="text-sm text-secondary">Weeks 1-{motherSmpAdjusted.w90} @ 90% AWE</span>
-                    <span className="text-sm font-semibold text-primary tabular-nums">
+                  <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                    <span className="text-sm text-[var(--color-text-secondary)]">Weeks 1-{motherSmpAdjusted.w90} @ 90% AWE</span>
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                       {formatGBP2(motherSmpAdjusted.from90)}
                     </span>
                   </div>
                   {motherSmpAdjusted.wFlat > 0 && (
-                    <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                      <span className="text-sm text-secondary">
+                    <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                      <span className="text-sm text-[var(--color-text-secondary)]">
                         Weeks {motherSmpAdjusted.w90 + 1}–{motherPaidWeeksKept} @ £{smpFlat(validatedMotherAwe).toFixed(2)}/wk
                       </span>
-                      <span className="text-sm font-semibold text-primary tabular-nums">
+                      <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                         {formatGBP2(motherSmpAdjusted.fromFlat)}
                       </span>
                     </div>
                   )}
                   {motherUnpaidWeeks > 0 && (
-                    <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                      <span className="text-sm text-secondary">Weeks {motherPaidWeeksKept + 1}–52 (unpaid)</span>
-                      <span className="text-sm text-secondary tabular-nums">£0.00</span>
+                    <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                      <span className="text-sm text-[var(--color-text-secondary)]">Weeks {motherPaidWeeksKept + 1}–52 (unpaid)</span>
+                      <span className="text-sm text-[var(--color-text-secondary)] tabular-nums">£0.00</span>
                     </div>
                   )}
-                  <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-                    <span className="text-sm font-semibold text-primary">Mother total</span>
-                    <span className="text-sm font-bold text-primary tabular-nums">
+                  <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)]">Mother total</span>
+                    <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
                       {formatGBP2(motherSmpAdjusted.total)}
                     </span>
                   </div>
@@ -484,40 +489,40 @@ export function UkSharedParentalLeaveCalculator() {
 
                 {/* Father pay breakdown */}
                 {fatherEligible && (
-                  <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-200">
+                  <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-200">
                     <div className="flex items-center gap-2">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                         <circle cx="12" cy="8" r="4"/>
                         <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
                       </svg>
-                      <p className="text-xs uppercase tracking-wider text-primary font-medium">
+                      <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
                         Father&apos;s Statutory Pay
                       </p>
                     </div>
 
                     {includeShPP && fatherShPPWeeks > 0 && (
-                      <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                        <span className="text-sm text-secondary">ShPP — {fatherShPPWeeks} weeks</span>
-                        <span className="text-sm font-semibold text-primary tabular-nums">
+                      <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                        <span className="text-sm text-[var(--color-text-secondary)]">ShPP — {fatherShPPWeeks} weeks</span>
+                        <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                           {formatGBP2(fatherShppPay)}
                         </span>
                       </div>
                     )}
                     {includeSPL && fatherSplWeeks > 0 && (
-                      <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                        <span className="text-sm text-secondary">SPL — {fatherSplWeeks} weeks @ {formatGBP2(fatherSplRate)}/wk</span>
-                        <span className="text-sm font-semibold text-primary tabular-nums">
+                      <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                        <span className="text-sm text-[var(--color-text-secondary)]">SPL — {fatherSplWeeks} weeks @ {formatGBP2(fatherSplRate)}/wk</span>
+                        <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                           {formatGBP2(fatherSplPay)}
                         </span>
                       </div>
                     )}
                     {!includeShPP && !includeSPL && (
-                      <p className="text-sm text-secondary italic">No leave selected for father</p>
+                      <p className="text-sm text-[var(--color-text-secondary)] italic">No leave selected for father</p>
                     )}
                     {(includeShPP || includeSPL) && fatherTotalPay > 0 && (
-                      <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-                        <span className="text-sm font-semibold text-primary">Father total</span>
-                        <span className="text-sm font-bold text-primary tabular-nums">
+                      <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+                        <span className="text-sm font-semibold text-[var(--color-text-primary)]">Father total</span>
+                        <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
                           {formatGBP2(fatherTotalPay)}
                         </span>
                       </div>
@@ -529,13 +534,13 @@ export function UkSharedParentalLeaveCalculator() {
 
             {/* Non-eligibility messages */}
             {mother.status === "self_employed" && (
-              <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
+              <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-warning)] mt-0.5 flex-shrink-0">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
-                  <p className="text-xs text-warning leading-relaxed">
+                  <p className="text-xs text-[var(--color-warning)] leading-relaxed">
                     <strong>Self-employed mother:</strong> Not eligible for SMP. May qualify for Maternity Allowance (MA) if Class 2 NICs paid for 26+ weeks in the 66-week period before birth. MA pays up to £{SMP_RATE.toFixed(2)}/week for 39 weeks.
                   </p>
                 </div>
@@ -543,13 +548,13 @@ export function UkSharedParentalLeaveCalculator() {
             )}
 
             {mother.status === "not_working" && (
-              <div className="bg-error/10 border border-error/30 rounded-card p-4">
+              <div className="bg-[var(--color-error)]/10 border border-[var(--color-error)]/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error mt-0.5 flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-error)] mt-0.5 flex-shrink-0">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
-                  <p className="text-xs text-error leading-relaxed">
+                  <p className="text-xs text-[var(--color-error)] leading-relaxed">
                     <strong>Not currently working:</strong> SMP eligibility requires employment. Consider Universal Credit, Maternity Allowance (if previously self-employed with sufficient NICs), or other benefits.
                   </p>
                 </div>
@@ -568,12 +573,12 @@ export function UkSharedParentalLeaveCalculator() {
 
             {/* Monthly income timeline chart */}
             {motherEligible && (
-              <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-accent/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-200">
+              <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-accent)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-200">
                 <div className="flex items-center gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                     <path d="M18 20V10M12 20V4M6 20v-6"/>
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Monthly Income While on Leave</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Monthly Income While on Leave</p>
                 </div>
 
                 {[
@@ -589,32 +594,32 @@ export function UkSharedParentalLeaveCalculator() {
                     <div key={months} className="flex flex-col gap-1.5">
                       <div className="flex items-start justify-between">
                         <div>
-                          <span className="text-sm font-medium text-primary">{months}</span>
-                          <p className="text-xs text-secondary">{phase}</p>
+                          <span className="text-sm font-medium text-[var(--color-text-primary)]">{months}</span>
+                          <p className="text-xs text-[var(--color-text-secondary)]">{phase}</p>
                         </div>
                         <div className="text-right">
                           {totalMonthly > 0 ? (
                             <>
-                              <span className="text-xs font-semibold text-primary block">{formatGBP2(totalMonthly)}/mo</span>
+                              <span className="text-xs font-semibold text-[var(--color-text-primary)] block">{formatGBP2(totalMonthly)}/mo</span>
                               {fatherShare > 0 && (
-                                <span className="text-xs text-secondary">
+                                <span className="text-xs text-[var(--color-text-secondary)]">
                                   (M: {formatGBP2(motherShare)} + F: {formatGBP2(fatherShare)})
                                 </span>
                               )}
                             </>
                           ) : (
-                            <span className="text-xs text-secondary">No pay</span>
+                            <span className="text-xs text-[var(--color-text-secondary)]">No pay</span>
                           )}
                         </div>
                       </div>
                       <div className="flex gap-1 h-3 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-l-full ${color === "green" ? "bg-success" : color === "amber" ? "bg-warning" : "bg-error/70"}`}
+                          className={`h-full rounded-l-full ${color === "green" ? "bg-[var(--color-success)]" : color === "amber" ? "bg-[var(--color-warning)]" : "bg-[var(--color-error)]/70"}`}
                           style={{ width: `${motherBar}%` }}
                         />
                         {fatherShare > 0 && (
                           <div
-                            className="h-full bg-info"
+                            className="h-full bg-[var(--color-info)]"
                             style={{ width: `${fatherBar}%` }}
                           />
                         )}
@@ -623,25 +628,25 @@ export function UkSharedParentalLeaveCalculator() {
                   );
                 })}
 
-                <div className="flex gap-4 mt-2 pt-2 border-t border-primary/10">
+                <div className="flex gap-4 mt-2 pt-2 border-t border-[var(--color-primary)]/10">
                   <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-success"/>
-                    <span className="text-xs text-secondary">Mother</span>
+                    <div className="w-3 h-3 rounded-full bg-[var(--color-success)]"/>
+                    <span className="text-xs text-[var(--color-text-secondary)]">Mother</span>
                   </div>
                   {fatherEligible && (
                     <div className="flex items-center gap-1.5">
-                      <div className="w-3 h-3 rounded-full bg-info"/>
-                      <span className="text-xs text-secondary">Father</span>
+                      <div className="w-3 h-3 rounded-full bg-[var(--color-info)]"/>
+                      <span className="text-xs text-[var(--color-text-secondary)]">Father</span>
                     </div>
                   )}
                 </div>
 
                 <div className="flex items-start gap-2 pt-1">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-secondary mt-0.5 flex-shrink-0">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-secondary)] mt-0.5 flex-shrink-0">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
-                  <p className="text-xs text-secondary leading-relaxed">
+                  <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
                     Gross figures before tax/NI. SMP is taxable; most parents remain within their Personal Allowance so owe little extra tax. Father&apos;s pay shown only while he is on leave.
                   </p>
                 </div>
@@ -650,24 +655,24 @@ export function UkSharedParentalLeaveCalculator() {
 
             {/* Net cost / employer context note */}
             {motherEligible && (
-              <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-2 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-200">
+              <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-2 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-200">
                 <div className="flex items-center gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                     <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-primary font-medium">Employer Reclaim (mother&apos;s SMP)</p>
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Employer Reclaim (mother&apos;s SMP)</p>
                 </div>
                 {[
-                  { label: "Standard employer reclaim", value: "92%" },
-                  { label: "Small employer reclaim", value: "103%" },
+                  { label: "Standard employer reclaim", value: `${(SMP_RATES.reclaimStandard * 100).toFixed(0)}%` },
+                  { label: "Small employer reclaim", value: `${(SMP_RATES.reclaimSmallEmployer * 100).toFixed(0)}%` },
                 ].map(({ label, value }) => (
-                  <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                    <span className="text-sm text-secondary">{label}</span>
-                    <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+                  <div key={label} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                    <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{value}</span>
                   </div>
                 ))}
-                <p className="text-xs text-secondary leading-relaxed pt-1">
-                  Small employers (&lt;£45k annual Class 1A NI) can reclaim 103% of SMP. Most large employers reclaim 92%. Father&apos;s ShPP and SPL follow the same rules.
+                <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed pt-1">
+                  Small employers (&lt;{formatGBP2(SMP_RATES.smallEmployerNiThreshold)} annual Class 1A NI) can reclaim {(SMP_RATES.reclaimSmallEmployer * 100).toFixed(0)}% of SMP. Most large employers reclaim {(SMP_RATES.reclaimStandard * 100).toFixed(0)}%. Father&apos;s ShPP and SPL follow the same rules.
                 </p>
               </div>
             )}

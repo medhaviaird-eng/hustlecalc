@@ -3,6 +3,7 @@
  * In-memory Map for single-instance deployments.
  * Replace with Redis/DB-backed implementation for multi-instance production.
  * Includes memory monitoring to detect potential leaks.
+ * Includes LRU eviction when store exceeds MAX_USERS to prevent memory exhaustion.
  */
 
 export interface CalculationRecord {
@@ -14,6 +15,7 @@ export interface CalculationRecord {
 }
 
 const CALC_HISTORY_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const MAX_USERS = 10_000; // LRU eviction threshold — prevents memory exhaustion from unique user keys
 
 const store = new Map<string, CalculationRecord[]>();
 
@@ -36,7 +38,7 @@ function logStoreStats() {
     for (const records of store.values()) {
       totalRecords += records.length;
     }
-    console.log(`[CalcHistory] Memory: ${getMemoryMB()}MB, Users: ${store.size}, Records: ${totalRecords}`);
+    console.debug(`[CalcHistory] Memory: ${getMemoryMB()}MB, Users: ${store.size}, Records: ${totalRecords}`);
   }
 }
 
@@ -64,6 +66,20 @@ export function saveCalculation(
   userKey: string,
   record: Omit<CalculationRecord, 'id' | 'createdAt'>
 ): CalculationRecord {
+  // Evict oldest user if at capacity — prevents memory exhaustion from unique user keys
+  if (!store.has(userKey) && store.size >= MAX_USERS) {
+    let oldestKey: string | null = null;
+    let oldestTime = Infinity;
+    for (const [key, records] of store.entries()) {
+      const lastRecord = records[records.length - 1];
+      if (lastRecord && lastRecord.createdAt < oldestTime) {
+        oldestTime = lastRecord.createdAt;
+        oldestKey = key;
+      }
+    }
+    if (oldestKey) store.delete(oldestKey);
+  }
+
   const existing = store.get(userKey) ?? [];
   const newRecord: CalculationRecord = {
     ...record,

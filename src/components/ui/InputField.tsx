@@ -89,7 +89,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         {/* Always-visible label above the input (accessibility) */}
         <label
           htmlFor={inputId}
-          className="text-sm font-medium text-primary"
+          className="text-sm font-medium text-[var(--color-text-primary)]"
         >
           {label}
         </label>
@@ -98,7 +98,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         <div className="relative flex items-center">
           {/* Prefix */}
           {prefix && (
-            <span className="absolute left-3.5 text-secondary pointer-events-none select-none text-base">
+            <span className="absolute left-3.5 text-[var(--color-text-secondary)] pointer-events-none select-none text-base">
               {prefix}
             </span>
           )}
@@ -116,13 +116,13 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             }
             aria-invalid={displayError ? "true" : undefined}
             className={cn(
-              "w-full min-h-[52px] rounded-input border bg-surface px-4",
-              "text-base text-primary placeholder:text-secondary",
+              "w-full min-h-[52px] rounded-input border bg-[var(--color-surface)] px-4",
+              "text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]",
               "transition-colors duration-200",
-              "focus:outline-none focus:border-primary focus:shadow-input",
+              "focus:outline-none focus:border-[var(--color-primary)] focus:shadow-input",
               displayError
-                ? "border-error focus:border-error focus:shadow-[0_0_0_3px_rgba(192,57,43,0.12)] pr-10"
-                : "border-primary/20",
+                ? "border-[var(--color-error)] focus:border-[var(--color-error)] focus:shadow-[var(--shadow-error-focus)] pr-10"
+                : "border-[var(--color-primary)]/20",
               prefix && "pl-8",
               suffix && "pr-8",
               className
@@ -132,7 +132,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
 
           {/* Suffix */}
           {suffix && (
-            <span className="absolute right-3.5 text-secondary pointer-events-none select-none text-base">
+            <span className="absolute right-3.5 text-[var(--color-text-secondary)] pointer-events-none select-none text-base">
               {suffix}
             </span>
           )}
@@ -140,11 +140,11 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
 
         {/* Error or helper message */}
         {displayError ? (
-          <span id={`${inputId}-error`} className="text-xs text-error" role="alert">
+          <span id={`${inputId}-error`} className="text-xs text-[var(--color-error)]" role="alert">
             {displayError}
           </span>
         ) : helper ? (
-          <span id={`${inputId}-helper`} className="text-xs text-secondary">
+          <span id={`${inputId}-helper`} className="text-xs text-[var(--color-text-secondary)]">
             {helper}
           </span>
         ) : null}

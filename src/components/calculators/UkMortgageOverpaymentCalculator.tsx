@@ -8,6 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { Button } from "@/components/ui/Button";
 import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
+import { MISC_RATES } from "@/lib/uk-tax-data";
 import { copyToClipboard } from "@/lib/sharing";
 import { validateCurrency } from "@/lib/validation";
 import { CalculatorActions } from "@/components/CalculatorActions";
@@ -163,7 +164,7 @@ export function UkMortgageOverpaymentCalculator() {
   const [showYearByYear, setShowYearByYear] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const ANNUAL_OVERPAYMENT_LIMIT_PCT = 0.10;
+  const ANNUAL_OVERPAYMENT_LIMIT_PCT = MISC_RATES.mortgageOverpaymentAnnualLimitRate;
   const annualLimit = mortgageAmount * ANNUAL_OVERPAYMENT_LIMIT_PCT;
 
   const noOverpayment = useMemo(() =>
@@ -248,19 +249,19 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
   return (
     <>
       <CalculatorActions calculatorName="Mortgage Overpayment" resultsSummary={resultsSummary} />
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-success/10 border border-primary/15 p-6">
-        <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-success/10 rounded-full blur-2xl" />
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-success)]/10 border border-[var(--color-primary)]/15 p-6">
+        <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-primary)]/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-success)]/10 rounded-full blur-2xl" />
         <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-success flex items-center justify-center shadow-lg shadow-primary/20">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-success)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
             <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
               <polyline points="9 22 9 12 15 12 15 22" />
             </svg>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-primary">Mortgage Overpayment Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">See how much you can save by overpaying your UK mortgage</p>
+            <h2 className="text-xl font-bold text-[var(--color-text-primary)]">Mortgage Overpayment Calculator</h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">See how much you can save by overpaying your UK mortgage</p>
           </div>
         </div>
       </div>
@@ -268,11 +269,11 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
       <CalculatorShell
         header={
           <div className="flex items-center gap-2">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
               <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
               <polyline points="9 22 9 12 15 12 15 22" />
             </svg>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">Mortgage Details</p>
+            <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Mortgage Details</p>
           </div>
         }
         left={
@@ -304,7 +305,7 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
               min={1}
               max={40}
               step={1}
-              formatValue={(v) => `${v} years`}
+              formatValue={(v) => `${v} year${v !== 1 ? "s" : ""}`}
             />
 
             <SelectField
@@ -317,17 +318,17 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
               ]}
             />
             {mortgageType === "interest-only" && (
-              <p className="text-xs text-warning">
+              <p className="text-xs text-[var(--color-warning)]">
                 With interest-only, your monthly payment is lower but you must repay the full capital at the end. Overpayments are the only way to reduce the balance.
               </p>
             )}
 
-            <div className="p-4 bg-surface border border-primary/20 rounded-card flex flex-col gap-3">
+            <div className="p-4 bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card flex flex-col gap-3">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                 </svg>
-                <p className="text-sm font-semibold text-primary">Overpayment Details</p>
+                <p className="text-sm font-semibold text-[var(--color-text-primary)]">Overpayment Details</p>
               </div>
 
               <SliderInput
@@ -335,14 +336,14 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
                 value={monthlyOverpayment}
                 onChange={setMonthlyOverpayment}
                 min={0}
-                max={Math.min(2000, mortgageAmount * 0.02)}
+                max={Math.min(2000, mortgageAmount * MISC_RATES.mortgageOverpaymentAnnualLimitRate)}
                 step={25}
                 formatValue={(v) => `£${v}`}
               />
 
               {exceedsLimit && (
-                <div className="bg-warning/10 border border-warning/30 rounded-lg px-3 py-2">
-                  <p className="text-xs text-warning">
+                <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-lg px-3 py-2">
+                  <p className="text-xs text-[var(--color-warning)]">
                     Monthly overpayment exceeds 10% annual limit ({formatGBP(monthlyLimit)}/month). Some lenders may charge early repayment fees on amounts above this threshold.
                   </p>
                 </div>
@@ -368,16 +369,16 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
             </Button>
 
             {showYearByYear && (
-              <div className="overflow-x-auto rounded-card border border-primary/20">
+              <div className="overflow-x-auto rounded-card border border-[var(--color-primary)]/20">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-primary/20 bg-surface">
-                      <th className="text-left py-2.5 px-3 text-xs font-medium text-secondary">Year</th>
-                      <th className="text-right py-2.5 px-3 text-xs font-medium text-secondary">Normal Bal.</th>
-                      <th className="text-right py-2.5 px-3 text-xs font-medium text-secondary">Normal Int.</th>
-                      <th className="text-right py-2.5 px-3 text-xs font-medium text-secondary">Overpay Bal.</th>
-                      <th className="text-right py-2.5 px-3 text-xs font-medium text-secondary">Overpay Int.</th>
-                      <th className="text-right py-2.5 px-3 text-xs font-medium text-secondary">Int. Saved</th>
+                    <tr className="border-b border-[var(--color-primary)]/20 bg-[var(--color-surface)]">
+                      <th className="text-left py-2.5 px-3 text-xs font-medium text-[var(--color-text-secondary)]">Year</th>
+                      <th className="text-right py-2.5 px-3 text-xs font-medium text-[var(--color-text-secondary)]">Normal Bal.</th>
+                      <th className="text-right py-2.5 px-3 text-xs font-medium text-[var(--color-text-secondary)]">Normal Int.</th>
+                      <th className="text-right py-2.5 px-3 text-xs font-medium text-[var(--color-text-secondary)]">Overpay Bal.</th>
+                      <th className="text-right py-2.5 px-3 text-xs font-medium text-[var(--color-text-secondary)]">Overpay Int.</th>
+                      <th className="text-right py-2.5 px-3 text-xs font-medium text-[var(--color-text-secondary)]">Int. Saved</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -386,13 +387,13 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
                       if (!normalRow) return null;
                       const intSaved = normalRow.interestPaid - row.interestPaid;
                       return (
-                        <tr key={row.year} className="border-b border-primary/10">
-                          <td className="py-2 px-3 text-primary font-medium">{row.year}</td>
-                          <td className="text-right py-2 px-3 text-secondary tabular-nums">{formatGBP2(normalRow.closingBalance)}</td>
-                          <td className="text-right py-2 px-3 text-secondary tabular-nums">{formatGBP2(normalRow.interestPaid)}</td>
-                          <td className="text-right py-2 px-3 text-primary font-semibold tabular-nums">{formatGBP2(row.closingBalance)}</td>
-                          <td className="text-right py-2 px-3 text-primary tabular-nums">{formatGBP2(row.interestPaid)}</td>
-                          <td className={`text-right py-2 px-3 tabular-nums font-semibold ${intSaved > 0 ? 'text-success' : 'text-secondary'}`}>
+                        <tr key={row.year} className="border-b border-[var(--color-primary)]/10">
+                          <td className="py-2 px-3 text-[var(--color-text-primary)] font-medium">{row.year}</td>
+                          <td className="text-right py-2 px-3 text-[var(--color-text-secondary)] tabular-nums">{formatGBP2(normalRow.closingBalance)}</td>
+                          <td className="text-right py-2 px-3 text-[var(--color-text-secondary)] tabular-nums">{formatGBP2(normalRow.interestPaid)}</td>
+                          <td className="text-right py-2 px-3 text-[var(--color-text-primary)] font-semibold tabular-nums">{formatGBP2(row.closingBalance)}</td>
+                          <td className="text-right py-2 px-3 text-[var(--color-text-primary)] tabular-nums">{formatGBP2(row.interestPaid)}</td>
+                          <td className={`text-right py-2 px-3 tabular-nums font-semibold ${intSaved > 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-text-secondary)]'}`}>
                             {intSaved > 0 ? formatGBP2(intSaved) : '—'}
                           </td>
                         </tr>
@@ -413,85 +414,85 @@ Total Cost Saved: ${formatGBP(Math.round(costDifference))}
               variant="primary"
             />
 
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Payoff Timeline</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Payoff Timeline</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-primary/5 rounded-lg p-3">
-                  <p className="text-xs text-secondary mb-1">Without Overpayment</p>
-                  <p className="text-base font-semibold text-primary">{formatPayoffDate(noOverpayment.payoffDate)}</p>
-                  <p className="text-xs text-secondary">{noOverpayment.payoffYears.toFixed(1)} years remaining</p>
+                <div className="bg-[var(--color-primary)]/5 rounded-lg p-3">
+                  <p className="text-xs text-[var(--color-text-secondary)] mb-1">Without Overpayment</p>
+                  <p className="text-base font-semibold text-[var(--color-text-primary)]">{formatPayoffDate(noOverpayment.payoffDate)}</p>
+                  <p className="text-xs text-[var(--color-text-secondary)]">{noOverpayment.payoffYears.toFixed(1)} years remaining</p>
                 </div>
-                <div className="bg-success/10 rounded-lg p-3">
-                  <p className="text-xs text-secondary mb-1">With Overpayment</p>
-                  <p className="text-base font-semibold text-success">{formatPayoffDate(withOverpayment.payoffDate)}</p>
-                  <p className="text-xs text-secondary">{withOverpayment.payoffYears.toFixed(1)} years remaining</p>
+                <div className="bg-[var(--color-success)]/10 rounded-lg p-3">
+                  <p className="text-xs text-[var(--color-text-secondary)] mb-1">With Overpayment</p>
+                  <p className="text-base font-semibold text-[var(--color-success)]">{formatPayoffDate(withOverpayment.payoffDate)}</p>
+                  <p className="text-xs text-[var(--color-text-secondary)]">{withOverpayment.payoffYears.toFixed(1)} years remaining</p>
                 </div>
               </div>
 
               {monthsSaved > 0 && (
-                <div className="bg-success/10 border border-success/40 rounded-lg px-3 py-2 text-center">
-                  <p className="text-sm font-semibold text-success">
+                <div className="bg-[var(--color-success)]/10 border border-[var(--color-success)]/40 rounded-lg px-3 py-2 text-center">
+                  <p className="text-sm font-semibold text-[var(--color-success)]">
                     {overpaymentYears > 0 && `${overpaymentYears}y `}{overpaymentMonths > 0 && `${overpaymentMonths}m`} earlier payoff
                   </p>
                 </div>
               )}
             </div>
 
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Cost Comparison</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Cost Comparison</p>
               </div>
 
               {costComparisonRows.map(({ label, normal, overpay, highlight, saved }) => (
-                <div key={label} className="flex items-center justify-between gap-3 py-2 border-b border-primary/10 last:border-0">
-                  <span className="text-sm text-secondary">{label}</span>
+                <div key={label} className="flex items-center justify-between gap-3 py-2 border-b border-[var(--color-primary)]/10 last:border-0">
+                  <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
                   <div className="flex items-center gap-3">
-                    <span className="text-sm text-secondary line-through tabular-nums">{normal}</span>
+                    <span className="text-sm text-[var(--color-text-secondary)] line-through tabular-nums">{normal}</span>
                     {highlight && saved !== undefined && saved > 0 && (
                       <>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-success)]">
                           <path d="M5 12h14M12 5l7 7-7 7" />
                         </svg>
-                        <span className="text-sm font-semibold text-success tabular-nums">{overpay}</span>
+                        <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">{overpay}</span>
                       </>
                     )}
-                    {!highlight && <span className="text-sm font-semibold text-primary tabular-nums">{overpay}</span>}
+                    {!highlight && <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{overpay}</span>}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-2">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-2">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="8" x2="12" y2="12" />
                   <line x1="12" y1="16" x2="12.01" y2="16" />
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Key Facts</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Key Facts</p>
               </div>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-[var(--color-text-secondary)]">
                 {isInterestOnlyType ? (
-                  <>The interest-only payment is <strong className="text-primary">{formatGBP2(standardMonthlyPayment)}</strong>/month — this covers interest only. The full capital of <strong className="text-primary">{formatGBP(mortgageAmount)}</strong> remains outstanding until the end.</>
+                  <>The interest-only payment is <strong className="text-[var(--color-text-primary)]">{formatGBP2(standardMonthlyPayment)}</strong>/month — this covers interest only. The full capital of <strong className="text-[var(--color-text-primary)]">{formatGBP(mortgageAmount)}</strong> remains outstanding until the end.</>
                 ) : (
-                  <>The standard monthly payment of <strong className="text-primary">{formatGBP2(standardMonthlyPayment)}</strong> includes both interest and capital repayment.</>
+                  <>The standard monthly payment of <strong className="text-[var(--color-text-primary)]">{formatGBP2(standardMonthlyPayment)}</strong> includes both interest and capital repayment.</>
                 )}
               </p>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-[var(--color-text-secondary)]">
                 Most UK residential mortgages allow 10% overpayment per year without early repayment charges. Amounts above this may incur fees — check your mortgage terms.
               </p>
               {interestSaved > 10000 && (
-                <p className="text-xs text-success font-medium mt-1">
+                <p className="text-xs text-[var(--color-success)] font-medium mt-1">
                   At this rate, your overpayments could save you enough to repay your mortgage years earlier.
                 </p>
               )}

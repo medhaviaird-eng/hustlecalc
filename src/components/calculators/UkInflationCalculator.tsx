@@ -9,29 +9,12 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { UK_INFLATION_DATA } from "@/lib/uk-tax-data";
 import { validateCurrency, clampNumber } from "@/lib/validation";
 import { CalculatorActions } from "@/components/CalculatorActions";
+import { formatGBP, formatGBP2 } from "@/lib/uk-tax-engine";
 
 const LazyInflationChart = dynamic(
   () => import("./charts/InflationChart").then((m) => m.InflationChart),
-  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> }
+  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-[var(--color-primary)]/5" /> }
 );
-
-function formatGBP(n: number): string {
-  return new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: 'GBP',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(n);
-}
-
-function formatGBP0(n: number): string {
-  return new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: 'GBP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(n);
-}
 
 function calcInflationAdjusted(
   amount: number,
@@ -49,7 +32,7 @@ function calcHistoricalPurchasingPower(
 ): number {
   if (yearsAgo <= 0) return amount;
   let result = amount;
-  const currentYear = 2025; // fixed reference year for consistency
+  const currentYear = 2026; // fixed reference year for consistency
   const startYear = currentYear - yearsAgo;
   for (let i = 0; i < yearsAgo; i++) {
     const dataPoint = UK_INFLATION_DATA.find((d) => d.year === startYear + i);
@@ -93,7 +76,7 @@ export function UkInflationCalculator() {
   const historicalData = [5, 10, 20].map((yrs) => ({
     yearsAgo: yrs,
     purchasingPower: Math.round(calcHistoricalPurchasingPower(amount, yrs)),
-    year: 2024 - yrs,
+    year: 2026 - yrs,
   }));
 
   // Common goods price comparison (illustrative)
@@ -113,18 +96,18 @@ export function UkInflationCalculator() {
         className="flex items-center gap-3 animate-slide-up"
         style={{ animationDelay: '0ms' }}
       >
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/10 border border-primary/15 p-6">
-          <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-accent/10 rounded-full blur-2xl" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-accent)]/10 border border-[var(--color-primary)]/15 p-6">
+          <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-primary)]/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-accent)]/10 rounded-full blur-2xl" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary)]/70 flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
               <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
               </svg>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-primary">Inflation Impact Calculator</h2>
-              <p className="text-sm text-secondary mt-0.5">See how inflation erodes your money&apos;s purchasing power over time</p>
+              <h2 className="text-xl font-bold text-[var(--color-text-primary)]">Inflation Impact Calculator</h2>
+              <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">See how inflation erodes your money&apos;s purchasing power over time</p>
             </div>
           </div>
         </div>
@@ -158,7 +141,7 @@ export function UkInflationCalculator() {
             max={15}
             step={0.5}
             formatValue={(v) => `${v}%`}
-            helper="Bank of England target: 2%. UK average (2010-2024): ~2.8%"
+            helper="Bank of England target: 2%. UK average (2010-2026): ~2.8%"
           />
           <div className="flex items-center gap-3">
             <input
@@ -166,21 +149,21 @@ export function UkInflationCalculator() {
               id="compareMode"
               checked={compareMode}
               onChange={(e) => setCompareMode(e.target.checked)}
-              className="w-4 h-4 rounded border-primary/30 text-primary focus:ring-primary"
+              className="w-4 h-4 rounded border-[var(--color-primary)]/30 text-[var(--color-text-primary)] focus-visible:ring-[var(--color-primary)]"
             />
-            <label htmlFor="compareMode" className="text-sm text-primary font-medium">
+            <label htmlFor="compareMode" className="text-sm text-[var(--color-text-primary)] font-medium">
               Show historical comparison
             </label>
           </div>
-          <div className="bg-warning/10 border border-warning/30 rounded-card p-4 hover:bg-warning/20 transition-colors">
-            <p className="text-xs text-warning leading-relaxed">
+          <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-card p-4 hover:bg-[var(--color-warning)]/20 transition-colors">
+            <p className="text-xs text-[var(--color-warning)] leading-relaxed">
               <strong>Understanding inflation:</strong> Inflation measures how quickly prices rise over time. At 3% inflation, something costing £100 today will cost £103 next year. This means your money buys less in the future.
             </p>
           </div>
         </div>
 
         <div className="lg:sticky lg:top-8 flex flex-col gap-4">
-          <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary)]/95 to-[var(--color-primary)]/90 p-6 shadow-xl shadow-[var(--color-primary)]/20 hover:shadow-2xl hover:shadow-[var(--color-primary)]/25 hover:scale-[1.02] transition-all duration-300">
             <ResultCard
               label={`Future Purchasing Power (${years}yr)`}
               value={formatGBP(Math.round(futurePurchasingPower))}
@@ -189,96 +172,96 @@ export function UkInflationCalculator() {
             />
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-br from-surface to-primary/5 border border-primary/15 p-5 flex flex-col gap-3 hover:border-primary/25 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 border border-[var(--color-primary)]/15 p-5 flex flex-col gap-3 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
-                <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center">
+                <svg className="w-4 h-4 text-[var(--color-text-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
                 </svg>
               </div>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Purchasing Power Impact</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Purchasing Power Impact</p>
             </div>
             {[
-              { label: "Today's value", value: formatGBP0(amount) },
-              { label: `In ${years} years`, value: formatGBP0(Math.round(futurePurchasingPower)) },
-              { label: "Purchasing power lost", value: `-${formatGBP0(Math.round(lostPurchasingPower))}`, color: "text-error" },
-              { label: "Value lost", value: `${percentageLost.toFixed(1)}%`, color: "text-error" },
+              { label: "Today's value", value: formatGBP(amount) },
+              { label: `In ${years} years`, value: formatGBP(Math.round(futurePurchasingPower)) },
+              { label: "Purchasing power lost", value: `-${formatGBP(Math.round(lostPurchasingPower))}`, color: "text-[var(--color-error)]" },
+              { label: "Value lost", value: `${percentageLost.toFixed(1)}%`, color: "text-[var(--color-error)]" },
             ].map(({ label, value, color }) => (
-              <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                <span className="text-sm text-secondary">{label}</span>
-                <span className={`text-sm font-semibold tabular-nums ${color || 'text-primary'}`}>{value}</span>
+              <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+                <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                <span className={`text-sm font-semibold tabular-nums ${color || 'text-[var(--color-text-primary)]'}`}>{value}</span>
               </div>
             ))}
           </div>
 
           {!compareMode && (
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:border-[var(--color-primary)]/30 hover:shadow-md transition-all">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-[var(--color-text-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10"/>
                     <polyline points="12 6 12 12 16 14"/>
                   </svg>
                 </div>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Historical Context</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Historical Context</p>
               </div>
-              <p className="text-xs text-secondary leading-relaxed">
-                How much would <strong>{formatGBP0(amount)}</strong> have bought in the past?
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+                How much would <strong>{formatGBP(amount)}</strong> have bought in the past?
               </p>
               {historicalData.map(({ yearsAgo, purchasingPower, year }) => (
-                <div key={yearsAgo} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                  <span className="text-sm text-secondary">{yearsAgo === 1 ? '1 year' : `${yearsAgo} years`} ago ({year})</span>
-                  <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP0(purchasingPower)}</span>
+                <div key={yearsAgo} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+                  <span className="text-sm text-[var(--color-text-secondary)]">{yearsAgo === 1 ? '1 year' : `${yearsAgo} years`} ago ({year})</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(purchasingPower)}</span>
                 </div>
               ))}
             </div>
           )}
 
           {compareMode && (
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:border-[var(--color-primary)]/30 hover:shadow-md transition-all">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-[var(--color-text-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/>
                     <line x1="9" y1="21" x2="9" y2="9"/>
                   </svg>
                 </div>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Everyday Prices Then vs Now</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Everyday Prices Then vs Now</p>
               </div>
               {commonGoods.map(({ name, price2010, priceNow }) => (
-                <div key={name} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                  <span className="text-sm text-secondary">{name}</span>
-                  <span className="text-xs font-semibold text-primary tabular-nums">
-                    {formatGBP(price2010)} → {formatGBP(priceNow)}
+                <div key={name} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+                  <span className="text-sm text-[var(--color-text-secondary)]">{name}</span>
+                  <span className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums">
+                    {formatGBP2(price2010)} → {formatGBP2(priceNow)}
                   </span>
                 </div>
               ))}
-              <p className="text-xs text-secondary leading-relaxed mt-2">
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed mt-2">
                 Source: ONS historical price data. Individual items may vary.
               </p>
             </div>
           )}
 
-          <div className="rounded-2xl bg-gradient-to-br from-surface via-surface to-primary/5 border border-primary/15 p-6 flex flex-col gap-4 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface)] to-[var(--color-primary)]/5 border border-[var(--color-primary)]/15 p-6 flex flex-col gap-4 hover:border-[var(--color-primary)]/25 hover:shadow-xl hover:shadow-[var(--color-primary)]/10 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-md shadow-primary/20">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary)]/80 flex items-center justify-center shadow-md shadow-[var(--color-primary)]/20">
                   <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="18" y1="20" x2="18" y2="10"/>
                     <line x1="12" y1="20" x2="12" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="14"/>
                   </svg>
                 </div>
-                <p className="text-sm font-bold text-primary">Purchasing Power Over Time</p>
+                <p className="text-sm font-bold text-[var(--color-text-primary)]">Purchasing Power Over Time</p>
               </div>
               <div className="flex gap-4 text-xs">
                 <span className="flex items-center gap-1">
-                  <span className="w-3 h-3 bg-primary rounded" />
+                  <span className="w-3 h-3 bg-[var(--color-primary)] rounded" />
                   Your money&apos;s value
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="w-3 h-3 bg-accent/50 rounded" />
+                  <span className="w-3 h-3 bg-[var(--color-accent)]/50 rounded" />
                   Original amount
                 </span>
               </div>
@@ -292,14 +275,14 @@ export function UkInflationCalculator() {
             />
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-br from-surface via-surface to-accent/5 border border-primary/15 p-5 flex flex-col gap-3 hover:border-primary/25 hover:shadow-lg hover:shadow-accent/10 transition-all duration-300">
+          <div className="rounded-2xl bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface)] to-[var(--color-accent)]/5 border border-[var(--color-primary)]/15 p-5 flex flex-col gap-3 hover:border-[var(--color-primary)]/25 hover:shadow-lg hover:shadow-[var(--color-accent)]/10 transition-all duration-300">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
-                <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center">
+                <svg className="w-4 h-4 text-[var(--color-text-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
               </div>
-              <p className="text-xs uppercase tracking-wider text-primary font-medium">Protecting Your Purchasing Power</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Protecting Your Purchasing Power</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
@@ -308,9 +291,9 @@ export function UkInflationCalculator() {
                 { title: "State Pension", body: "The State Pension increases by the higher of CPI inflation, average earnings growth, or 2.5% (the \"triple lock\")." },
                 { title: "Fixed vs Variable", body: "Fixed-rate mortgages protect against rate rises but lose out if rates fall. Variable rates move with inflation." },
               ].map(({ title, body }) => (
-                <div key={title} className="bg-primary/5 rounded-lg p-3 hover:bg-primary/10 transition-colors cursor-default">
-                  <p className="text-xs font-semibold text-primary mb-1">{title}</p>
-                  <p className="text-xs text-secondary leading-relaxed">{body}</p>
+                <div key={title} className="bg-[var(--color-primary)]/5 rounded-lg p-3 hover:bg-[var(--color-primary)]/10 transition-colors cursor-default">
+                  <p className="text-xs font-semibold text-[var(--color-text-primary)] mb-1">{title}</p>
+                  <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">{body}</p>
                 </div>
               ))}
             </div>

@@ -79,7 +79,7 @@ describe('POST /api/uk-tax/capital-gains', () => {
     });
     expect(res.status).toBe(200);
     expect(res.body.cgt).toBeGreaterThan(0);
-    expect(res.body.cgtRate).toBe(0.18);
+    expect(res.body.cgtRate).toBe(0.26);  // property basic: 18% + 8% surcharge
   });
 
   it('calculates CGT on property gain at higher rate', async () => {
@@ -88,7 +88,7 @@ describe('POST /api/uk-tax/capital-gains', () => {
       body: { proceeds: 500000, cost: 300000, assetType: 'property', incomeTaxBand: 'higher' },
     });
     expect(res.status).toBe(200);
-    expect(res.body.cgtRate).toBe(0.28);
+    expect(res.body.cgtRate).toBe(0.32);  // property higher: 24% + 8% surcharge
   });
 
   it('applies annual exempt amount', async () => {
@@ -102,7 +102,7 @@ describe('POST /api/uk-tax/capital-gains', () => {
     });
     expect(res.status).toBe(200);
     expect(res.body.taxableGain).toBe(7000); // 10000 - 3000 exemption used = 7000
-    expect(res.body.cgt).toBe(700); // 7000 * 0.10 basic rate
+    expect(res.body.cgt).toBe(1260); // 7000 * 0.18 basic rate (2026-27)
   });
 
   it('offsets allowable losses against gains', async () => {
@@ -133,7 +133,7 @@ describe('POST /api/uk-tax/capital-gains', () => {
       body: { proceeds: 100000, cost: 20000, assetType: 'business', incomeTaxBand: 'higher', claimsBADR: true },
     });
     expect(res.status).toBe(200);
-    expect(res.body.cgtRate).toBe(0.10);
+    expect(res.body.cgtRate).toBe(0.14);  // BADR increased from 10% to 14% from April 2025
   });
 });
 
@@ -171,6 +171,28 @@ describe('POST /api/uk-tax/stamp-duty', () => {
     expect(res.status).toBe(200);
     expect(res.body.country).toBe('wales');
     expect(res.body.stampDuty).toBeGreaterThan(0);
+  });
+
+  it('calculates LTT for £250,000 property in Northern Ireland', async () => {
+    const res = await req('/uk-tax/stamp-duty', {
+      method: 'POST',
+      body: { propertyPrice: 250000, country: 'northern_ireland' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.country).toBe('northern_ireland');
+    expect(res.body.stampDuty).toBeGreaterThan(0);
+    expect(Array.isArray(res.body.breakdown)).toBe(true);
+    // LTT bands: nil £0-£125k (0%), 1% £125k-£250k = £1,250, 5% £250k+ = £0 for £250k exactly
+    expect(res.body.stampDuty).toBe(1250);
+  });
+
+  it('returns zero LTT for property below nil-rate threshold in Northern Ireland', async () => {
+    const res = await req('/uk-tax/stamp-duty', {
+      method: 'POST',
+      body: { propertyPrice: 100000, country: 'northern_ireland' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.stampDuty).toBe(0);
   });
 
   it('applies first-time buyer relief for property under £625k', async () => {
@@ -286,9 +308,10 @@ describe('POST /api/uk-tax/rental-yield', () => {
   });
 
   it('handles higher rate tax band', async () => {
+    // Use interest-only mortgage and sufficient rent to ensure positive taxable profit
     const res = await req('/uk-tax/rental-yield', {
       method: 'POST',
-      body: { propertyValue: 250000, monthlyRent: 1200, incomeTaxBand: 'higher' },
+      body: { propertyValue: 300000, monthlyRent: 2000, mortgageType: 'interest_only', depositPercent: 50, interestRate: 4.5, incomeTaxBand: 'higher' },
     });
     expect(res.status).toBe(200);
     expect(res.body.incomeTax).toBeGreaterThan(0);
@@ -758,13 +781,13 @@ describe('POST /api/uk-tax/lifetime-isa', () => {
     expect(res.body.totalBonusReceived).toBeGreaterThan(0);
   });
 
-  it('applies withdrawal penalty for retirement goal', async () => {
+  it('does not apply withdrawal penalty for retirement goal', async () => {
     const res = await req('/uk-tax/lifetime-isa', {
       method: 'POST',
       body: { annualContribution: 4000, years: 25, growthRate: 5, goal: 'retirement' },
     });
     expect(res.status).toBe(200);
-    expect(res.body.withdrawalPenalty).toBeGreaterThan(0);
+    expect(res.body.withdrawalPenalty).toBe(0);
   });
 
   it('waives withdrawal penalty for first home goal', async () => {
@@ -775,6 +798,15 @@ describe('POST /api/uk-tax/lifetime-isa', () => {
     expect(res.status).toBe(200);
     expect(res.body.withdrawalPenalty).toBe(0);
     expect(res.body.withdrawalNetProceeds).toBe(res.body.balanceWithLISA);
+  });
+
+  it('applies withdrawal penalty for non-qualifying goal', async () => {
+    const res = await req('/uk-tax/lifetime-isa', {
+      method: 'POST',
+      body: { annualContribution: 4000, years: 25, growthRate: 5, goal: 'other' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.withdrawalPenalty).toBeGreaterThan(0);
   });
 });
 
@@ -877,8 +909,8 @@ describe('POST /api/uk-tax/savings', () => {
     });
     expect(res.status).toBe(200);
     expect(res.body.grossInterest).toBe(2500);
-    expect(res.body.taxableInterest).toBe(2000); // 2500 - 500 PSA
-    expect(res.body.taxOnInterest).toBe(800); // 2000 * 0.40
+    expect(res.body.taxableInterest).toBe(2500); // 2500 - 0 PSA (higher rate PSA cut to £0 from April 2026)
+    expect(res.body.taxOnInterest).toBe(1000); // 2500 * 0.40
   });
 
   it('zero PSA for additional rate taxpayers', async () => {

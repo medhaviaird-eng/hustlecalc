@@ -124,20 +124,20 @@ export function PayRaiseImpactCalculator() {
   const resultsSummary = `Your ${formatCurrency(raiseDollars)} raise nets ${formatCurrency(monthlyTakeHomeIncrease)}/mo after taxes`;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-[var(--color-teal-10)] border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[rgba(20,184,166,0.10)] rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-teal-10)] border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-teal-10)] rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-teal-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-teal)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <line x1="12" y1="1" x2="12" y2="23" />
             <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Pay Raise Impact Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">See the real impact of a pay raise after taxes</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Income</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Pay Raise Impact Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">See the real impact of a pay raise after taxes</p>
         </div>
       </div>
     </div>
@@ -160,17 +160,17 @@ export function PayRaiseImpactCalculator() {
       </div>
 
       {/* Raise amount with mode toggle */}
-      <div className="animate-slide-up flex flex-col gap-2 rounded-card border border-primary/20 bg-surface p-5">
-        <span className="text-sm font-medium text-primary">Raise amount</span>
+      <div className="animate-slide-up flex flex-col gap-2 rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <span className="text-sm font-medium text-[var(--color-text-primary)]">Raise amount</span>
         <div className="flex gap-2 mb-1.5">
           {(["$", "%"] as RaiseMode[]).map((mode) => (
-            <button
+            <button type="button"
               key={mode}
               onClick={() => update("raiseMode", mode)}
               className={`flex-1 h-10 rounded-input border text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] ${
                 raiseMode === mode
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-primary/20 text-secondary hover:border-primary/40"
+                  ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-text-primary)]"
+                  : "border-[var(--color-primary)]/20 text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]/40"
               }`}
             >
               {mode === "$" ? "Dollar amount ($)" : "Percentage (%)"}
@@ -196,9 +196,9 @@ export function PayRaiseImpactCalculator() {
 
       {/* ── Section divider ── */}
       <div className="flex items-center gap-3 animate-slide-up">
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        <span className="text-xs text-secondary/60 uppercase tracking-widest">Taxes</span>
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
+        <span className="text-xs text-[var(--color-text-secondary)]/60 uppercase tracking-widest">Taxes</span>
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
       </div>
 
       <div className="animate-slide-up">
@@ -230,9 +230,9 @@ export function PayRaiseImpactCalculator() {
 
       {/* ── Section divider ── */}
       <div className="flex items-center gap-3 animate-slide-up">
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        <span className="text-xs text-secondary/60 uppercase tracking-widest">Deductions</span>
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
+        <span className="text-xs text-[var(--color-text-secondary)]/60 uppercase tracking-widest">Deductions</span>
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
       </div>
 
       <div className="animate-slide-up">
@@ -262,9 +262,9 @@ export function PayRaiseImpactCalculator() {
       </div>
 
       <div className="pt-2 animate-slide-up">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -272,7 +272,7 @@ export function PayRaiseImpactCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">Shares all inputs via URL</p>
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">Shares all inputs via URL</p>
         )}
       </div>
     </div>
@@ -308,103 +308,103 @@ export function PayRaiseImpactCalculator() {
       </div>
 
       {/* Marginal bracket visualization */}
-      <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">Marginal Tax Bracket</p>
-        <p className="text-sm text-secondary leading-relaxed">
-          Your new salary of <span className="font-semibold text-primary">{formatCurrency(newSalary)}</span>{" "}
-          puts you in the <span className="font-semibold text-primary">{bracketLabel}</span> for federal taxes.
+      <div className="animate-slide-up rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Marginal Tax Bracket</p>
+        <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+          Your new salary of <span className="font-semibold text-[var(--color-text-primary)]">{formatCurrency(newSalary)}</span>{" "}
+          puts you in the <span className="font-semibold text-[var(--color-text-primary)]">{bracketLabel}</span> for federal taxes.
         </p>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
-            <div className="flex-1 h-6 bg-primary/10 rounded overflow-hidden">
+            <div className="flex-1 h-6 bg-[var(--color-primary)]/10 rounded overflow-hidden">
               <div
-                className="h-full bg-primary/30 rounded transition-all duration-500"
+                className="h-full bg-[var(--color-primary)]/30 rounded transition-all duration-500"
                 style={{ width: `${(marginalFederalRate / 0.37) * 100}%` }}
               />
             </div>
-            <span className="text-sm font-bold text-primary tabular-nums w-12 text-right">
+            <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums w-12 text-right">
               {formatPercent(marginalFederalRate)}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-xs text-secondary">0%</span>
-            <span className="text-xs text-secondary">37%</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">0%</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">37%</span>
           </div>
         </div>
-        <div className="rounded-input bg-primary/5 border border-primary/20 p-3 flex flex-col gap-2">
+        <div className="rounded-input bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 p-3 flex flex-col gap-2">
           <div className="flex justify-between text-sm">
-            <span className="text-secondary">Federal tax on raise</span>
-            <span className="font-medium text-primary tabular-nums">{formatCurrency(federalTaxOnRaise)}/yr</span>
+            <span className="text-[var(--color-text-secondary)]">Federal tax on raise</span>
+            <span className="font-medium text-[var(--color-text-primary)] tabular-nums">{formatCurrency(federalTaxOnRaise)}/yr</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-secondary">State tax on raise</span>
-            <span className="font-medium text-primary tabular-nums">{formatCurrency(stateTaxOnRaise)}/yr</span>
+            <span className="text-[var(--color-text-secondary)]">State tax on raise</span>
+            <span className="font-medium text-[var(--color-text-primary)] tabular-nums">{formatCurrency(stateTaxOnRaise)}/yr</span>
           </div>
-          <div className="border-t border-primary/20 pt-2 flex justify-between text-sm font-semibold">
-            <span className="text-primary">Total tax eaten by raise</span>
-            <span className="text-error tabular-nums">{formatCurrency(totalTaxOnRaise)}/yr</span>
+          <div className="border-t border-[var(--color-primary)]/20 pt-2 flex justify-between text-sm font-semibold">
+            <span className="text-[var(--color-text-primary)]">Total tax eaten by raise</span>
+            <span className="text-[var(--color-error)] tabular-nums">{formatCurrency(totalTaxOnRaise)}/yr</span>
           </div>
         </div>
-        <p className="text-xs text-secondary/70 leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)]/70 leading-relaxed">
           This is the marginal rate applied only to the raise portion, not your full income.
         </p>
       </div>
 
       {/* What your raise buys */}
-      <div className="animate-slide-up rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">What Your Raise Actually Buys</p>
-        <p className="text-xs text-secondary leading-relaxed">After taxes, your raise is equivalent to:</p>
+      <div className="animate-slide-up rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">What Your Raise Actually Buys</p>
+        <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">After taxes, your raise is equivalent to:</p>
         <div className="flex flex-col gap-2">
           {equivalencies.map((item) => (
             <div key={item.label} className="flex items-center justify-between">
-              <span className="text-sm text-secondary">{item.label}</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+              <span className="text-sm text-[var(--color-text-secondary)]">{item.label}</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {monthlyTakeHomeIncrease > 0 ? `${item.monthsAfforded.toFixed(1)} mo` : "—"}
               </span>
             </div>
           ))}
         </div>
         {monthlyTakeHomeIncrease <= 0 && (
-          <p className="text-xs text-error leading-relaxed">
+          <p className="text-xs text-[var(--color-error)] leading-relaxed">
             Your raise is entirely consumed by taxes and health insurance changes — no net take-home gain.
           </p>
         )}
       </div>
 
       {/* Raise summary table */}
-      <div className="animate-slide-up rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">Raise Summary</p>
+      <div className="animate-slide-up rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Raise Summary</p>
         <table className="w-full text-sm">
           <tbody className="divide-y divide-primary/5">
             <tr>
-              <td className="py-2 text-secondary">Raise amount</td>
-              <td className="py-2 text-right font-medium text-primary tabular-nums">+{formatCurrency(raiseDollars)}/yr</td>
+              <td className="py-2 text-[var(--color-text-secondary)]">Raise amount</td>
+              <td className="py-2 text-right font-medium text-[var(--color-text-primary)] tabular-nums">+{formatCurrency(raiseDollars)}/yr</td>
             </tr>
             <tr>
-              <td className="py-2 text-secondary">Federal tax on raise</td>
-              <td className="py-2 text-right font-medium text-warning tabular-nums">-{formatCurrency(federalTaxOnRaise)}/yr</td>
+              <td className="py-2 text-[var(--color-text-secondary)]">Federal tax on raise</td>
+              <td className="py-2 text-right font-medium text-[var(--color-warning)] tabular-nums">-{formatCurrency(federalTaxOnRaise)}/yr</td>
             </tr>
             <tr>
-              <td className="py-2 text-secondary">State tax on raise</td>
-              <td className="py-2 text-right font-medium text-warning tabular-nums">-{formatCurrency(stateTaxOnRaise)}/yr</td>
+              <td className="py-2 text-[var(--color-text-secondary)]">State tax on raise</td>
+              <td className="py-2 text-right font-medium text-[var(--color-warning)] tabular-nums">-{formatCurrency(stateTaxOnRaise)}/yr</td>
             </tr>
             {healthInsuranceChange !== 0 && (
               <tr>
-                <td className="py-2 text-secondary">Health insurance change</td>
-                <td className={`py-2 text-right font-medium tabular-nums ${healthInsuranceChange > 0 ? "text-error" : "text-success"}`}>
+                <td className="py-2 text-[var(--color-text-secondary)]">Health insurance change</td>
+                <td className={`py-2 text-right font-medium tabular-nums ${healthInsuranceChange > 0 ? "text-[var(--color-error)]" : "text-[var(--color-success)]"}`}>
                   {healthInsuranceChange > 0 ? "-" : "+"}{formatCurrency(Math.abs(healthInsuranceChange))}/mo
                 </td>
               </tr>
             )}
             {contribution401kChange > 0 && (
               <tr>
-                <td className="py-2 text-secondary">401(k) contribution increase</td>
-                <td className="py-2 text-right font-medium text-success tabular-nums">+{formatCurrency(contribution401kChange)}/mo pre-tax</td>
+                <td className="py-2 text-[var(--color-text-secondary)]">401(k) contribution increase</td>
+                <td className="py-2 text-right font-medium text-[var(--color-success)] tabular-nums">+{formatCurrency(contribution401kChange)}/mo pre-tax</td>
               </tr>
             )}
-            <tr className="border-t border-primary/20">
-              <td className="pt-2 font-semibold text-primary">Net annual value</td>
-              <td className="pt-2 text-right font-bold text-primary tabular-nums">{formatCurrency(annualNetValue)}</td>
+            <tr className="border-t border-[var(--color-primary)]/20">
+              <td className="pt-2 font-semibold text-[var(--color-text-primary)]">Net annual value</td>
+              <td className="pt-2 text-right font-bold text-[var(--color-text-primary)] tabular-nums">{formatCurrency(annualNetValue)}</td>
             </tr>
           </tbody>
         </table>

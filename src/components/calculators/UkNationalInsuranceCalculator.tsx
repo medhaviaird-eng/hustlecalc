@@ -84,7 +84,7 @@ export function UkNationalInsuranceCalculator() {
   const compareWeeklyNI = compareNI / 52;
 
   const isZeroIncome = grossAnnual === 0;
-  const effectiveRate = grossAnnual > 0 ? (ni / grossAnnual * 100).toFixed(1) : "0.0";
+  const effectiveRate = grossAnnual > 0 ? (ni / grossAnnual * 100).toFixed(1) : 0;
 
   const niChartData: TaxBreakdownData = {
     incomeTax: 0,
@@ -186,21 +186,21 @@ export function UkNationalInsuranceCalculator() {
   return (
     <>
       {/* Decorative gradient header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-        <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-        <div className="absolute top-4 right-4 w-2 h-2 bg-primary/30 rounded-full" />
-        <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-emerald)]/10 border border-[var(--color-primary)]/15 p-6">
+        <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-success)]/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+        <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-primary)]/30 rounded-full" />
+        <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
         <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-emerald)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
             </svg>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-widest text-secondary mb-1">Payroll & Contributions</p>
-            <h2 className="font-serif text-2xl text-primary mb-1">National Insurance Calculator</h2>
-            <p className="text-sm text-secondary leading-relaxed">Calculate your Class 1 employee National Insurance contributions</p>
+            <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Payroll & Contributions</p>
+            <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">National Insurance Calculator</h2>
+            <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate your Class 1 employee National Insurance contributions</p>
           </div>
         </div>
       </div>
@@ -213,10 +213,10 @@ export function UkNationalInsuranceCalculator() {
       <CalculatorShell
         header={
           <div className="flex items-center gap-2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-text-primary)]">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
             </svg>
-            <span className="text-xs uppercase tracking-wider text-primary font-medium">
+            <span className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
               {viewMode === "comparison" ? "Primary Salary" : "National Insurance"}
             </span>
           </div>
@@ -251,10 +251,10 @@ export function UkNationalInsuranceCalculator() {
                 {customScenarios
                   .filter(s => !PRESET_SCENARIOS.find(p => p.id === s.id))
                   .map(s => (
-                    <button
+                    <button type="button"
                       key={s.id}
                       onClick={() => handleDeleteScenario(s.id)}
-                      className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full hover:bg-primary/20 transition-colors"
+                      className="inline-flex items-center gap-1 text-xs bg-[var(--color-primary)]/10 text-[var(--color-text-primary)] px-2 py-0.5 rounded-full hover:bg-[var(--color-primary)]/20 transition-colors"
                       title="Click to delete"
                     >
                       {s.name} x
@@ -265,9 +265,9 @@ export function UkNationalInsuranceCalculator() {
 
             <div>
               {!showSave ? (
-                <button
+                <button type="button"
                   onClick={() => setShowSave(true)}
-                  className="flex items-center gap-2 text-xs text-primary hover:text-primary/80 transition-colors"
+                  className="flex items-center gap-2 text-xs text-[var(--color-text-primary)] hover:text-[var(--color-text-primary)]/80 transition-colors"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
@@ -284,20 +284,20 @@ export function UkNationalInsuranceCalculator() {
                       value={scenarioName}
                       onChange={(e) => setScenarioName(e.target.value)}
                       placeholder="e.g. My raise scenario..."
-                      className="w-full text-sm border border-primary/20 rounded px-3 py-2 bg-surface focus:outline-none focus:border-primary"
+                      className="w-full text-sm border border-[var(--color-primary)]/20 rounded px-3 py-2 bg-[var(--color-surface)] focus:outline-none focus:border-[var(--color-primary)]"
                       onKeyDown={(e) => e.key === "Enter" && handleSaveScenario()}
                       autoFocus
                     />
                   </div>
-                  <button
+                  <button type="button"
                     onClick={handleSaveScenario}
-                    className="px-4 py-2 text-xs bg-primary text-white rounded hover:bg-primary/90 transition-colors"
+                    className="px-4 py-2 text-xs bg-[var(--color-primary)] text-white rounded hover:bg-[var(--color-primary)]/90 transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/50"
                   >
                     Save
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => { setShowSave(false); setScenarioName(""); }}
-                    className="px-3 py-2 text-xs text-secondary hover:text-primary transition-colors"
+                    className="px-3 py-2 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
                   >
                     Cancel
                   </button>
@@ -305,16 +305,16 @@ export function UkNationalInsuranceCalculator() {
               )}
             </div>
 
-            <div className="bg-gradient-to-r from-warning/10 to-warning/20 border border-warning/30 rounded-xl p-4 hover:shadow-md hover:border-warning/40 transition-all duration-300">
+            <div className="bg-gradient-to-r from-[var(--color-warning)]/10 to-[var(--color-warning)]/20 border border-[var(--color-warning)]/30 rounded-xl p-4 hover:shadow-md hover:border-[var(--color-warning)]/40 transition-all duration-300">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-warning/20 flex items-center justify-center flex-shrink-0">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
+                <div className="w-8 h-8 rounded-lg bg-[var(--color-warning)]/20 flex items-center justify-center flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-warning)]">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
                 </div>
-                <p className="text-xs text-warning leading-relaxed">
-                  <strong>2024-25 NI rates:</strong> No NI on first £{primaryThreshold.toLocaleString()}.
+                <p className="text-xs text-[var(--color-warning)] leading-relaxed">
+                  <strong>2026-27 NI rates:</strong> No NI on first £{primaryThreshold.toLocaleString()}.
                   {(NI_BANDS.rate * 100).toFixed(0)}% on £{primaryThreshold.toLocaleString()}–£{upperEarningsLimit.toLocaleString()}.
                   {(NI_BANDS.upperRate * 100).toFixed(0)}% above £{upperEarningsLimit.toLocaleString()}.
                 </p>
@@ -322,32 +322,32 @@ export function UkNationalInsuranceCalculator() {
             </div>
 
             {viewMode === "comparison" && (
-              <div className="bg-gradient-to-r from-info/10 to-info/20 border border-info/30 rounded-xl p-4">
+              <div className="bg-gradient-to-r from-[var(--color-info)]/10 to-[var(--color-info)]/20 border border-[var(--color-info)]/30 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-6 h-6 rounded bg-info/20 flex items-center justify-center">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
+                  <div className="w-6 h-6 rounded bg-[var(--color-info)]/20 flex items-center justify-center">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-info)]">
                       <path d="M18 20V10M12 20V4M6 20v-6" />
                     </svg>
                   </div>
-                  <p className="text-xs text-info font-medium uppercase tracking-wider">Comparison Summary</p>
+                  <p className="text-xs text-[var(--color-info)] font-medium uppercase tracking-wider">Comparison Summary</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-xs text-info mb-0.5">Salary A</p>
-                    <p className="text-sm font-bold text-info">£{grossAnnual.toLocaleString()}</p>
-                    <p className="text-xs text-info">NI: {formatGBP(Math.round(ni))}</p>
-                    <p className="text-xs text-info">{(ni / grossAnnual * 100).toFixed(1)}% effective</p>
+                    <p className="text-xs text-[var(--color-info)] mb-0.5">Salary A</p>
+                    <p className="text-sm font-bold text-[var(--color-info)]">£{grossAnnual.toLocaleString()}</p>
+                    <p className="text-xs text-[var(--color-info)]">NI: {formatGBP(Math.round(ni))}</p>
+                    <p className="text-xs text-[var(--color-info)]">{grossAnnual > 0 ? (ni / grossAnnual * 100).toFixed(1) : "0.0"}% effective</p>
                   </div>
                   <div>
-                    <p className="text-xs text-info mb-0.5">Salary B</p>
-                    <p className="text-sm font-bold text-info">£{compareSalary.toLocaleString()}</p>
-                    <p className="text-xs text-info">NI: {formatGBP(Math.round(compareNI))}</p>
-                    <p className="text-xs text-info">{(compareNI / compareSalary * 100).toFixed(1)}% effective</p>
+                    <p className="text-xs text-[var(--color-info)] mb-0.5">Salary B</p>
+                    <p className="text-sm font-bold text-[var(--color-info)]">£{compareSalary.toLocaleString()}</p>
+                    <p className="text-xs text-[var(--color-info)]">NI: {formatGBP(Math.round(compareNI))}</p>
+                    <p className="text-xs text-[var(--color-info)]">{(compareNI / compareSalary * 100).toFixed(1)}% effective</p>
                   </div>
                 </div>
-                <div className="border-t border-info mt-3 pt-2.5 flex items-center justify-between">
-                  <span className="text-xs text-info font-medium">NI difference</span>
-                  <span className="text-sm font-bold text-info">
+                <div className="border-t border-[var(--color-info)] mt-3 pt-2.5 flex items-center justify-between">
+                  <span className="text-xs text-[var(--color-info)] font-medium">NI difference</span>
+                  <span className="text-sm font-bold text-[var(--color-info)]">
                     {formatGBP(Math.round(Math.abs(ni - compareNI)))} {ni > compareNI ? "more" : "less"} at higher salary
                   </span>
                 </div>
@@ -356,28 +356,28 @@ export function UkNationalInsuranceCalculator() {
 
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <circle cx="12" cy="12" r="10"/>
                   <path d="M12 8v4M12 16h.01"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">NI at common salary levels</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">NI at common salary levels</p>
               </div>
               <div className="space-y-1.5">
                 {NI_AT_SALARY_LEVELS.map(({ label, salary, note }) => {
                   const sNI = computeEmployeeNI(salary);
                   return (
-                    <button
+                    <button type="button"
                       key={label}
                       onClick={() => setGrossAnnual(salary)}
-                      className="w-full flex items-center justify-between gap-3 p-2.5 rounded-lg border border-primary/10 hover:border-primary/30 hover:bg-primary/5 transition-all group"
+                      className="w-full flex items-center justify-between gap-3 p-2.5 rounded-lg border border-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/30 hover:bg-[var(--color-primary)]/5 transition-all group"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-secondary group-hover:text-primary transition-colors">{label}</span>
-                        {note && <span className="text-xs text-warning">({note})</span>}
+                        <span className="text-xs text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">{label}</span>
+                        {note && <span className="text-xs text-[var(--color-warning)]">({note})</span>}
                       </div>
                       <div className="text-right">
-                        <span className="text-sm font-semibold text-primary tabular-nums">£{sNI.toFixed(0)}</span>
-                        <span className="text-xs text-secondary ml-1">NI</span>
+                        <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(Math.round(sNI))}</span>
+                        <span className="text-xs text-[var(--color-text-secondary)] ml-1">NI</span>
                       </div>
                     </button>
                   );
@@ -395,48 +395,48 @@ export function UkNationalInsuranceCalculator() {
               variant={isZeroIncome ? "neutral" : "primary"}
             />
 
-            <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
-              <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-300">
+              <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-text-primary)]">
                   <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">NI Breakdown</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">NI Breakdown</p>
               </div>
               {isZeroIncome ? (
                 <div className="py-4 text-center">
-                  <div className="w-12 h-12 rounded-full bg-primary/5 mx-auto mb-3 flex items-center justify-center">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-primary/40">
+                  <div className="w-12 h-12 rounded-full bg-[var(--color-primary)]/5 mx-auto mb-3 flex items-center justify-center">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-[var(--color-text-primary)]/40">
                       <circle cx="12" cy="12" r="10"/>
                       <path d="M8 12h8"/>
                     </svg>
                   </div>
-                  <p className="text-sm text-secondary">Enter your salary above to see NI breakdown</p>
+                  <p className="text-sm text-[var(--color-text-secondary)]">Enter your salary above to see NI breakdown</p>
                 </div>
               ) : niBands.length === 0 ? (
-                <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded">
-                  <span className="text-sm text-secondary">No NI payable</span>
-                  <span className="text-sm font-semibold text-success tabular-nums">
+                <div className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded">
+                  <span className="text-sm text-[var(--color-text-secondary)]">No NI payable</span>
+                  <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">
                     {formatGBP(0)}
                   </span>
                 </div>
               ) : (
                 niBands.map((band: { band: string; incomeInBand: number; contribution: number }, idx: number) => (
-                  <div key={idx} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
+                  <div key={idx} className="flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg">
                     <div className="flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-primary/40 group-hover:bg-primary/70 transition-colors"/>
-                      <span className="text-sm text-secondary">{band.band as keyof typeof band}</span>
-                      <span className="text-xs text-primary/50">£{Math.round(band.incomeInBand).toLocaleString()}</span>
+                      <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]/40 group-hover:bg-[var(--color-primary)]/70 transition-colors"/>
+                      <span className="text-sm text-[var(--color-text-secondary)]">{band.band as keyof typeof band}</span>
+                      <span className="text-xs text-[var(--color-text-primary)]/50">£{Math.round(band.incomeInBand).toLocaleString()}</span>
                     </div>
-                    <span className="text-sm font-semibold text-primary tabular-nums">
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                       {formatGBP(Math.round(band.contribution))}
                     </span>
                   </div>
                 ))
               )}
               {!isZeroIncome && (
-                <div className="border-t border-primary/10 pt-3 mt-1 flex items-start justify-between gap-3">
-                  <span className="text-sm font-semibold text-primary">Total</span>
-                  <span className="text-sm font-bold text-primary tabular-nums">
+                <div className="border-t border-[var(--color-primary)]/10 pt-3 mt-1 flex items-start justify-between gap-3">
+                  <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total</span>
+                  <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
                     {formatGBP(Math.round(ni))}
                   </span>
                 </div>
@@ -467,36 +467,36 @@ export function UkNationalInsuranceCalculator() {
             </div>
 
             {viewMode === "comparison" && (
-              <div className="rounded-2xl border border-info/60 bg-gradient-to-br from-info/70 to-info/30 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-blue-500/10 hover:border-blue-300/60 hover:scale-[1.01] transition-all duration-300">
-                <div className="flex items-center gap-2 pb-2 border-b border-info/60">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info">
+              <div className="rounded-2xl border border-[var(--color-info)]/60 bg-gradient-to-br from-[var(--color-info)]/70 to-[var(--color-info)]/30 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-[var(--color-info)]/10 hover:border-[var(--color-info)]/60 hover:scale-[1.01] transition-all duration-300">
+                <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-info)]/60">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-info)]">
                     <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18"/>
                   </svg>
-                  <p className="text-xs uppercase tracking-wider text-info font-medium">
+                  <p className="text-xs uppercase tracking-wider text-[var(--color-info)] font-medium">
                     Compare — £{compareSalary.toLocaleString()}
                   </p>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-info">Annual NI</span>
-                  <span className="text-sm font-semibold text-info tabular-nums">
+                  <span className="text-sm text-[var(--color-info)]">Annual NI</span>
+                  <span className="text-sm font-semibold text-[var(--color-info)] tabular-nums">
                     {formatGBP(Math.round(compareNI))}
                   </span>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-info">Monthly NI</span>
-                  <span className="text-sm font-semibold text-info tabular-nums">
+                  <span className="text-sm text-[var(--color-info)]">Monthly NI</span>
+                  <span className="text-sm font-semibold text-[var(--color-info)] tabular-nums">
                     {formatGBP2(compareMonthlyNI)}
                   </span>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-info">Weekly NI</span>
-                  <span className="text-sm font-semibold text-info tabular-nums">
+                  <span className="text-sm text-[var(--color-info)]">Weekly NI</span>
+                  <span className="text-sm font-semibold text-[var(--color-info)] tabular-nums">
                     {formatGBP2(compareWeeklyNI)}
                   </span>
                 </div>
-                <div className="border-t border-info pt-3 flex items-start justify-between gap-3">
-                  <span className="text-sm font-semibold text-info">NI difference</span>
-                  <span className="text-sm font-bold text-info tabular-nums">
+                <div className="border-t border-[var(--color-info)] pt-3 flex items-start justify-between gap-3">
+                  <span className="text-sm font-semibold text-[var(--color-info)]">NI difference</span>
+                  <span className="text-sm font-bold text-[var(--color-info)] tabular-nums">
                     {formatGBP(Math.round(Math.abs(ni - compareNI)))} {ni > compareNI ? "more" : "less"}
                   </span>
                 </div>

@@ -10,6 +10,7 @@ import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
 import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
 import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { CalculatorActions } from "@/components/CalculatorActions";
+import { EMPLOYER_NI_BANDS, MISC_RATES } from "@/lib/uk-tax-data";
 import { clampNumber } from "@/lib/validation";
 
 const MAX_GROSS_ANNUAL = 10_000_000;
@@ -111,7 +112,7 @@ export function UkOvertimeCalculator() {
     const nonBHWeeks = 52 - UK_BANK_HOLIDAYS;
     const basicHourlyRate = grossAnnual / (normalHoursPerWeek * 52);
     const standardOTRate = basicHourlyRate * overtimeMultiplier;
-    const doubleTimeRate = basicHourlyRate * 2;
+    const doubleTimeRate = basicHourlyRate * MISC_RATES.doubleTimeMultiplier;
     const standardOTHoursPerYear = overtimeHoursPerWeek * nonBHWeeks;
     const standardOTIncomeAnnual = standardOTHoursPerYear * standardOTRate;
     const bhOTHoursPerYear = bankHolidaysWorked;
@@ -172,7 +173,7 @@ export function UkOvertimeCalculator() {
   if (!baseApiResult || !withOTApiResult) {
     return (
       <div className="flex items-center justify-center p-12">
-        <div className="h-8 w-8 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+        <div className="h-8 w-8 rounded-full border-4 border-[var(--color-primary)]/20 border-t-[var(--color-primary)] animate-spin" />
       </div>
     );
   }
@@ -188,10 +189,10 @@ export function UkOvertimeCalculator() {
 
   // Employer cost: gross OT + employer NI saving from salary sacrifice
   const baseEmployerNI = withOTGross > 0
-    ? Math.max(0, withOTGross - 9100) * 0.138
+    ? Math.max(0, withOTGross - EMPLOYER_NI_BANDS.secondaryThreshold) * EMPLOYER_NI_BANDS.rate
     : 0;
   const otGrossEmployerNI = grossAnnual > 0
-    ? Math.max(0, grossAnnual - 9100) * 0.138
+    ? Math.max(0, grossAnnual - EMPLOYER_NI_BANDS.secondaryThreshold) * EMPLOYER_NI_BANDS.rate
     : 0;
   const additionalEmployerNI = baseEmployerNI - otGrossEmployerNI;
   const totalEmployerOTCost = totalGrossOT + additionalEmployerNI;
@@ -202,7 +203,7 @@ export function UkOvertimeCalculator() {
   // Calculate comparison scenario
   const compareOTHoursAnnual = compareScenario.hoursPerWeek * nonBHWeeks + compareScenario.bankHolidays;
   const compareOTRate = basicHourlyRate * compareScenario.multiplier;
-  const compareDoubleRate = basicHourlyRate * 2;
+  const compareDoubleRate = basicHourlyRate * MISC_RATES.doubleTimeMultiplier;
   const compareStandardOTIncome = compareOTHoursAnnual * compareOTRate;
   const compareBHIncome = compareScenario.bankHolidays * compareDoubleRate;
   const compareGrossOT = compareStandardOTIncome + compareBHIncome;
@@ -252,7 +253,7 @@ export function UkOvertimeCalculator() {
 
     return scenarios.map((s) => {
       const sOTRate = basicHourlyRate * s.mult;
-      const sDoubleRate = basicHourlyRate * 2;
+      const sDoubleRate = basicHourlyRate * MISC_RATES.doubleTimeMultiplier;
       const sOTHours = s.hours * (52 - UK_BANK_HOLIDAYS);
       const sBHHours = s.bh;
       const sGrossOT = sOTHours * sOTRate + sBHHours * sDoubleRate;
@@ -390,21 +391,21 @@ export function UkOvertimeCalculator() {
       />
 
       {/* Rate summary box */}
-      <div className="bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-card p-4 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-200">
+      <div className="bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-4 flex flex-col gap-3 hover:border-[var(--color-primary)]/30 hover:shadow-md hover:shadow-[var(--color-primary)]/5 transition-all duration-200">
         <div className="flex items-center gap-2">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
             <circle cx="12" cy="12" r="10" />
             <path d="M16 8l-4 4-4-4" />
             <path d="M8 16l4-4 4 4" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
             Calculated Rates
           </p>
         </div>
         {rateSummaryRows.map(({ label, value }) => (
-          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded">
-            <span className="text-sm text-secondary">{label}</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded">
+            <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {value}
             </span>
           </div>
@@ -412,9 +413,9 @@ export function UkOvertimeCalculator() {
       </div>
 
       {/* Copy to Clipboard Button */}
-      <button
+      <button type="button"
         onClick={handleCopy}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors"
+        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] text-white text-sm font-medium rounded-lg hover:bg-[var(--color-primary)]/90 transition-colors"
       >
         {copied ? (
           <>
@@ -446,7 +447,7 @@ export function UkOvertimeCalculator() {
         variant={totalGrossOT === 0 ? "neutral" : "primary"}
       />
 
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 hover:bg-primary/5 transition-colors">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 hover:bg-[var(--color-primary)]/5 transition-colors">
         <LazyTaxBreakdownChart
           data={{
             incomeTax: withOTTax.incomeTax,
@@ -460,89 +461,89 @@ export function UkOvertimeCalculator() {
       </div>
 
       {/* Overtime Breakdown */}
-      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.02] to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
-        <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+      <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-primary)]/2 to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-300">
+        <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="M7 15h4M13 15h2M17 15h1M7 11h4M13 11h2M17 11h1" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
             Overtime Breakdown
           </p>
         </div>
         {otBreakdownRows.map(({ label, value }) => (
-          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-            <span className="text-sm text-secondary">{label}</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg">
+            <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {value}
             </span>
           </div>
         ))}
-        <div className="border-t border-primary/10 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-          <span className="text-sm font-semibold text-primary">Total gross OT</span>
-          <span className="text-sm font-bold text-primary tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total gross OT</span>
+          <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
             {formatGBP(Math.round(totalGrossOT))}
           </span>
         </div>
       </div>
 
       {/* After Tax & NI */}
-      <div className="rounded-xl border border-success/40 bg-success/10 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-success/60 hover:scale-[1.01] transition-all duration-300">
-        <div className="flex items-center gap-2 pb-2 border-b border-success/40">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success">
+      <div className="rounded-xl border border-[var(--color-success)]/40 bg-[var(--color-success)]/10 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-success)]/60 hover:scale-[1.01] transition-all duration-300">
+        <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-success)]/40">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-success)]">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-success font-medium">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-success)] font-medium">
             After Tax & NI
           </p>
         </div>
         {afterTaxRows.map(({ label, value }) => (
-          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-success/5 -mx-2 px-2 py-1.5 rounded-lg">
-            <span className="text-sm text-secondary">{label}</span>
-            <span className="text-sm font-semibold text-success tabular-nums">
+          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-success)]/5 -mx-2 px-2 py-1.5 rounded-lg">
+            <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+            <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">
               {value}
             </span>
           </div>
         ))}
-        <div className="border-t border-success/40 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-success/5 -mx-2 px-2 py-1.5 rounded-lg">
-          <span className="text-sm font-semibold text-success">You keep</span>
-          <span className="text-sm font-bold text-success tabular-nums">
+        <div className="border-t border-[var(--color-success)]/40 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-success)]/5 -mx-2 px-2 py-1.5 rounded-lg">
+          <span className="text-sm font-semibold text-[var(--color-success)]">You keep</span>
+          <span className="text-sm font-bold text-[var(--color-success)] tabular-nums">
             {totalGrossOT > 0 ? ((netOTIncome / totalGrossOT) * 100).toFixed(0) : 0}%
           </span>
         </div>
       </div>
 
       {/* Employer Cost */}
-      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.02] to-primary/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-primary/30 hover:scale-[1.01] transition-all duration-300">
-        <div className="flex items-center gap-2 pb-2 border-b border-primary/10">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+      <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-primary)]/2 to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:border-[var(--color-primary)]/30 hover:scale-[1.01] transition-all duration-300">
+        <div className="flex items-center gap-2 pb-2 border-b border-[var(--color-primary)]/10">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
             <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
             <circle cx="9" cy="7" r="4" />
             <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
             Employer Cost
           </p>
         </div>
         {employerCostRows.map(({ label, value }) => (
-          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-            <span className="text-sm text-secondary">{label}</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">
+          <div key={label} className="flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg">
+            <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
               {value}
             </span>
           </div>
         ))}
-        <div className="border-t border-primary/10 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-primary/5 -mx-2 px-2 py-1.5 rounded-lg">
-          <span className="text-sm font-semibold text-primary">Total employer cost</span>
-          <span className="text-sm font-bold text-primary tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 mt-1 flex items-start justify-between gap-3 group transition-all duration-150 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1.5 rounded-lg">
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total employer cost</span>
+          <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
             {formatGBP(Math.round(totalEmployerOTCost))}
           </span>
         </div>
       </div>
 
       {/* UK Context */}
-      <div className="bg-warning/10 border border-warning/40 rounded-card p-4 flex flex-col gap-2 hover:border-warning/60 hover:shadow-md transition-all duration-200">
-        <p className="text-xs text-warning leading-relaxed">
+      <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/40 rounded-card p-4 flex flex-col gap-2 hover:border-[var(--color-warning)]/60 hover:shadow-md transition-all duration-200">
+        <p className="text-xs text-[var(--color-warning)] leading-relaxed">
           <strong>UK context:</strong> 8 bank holidays in England & Wales annually. Overtime is typically voluntary and paid at 1.5× for most workers. Always check your employment contract for guaranteed OT provisions.
         </p>
       </div>
@@ -556,37 +557,37 @@ export function UkOvertimeCalculator() {
     <div className="flex flex-col gap-10">
       <CalculatorActions calculatorName="UK Overtime Calculator" resultsSummary={resultsSummary} />
       {/* Decorative header with gradient */}
-      <div className="relative overflow-hidden rounded-card border border-primary/20 bg-gradient-to-br from-surface via-primary/[0.03] to-amber-50/50 p-6">
-        <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-amber-200/20 to-transparent rounded-full -translate-y-1/2 translate-x-1/4" />
-        <div className="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-tr from-primary/10 to-transparent rounded-full translate-y-1/2 -translate-x-1/4" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 bg-warning/20/20 rounded-full blur-3xl" />
+      <div className="relative overflow-hidden rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-primary)]/03 to-[var(--color-amber)]/50 p-6">
+        <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-[var(--color-amber)]/20 to-transparent rounded-full -translate-y-1/2 translate-x-1/4" />
+        <div className="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-tr from-[var(--color-primary)]/10 to-transparent rounded-full translate-y-1/2 -translate-x-1/4" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 bg-[var(--color-warning)]/20 rounded-full blur-3xl" />
         <div className="relative flex items-center gap-4">
-          <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-warning/20 to-warning/5 flex items-center justify-center shadow-lg border border-warning/15">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-warning">
+          <div className="w-[3.25rem] h-[3.25rem] rounded-2xl bg-gradient-to-br from-[var(--color-warning)]/20 to-[var(--color-warning)]/5 flex items-center justify-center shadow-lg border border-[var(--color-warning)]/15">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-warning)]">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
           </div>
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-warning/20 text-xs font-medium text-warning uppercase tracking-wider">Earnings</span>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--color-warning)]/20 text-xs font-medium text-[var(--color-warning)] uppercase tracking-wider">Earnings</span>
             </div>
-            <h2 className="font-serif text-2xl md:text-3xl text-primary">Overtime Calculator</h2>
-            <p className="text-sm text-secondary mt-1">Calculate your overtime pay including bank holidays</p>
+            <h2 className="font-serif text-2xl md:text-3xl text-[var(--color-text-primary)]">Overtime Calculator</h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-1">Calculate your overtime pay including bank holidays</p>
           </div>
         </div>
       </div>
 
       {/* View Mode Selector */}
-      <div className="flex items-center gap-2 bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-xl p-1">
+      <div className="flex items-center gap-2 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-xl p-1">
         {(["single", "comparison", "scenarios"] as ViewMode[]).map((mode) => (
-          <button
+          <button type="button"
             key={mode}
             onClick={() => setViewMode(mode)}
             className={`flex-1 px-3 py-2.5 text-xs font-medium rounded-lg transition-all duration-200 ${
               viewMode === mode
-                ? "bg-primary text-white shadow-md shadow-primary/20"
-                : "text-primary hover:bg-primary/10"
+                ? "bg-[var(--color-primary)] text-white shadow-md shadow-[var(--color-primary)]/20"
+                : "text-[var(--color-text-primary)] hover:bg-[var(--color-primary)]/10"
             }`}
           >
             {mode === "single" ? "Single View" : mode === "comparison" ? "Compare Scenarios" : "Best/Worst Case"}
@@ -598,22 +599,22 @@ export function UkOvertimeCalculator() {
       {viewMode === "single" && (
         <CalculatorShell
           header={
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-              <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-              <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-              <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+              <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+              <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+              <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
               <div className="relative flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                     <circle cx="12" cy="12" r="10" />
                     <polyline points="12 6 12 12 16 14" />
                   </svg>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-widest text-secondary mb-1">Income</p>
-                  <h2 className="font-serif text-2xl text-primary mb-1">Overtime Calculator</h2>
-                  <p className="text-sm text-secondary leading-relaxed">Calculate your overtime pay including bank holidays</p>
+                  <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Income</p>
+                  <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Overtime Calculator</h2>
+                  <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate your overtime pay including bank holidays</p>
                 </div>
               </div>
             </div>
@@ -632,12 +633,12 @@ export function UkOvertimeCalculator() {
       {viewMode === "comparison" && (
         <div className="flex flex-col gap-5">
           {/* Comparison scenario inputs */}
-          <div className="bg-info/10 border border-info/30 rounded-card p-4 flex flex-col gap-4">
+          <div className="bg-[var(--color-info)]/10 border border-[var(--color-info)]/30 rounded-card p-4 flex flex-col gap-4">
             <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg className="w-4 h-4 text-[var(--color-info)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-info font-semibold">Compare Scenario</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-info)] font-semibold">Compare Scenario</p>
             </div>
             <SliderInput
               label="Compare: OT Hours/Week"
@@ -669,41 +670,41 @@ export function UkOvertimeCalculator() {
           </div>
 
           {/* Side-by-Side Comparison */}
-          <div className="rounded-card border border-info bg-gradient-to-br from-info to-indigo-50 p-5 flex flex-col gap-3 hover:border-blue-400 hover:shadow-md hover:shadow-blue-100 transition-all duration-200">
+          <div className="rounded-card border border-[var(--color-info)] bg-gradient-to-br from-[var(--color-info)] to-[var(--color-info)]/10 p-5 flex flex-col gap-3 hover:border-[var(--color-info)] hover:shadow-md hover:shadow-[var(--color-info)]/10 transition-all duration-200">
             <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg className="w-4 h-4 text-[var(--color-info)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M12 3v18M3 12h18" />
               </svg>
-              <p className="text-xs uppercase tracking-wider text-info font-semibold">Side-by-Side Comparison</p>
+              <p className="text-xs uppercase tracking-wider text-[var(--color-info)] font-semibold">Side-by-Side Comparison</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {scenarioResults.map((s, i) => (
-                <div key={s.label} className={`p-3 rounded-lg transition-all duration-150 hover:scale-[1.02] ${i === 0 ? 'bg-white hover:shadow-sm' : 'bg-info/10 hover:shadow-sm'}`}>
-                  <p className="text-xs font-semibold text-primary mb-2">{s.label}</p>
+                <div key={s.label} className={`p-3 rounded-lg transition-all duration-150 hover:scale-[1.02] ${i === 0 ? 'bg-white hover:shadow-sm' : 'bg-[var(--color-info)]/10 hover:shadow-sm'}`}>
+                  <p className="text-xs font-semibold text-[var(--color-text-primary)] mb-2">{s.label}</p>
                   <div className="space-y-1">
                     <div className="flex justify-between">
-                      <span className="text-xs text-secondary">Gross OT</span>
-                      <span className="text-xs font-semibold text-primary">{formatGBP(Math.round(s.grossOT))}</span>
+                      <span className="text-xs text-[var(--color-text-secondary)]">Gross OT</span>
+                      <span className="text-xs font-semibold text-[var(--color-text-primary)]">{formatGBP(Math.round(s.grossOT))}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-xs text-secondary">Net OT</span>
-                      <span className="text-xs font-semibold text-success">{formatGBP(Math.round(s.netOT))}</span>
+                      <span className="text-xs text-[var(--color-text-secondary)]">Net OT</span>
+                      <span className="text-xs font-semibold text-[var(--color-success)]">{formatGBP(Math.round(s.netOT))}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-xs text-secondary">Hours/yr</span>
-                      <span className="text-xs font-semibold text-primary">{Math.round(s.totalHours)}</span>
+                      <span className="text-xs text-[var(--color-text-secondary)]">Hours/yr</span>
+                      <span className="text-xs font-semibold text-[var(--color-text-primary)]">{Math.round(s.totalHours)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-xs text-secondary">Net Rate</span>
-                      <span className="text-xs font-semibold text-primary">{formatGBP2(s.effectiveRate)}/hr</span>
+                      <span className="text-xs text-[var(--color-text-secondary)]">Net Rate</span>
+                      <span className="text-xs font-semibold text-[var(--color-text-primary)]">{formatGBP2(s.effectiveRate)}/hr</span>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-            <div className="border-t border-info pt-3 flex items-start justify-between gap-3">
-              <span className="text-xs font-semibold text-info">Difference</span>
-              <span className={`text-xs font-bold tabular-nums ${compareNetOT > netOTIncome ? 'text-success' : 'text-error'}`}>
+            <div className="border-t border-[var(--color-info)] pt-3 flex items-start justify-between gap-3">
+              <span className="text-xs font-semibold text-[var(--color-info)]">Difference</span>
+              <span className={`text-xs font-bold tabular-nums ${compareNetOT > netOTIncome ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]'}`}>
                 {compareNetOT > netOTIncome ? '+' : ''}{formatGBP(Math.round(compareNetOT - netOTIncome))}/yr net
               </span>
             </div>
@@ -713,33 +714,33 @@ export function UkOvertimeCalculator() {
 
       {/* Scenarios View (Best/Worst/Expected) - keep independent layout */}
       {viewMode === "scenarios" && (
-        <div className="rounded-card border border-special/30 bg-gradient-to-br from-special/10 to-fuchsia-50 p-5 flex flex-col gap-3 hover:border-special/40 hover:shadow-md hover:shadow-special/10 transition-all duration-200">
+        <div className="rounded-card border border-[var(--color-special)]/30 bg-gradient-to-br from-[var(--color-special)]/10 to-[var(--color-rose)] p-5 flex flex-col gap-3 hover:border-[var(--color-special)]/40 hover:shadow-md hover:shadow-[var(--color-special)]/10 transition-all duration-200">
           <div className="flex items-center gap-2">
-            <svg className="w-4 h-4 text-special" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="w-4 h-4 text-[var(--color-special)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
-            <p className="text-xs uppercase tracking-wider text-special font-semibold">Scenario Analysis</p>
+            <p className="text-xs uppercase tracking-wider text-[var(--color-special)] font-semibold">Scenario Analysis</p>
           </div>
-          <p className="text-xs text-secondary">Shows impact of varying overtime hours and rates within reasonable bounds</p>
+          <p className="text-xs text-[var(--color-text-secondary)]">Shows impact of varying overtime hours and rates within reasonable bounds</p>
           <div className="space-y-2">
             {scenarioAnalysis.map((s) => {
               const variant = s.label === "Worst Case" ? "red" : s.label === "Best Case" ? "green" : "blue";
-              const bgClass = s.label === "Worst Case" ? "bg-error/10 border-error/30 hover:border-error" : s.label === "Best Case" ? "bg-success/10 border-success/30 hover:border-success" : "bg-info/10 border-info/30 hover:border-info";
-              const textClass = s.label === "Worst Case" ? "text-error" : s.label === "Best Case" ? "text-success" : "text-info";
+              const bgClass = s.label === "Worst Case" ? "bg-[var(--color-error)]/10 border-[var(--color-error)]/30 hover:border-[var(--color-error)]" : s.label === "Best Case" ? "bg-[var(--color-success)]/10 border-[var(--color-success)]/30 hover:border-[var(--color-success)]" : "bg-[var(--color-info)]/10 border-[var(--color-info)]/30 hover:border-[var(--color-info)]";
+              const textClass = s.label === "Worst Case" ? "text-[var(--color-error)]" : s.label === "Best Case" ? "text-[var(--color-success)]" : "text-[var(--color-info)]";
               return (
                 <div key={s.label} className={`p-3 rounded-lg border ${bgClass} transition-all duration-150 hover:scale-[1.01] hover:shadow-sm`}>
                   <div className="flex items-center justify-between mb-2">
                     <p className={`text-xs font-bold ${textClass}`}>{s.label}</p>
-                    <p className="text-xs text-secondary">{s.hours}hrs/wk × {s.mult}×</p>
+                    <p className="text-xs text-[var(--color-text-secondary)]">{s.hours}hrs/wk × {s.mult}×</p>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="flex justify-between">
-                      <span className="text-xs text-secondary">Gross OT</span>
-                      <span className="text-xs font-semibold text-primary">{formatGBP(Math.round(s.grossOT))}</span>
+                      <span className="text-xs text-[var(--color-text-secondary)]">Gross OT</span>
+                      <span className="text-xs font-semibold text-[var(--color-text-primary)]">{formatGBP(Math.round(s.grossOT))}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-xs text-secondary">Net OT</span>
-                      <span className={`text-xs font-semibold ${s.label === "Worst Case" ? "text-error" : s.label === "Best Case" ? "text-success" : "text-primary"}`}>
+                      <span className="text-xs text-[var(--color-text-secondary)]">Net OT</span>
+                      <span className={`text-xs font-semibold ${s.label === "Worst Case" ? "text-[var(--color-error)]" : s.label === "Best Case" ? "text-[var(--color-success)]" : "text-[var(--color-text-primary)]"}`}>
                         {formatGBP(Math.round(s.netOT))}
                       </span>
                     </div>
@@ -748,9 +749,9 @@ export function UkOvertimeCalculator() {
               );
             })}
           </div>
-          <div className="border-t border-purple-200 pt-3 flex items-start justify-between gap-3">
-            <span className="text-xs font-semibold text-special">Range</span>
-            <span className="text-xs font-bold text-primary tabular-nums">
+          <div className="border-t border-[var(--color-purple)]/20 pt-3 flex items-start justify-between gap-3">
+            <span className="text-xs font-semibold text-[var(--color-special)]">Range</span>
+            <span className="text-xs font-bold text-[var(--color-text-primary)] tabular-nums">
               {formatGBP(Math.round(scenarioAnalysis[0].netOT))} — {formatGBP(Math.round(scenarioAnalysis[2].netOT))}
             </span>
           </div>

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { CLASS4_NI_BANDS, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
 import { CalculatorSchemaMarkup, CalculatorSchema } from "@/components/structured-data";
 import { UkSideHustleTaxCalculator } from "@/components/calculators/UkSideHustleTaxCalculator";
 
 export const metadata: Metadata = {
   title: "UK Side Hustle Tax Calculator — GrindStack",
   description:
-    "Calculate the tax you owe on side hustle income in the UK. Includes the £1,000 trading allowance, Self Assessment registration thresholds, Class 4 National Insurance (Class 2 abolished April 2024), and MTD requirements.",
+    "Calculate the tax you owe on side hustle income in the UK. Includes the £1,000 trading allowance, Self Assessment registration thresholds, Class 4 National Insurance (Class 2 abolished April 2026), and MTD requirements.",
 };
 
 const faqItems = [
@@ -22,7 +23,7 @@ const faqItems = [
   {
     question: "What's the difference between Class 2 and Class 4 National Insurance?",
     answer:
-      "Class 2 NIC was abolished from April 2024 — self-employed now receive National Insurance credits through their State Pension contributions instead. Class 4 NIC is a percentage-based contribution: 9% on profits between £12,570 and £50,270, then 2% above that. Class 4 does not count towards State Pension and is deductible against Income Tax.",
+      `Class 2 NIC was abolished from April 2026 — self-employed now receive National Insurance credits through their State Pension contributions instead. Class 4 NIC is a percentage-based contribution: ${(CLASS4_NI_BANDS.mainRate * 100).toFixed(0)}% on profits between £${CLASS4_NI_BANDS.lowerProfitLimit.toLocaleString()} and £${CLASS4_NI_BANDS.upperProfitLimit.toLocaleString()}, then ${(CLASS4_NI_BANDS.additionalRate * 100).toFixed(0)}% above that. Class 4 does not count towards State Pension and is deductible against Income Tax.`,
   },
   {
     question: "What counts as allowable business expenses for side hustles?",
@@ -64,16 +65,16 @@ export default function SideHustleTaxCalculatorPage() {
       />
 
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
 
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Side Hustle Tax Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
-        Calculate the tax and National Insurance due on your side hustle income. Includes the £1,000 trading allowance, income tax by marginal rate, Class 4 NIC (Class 2 abolished April 2024), and whether you need to register for Self Assessment or MTD.
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
+        Calculate the tax and National Insurance due on your side hustle income. Includes the £1,000 trading allowance, income tax by marginal rate, Class 4 NIC (Class 2 abolished April 2026), and whether you need to register for Self Assessment or MTD.
       </p>
 
       <div className="mb-16">
@@ -81,16 +82,16 @@ export default function SideHustleTaxCalculatorPage() {
       </div>
 
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">
           Frequently Asked Questions
         </h2>
         <div className="flex flex-col gap-6">
           {faqItems.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <h3 className="text-base font-semibold text-primary">{item.question}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{item.question}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{item.answer}</p>
               {i < faqItems.length - 1 && (
-                <div className="border-t border-primary/10 mt-2" />
+                <div className="border-t border-[var(--color-primary)]/10 mt-2" />
               )}
             </div>
           ))}
@@ -98,7 +99,7 @@ export default function SideHustleTaxCalculatorPage() {
       </section>
 
       <section>
-        <h2 className="font-serif text-2xl text-primary mb-6">Related Calculators</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Related Calculators</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { name: "Self-Employed Tax Calculator", slug: "self-employed-tax-calculator" },
@@ -109,12 +110,12 @@ export default function SideHustleTaxCalculatorPage() {
             <a
               key={tool.slug}
               href={`/tools/uk/${tool.slug}`}
-              className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+              className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
             >
-              <h3 className="font-sans font-semibold text-base text-primary leading-snug mb-1">
+              <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug mb-1">
                 {tool.name}
               </h3>
-              <p className="text-xs text-secondary">→ Explore</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">→ Explore</p>
             </a>
           ))}
         </div>

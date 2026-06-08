@@ -8,15 +8,16 @@ import { SelectField } from "@/components/ui/SelectField";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
+import { VISA_REQUIREMENTS } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
-// --- SOC code going rates (2024 Home Office thresholds) -----------------------
-// Standard threshold for Skilled Worker Visa (2024): £38,700 per year
+// --- SOC code going rates (Home Office thresholds) -----------------------
+// Standard threshold for Skilled Worker Visa: £38,700 per year
 // London threshold: £33,000 (where going rate applies differently)
 
-const STANDARD_THRESHOLD = 38700;
-const LONDON_THRESHOLD = 33000;
-const FINANCIAL_REQUIREMENT = 1270; // £1,270 for applicant alone (28-day period)
+const STANDARD_THRESHOLD = VISA_REQUIREMENTS.standardThreshold;
+const LONDON_THRESHOLD = VISA_REQUIREMENTS.londonThreshold;
+const FINANCIAL_REQUIREMENT = VISA_REQUIREMENTS.financialRequirement; // £1,270 for applicant alone (28-day period)
 
 type LocationType = "london" | "international" | "rest_of_uk";
 
@@ -26,7 +27,7 @@ const LOCATION_OPTIONS = [
   { value: "international", label: "International airport role" },
 ];
 
-// Common SOC codes with their going rates (2024)
+// Common SOC codes with their going rates (2026)
 const SOC_CODES: Record<string, { title: string; goingRate: number; level: string }> = {
   "2135": { title: "Software Engineer / Developer", goingRate: 50000, level: "A" },
   "2133": { title: "IT Specialist / Systems Administrator", goingRate: 45000, level: "A" },
@@ -89,13 +90,13 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
   const meetsThreshold = safeAnnualSalary >= effectiveThreshold;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-info/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-info/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-info/30 rounded-full" />
-      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-info)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-info)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-info)]/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-teal)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <circle cx="12" cy="12" r="10"/>
             <line x1="2" y1="12" x2="22" y2="12"/>
@@ -103,9 +104,9 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Immigration</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Skilled Worker Visa Salary Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Check if your job offer meets the 2024 Home Office threshold</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Immigration</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Skilled Worker Visa Salary Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Check if your job offer meets the Home Office Skilled Worker visa threshold</p>
         </div>
       </div>
     </div>
@@ -144,22 +145,22 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
           id="newEntrant"
           checked={isNewEntrant}
           onChange={(e) => setIsNewEntrant(e.target.checked)}
-          className="accent-primary w-4 h-4"
+          className="accent-[var(--color-primary)] w-4 h-4"
         />
-        <label htmlFor="newEntrant" className="text-sm text-secondary cursor-pointer">
+        <label htmlFor="newEntrant" className="text-sm text-[var(--color-text-secondary)] cursor-pointer">
           I am a new entrant (started career in this field within last 2 years)
         </label>
       </div>
 
       {socData && (
-        <div className="bg-gradient-to-r from-info/80 to-info/40 border border-blue-200/60 rounded-xl p-5">
+        <div className="bg-gradient-to-r from-[var(--color-info)]/80 to-[var(--color-info)]/40 border border-[var(--color-info)]/60 rounded-xl p-5">
           <div className="flex items-start gap-3">
-            <span className="text-xs font-mono font-bold text-info bg-info/10 px-2.5 py-1 rounded-lg mt-0.5">
+            <span className="text-xs font-mono font-bold text-[var(--color-info)] bg-[var(--color-info)]/10 px-2.5 py-1 rounded-lg mt-0.5">
               SOC {socCode}
             </span>
             <div>
-              <p className="text-sm font-semibold text-info">{socData.title}</p>
-              <p className="text-xs text-info mt-1">
+              <p className="text-sm font-semibold text-[var(--color-info)]">{socData.title}</p>
+              <p className="text-xs text-[var(--color-info)] mt-1">
                 Going rate: <strong>{formatGBP(goingRate)}</strong>/yr
                 {isNewEntrant && (
                   <span className="ml-2">(New entrant: {formatGBP(Math.round(goingRate * 0.7))} min)</span>
@@ -170,13 +171,13 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
         </div>
       )}
 
-      <div className="bg-warning/10 border border-warning/40 rounded-xl p-5">
+      <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/40 rounded-xl p-5">
         <div className="flex items-start gap-2">
-          <svg className="w-4 h-4 text-warning mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-4 h-4 text-[var(--color-warning)] mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <p className="text-xs text-warning leading-relaxed">
-            <strong>2024 thresholds:</strong> Standard salary must meet the higher of the standard threshold
+          <p className="text-xs text-[var(--color-warning)] leading-relaxed">
+            <strong>Thresholds:</strong> Standard salary must meet the higher of the standard threshold
             (£{STANDARD_THRESHOLD.toLocaleString()}) or the SOC code going rate. London roles may use
             £{LONDON_THRESHOLD.toLocaleString()} as the base threshold if going rate is higher.
           </p>
@@ -192,23 +193,23 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
         value={meetsThreshold ? "Yes" : "No"}
         sublabel={
           meetsThreshold
-            ? "Salary meets 2024 requirements"
+            ? "Salary meets requirements"
             : `${formatGBP(shortfall)} below required threshold`
         }
         variant={meetsThreshold ? "primary" : "neutral"}
       />
 
       {!meetsThreshold && (
-        <div className="rounded-xl border border-error/40 bg-error/10 p-5 hover:shadow-lg hover:shadow-error/10 hover:border-error/60 transition-all duration-300 hover:scale-[1.01]">
+        <div className="rounded-xl border border-[var(--color-error)]/40 bg-[var(--color-error)]/10 p-5 hover:shadow-lg hover:shadow-[var(--color-error)]/10 hover:border-[var(--color-error)]/60 transition-all duration-300 hover:scale-[1.01]">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center flex-shrink-0">
-              <svg className="w-4 h-4 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-8 h-8 rounded-full bg-[var(--color-error)]/10 flex items-center justify-center flex-shrink-0">
+              <svg className="w-4 h-4 text-[var(--color-error)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div>
-              <p className="text-sm font-semibold text-error">Salary Shortfall Detected</p>
-              <p className="text-xs text-error/80 mt-1 leading-relaxed">
+              <p className="text-sm font-semibold text-[var(--color-error)]">Salary Shortfall Detected</p>
+              <p className="text-xs text-[var(--color-error)]/80 mt-1 leading-relaxed">
                 Your offer of {formatGBP(safeAnnualSalary)} is below the
                 minimum threshold of {formatGBP(effectiveThreshold)}.
                 {newEntrantRateBelowThreshold && (
@@ -222,16 +223,16 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
       )}
 
       {meetsThreshold && (
-        <div className="rounded-xl border border-success/40 bg-success/10 p-5 hover:shadow-lg hover:shadow-success/10 hover:border-success/60 transition-all duration-300 hover:scale-[1.01]">
+        <div className="rounded-xl border border-[var(--color-success)]/40 bg-[var(--color-success)]/10 p-5 hover:shadow-lg hover:shadow-[var(--color-success)]/10 hover:border-[var(--color-success)]/60 transition-all duration-300 hover:scale-[1.01]">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center flex-shrink-0">
-              <svg className="w-4 h-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-8 h-8 rounded-full bg-[var(--color-success)]/10 flex items-center justify-center flex-shrink-0">
+              <svg className="w-4 h-4 text-[var(--color-success)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div>
-              <p className="text-sm font-semibold text-success">Salary Check Passed</p>
-              <p className="text-xs text-success/80 mt-1 leading-relaxed">
+              <p className="text-sm font-semibold text-[var(--color-success)]">Salary Check Passed</p>
+              <p className="text-xs text-[var(--color-success)]/80 mt-1 leading-relaxed">
                 {formatGBP(safeAnnualSalary)} exceeds the higher of
                 the standard threshold (£{STANDARD_THRESHOLD.toLocaleString()}) and the {socData?.title} going rate
                 ({formatGBP(goingRate)}). Your application can proceed.
@@ -241,45 +242,45 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
         </div>
       )}
 
-      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-accent/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 transition-all duration-300">
+      <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-primary)]/5 to-[var(--color-accent)]/5 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/30 transition-all duration-300">
         <div className="flex items-center gap-2">
-          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-4 h-4 text-[var(--color-text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">Threshold Breakdown</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Threshold Breakdown</p>
         </div>
         <div className="flex items-start justify-between gap-3 group">
-          <span className="text-sm text-secondary group-hover:text-primary transition-colors">Standard threshold</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(STANDARD_THRESHOLD)}</span>
+          <span className="text-sm text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">Standard threshold</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(STANDARD_THRESHOLD)}</span>
         </div>
         <div className="flex items-start justify-between gap-3 group">
-          <span className="text-sm text-secondary group-hover:text-primary transition-colors">SOC {socCode} going rate</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(goingRate)}</span>
+          <span className="text-sm text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">SOC {socCode} going rate</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(goingRate)}</span>
         </div>
         {isNewEntrant && (
           <div className="flex items-start justify-between gap-3 group">
-            <span className="text-sm text-secondary group-hover:text-primary transition-colors">New entrant discount (70%)</span>
-            <span className="text-sm font-semibold text-success tabular-nums">{formatGBP(Math.round(goingRate * 0.7))}</span>
+            <span className="text-sm text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">New entrant discount (70%)</span>
+            <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">{formatGBP(Math.round(goingRate * 0.7))}</span>
           </div>
         )}
-        <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3 group">
-          <span className="text-sm font-bold text-primary">Minimum required</span>
-          <span className="text-sm font-bold text-primary tabular-nums">{formatGBP(effectiveThreshold)}</span>
+        <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3 group">
+          <span className="text-sm font-bold text-[var(--color-text-primary)]">Minimum required</span>
+          <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">{formatGBP(effectiveThreshold)}</span>
         </div>
       </div>
 
-      <div className="rounded-xl border border-accent/30 bg-gradient-to-br from-accent/5 to-accent/0 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-accent/10 hover:border-accent/40 transition-all duration-300">
+      <div className="rounded-xl border border-[var(--color-accent)]/30 bg-gradient-to-br from-[var(--color-accent)]/5 to-[var(--color-accent)]/0 p-5 flex flex-col gap-3 hover:shadow-lg hover:shadow-[var(--color-accent)]/10 hover:border-[var(--color-accent)]/40 transition-all duration-300">
         <div className="flex items-center gap-2">
-          <svg className="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-accent font-medium">Financial Maintenance</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium">Financial Maintenance</p>
         </div>
         <div className="flex items-start justify-between gap-3 group">
-          <span className="text-sm text-secondary group-hover:text-primary transition-colors">Required funds (28 days)</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(FINANCIAL_REQUIREMENT)}</span>
+          <span className="text-sm text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">Required funds (28 days)</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(FINANCIAL_REQUIREMENT)}</span>
         </div>
-        <p className="text-xs text-secondary leading-relaxed mt-1 group-hover:text-primary/80 transition-colors">
+        <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed mt-1 group-hover:text-[var(--color-text-primary)]/80 transition-colors">
           You must show {formatGBP(FINANCIAL_REQUIREMENT)} held for 28 consecutive days before
           applying, unless your certificate of sponsorship shows your sponsor will certify your maintenance.
         </p>
@@ -305,50 +306,50 @@ export function UkVisaSalaryCalculator({ calculatorSlug }: { calculatorSlug?: st
       />
 
       {/* Going rates reference table */}
-      <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300">
+      <div className="rounded-xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-6 hover:shadow-lg hover:shadow-[var(--color-primary)]/10 transition-all duration-300">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center">
+            <svg className="w-5 h-5 text-[var(--color-text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
           </div>
           <div>
-            <h3 className="font-serif text-xl text-primary">Common SOC Code Going Rates (2024)</h3>
-            <p className="text-xs text-secondary">Median salaries from Annual Survey of Hours and Earnings</p>
+            <h3 className="font-serif text-xl text-[var(--color-text-primary)]">Common SOC Code Going Rates</h3>
+            <p className="text-xs text-[var(--color-text-secondary)]">Median salaries from Annual Survey of Hours and Earnings</p>
           </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-primary/20">
-                <th className="text-left py-3 pr-4 font-semibold text-primary">SOC Code</th>
-                <th className="text-left py-3 pr-4 font-semibold text-primary">Job Title</th>
-                <th className="text-right py-3 font-semibold text-primary">Going Rate</th>
+              <tr className="border-b border-[var(--color-primary)]/20">
+                <th className="text-left py-3 pr-4 font-semibold text-[var(--color-text-primary)]">SOC Code</th>
+                <th className="text-left py-3 pr-4 font-semibold text-[var(--color-text-primary)]">Job Title</th>
+                <th className="text-right py-3 font-semibold text-[var(--color-text-primary)]">Going Rate</th>
               </tr>
             </thead>
             <tbody>
               {Object.entries(SOC_CODES).map(([code, data]) => (
-                <tr key={code} className="border-b border-primary/10 hover:bg-primary/5 hover:scale-[1.005] transition-all duration-150 cursor-default">
-                  <td className="py-3 pr-4 font-mono text-sm font-semibold text-primary bg-primary/5">{code}</td>
-                  <td className="py-3 pr-4 text-secondary">{data.title}</td>
-                  <td className="py-3 text-right text-primary font-semibold tabular-nums">{formatGBP(data.goingRate)}</td>
+                <tr key={code} className="border-b border-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/5 hover:scale-[1.005] transition-all duration-150 cursor-default">
+                  <td className="py-3 pr-4 font-mono text-sm font-semibold text-[var(--color-text-primary)] bg-[var(--color-primary)]/5">{code}</td>
+                  <td className="py-3 pr-4 text-[var(--color-text-secondary)]">{data.title}</td>
+                  <td className="py-3 text-right text-[var(--color-text-primary)] font-semibold tabular-nums">{formatGBP(data.goingRate)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="mt-5 pt-4 border-t border-primary/10 flex items-start gap-2">
-          <svg className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <div className="mt-5 pt-4 border-t border-[var(--color-primary)]/10 flex items-start gap-2">
+          <svg className="w-4 h-4 text-[var(--color-text-primary)] mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <p className="text-xs text-secondary leading-relaxed">
-            Going rates are the 2024 median salaries from Annual Survey of Hours and Earnings (ASHE).
+          <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+            Going rates are the median salaries from Annual Survey of Hours and Earnings (ASHE).
             Your actual SOC code must match the role described in your CoS. Check the{" "}
             <a
               href="https://www.gov.uk/government/publications/skilled-worker-visa-going-rates-for-soc-codes"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary font-medium hover:underline"
+              className="text-[var(--color-text-primary)] font-medium hover:underline"
             >
               Home Office SOC code list
             </a>{" "}

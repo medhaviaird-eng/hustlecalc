@@ -7,7 +7,7 @@ import { TaxCreditsSchema } from "@/lib/api-schemas";
 
 const CONFIG = { windowMs: 60_000, maxRequests: 100 };
 
-const CHILDCARE_COSTS_MAP: Record<string, number> = { none: 0, low: 6000, medium: 12000, high: 18000 };
+const CHILDCARE_COSTS_MAP: Record<string, number> = { none: 0, ...WORKING_TAX_CREDIT.childcareCostsExample };
 
 // POST /api/uk-tax/tax-credits — working tax credit and child tax credit calculation
 export async function POST(req: NextRequest) {
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   const parsed = await validateBody(req, TaxCreditsSchema);
   if ("error" in parsed) return parsed.error;
 
-  const { age, isLoneParent, isDisabled, isSeverelyDisabled, numberOfChildren, annualIncome, childcareCosts, hoursPerWeek } = parsed.data;
+  const { isLoneParent, isDisabled, isSeverelyDisabled, numberOfChildren, annualIncome, childcareCosts, hoursPerWeek } = parsed.data;
   const childcareAmount = CHILDCARE_COSTS_MAP[childcareCosts] ?? 0;
   const numChildren = numberOfChildren;
 
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json(
     {
-      age, isLoneParent, isDisabled, isSeverelyDisabled, numChildren,
+      isLoneParent, isDisabled, isSeverelyDisabled, numChildren,
       annualIncome, childcareAmount, hoursPerWeek,
       wtcEntitlement, wtcAfterIncome,
       ctcEntitlement, ctcAfterIncome,
@@ -90,6 +90,14 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const preflight = handleCors(req);
   if (preflight) return preflight;
+  const key = getRateLimitKey(req);
+  const rl = checkRateLimit(key, CONFIG);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
+    );
+  }
 
   return NextResponse.json(
     { status: "ok", endpoint: "tax-credits", method: "POST required", taxYear: "2026-27" },

@@ -13,7 +13,7 @@ import { buildShareUrl, copyToClipboard } from "@/lib/sharing";
 
 const LazyNetWorthChart = dynamic(
   () => import("./charts/NetWorthChart").then((m) => m.NetWorthChart),
-  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> }
+  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-[var(--color-primary)]/5" /> }
 );
 
 // Benchmark data: [minAge, median, p50, p75]
@@ -128,11 +128,11 @@ export function NetWorthBenchmark() {
   const resultsSummary = `Net Worth: ${formatCurrency(netWorth)} — Top ${topPercent}% for age group ${ageBucket}`;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-emerald)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-success)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-emerald)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-white" aria-hidden="true">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="M2 10h20" />
@@ -142,9 +142,9 @@ export function NetWorthBenchmark() {
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Wealth</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Net Worth Benchmark</h2>
-          <p className="text-sm text-secondary leading-relaxed">See how your net worth compares by age</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Wealth</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Net Worth Benchmark</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">See how your net worth compares by age</p>
         </div>
       </div>
     </div>
@@ -174,8 +174,8 @@ export function NetWorthBenchmark() {
         helper="Gross income before taxes"
       />
 
-      <div className="border-t border-primary/10 pt-2">
-        <p className="text-xs uppercase tracking-wider text-secondary font-medium mb-4">
+      <div className="border-t border-[var(--color-primary)]/10 pt-2">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)] font-medium mb-4">
           Assets
         </p>
         <div className="flex flex-col gap-4">
@@ -212,8 +212,8 @@ export function NetWorthBenchmark() {
         </div>
       </div>
 
-      <div className="border-t border-primary/10 pt-2">
-        <p className="text-xs uppercase tracking-wider text-secondary font-medium mb-4">
+      <div className="border-t border-[var(--color-primary)]/10 pt-2">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)] font-medium mb-4">
           Liabilities
         </p>
         <div className="flex flex-col gap-4">
@@ -242,9 +242,9 @@ export function NetWorthBenchmark() {
 
       {/* Share button */}
       <div className="pt-2 flex flex-col gap-2">
-        <button
+        <button type="button"
           onClick={handleShareResult}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200 w-fit"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200 w-fit"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M10 4L6 8M6 8L10 12M6 8H2a1 1 0 01-1-1V3a1 1 0 011-1h9a1 1 0 011 1v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -252,7 +252,7 @@ export function NetWorthBenchmark() {
           Share result
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary">Shares all inputs via URL</p>
+          <p className="text-xs text-[var(--color-text-secondary)]">Shares all inputs via URL</p>
         )}
       </div>
     </div>
@@ -281,17 +281,17 @@ export function NetWorthBenchmark() {
       />
 
       {/* 3. Peer Comparison — the shareable result */}
-      <div className="rounded-card border border-accent/40 bg-accent/5 p-6 text-center">
-        <p className="text-xs uppercase tracking-wider text-primary mb-2">
+      <div className="rounded-card border border-[var(--color-accent)]/40 bg-[var(--color-accent)]/5 p-6 text-center">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-2">
           Peer Comparison
         </p>
-        <p className="font-serif text-4xl md:text-5xl text-accent leading-tight mb-2">
+        <p className="font-serif text-4xl md:text-5xl text-[var(--color-accent)] leading-tight mb-2">
           Top {topPercent}%
         </p>
-        <p className="text-sm text-secondary">
+        <p className="text-sm text-[var(--color-text-secondary)]">
           for your age group ({ageBucket})
         </p>
-        <p className="text-xs text-secondary mt-3 leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] mt-3 leading-relaxed">
           {percentile >= 75
             ? "You're in the top quartile. Strong asset-building trajectory."
             : percentile >= 50
@@ -303,26 +303,26 @@ export function NetWorthBenchmark() {
       </div>
 
       {/* 4. Benchmark Chart */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-4">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-4">
           Benchmark: Ages {ageBucket}
         </p>
         <div className="h-[220px]">
           <LazyNetWorthChart data={chartData} netWorth={netWorth} />
         </div>
-        <p className="text-xs text-secondary text-center mt-2">
+        <p className="text-xs text-[var(--color-text-secondary)] text-center mt-2">
           Dashed line = your net worth
         </p>
       </div>
 
       {/* 5. Assets vs Liabilities breakdown */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-4">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-4">
           Net Worth Breakdown
         </p>
 
         {/* Assets */}
-        <p className="text-xs text-secondary mb-2">Assets</p>
+        <p className="text-xs text-[var(--color-text-secondary)] mb-2">Assets</p>
         <div className="flex flex-col gap-1.5 mb-3">
           {[
             { label: "Investments", value: inputs.investments },
@@ -330,62 +330,62 @@ export function NetWorthBenchmark() {
             { label: "Cash & savings", value: inputs.cash },
           ].map((item) => (
             <div key={item.label} className="flex items-center justify-between">
-              <span className="text-sm text-secondary">{item.label}</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+              <span className="text-sm text-[var(--color-text-secondary)]">{item.label}</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {formatCurrency(item.value)}
               </span>
             </div>
           ))}
-          <div className="flex items-center justify-between border-t border-primary/15 pt-1.5 mt-1">
-            <span className="text-sm font-semibold text-primary">Total Assets</span>
-            <span className="text-sm font-bold text-primary tabular-nums">
+          <div className="flex items-center justify-between border-t border-[var(--color-primary)]/15 pt-1.5 mt-1">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total Assets</span>
+            <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(totalAssets)}
             </span>
           </div>
         </div>
 
         {/* Liabilities */}
-        <p className="text-xs text-secondary mb-2">Liabilities</p>
+        <p className="text-xs text-[var(--color-text-secondary)] mb-2">Liabilities</p>
         <div className="flex flex-col gap-1.5 mb-3">
           {[
             { label: "Mortgage", value: inputs.mortgage },
             { label: "Other debt", value: inputs.otherDebt },
           ].map((item) => (
             <div key={item.label} className="flex items-center justify-between">
-              <span className="text-sm text-secondary">{item.label}</span>
-              <span className="text-sm font-semibold text-primary tabular-nums">
+              <span className="text-sm text-[var(--color-text-secondary)]">{item.label}</span>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
                 {formatCurrency(item.value)}
               </span>
             </div>
           ))}
-          <div className="flex items-center justify-between border-t border-primary/15 pt-1.5 mt-1">
-            <span className="text-sm font-semibold text-primary">Total Liabilities</span>
-            <span className="text-sm font-bold text-primary tabular-nums">
+          <div className="flex items-center justify-between border-t border-[var(--color-primary)]/15 pt-1.5 mt-1">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total Liabilities</span>
+            <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
               {formatCurrency(totalLiabilities)}
             </span>
           </div>
         </div>
 
         {/* Net Worth */}
-        <div className="border-t-2 border-accent/40 pt-3 mt-1 flex items-center justify-between">
-          <span className="text-base font-bold text-primary">Net Worth</span>
-          <span className="text-base font-bold text-accent tabular-nums">
+        <div className="border-t-2 border-[var(--color-accent)]/40 pt-3 mt-1 flex items-center justify-between">
+          <span className="text-base font-bold text-[var(--color-text-primary)]">Net Worth</span>
+          <span className="text-base font-bold text-[var(--color-accent)] tabular-nums">
             {formatCurrency(netWorth)}
           </span>
         </div>
       </div>
 
       {/* Related Guide */}
-      <div className="bg-primary/5 border border-primary/20 rounded-card p-4">
-        <p className="font-sans font-semibold text-primary text-sm mb-1">
+      <div className="bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-4">
+        <p className="font-sans font-semibold text-[var(--color-text-primary)] text-sm mb-1">
           Net Worth Benchmarks Guide
         </p>
-        <p className="text-xs text-secondary mb-3 leading-relaxed">
+        <p className="text-xs text-[var(--color-text-secondary)] mb-3 leading-relaxed">
           Learn how net worth benchmarks work by age, and the strategies to increase yours.
         </p>
         <Link
           href="/guides/net-worth-benchmarks-2026"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-accent transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-accent)] transition-colors"
         >
           Read Guide →
         </Link>

@@ -64,18 +64,19 @@ export function MobileNav() {
   return (
     <div className="relative">
       <button
+        type="button"
         ref={buttonRef}
         onClick={() => setOpen(!open)}
         aria-label="Toggle menu"
         aria-expanded={open}
-        className="p-2 rounded-md hover:bg-primary/10 transition-colors text-text-secondary"
+        className="p-2 rounded-md hover:bg-[var(--color-primary)]/10 transition-colors text-secondary"
       >
         {open ? (
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M4 4L16 16M16 4L4 16" />
           </svg>
         ) : (
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M3 6h14M3 10h14M3 14h14" />
           </svg>
         )}
@@ -83,7 +84,7 @@ export function MobileNav() {
       {open && (
         <div
           ref={menuRef}
-          className="absolute right-0 top-full mt-2 bg-surface border border-border rounded-xl shadow-xl py-2 min-w-[200px] z-50"
+          className="absolute right-0 top-full mt-2 bg-surface border border-[var(--color-border)] rounded-xl shadow-xl py-2 min-w-[200px] z-50"
           role="menu"
           aria-label="Mobile navigation"
         >
@@ -92,7 +93,7 @@ export function MobileNav() {
               key={href}
               href={href}
               onClick={() => setOpen(false)}
-              className="block px-4 py-2 text-sm text-text-secondary hover:bg-primary/10 transition-colors no-underline"
+              className="block px-4 py-2 text-sm text-secondary hover:bg-[var(--color-primary)]/10 transition-colors no-underline"
               role="menuitem"
             >
               {label}

@@ -35,18 +35,20 @@ export async function POST(req: NextRequest) {
     additional: DIVIDEND_RATES.additionalRate,
   };
   const rateLabels: Record<TaxBand, string> = {
-    basic: "Basic 8%",
-    higher: "Higher 33%",
-    additional: "Additional 39%",
+    basic: "Basic 8.75%",
+    higher: "Higher 33.75%",
+    additional: "Additional 39.35%",
   };
 
   const allowance = DIVIDEND_RATES.allowance;
   const afterAllowance = Math.max(0, dividendAmount - allowance);
   const basicRateBand = UK_INCOME_TAX_BANDS.basicRate.threshold;
+  const higherRateBand = UK_INCOME_TAX_BANDS.higherRate.threshold;
   const basicRatePortion = Math.min(afterAllowance, basicRateBand);
-  const higherRatePortion = Math.max(0, afterAllowance - basicRateBand);
-  const rate = rates[incomeTaxBand];
-  const tax = basicRatePortion * rates.basic + higherRatePortion * rate;
+  const higherRatePortion = Math.max(0, Math.min(afterAllowance - basicRateBand, higherRateBand - basicRateBand));
+  const additionalRatePortion = Math.max(0, afterAllowance - higherRateBand);
+  // Dividend tax: each portion taxed at respective dividend rate
+  const tax = basicRatePortion * rates.basic + higherRatePortion * rates.higher + additionalRatePortion * rates.additional;
   const net = dividendAmount - tax;
   const effectiveRate = dividendAmount > 0 && Number.isFinite(tax / dividendAmount) ? tax / dividendAmount : 0;
 
@@ -58,6 +60,7 @@ export async function POST(req: NextRequest) {
       afterAllowance,
       basicRatePortion,
       higherRatePortion,
+      additionalRatePortion,
       tax,
       net,
       effectiveRate,
@@ -77,6 +80,14 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const preflight = handleCors(req);
   if (preflight) return preflight;
+  const key = getRateLimitKey(req);
+  const rl = checkRateLimit(key, CONFIG);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetIn / 1000)), ...corsHeaders(req), ...securityHeaders() } }
+    );
+  }
 
   return NextResponse.json(
     { status: "ok", endpoint: "dividend", method: "POST required", taxYear: "2026-27" },

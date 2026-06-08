@@ -230,20 +230,20 @@ export function DebtSnowballAvalanche() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-red-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-red-500/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-error)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-error)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-red-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-error)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
             <circle cx="12" cy="12" r="4"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Debt</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Debt Snowball vs Avalanche</h2>
-          <p className="text-sm text-secondary leading-relaxed">Compare debt payoff strategies and see which saves you more money</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Debt</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Debt Snowball vs Avalanche</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Compare debt payoff strategies and see which saves you more money</p>
         </div>
       </div>
     </div>
@@ -252,8 +252,8 @@ export function DebtSnowballAvalanche() {
   const left = (
     <>
       <Card className="space-y-6">
-        <h2 className="font-serif text-xl text-primary">Your Debts</h2>
-        <p className="text-sm text-secondary">
+        <h2 className="font-serif text-xl text-[var(--color-text-primary)]">Your Debts</h2>
+        <p className="text-sm text-[var(--color-text-secondary)]">
           Add all your debts with the current balance, interest rate, and minimum monthly payment.
         </p>
 
@@ -262,17 +262,17 @@ export function DebtSnowballAvalanche() {
           {debts.map((debt, idx) => (
             <div
               key={debt.id}
-              className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3 transition-all duration-200 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5"
+              className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3 transition-all duration-200 hover:border-[var(--color-primary)]/30 hover:shadow-md hover:shadow-[var(--color-primary)]/5"
             >
               {/* Row header */}
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-secondary">
+                <span className="text-xs font-medium text-[var(--color-text-secondary)]">
                   Debt {idx + 1}
                 </span>
                 {debts.length > 1 && (
-                  <button
+                  <button type="button"
                     onClick={() => removeDebt(debt.id)}
-                    className="text-xs text-error/70 hover:text-error transition-colors font-medium px-2 py-0.5 rounded hover:bg-error/5"
+                    className="text-xs text-[var(--color-error)]/70 hover:text-[var(--color-error)] transition-colors font-medium px-2 py-0.5 rounded hover:bg-[var(--color-error)]/5"
                     aria-label={`Remove debt ${idx + 1}`}
                   >
                     Remove
@@ -288,10 +288,10 @@ export function DebtSnowballAvalanche() {
                 placeholder="e.g. Credit Card"
               />
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <InputField
                   label="Balance"
-                  prefix="£"
+                  prefix="$"
                   value={debt.balance}
                   onChange={(v) => {
                     const raw = v.replace(/[^0-9.]/g, "");
@@ -309,7 +309,7 @@ export function DebtSnowballAvalanche() {
                 />
                 <InputField
                   label="Min payment"
-                  prefix="£"
+                  prefix="$"
                   value={debt.minPayment}
                   onChange={(v) => {
                     const raw = v.replace(/[^0-9.]/g, "");
@@ -321,9 +321,9 @@ export function DebtSnowballAvalanche() {
           ))}
 
           {/* Add debt button */}
-          <button
+          <button type="button"
             onClick={addDebt}
-            className="inline-flex items-center justify-center gap-2 text-sm font-medium text-primary border border-dashed border-primary/40 rounded-card px-4 py-3 hover:border-primary/70 hover:bg-primary/5 transition-all duration-200 active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-dashed border-[var(--color-primary)]/40 rounded-card px-4 py-3 hover:border-[var(--color-primary)]/70 hover:bg-[var(--color-primary)]/5 transition-all duration-200 active:scale-[0.98]"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="transition-transform duration-200 group-hover:rotate-90">
               <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -335,7 +335,7 @@ export function DebtSnowballAvalanche() {
         {/* Extra monthly payment */}
         <InputField
           label="Extra monthly payment"
-          prefix="£"
+          prefix="$"
           value={extraPayment.toString()}
           onChange={(v) => {
             const raw = v.replace(/[^0-9.]/g, "");
@@ -348,10 +348,10 @@ export function DebtSnowballAvalanche() {
       {/* What-if scenario analysis */}
       <Card className="space-y-4">
         <div className="flex items-center justify-between">
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">What-if Analysis</p>
-          <button
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">What-if Analysis</p>
+          <button type="button"
             onClick={() => setShowWhatIf(!showWhatIf)}
-            className="text-xs text-primary/70 hover:text-primary underline transition-colors"
+            className="text-xs text-[var(--color-text-primary)]/70 hover:text-[var(--color-text-primary)] underline transition-colors"
           >
             {showWhatIf ? 'Hide' : 'Show'}
           </button>
@@ -360,7 +360,7 @@ export function DebtSnowballAvalanche() {
           <div className="space-y-3">
             <InputField
               label="What if extra payment was"
-              prefix="£"
+              prefix="$"
               value={whatIfExtra.toString()}
               onChange={(v) => {
                 const raw = v.replace(/[^0-9.]/g, "");
@@ -368,19 +368,19 @@ export function DebtSnowballAvalanche() {
               }}
             />
             <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="bg-primary/5 rounded p-3">
-                <p className="text-xs text-secondary">Current plan</p>
-                <p className="text-sm font-semibold text-primary">{formatYears(avalanche.totalMonths / 12)}</p>
-                <p className="text-xs text-secondary">{formatCurrency(avalanche.totalInterest)} interest</p>
+              <div className="bg-[var(--color-primary)]/5 rounded p-3">
+                <p className="text-xs text-[var(--color-text-secondary)]">Current plan</p>
+                <p className="text-sm font-semibold text-[var(--color-text-primary)]">{formatYears(avalanche.totalMonths / 12)}</p>
+                <p className="text-xs text-[var(--color-text-secondary)]">{formatCurrency(avalanche.totalInterest)} interest</p>
               </div>
-              <div className="bg-accent/10 rounded p-3">
-                <p className="text-xs text-secondary">With extra payment</p>
-                <p className="text-sm font-semibold text-accent">{formatYears(whatIfAvalanche.totalMonths / 12)}</p>
-                <p className="text-xs text-secondary">{formatCurrency(whatIfAvalanche.totalInterest)} interest</p>
+              <div className="bg-[var(--color-accent)]/10 rounded p-3">
+                <p className="text-xs text-[var(--color-text-secondary)]">With extra payment</p>
+                <p className="text-sm font-semibold text-[var(--color-accent)]">{formatYears(whatIfAvalanche.totalMonths / 12)}</p>
+                <p className="text-xs text-[var(--color-text-secondary)]">{formatCurrency(whatIfAvalanche.totalInterest)} interest</p>
               </div>
             </div>
             {whatIfAvalanche.totalInterest < avalanche.totalInterest && (
-              <p className="text-xs text-accent font-medium">
+              <p className="text-xs text-[var(--color-accent)] font-medium">
                 Increasing extra payment to {formatCurrency(whatIfExtra)}/month saves {formatCurrency(avalanche.totalInterest - whatIfAvalanche.totalInterest)} in interest and clears debt {avalanche.totalMonths - whatIfAvalanche.totalMonths} months sooner.
               </p>
             )}
@@ -395,38 +395,38 @@ export function DebtSnowballAvalanche() {
       {/* Side-by-side comparison cards */}
       <div className="grid grid-cols-2 gap-3">
         {/* Snowball card */}
-        <div className="rounded-card border border-primary/20 bg-surface p-5 text-center transition-all duration-200 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5">
-          <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">
+        <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 text-center transition-all duration-200 hover:border-[var(--color-primary)]/30 hover:shadow-lg hover:shadow-[var(--color-primary)]/5 hover:-translate-y-0.5">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-2">
             Snowball
           </p>
-          <p className="font-serif text-2xl text-primary leading-tight mb-1">
+          <p className="font-serif text-2xl text-[var(--color-text-primary)] leading-tight mb-1">
             {formatYears(snowballYears)}
           </p>
-          <p className="text-xs text-secondary">
+          <p className="text-xs text-[var(--color-text-secondary)]">
             {payoffDateStr(snowball.payoffDate)}
           </p>
-          <div className="border-t border-primary/10 mt-3 pt-3">
-            <p className="text-xs text-secondary mb-1">Total interest</p>
-            <p className="text-sm font-semibold text-error tabular-nums">
+          <div className="border-t border-[var(--color-primary)]/10 mt-3 pt-3">
+            <p className="text-xs text-[var(--color-text-secondary)] mb-1">Total interest</p>
+            <p className="text-sm font-semibold text-[var(--color-error)] tabular-nums">
               {formatCurrency(snowball.totalInterest)}
             </p>
           </div>
         </div>
 
         {/* Avalanche card */}
-        <div className="rounded-card border border-accent/30 bg-surface p-5 text-center transition-all duration-200 hover:border-accent/50 hover:shadow-lg hover:shadow-accent/5 hover:-translate-y-0.5">
-          <p className="text-xs uppercase tracking-wider text-accent font-medium mb-2">
+        <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-surface)] p-5 text-center transition-all duration-200 hover:border-[var(--color-accent)]/50 hover:shadow-lg hover:shadow-[var(--color-accent)]/5 hover:-translate-y-0.5">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium mb-2">
             Avalanche
           </p>
-          <p className="font-serif text-2xl text-primary leading-tight mb-1">
+          <p className="font-serif text-2xl text-[var(--color-text-primary)] leading-tight mb-1">
             {formatYears(avalancheYears)}
           </p>
-          <p className="text-xs text-secondary">
+          <p className="text-xs text-[var(--color-text-secondary)]">
             {payoffDateStr(avalanche.payoffDate)}
           </p>
-          <div className="border-t border-accent/20 mt-3 pt-3">
-            <p className="text-xs text-secondary mb-1">Total interest</p>
-            <p className="text-sm font-semibold text-accent tabular-nums">
+          <div className="border-t border-[var(--color-accent)]/20 mt-3 pt-3">
+            <p className="text-xs text-[var(--color-text-secondary)] mb-1">Total interest</p>
+            <p className="text-sm font-semibold text-[var(--color-accent)] tabular-nums">
               {formatCurrency(avalanche.totalInterest)}
             </p>
           </div>
@@ -435,86 +435,86 @@ export function DebtSnowballAvalanche() {
 
       {/* Winner card */}
       {avalancheWins && interestSaved > 0 && (
-        <div className="rounded-card border border-accent/30 bg-accent/5 p-5 transition-all duration-200 hover:shadow-lg hover:shadow-accent/5">
-          <p className="text-xs uppercase tracking-wider text-accent font-medium mb-2">
+        <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 p-5 transition-all duration-200 hover:shadow-lg hover:shadow-[var(--color-accent)]/5">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium mb-2">
             Avalanche Wins
           </p>
-          <p className="font-serif text-xl text-primary leading-tight mb-1">
+          <p className="font-serif text-xl text-[var(--color-text-primary)] leading-tight mb-1">
             {formatCurrency(interestSaved)} saved
           </p>
           {monthsSaved > 0 && (
-            <p className="text-sm text-secondary">
+            <p className="text-sm text-[var(--color-text-secondary)]">
               and {monthsSaved} month{monthsSaved !== 1 ? "s" : ""} faster payoff
             </p>
           )}
           {monthsSaved === 0 && snowballFaster && (
-            <p className="text-sm text-secondary">
+            <p className="text-sm text-[var(--color-text-secondary)]">
               Same time to debt-free, but less interest overall
             </p>
           )}
           {!avalancheWins && snowballFaster && interestSaved === 0 && (
-            <p className="text-sm text-secondary">
+            <p className="text-sm text-[var(--color-text-secondary)]">
               Snowball gets you debt-free faster
             </p>
           )}
-          <p className="text-xs text-secondary mt-2">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-2">
             Avalanche targets highest-interest debt first, minimizing total cost.
           </p>
         </div>
       )}
 
       {avalancheWins && interestSaved === 0 && (
-        <div className="rounded-card border border-primary/20 bg-surface p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5">
-          <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">
+        <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 transition-all duration-200 hover:border-[var(--color-primary)]/30 hover:shadow-md hover:shadow-[var(--color-primary)]/5">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-2">
             Result
           </p>
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-[var(--color-text-secondary)]">
             Both methods yield the same result with these inputs.
           </p>
         </div>
       )}
 
       {!avalancheWins && (
-        <div className="rounded-card border border-primary/20 bg-primary/5 p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5">
-          <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">
+        <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5 p-5 transition-all duration-200 hover:border-[var(--color-primary)]/30 hover:shadow-md hover:shadow-[var(--color-primary)]/5">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-2">
             Snowball Wins
           </p>
-          <p className="font-serif text-xl text-primary leading-tight">
+          <p className="font-serif text-xl text-[var(--color-text-primary)] leading-tight">
             Debt-free {snowball.totalMonths - avalanche.totalMonths} month
             {(snowball.totalMonths - avalanche.totalMonths) !== 1 ? "s" : ""} sooner
           </p>
-          <p className="text-xs text-secondary mt-2">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-2">
             Rare but possible when similar interest rates produce faster small-balance wins.
           </p>
         </div>
       )}
 
       {/* Interest comparison table */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-4">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 transition-all duration-200 hover:border-[var(--color-primary)]/30 hover:shadow-md hover:shadow-[var(--color-primary)]/5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-4">
           Interest Comparison
         </p>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-secondary">Snowball total interest</span>
-            <span className="text-sm font-semibold text-error tabular-nums">
+            <span className="text-sm text-[var(--color-text-secondary)]">Snowball total interest</span>
+            <span className="text-sm font-semibold text-[var(--color-error)] tabular-nums">
               {formatCurrency(snowball.totalInterest)}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-secondary">Avalanche total interest</span>
-            <span className="text-sm font-semibold text-accent tabular-nums">
+            <span className="text-sm text-[var(--color-text-secondary)]">Avalanche total interest</span>
+            <span className="text-sm font-semibold text-[var(--color-accent)] tabular-nums">
               {formatCurrency(avalanche.totalInterest)}
             </span>
           </div>
           {interestSaved > 0 && (
             <>
-              <div className="border-t border-primary/10" />
+              <div className="border-t border-[var(--color-primary)]/10" />
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-primary">
+                <span className="text-sm font-medium text-[var(--color-text-primary)]">
                   {avalancheWins ? "Avalanche saves" : "Snowball saves"}
                 </span>
-                <span className="text-sm font-bold text-accent tabular-nums">
+                <span className="text-sm font-bold text-[var(--color-accent)] tabular-nums">
                   {formatCurrency(avalancheWins ? interestSaved : 0)}
                 </span>
               </div>
@@ -524,27 +524,27 @@ export function DebtSnowballAvalanche() {
       </div>
 
       {/* Payoff timeline — snowball */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-3">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 transition-all duration-200 hover:border-[var(--color-primary)]/30 hover:shadow-md hover:shadow-[var(--color-primary)]/5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-3">
           Snowball Timeline (first 12 months)
         </p>
         {snowballMonths.length === 0 ? (
-          <p className="text-xs text-secondary">Enter debts to see timeline</p>
+          <p className="text-xs text-[var(--color-text-secondary)]">Enter debts to see timeline</p>
         ) : (
           <div className="flex flex-col gap-2">
             {snowballMonths.map((event, idx) => (
               <div
                 key={event.month}
-                className="flex items-start gap-3 py-1.5 px-2 rounded transition-colors hover:bg-primary/5"
+                className="flex items-start gap-3 py-1.5 px-2 rounded transition-colors hover:bg-[var(--color-primary)]/5"
               >
-                <span className="text-xs text-secondary tabular-nums min-w-[60px]">
+                <span className="text-xs text-[var(--color-text-secondary)] tabular-nums min-w-[60px]">
                   Mo. {event.month}
                 </span>
-                <span className="text-xs font-medium text-primary">
+                <span className="text-xs font-medium text-[var(--color-text-primary)]">
                   {event.debtName}
                 </span>
                 {event.paidOff && (
-                  <span className="text-xs text-success font-medium ml-auto">
+                  <span className="text-xs text-[var(--color-success)] font-medium ml-auto">
                     Paid off
                   </span>
                 )}
@@ -555,27 +555,27 @@ export function DebtSnowballAvalanche() {
       </div>
 
       {/* Payoff timeline — avalanche */}
-      <div className="rounded-card border border-accent/30 bg-surface p-5 transition-all duration-200 hover:border-accent/50 hover:shadow-md hover:shadow-accent/5">
-        <p className="text-xs uppercase tracking-wider text-accent font-medium mb-3">
+      <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-surface)] p-5 transition-all duration-200 hover:border-[var(--color-accent)]/50 hover:shadow-md hover:shadow-[var(--color-accent)]/5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium mb-3">
           Avalanche Timeline (first 12 months)
         </p>
         {avalancheMonths.length === 0 ? (
-          <p className="text-xs text-secondary">Enter debts to see timeline</p>
+          <p className="text-xs text-[var(--color-text-secondary)]">Enter debts to see timeline</p>
         ) : (
           <div className="flex flex-col gap-2">
             {avalancheMonths.map((event, idx) => (
               <div
                 key={event.month}
-                className="flex items-start gap-3 py-1.5 px-2 rounded transition-colors hover:bg-accent/5"
+                className="flex items-start gap-3 py-1.5 px-2 rounded transition-colors hover:bg-[var(--color-accent)]/5"
               >
-                <span className="text-xs text-secondary tabular-nums min-w-[60px]">
+                <span className="text-xs text-[var(--color-text-secondary)] tabular-nums min-w-[60px]">
                   Mo. {event.month}
                 </span>
-                <span className="text-xs font-medium text-primary">
+                <span className="text-xs font-medium text-[var(--color-text-primary)]">
                   {event.debtName}
                 </span>
                 {event.paidOff && (
-                  <span className="text-xs text-success font-medium ml-auto">
+                  <span className="text-xs text-[var(--color-success)] font-medium ml-auto">
                     Paid off
                   </span>
                 )}

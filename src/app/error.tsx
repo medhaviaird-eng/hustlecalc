@@ -5,7 +5,7 @@ export default function ErrorPage({ error, reset }: { error?: Error; reset?: () 
       <h1 style={{ fontSize: '2rem', marginBottom: '1rem' }}>Something went wrong</h1>
       <p style={{ color: 'var(--color-text-secondary)' }}>An unexpected error occurred. Please try again.</p>
       {error?.message && (
-        <pre style={{ marginTop: '1rem', padding: '1rem', background: '#f5f5f5', borderRadius: 8, overflow: 'auto' }}>{error.message}</pre>
+        <pre style={{ marginTop: '1rem', padding: '1rem', background: 'var(--color-surface)', borderRadius: 8, overflow: 'auto' }}>{error.message}</pre>
       )}
       {reset && (
         <button

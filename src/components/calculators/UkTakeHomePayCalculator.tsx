@@ -17,7 +17,7 @@ import {
   type StudentLoanPlan,
   type UkTaxInput,
 } from "@/lib/uk-tax-engine";
-import { STUDENT_LOAN_THRESHOLDS, STUDENT_LOAN_REPAYMENT_RATE } from "@/lib/uk-tax-data";
+import { STUDENT_LOAN_THRESHOLDS, STUDENT_LOAN_REPAYMENT_RATE, POSTGRADUATE_LOAN_REPAYMENT_RATE, UK_INCOME_TAX_BANDS, SCOTTISH_TAX_BANDS, PREV_NI_BANDS, PREV_TAX_YEAR_INCOME_BANDS, PREV_SCOTTISH_TAX_BANDS } from "@/lib/uk-tax-data";
 import { validateCurrency } from "@/lib/validation";
 
 const MAX_GROSS_ANNUAL = 10_000_000;
@@ -47,20 +47,8 @@ const INITIAL = {
   showAnniversaryMode: false,
 };
 
-// 2023-24 tax year data for comparison
-const PREV_TAX_YEAR_BANDS = {
-  personalAllowance: 12570,
-  basicRate: { threshold: 37700, rate: 0.20 },
-  higherRate: { threshold: 125140, rate: 0.40 },
-  additionalRate: { threshold: Infinity, rate: 0.45 },
-};
-
-const PREV_NI_BANDS = {
-  primaryThreshold: 12570,
-  upperEarningsLimit: 50270,
-  rate: 0.08,
-  upperRate: 0.02,
-};
+// Previous tax year (2025-26) income tax bands — imported from uk-tax-data.ts
+const PREV_TAX_YEAR_BANDS = PREV_TAX_YEAR_INCOME_BANDS;
 
 function sanitizeFilename(name: string): string {
   return name.replace(/[\/\\..]/g, "-").replace(/[^a-zA-Z0-9_\-. ]/g, "");
@@ -131,28 +119,68 @@ function validateStoredInputs(raw: unknown): typeof INITIAL {
   };
 }
 
-function computePrevYearBreakdown(grossAnnual: number, pensionAnnual: number) {
-  const grossAfterPension = Math.max(0, grossAnnual - pensionAnnual);
+function computePrevYearBreakdown(grossAnnual: number, pensionAnnual: number, country: Country) {
+  // PA taper uses gross income (pension doesn't reduce PA eligibility)
+  const paTaperThreshold = UK_INCOME_TAX_BANDS.paTaperThreshold; // £100,000 for all UK nations
+  let pa: number;
 
-  let pa = PREV_TAX_YEAR_BANDS.personalAllowance;
-  if (grossAfterPension > 100000) {
-    const excess = grossAfterPension - 100000;
-    const reduction = Math.floor(excess / 2);
-    pa = Math.max(0, pa - reduction);
+  if (country === 'scotland') {
+    // Scotland 2025-26 PA is £12,570 (same as England — gov.uk/scottish-rate-income-tax confirmed)
+    pa = grossAnnual > paTaperThreshold
+      ? Math.max(0, PREV_SCOTTISH_TAX_BANDS.personalAllowance - Math.floor((grossAnnual - paTaperThreshold) / 2))
+      : PREV_SCOTTISH_TAX_BANDS.personalAllowance;
+  } else {
+    // England, Wales, NI — 2025-26 PA is £12,570
+    pa = grossAnnual > paTaperThreshold
+      ? Math.max(0, PREV_TAX_YEAR_BANDS.personalAllowance - Math.floor((grossAnnual - paTaperThreshold) / 2))
+      : PREV_TAX_YEAR_BANDS.personalAllowance;
   }
 
+  const grossAfterPension = Math.max(0, grossAnnual - pensionAnnual);
   const taxableIncome = Math.max(0, grossAfterPension - pa);
-  let tax = 0;
-  let remaining = taxableIncome;
-  const basicRateBand = Math.min(remaining, PREV_TAX_YEAR_BANDS.basicRate.threshold);
-  tax += basicRateBand * PREV_TAX_YEAR_BANDS.basicRate.rate;
-  remaining = Math.max(0, remaining - PREV_TAX_YEAR_BANDS.basicRate.threshold);
-  const higherRateBandWidth = PREV_TAX_YEAR_BANDS.higherRate.threshold - PREV_TAX_YEAR_BANDS.basicRate.threshold;
-  const higherRateBand = Math.min(remaining, higherRateBandWidth);
-  tax += higherRateBand * PREV_TAX_YEAR_BANDS.higherRate.rate;
-  remaining = Math.max(0, remaining - higherRateBandWidth);
-  tax += remaining * PREV_TAX_YEAR_BANDS.additionalRate.rate;
 
+  let tax = 0;
+
+  if (country === 'scotland') {
+    // Scotland 2025-26 bands
+    const { starterRate, basicRate, intermediateRate, higherRate, advancedRate, topRate } = PREV_SCOTTISH_TAX_BANDS;
+    let remaining = taxableIncome;
+    // Starter rate: £0–£2,306 at 19%
+    const starterBandWidth = starterRate.threshold;
+    tax += Math.min(remaining, starterBandWidth) * starterRate.rate;
+    remaining = Math.max(0, remaining - starterBandWidth);
+    // Basic rate: £2,306–£14,673 at 20%
+    const basicBandWidth = basicRate.threshold - starterRate.threshold;
+    tax += Math.min(remaining, basicBandWidth) * basicRate.rate;
+    remaining = Math.max(0, remaining - basicBandWidth);
+    // Intermediate rate: £14,673–£26,205 at 21%
+    const intBandWidth = intermediateRate.threshold - basicRate.threshold;
+    tax += Math.min(remaining, intBandWidth) * intermediateRate.rate;
+    remaining = Math.max(0, remaining - intBandWidth);
+    // Higher rate: £26,205–£75,000 at 42%
+    const higherBandWidth = higherRate.threshold - intermediateRate.threshold;
+    tax += Math.min(remaining, higherBandWidth) * higherRate.rate;
+    remaining = Math.max(0, remaining - higherBandWidth);
+    // Advanced rate: £75,000–£125,570 at 45%
+    const advBandWidth = advancedRate.threshold - higherRate.threshold;
+    tax += Math.min(remaining, advBandWidth) * advancedRate.rate;
+    remaining = Math.max(0, remaining - advBandWidth);
+    // Top rate: above £125,570 at 47%
+    tax += remaining * topRate.rate;
+  } else {
+    // England, Wales, NI — 2025-26 bands
+    const { basicRate, higherRate, additionalRate } = PREV_TAX_YEAR_BANDS;
+    let remaining = taxableIncome;
+    const basicBandWidth = basicRate.threshold - PREV_TAX_YEAR_BANDS.personalAllowance;
+    tax += Math.min(remaining, basicBandWidth) * basicRate.rate;
+    remaining = Math.max(0, remaining - basicBandWidth);
+    const higherBandWidth = higherRate.threshold - basicRate.threshold;
+    tax += Math.min(remaining, higherBandWidth) * higherRate.rate;
+    remaining = Math.max(0, remaining - higherBandWidth);
+    tax += remaining * additionalRate.rate;
+  }
+
+  // NI uses same bands across all UK nations (PREV_NI_BANDS = 2025-26)
   const niableIncome = Math.max(0, grossAfterPension - PREV_NI_BANDS.primaryThreshold);
   let ni = 0;
   if (niableIncome > 0) {
@@ -208,7 +236,7 @@ export function UkTakeHomePayCalculator() {
     giftAidAnnual: 0,
   });
 
-  const prevYearResult = computePrevYearBreakdown(inputs.grossAnnual, inputs.pensionContributionAnnual);
+  const prevYearResult = computePrevYearBreakdown(inputs.grossAnnual, inputs.pensionContributionAnnual, inputs.country);
   const prevYearResultWithDiff = {
     ...prevYearResult,
     totalTaxDifference: result.totalTax - prevYearResult.totalTax,
@@ -222,23 +250,23 @@ export function UkTakeHomePayCalculator() {
   }
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-success/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-success/30 rounded-full" />
-      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-success)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-success)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-success)]/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-success flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-success)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
           </svg>
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <p className="text-xs uppercase tracking-widest text-secondary mb-1">UK Tax</p>
+            <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">UK Tax</p>
           </div>
-          <h2 className="font-serif text-2xl text-primary mb-1">Take-Home Pay Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">See exactly what hits your bank account after tax, NI, and student loans</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Take-Home Pay Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">See exactly what hits your bank account after tax, NI, and student loans</p>
         </div>
       </div>
     </div>
@@ -295,10 +323,10 @@ export function UkTakeHomePayCalculator() {
       />
 
       {inputs.studentLoanPlan !== "none" && (
-        <div className="bg-primary/5 border border-primary/20 rounded-card p-4">
-          <p className="text-xs text-primary font-medium mb-1">Student loan repayment rate</p>
-          <p className="text-xs text-secondary leading-relaxed">
-            Repaying {(STUDENT_LOAN_REPAYMENT_RATE * 100).toFixed(0)}% of income above £
+        <div className="bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-4">
+          <p className="text-xs text-[var(--color-text-primary)] font-medium mb-1">Student loan repayment rate</p>
+          <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+            Repaying {((inputs.studentLoanPlan === 'postgraduate' ? POSTGRADUATE_LOAN_REPAYMENT_RATE : STUDENT_LOAN_REPAYMENT_RATE) * 100).toFixed(0)}% of income above £
             {STUDENT_LOAN_THRESHOLDS[inputs.studentLoanPlan as keyof typeof STUDENT_LOAN_THRESHOLDS].toLocaleString()}
             /yr. Written off after 30 years (Plan 2) or when income drops.
           </p>
@@ -306,18 +334,18 @@ export function UkTakeHomePayCalculator() {
       )}
 
       {/* Anniversary Mode Toggle */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-4">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
-            <span className="text-sm font-medium text-primary">Anniversary Mode</span>
+            <span className="text-sm font-medium text-[var(--color-text-primary)]">Anniversary Mode</span>
           </div>
-          <button
+          <button type="button"
             onClick={() => update("showAnniversaryMode", !inputs.showAnniversaryMode)}
-            className={`w-12 h-6 rounded-full transition-colors ${inputs.showAnniversaryMode ? "bg-primary" : "bg-primary/20"}`}
+            className={`w-12 h-6 rounded-full transition-colors ${inputs.showAnniversaryMode ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/20"}`}
           >
             <div className={`w-5 h-5 rounded-full bg-white transition-transform ${inputs.showAnniversaryMode ? "translate-x-6" : "translate-x-0.5"}`} />
           </button>
@@ -325,46 +353,46 @@ export function UkTakeHomePayCalculator() {
 
         {inputs.showAnniversaryMode && (
           <div className="flex flex-col gap-4">
-            <p className="text-xs text-secondary">
-              Compare your take-home pay between 2024-25 and 2023-24 tax years.
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              Compare your take-home pay between 2026-27 and 2025-26 tax years.
             </p>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-card border border-primary/20 bg-surface p-4">
-                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">2023-24</p>
-                <p className="font-serif text-xl text-primary">{formatGBP2(prevYearResultWithDiff.netMonthly)}</p>
-                <p className="text-xs text-secondary mt-1">/month</p>
-                <div className="mt-3 pt-3 border-t border-primary/10">
-                  <p className="text-xs text-secondary">Income tax: {formatGBP(Math.round(prevYearResultWithDiff.incomeTax))}</p>
-                  <p className="text-xs text-secondary">NI: {formatGBP(Math.round(prevYearResultWithDiff.nationalInsurance))}</p>
+              <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-4">
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-2">2025-26</p>
+                <p className="font-serif text-xl text-[var(--color-text-primary)]">{formatGBP2(prevYearResultWithDiff.netMonthly)}</p>
+                <p className="text-xs text-[var(--color-text-secondary)] mt-1">/month</p>
+                <div className="mt-3 pt-3 border-t border-[var(--color-primary)]/10">
+                  <p className="text-xs text-[var(--color-text-secondary)]">Income tax: {formatGBP(Math.round(prevYearResultWithDiff.incomeTax))}</p>
+                  <p className="text-xs text-[var(--color-text-secondary)]">NI: {formatGBP(Math.round(prevYearResultWithDiff.nationalInsurance))}</p>
                 </div>
               </div>
-              <div className={`rounded-card border p-4 ${prevYearResultWithDiff.netDifference > 0 ? "border-error bg-error/5" : prevYearResultWithDiff.netDifference < 0 ? "border-success/40 bg-success/10" : "border-primary/20 bg-surface"}`}>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">2024-25</p>
-                <p className="font-serif text-xl text-primary">{formatGBP2(result.netMonthly)}</p>
-                <p className="text-xs text-secondary mt-1">/month</p>
-                <div className="mt-3 pt-3 border-t border-primary/10">
-                  <p className="text-xs text-secondary">Income tax: {formatGBP(Math.round(result.incomeTax))}</p>
-                  <p className="text-xs text-secondary">NI: {formatGBP(Math.round(result.nationalInsurance))}</p>
+              <div className={`rounded-card border p-4 ${prevYearResultWithDiff.netDifference > 0 ? "border-[var(--color-error)] bg-[var(--color-error)]/5" : prevYearResultWithDiff.netDifference < 0 ? "border-[var(--color-success)]/40 bg-[var(--color-success)]/10" : "border-[var(--color-primary)]/20 bg-[var(--color-surface)]"}`}>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-2">2026-27</p>
+                <p className="font-serif text-xl text-[var(--color-text-primary)]">{formatGBP2(result.netMonthly)}</p>
+                <p className="text-xs text-[var(--color-text-secondary)] mt-1">/month</p>
+                <div className="mt-3 pt-3 border-t border-[var(--color-primary)]/10">
+                  <p className="text-xs text-[var(--color-text-secondary)]">Income tax: {formatGBP(Math.round(result.incomeTax))}</p>
+                  <p className="text-xs text-[var(--color-text-secondary)]">NI: {formatGBP(Math.round(result.nationalInsurance))}</p>
                 </div>
               </div>
             </div>
 
             {prevYearResultWithDiff.netDifference !== 0 && (
-              <div className={`rounded-card p-3 ${prevYearResultWithDiff.netDifference > 0 ? "bg-error/5 border border-error/30" : "bg-success/10 border border-success/40"}`}>
-                <p className={`text-xs font-medium ${prevYearResultWithDiff.netDifference > 0 ? 'text-error' : 'text-success'}`}>
+              <div className={`rounded-card p-3 ${prevYearResultWithDiff.netDifference > 0 ? "bg-[var(--color-error)]/5 border border-[var(--color-error)]/30" : "bg-[var(--color-success)]/10 border border-[var(--color-success)]/40"}`}>
+                <p className={`text-xs font-medium ${prevYearResultWithDiff.netDifference > 0 ? 'text-[var(--color-error)]' : 'text-[var(--color-success)]'}`}>
                   {prevYearResultWithDiff.netDifference > 0
-                    ? `You take home ${formatGBP(Math.round(Math.abs(prevYearResultWithDiff.netDifference)))} LESS per year in 2024-25`
-                    : `You take home ${formatGBP(Math.round(Math.abs(prevYearResultWithDiff.netDifference)))} MORE per year in 2024-25`
+                    ? `You take home ${formatGBP(Math.round(Math.abs(prevYearResultWithDiff.netDifference)))} LESS per year in 2026-27`
+                    : `You take home ${formatGBP(Math.round(Math.abs(prevYearResultWithDiff.netDifference)))} MORE per year in 2026-27`
                   }
                 </p>
               </div>
             )}
 
-            <div className="bg-primary/5 rounded-card p-3">
-              <p className="text-xs text-primary font-medium mb-1">Why the difference?</p>
-              <p className="text-xs text-secondary">
-                The personal allowance has been frozen at £12,570 since 2021-22. In previous years it would have increased with inflation. This &quot;fiscal drag&quot; means more income is taxed at higher rates.
+            <div className="bg-[var(--color-primary)]/5 rounded-card p-3">
+              <p className="text-xs text-[var(--color-text-primary)] font-medium mb-1">Why the difference?</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                The personal allowance has been frozen at £{UK_INCOME_TAX_BANDS.personalAllowance.toLocaleString()} since 2021-22. In previous years it would have increased with inflation. This &quot;fiscal drag&quot; means more income is taxed at higher rates.
               </p>
             </div>
           </div>
@@ -384,7 +412,7 @@ export function UkTakeHomePayCalculator() {
   const right = (
     <>
       {/* Tax breakdown chart */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 hover:border-primary/30 transition-colors">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 hover:border-[var(--color-primary)]/30 transition-colors">
         <LazyTaxBreakdownChart
           data={{
             incomeTax: result.incomeTax,
@@ -399,22 +427,21 @@ export function UkTakeHomePayCalculator() {
 
       {/* Action buttons */}
       <div className="flex gap-2 flex-wrap">
-        <button
-          type="button"
+        <button type="button"
           onClick={() => exportCSV(inputs, result)}
-          className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-primary/20 bg-surface text-xs font-medium text-primary hover:bg-primary/10 hover:scale-105 active:scale-95 transition-all"
+          className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-surface)] text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-primary)]/10 hover:scale-105 active:scale-95 transition-all"
         >
           Export CSV
         </button>
-        <button
+        <button type="button"
           onClick={saveScenario}
-          className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-primary/20 bg-surface text-xs font-medium text-primary hover:bg-primary/10 hover:scale-105 active:scale-95 transition-all"
+          className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-surface)] text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-primary)]/10 hover:scale-105 active:scale-95 transition-all"
         >
           {savedLabel ? "Update Scenario" : "Save Scenario"}
         </button>
       </div>
       {savedLabel && (
-        <p className="text-xs text-success bg-success/10 border border-success/40 rounded px-3 py-2">
+        <p className="text-xs text-[var(--color-success)] bg-[var(--color-success)]/10 border border-[var(--color-success)]/40 rounded px-3 py-2">
           Saved: {savedLabel}
         </p>
       )}
@@ -426,17 +453,17 @@ export function UkTakeHomePayCalculator() {
         variant="primary"
       />
 
-      <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Annual Breakdown
         </p>
         {annualBreakdownRows.map((row) => (
           <div
             key={row.label}
-            className={`flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-primary/5 -mx-2 px-2 py-1 rounded ${row.isHighlight ? "border-t border-primary/10 pt-3" : ""}`}
+            className={`flex items-start justify-between gap-3 group transition-all duration-200 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded ${row.isHighlight ? "border-t border-[var(--color-primary)]/10 pt-3" : ""}`}
           >
-            <span className={`text-sm ${row.isHighlight ? "font-semibold text-primary" : "text-secondary"}`}>{row.label}</span>
-            <span className={`text-sm font-semibold tabular-nums ${row.isHighlight ? "text-error" : row.isPension ? "text-success" : "text-primary"}`}>
+            <span className={`text-sm ${row.isHighlight ? "font-semibold text-[var(--color-text-primary)]" : "text-[var(--color-text-secondary)]"}`}>{row.label}</span>
+            <span className={`text-sm font-semibold tabular-nums ${row.isHighlight ? "text-[var(--color-error)]" : row.isPension ? "text-[var(--color-success)]" : "text-[var(--color-text-primary)]"}`}>
               {row.value}
             </span>
           </div>
@@ -450,25 +477,25 @@ export function UkTakeHomePayCalculator() {
         variant="neutral"
       />
 
-      <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 text-center hover:scale-[1.01] hover:shadow-md transition-all duration-200">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium mb-2">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 text-center hover:scale-[1.01] hover:shadow-md transition-all duration-200">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-2">
           Effective Tax Rate
         </p>
         <div className="relative w-20 h-20 mx-auto mb-2">
           <svg className="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
-            <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" className="text-primary/10" />
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" className="text-[var(--color-text-primary)]/10" />
             <circle
               cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3"
               strokeDasharray={`${Math.min(result.effectiveRate * 100 * 0.97, 97)} 100`}
-              className="text-primary transition-all duration-500 ease-out"
+              className="text-[var(--color-text-primary)] transition-all duration-500 ease-out"
               strokeLinecap="round"
             />
           </svg>
-          <span className="absolute inset-0 flex items-center justify-center font-serif text-lg text-primary font-bold">
+          <span className="absolute inset-0 flex items-center justify-center font-serif text-lg text-[var(--color-text-primary)] font-bold">
             {(result.effectiveRate * 100).toFixed(0)}%
           </span>
         </div>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           {result.effectiveRate < 0.2
             ? "Low effective rate — income below higher rate threshold"
             : result.effectiveRate < 0.3
@@ -477,18 +504,18 @@ export function UkTakeHomePayCalculator() {
         </p>
       </div>
 
-      <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-2 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-2 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Tax-Free Allowances
         </p>
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Personal Allowance</span>
-          <span className="text-sm font-semibold text-success tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Personal Allowance</span>
+          <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">
             {formatGBP(result.personalAllowance)}/yr
           </span>
         </div>
-        <p className="text-xs text-secondary leading-relaxed">
-          Tapered if income exceeds £100,000 (£1 per £2 over).
+        <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+          Tapered if income exceeds {formatGBP(UK_INCOME_TAX_BANDS.paTaperThreshold)} (£1 per £2 over).
         </p>
       </div>
     </>

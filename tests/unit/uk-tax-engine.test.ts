@@ -454,7 +454,7 @@ describe('getNIBands', () => {
   it('returns two bands when above UEL', () => {
     const bands = getNIBands(60000);
     expect(bands).toHaveLength(2);
-    expect(bands[0].band).toBe('Primary Band (8%)');
+    expect(bands[0].band).toBe('Primary Band (6%)');
     expect(bands[1].band).toBe('Upper Band (2%)');
   });
 });

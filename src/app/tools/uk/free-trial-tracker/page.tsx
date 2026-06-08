@@ -13,14 +13,14 @@ export default function FreeTrialTrackerPage() {
     <main className="max-[1100px] mx-auto px-6 py-12">
       <CalculatorSchemaMarkup metadata={{ name: "UK Free Trial Tracker", description: "Track your free trials and see how much you'll pay if you don't cancel in time. Includes UK presets like Netflix, Spotify, Disney+, Amazon Prime, and more.", url: "/tools/uk/free-trial-tracker", category: "UK Finance" }} />
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Free Trial Tracker
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         Lost track of free trials? This calculator tracks when each trial expires, shows how much you&apos;d pay if you don&apos;t cancel, and alerts you before you get charged.
       </p>
       <div className="mb-16">
@@ -29,7 +29,7 @@ export default function FreeTrialTrackerPage() {
 
       {/* FAQ */}
       <section className="max-w-2xl mb-16">
-        <h2 className="font-serif text-2xl text-primary mb-6">Frequently Asked Questions</h2>
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-6">Frequently Asked Questions</h2>
         <div className="flex flex-col gap-4">
           {[
             {
@@ -59,10 +59,10 @@ export default function FreeTrialTrackerPage() {
           ].map(({ q, a }) => (
             <div
               key={q}
-              className="bg-surface border border-primary/20 rounded-card p-5 flex flex-col gap-2"
+              className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card p-5 flex flex-col gap-2"
             >
-              <h3 className="text-sm font-semibold text-primary">{q}</h3>
-              <p className="text-sm text-secondary leading-relaxed">{a}</p>
+              <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">{q}</h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{a}</p>
             </div>
           ))}
         </div>
@@ -70,7 +70,7 @@ export default function FreeTrialTrackerPage() {
 
       {/* Related calculators */}
       <section>
-        <h2 className="font-serif text-xl text-primary mb-4">Related Calculators</h2>
+        <h2 className="font-serif text-xl text-[var(--color-text-primary)] mb-4">Related Calculators</h2>
         <div className="flex flex-wrap gap-3">
           {[
             { name: "Subscription Calculator", slug: "subscription-calculator" },
@@ -81,7 +81,7 @@ export default function FreeTrialTrackerPage() {
             <a
               key={slug}
               href={`/tools/uk/${slug}`}
-              className="text-sm px-4 py-2 rounded-full border border-primary/30 bg-surface text-primary hover:bg-primary hover:text-white transition-colors"
+              className="text-sm px-4 py-2 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-colors"
             >
               {name}
             </a>

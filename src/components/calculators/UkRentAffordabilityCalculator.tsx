@@ -7,8 +7,7 @@ import { LazyTaxBreakdownChart } from "@/components/lazy-components";
 import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { clampNumber, validateCurrency } from "@/lib/validation";
-import { computeFullUkTaxBreakdown, type Country } from "@/lib/uk-tax-engine";
-import { formatGBP2 } from "@/lib/uk-tax-engine";
+import { computeFullUkTaxBreakdown, formatGBP, formatGBP2, type Country } from "@/lib/uk-tax-engine";
 
 // Maximum annual income to prevent numeric overflow / DoS
 const MAX_ANNUAL_INCOME = 10_000_000;
@@ -67,7 +66,7 @@ export function UkRentAffordabilityCalculator() {
   if (!taxApiResult) {
     return (
       <div className="flex items-center justify-center p-12">
-        <div className="h-8 w-8 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+        <div className="h-8 w-8 rounded-full border-4 border-[var(--color-primary)]/20 border-t-[var(--color-primary)] animate-spin" />
       </div>
     );
   }
@@ -83,22 +82,22 @@ export function UkRentAffordabilityCalculator() {
   const isZeroIncome = safeGrossAnnual === 0;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-      <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+      <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+      <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
             <polyline points="9 22 9 12 15 12 15 22" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Housing</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Rent Affordability Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Calculate how much rent you can safely afford based on income</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Housing</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Rent Affordability Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate how much rent you can safely afford based on income</p>
         </div>
       </div>
     </div>
@@ -118,13 +117,13 @@ export function UkRentAffordabilityCalculator() {
       />
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-primary">Country</span>
+        <span className="text-sm font-medium text-[var(--color-text-primary)]">Country</span>
         <select
           value={country}
           onChange={(e) => setCountry(e.target.value)}
-          className="w-full px-3 py-2.5 rounded-lg border border-primary/20 bg-surface text-sm text-primary
-            focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40
-            hover:border-primary/30 transition-all duration-200 cursor-pointer"
+          className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-surface)] text-sm text-[var(--color-text-primary)]
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/30 focus-visible:border-[var(--color-primary)]/40
+            hover:border-[var(--color-primary)]/30 transition-all duration-200 cursor-pointer"
         >
           <option value="england">England & Wales</option>
           <option value="scotland">Scotland</option>
@@ -132,8 +131,8 @@ export function UkRentAffordabilityCalculator() {
         </select>
       </div>
 
-      <div className="bg-gradient-to-r from-warning/10 to-warning/10 border border-warning/30 rounded-card p-4 hover:shadow-sm transition-shadow duration-200">
-        <p className="text-xs text-warning leading-relaxed">
+      <div className="bg-gradient-to-r from-[var(--color-warning)]/10 to-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-card p-4 hover:shadow-sm transition-shadow duration-200">
+        <p className="text-xs text-[var(--color-warning)] leading-relaxed">
           <strong>Rule of thumb:</strong> Rent should be ≤ 30-33% of your gross monthly income to leave room for bills, savings, and a comfortable lifestyle. Above 40% is generally considered "rent burdened."
         </p>
       </div>
@@ -155,13 +154,13 @@ export function UkRentAffordabilityCalculator() {
         variant="primary"
       />
 
-      <div className="rounded-card border border-accent/30 bg-accent/5 p-5 flex flex-col gap-3
-        hover:shadow-md hover:border-accent/40 hover:bg-accent/10 transition-all duration-200">
+      <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 p-5 flex flex-col gap-3
+        hover:shadow-md hover:border-[var(--color-accent)]/40 hover:bg-[var(--color-accent)]/10 transition-all duration-200">
         <div className="flex items-center gap-2">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-accent)]">
             <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-accent font-medium">Rent Benchmarks (Net-based)</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium">Rent Benchmarks (Net-based)</p>
         </div>
         {NET_RENT_TIERS.map(({ label, ratio, color }) => {
           const amount = netMonthly * ratio;
@@ -169,7 +168,7 @@ export function UkRentAffordabilityCalculator() {
             <div key={label} className="flex items-center justify-between gap-3 group">
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 rounded-full flex-shrink-0 group-hover:scale-125 transition-transform duration-150" style={{ backgroundColor: color }} />
-                <span className="text-sm text-secondary">{label}</span>
+                <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
               </div>
               <span className="text-sm font-semibold tabular-nums group-hover:translate-x-0.5 transition-transform duration-150" style={{ color }}>
                 {isZeroIncome ? "£0" : `${formatGBP2(amount)}/mo`}
@@ -177,14 +176,14 @@ export function UkRentAffordabilityCalculator() {
             </div>
           );
         })}
-        <div className="border-t border-accent/20 pt-2 mt-1 flex items-center justify-between gap-3">
-          <span className="text-xs text-secondary">Gross-based safe (33%)</span>
-          <span className="text-xs font-medium text-secondary">{isZeroIncome ? "£0" : `${formatGBP2(safeRentGross)}/mo`}</span>
+        <div className="border-t border-[var(--color-accent)]/20 pt-2 mt-1 flex items-center justify-between gap-3">
+          <span className="text-xs text-[var(--color-text-secondary)]">Gross-based safe (33%)</span>
+          <span className="text-xs font-medium text-[var(--color-text-secondary)]">{isZeroIncome ? "£0" : `${formatGBP2(safeRentGross)}/mo`}</span>
         </div>
       </div>
 
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3
-        hover:shadow-md hover:border-primary/30 hover:bg-primary/5 transition-all duration-200">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3
+        hover:shadow-md hover:border-[var(--color-primary)]/30 hover:bg-[var(--color-primary)]/5 transition-all duration-200">
         <LazyTaxBreakdownChart
           data={{
             incomeTax: taxResult.incomeTax,
@@ -197,19 +196,19 @@ export function UkRentAffordabilityCalculator() {
         />
       </div>
 
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3
-        hover:shadow-md hover:border-primary/30 hover:bg-primary/5 transition-all duration-200">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3
+        hover:shadow-md hover:border-[var(--color-primary)]/30 hover:bg-[var(--color-primary)]/5 transition-all duration-200">
         <div className="flex items-center gap-2">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
             <path d="M9 7h6m-6 4h6m-6 4h4" />
             <rect x="3" y="3" width="18" height="18" rx="2" />
           </svg>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">Your Numbers</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Your Numbers</p>
         </div>
         {yourNumbersItems.map(({ label, value }) => (
           <div key={label} className="flex items-start justify-between gap-3">
-            <span className="text-sm text-secondary">{label}</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">{value}</span>
+            <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{value}</span>
           </div>
         ))}
       </div>

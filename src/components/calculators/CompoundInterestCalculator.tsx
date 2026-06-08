@@ -124,20 +124,20 @@ export function CompoundInterestCalculator() {
   }, [results]);
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-emerald)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-success)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-emerald)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M3 3v18h18" />
             <path d="M18 9l-5 5-4-4-3 3" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Savings</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Compound Interest Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">See how your money grows over time with compound interest</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Savings</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Compound Interest Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">See how your money grows over time with compound interest</p>
         </div>
       </div>
     </div>
@@ -197,22 +197,21 @@ export function CompoundInterestCalculator() {
           formatValue={(v) => `${v} year${v !== 1 ? "s" : ""}`}
         />
 
-        <div className="flex items-center justify-between gap-4 p-4 rounded-card border border-primary/20 bg-surface">
+        <div className="flex items-center justify-between gap-4 p-4 rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)]">
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-primary">Reinvest earnings</span>
-            <span className="text-xs text-secondary">Keep interest in the account to compound</span>
+            <span className="text-sm font-medium text-[var(--color-text-primary)]">Reinvest earnings</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">Keep interest in the account to compound</span>
           </div>
-          <button
-            type="button"
+          <button type="button"
             role="switch"
             aria-checked={inputs.reinvestEarnings}
             onClick={() => update("reinvestEarnings", !inputs.reinvestEarnings)}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-              inputs.reinvestEarnings ? "bg-primary" : "bg-primary/20"
+              inputs.reinvestEarnings ? "bg-[var(--color-primary)]" : "bg-[var(--color-primary)]/20"
             }`}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform shadow-sm ${
+              className={`inline-block h-4 w-4 transform rounded-full bg-[var(--color-surface)] transition-transform shadow-sm ${
                 inputs.reinvestEarnings ? "translate-x-6" : "translate-x-1"
               }`}
             />
@@ -220,9 +219,9 @@ export function CompoundInterestCalculator() {
         </div>
 
         <div className="pt-2">
-          <button
+          <button type="button"
             onClick={handleCopyShare}
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path
@@ -236,7 +235,7 @@ export function CompoundInterestCalculator() {
             Share results
           </button>
           {shareUrl && (
-            <p className="text-xs text-secondary mt-1.5">
+            <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
               Shares all {Object.keys(inputs).length} inputs via URL
             </p>
           )}
@@ -256,53 +255,53 @@ export function CompoundInterestCalculator() {
       />
 
       <Card className="flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Growth Breakdown
         </p>
 
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Your contributions</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Your contributions</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatCurrency(results.totalContributed)}
           </span>
         </div>
 
-        <div className="border-t border-primary/10" />
+        <div className="border-t border-[var(--color-primary)]/10" />
 
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Interest earned</span>
-          <span className="text-sm font-semibold text-accent tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Interest earned</span>
+          <span className="text-sm font-semibold text-[var(--color-accent)] tabular-nums">
             {formatCurrency(results.totalInterest)}
           </span>
         </div>
 
-        <div className="border-t border-primary/10" />
+        <div className="border-t border-[var(--color-primary)]/10" />
 
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Total growth</span>
-          <span className="text-sm font-semibold text-accent tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Total growth</span>
+          <span className="text-sm font-semibold text-[var(--color-accent)] tabular-nums">
             {formatPercent(results.percentGrowth / 100, 1)}
           </span>
         </div>
 
-        <div className="border-t border-primary/10" />
+        <div className="border-t border-[var(--color-primary)]/10" />
 
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Interest from reinvesting</span>
-          <span className="text-sm font-semibold text-primary tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Interest from reinvesting</span>
+          <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatPercent(results.totalInterest / results.finalBalance, 1)} of balance
           </span>
         </div>
       </Card>
 
-      <Card className="border-l-4 border-l-accent bg-accent/5">
-        <p className="text-xs uppercase tracking-wider text-accent font-medium mb-2">
+      <Card className="border-l-4 border-l-accent bg-[var(--color-accent)]/5">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-medium mb-2">
           Compounding Power
         </p>
-        <p className="text-sm text-secondary leading-relaxed">
+        <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
           With {inputs.compoundingFrequency} compounding and {inputs.reinvestEarnings ? "reinvested" : "withdrawn"} earnings,
           your money doubles approximately every{" "}
-          <span className="font-semibold text-primary">
+          <span className="font-semibold text-[var(--color-text-primary)]">
             {Math.round(72 / inputs.annualRate)} years
           </span>
           {inputs.annualRate === 0 && " (enter an interest rate to see)"}

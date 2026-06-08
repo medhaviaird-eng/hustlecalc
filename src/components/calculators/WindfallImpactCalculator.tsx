@@ -260,19 +260,19 @@ export function WindfallImpactCalculator() {
     : "Already FI";
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-emerald)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-success)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-emerald)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20 text-white">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Wealth</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Windfall Impact Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">See how a lump sum affects your financial future</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Wealth</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Windfall Impact Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">See how a lump sum affects your financial future</p>
         </div>
       </div>
     </div>
@@ -281,11 +281,11 @@ export function WindfallImpactCalculator() {
   const left = (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-2 mb-2">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-[var(--color-text-primary)] flex-shrink-0">
           <path d="M10 2a8 8 0 100 16 8 8 0 000-16z" stroke="currentColor" strokeWidth="1.5"/>
           <path d="M10 6v4l2.5 2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
         </svg>
-        <h3 className="font-serif text-xl text-primary">Your Windfall Details</h3>
+        <h3 className="font-serif text-xl text-[var(--color-text-primary)]">Your Windfall Details</h3>
       </div>
 
       <InputField
@@ -342,11 +342,11 @@ export function WindfallImpactCalculator() {
 
   const right = (
     <div className="flex flex-col gap-4">
-      <div className="animate-fade-in-up rounded-2xl border-2 border-accent/40 bg-gradient-to-br from-accent/8 to-accent/3 p-6 text-center hover:shadow-xl hover:scale-[1.02] hover:border-accent/60 transition-all duration-200">
-        <p className="text-xs uppercase tracking-wider text-primary mb-3">
+      <div className="animate-fade-in-up rounded-2xl border-2 border-[var(--color-accent)]/40 bg-gradient-to-br from-[var(--color-accent)]/8 to-[var(--color-accent)]/3 p-6 text-center hover:shadow-xl hover:scale-[1.02] hover:border-[var(--color-accent)]/60 transition-all duration-200">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-3">
           Time Saved to Financial Independence
         </p>
-        <p className="font-serif text-5xl text-primary leading-tight mb-3">
+        <p className="font-serif text-5xl text-[var(--color-text-primary)] leading-tight mb-3">
           {savedYearsDisplay > 0 ? (
             <>{savedYearsDisplay} {savedYearsDisplay === 1 ? "year" : "years"}</>
           ) : (
@@ -359,14 +359,14 @@ export function WindfallImpactCalculator() {
             </>
           )}
         </p>
-        <p className="text-sm text-secondary mb-4">
+        <p className="text-sm text-[var(--color-text-secondary)] mb-4">
           {savedYearsDisplay > 0 || savedMonthsDisplay > 0
             ? "earlier than without the windfall"
             : "You'd reach FI now with this windfall"}
         </p>
-        <button
+        <button type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-5 py-2.5 hover:border-primary/60 hover:bg-primary/10 hover:shadow-md active:scale-95 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-5 py-2.5 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/10 hover:shadow-md active:scale-95 transition-all duration-200"
         >
           {shareCopied ? (
             <>
@@ -394,30 +394,30 @@ export function WindfallImpactCalculator() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="animate-fade-in-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 hover:shadow-lg hover:scale-[1.02] hover:border-primary/30 transition-all duration-200">
-          <p className="text-xs uppercase tracking-wider text-secondary mb-2">Without Windfall</p>
-          <p className="font-serif text-3xl text-secondary leading-tight mb-1">
+        <div className="animate-fade-in-up rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 hover:shadow-lg hover:scale-[1.02] hover:border-[var(--color-primary)]/30 transition-all duration-200">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">Without Windfall</p>
+          <p className="font-serif text-3xl text-[var(--color-text-secondary)] leading-tight mb-1">
             {scenarios.yearsWithout < 0
               ? "Check inputs"
               : scenarios.yearsWithout === 0
               ? "Already FI"
               : `${scenarios.yearsWithout} years`}
           </p>
-          <p className="text-sm text-secondary">to reach {formatCurrency(scenarios.fiNumber)}</p>
+          <p className="text-sm text-[var(--color-text-secondary)]">to reach {formatCurrency(scenarios.fiNumber)}</p>
         </div>
 
-        <div className="animate-fade-in-up rounded-2xl border-2 border-accent/40 bg-gradient-to-br from-accent/8 to-accent/3 p-5 hover:shadow-xl hover:scale-[1.02] hover:border-accent/60 transition-all duration-200">
-          <p className="text-xs uppercase tracking-wider text-primary mb-2">
+        <div className="animate-fade-in-up rounded-2xl border-2 border-[var(--color-accent)]/40 bg-gradient-to-br from-[var(--color-accent)]/8 to-[var(--color-accent)]/3 p-5 hover:shadow-xl hover:scale-[1.02] hover:border-[var(--color-accent)]/60 transition-all duration-200">
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-2">
             With {formatCurrency(inputs.windfallAmount)}
           </p>
-          <p className="font-serif text-3xl text-primary leading-tight mb-1">
+          <p className="font-serif text-3xl text-[var(--color-text-primary)] leading-tight mb-1">
             {yearsWith < 0
               ? "Check inputs"
               : yearsWith === 0
               ? "Already FI"
               : `${yearsWith} years`}
           </p>
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-[var(--color-text-secondary)]">
             using "{ACTION_OPTIONS.find((o) => o.value === inputs.action)?.label}"
           </p>
         </div>
@@ -432,27 +432,27 @@ export function WindfallImpactCalculator() {
 
       {/* Section divider with gradient line */}
       <div className="relative flex items-center gap-4 py-2">
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent" />
-        <div className="w-2 h-2 rounded-full bg-accent/40" />
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent" />
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)]/20 to-transparent" />
+        <div className="w-2 h-2 rounded-full bg-[var(--color-accent)]/40" />
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)]/20 to-transparent" />
       </div>
 
       {/* -- Scenario comparison table -- */}
-      <div className="animate-fade-in-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 hover:shadow-lg hover:border-primary/30 transition-all duration-200">
+      <div className="animate-fade-in-up rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-6 hover:shadow-lg hover:border-[var(--color-primary)]/30 transition-all duration-200">
         <div className="flex items-center gap-2 mb-4">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-[var(--color-text-primary)] flex-shrink-0">
             <path d="M3 14v-7l4-2 4 2 4-2v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
             <circle cx="17" cy="6" r="2" fill="currentColor"/>
           </svg>
-          <h3 className="font-serif text-xl text-primary">Scenario Comparison</h3>
+          <h3 className="font-serif text-xl text-[var(--color-text-primary)]">Scenario Comparison</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-primary/10">
-                <th className="text-left py-3 pr-4 font-medium text-primary">Strategy</th>
-                <th className="text-center py-3 px-4 font-medium text-primary">Years to FI</th>
-                <th className="text-right py-3 pl-4 font-medium text-primary">
+              <tr className="border-b border-[var(--color-primary)]/10">
+                <th className="text-left py-3 pr-4 font-medium text-[var(--color-text-primary)]">Strategy</th>
+                <th className="text-center py-3 px-4 font-medium text-[var(--color-text-primary)]">Years to FI</th>
+                <th className="text-right py-3 pl-4 font-medium text-[var(--color-text-primary)]">
                   Portfolio at Year {inputs.yearsToRetirement}
                 </th>
               </tr>
@@ -465,31 +465,31 @@ export function WindfallImpactCalculator() {
                 return (
                   <tr
                     key={opt.action}
-                    className={`border-b border-primary/5 transition-colors hover:bg-primary/5 ${isSelected ? "bg-primary/5" : ""}`}
+                    className={`border-b border-[var(--color-primary)]/5 transition-colors hover:bg-[var(--color-primary)]/5 ${isSelected ? "bg-[var(--color-primary)]/5" : ""}`}
                   >
                     <td className="py-3.5 pr-4">
                       <div className="flex items-center gap-2">
                         {isSelected && (
-                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-label="Selected" className="text-accent flex-shrink-0">
+                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-label="Selected" className="text-[var(--color-accent)] flex-shrink-0">
                             <path d="M2 7l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         )}
-                        <span className={isSelected ? "font-semibold text-primary" : "text-primary"}>
+                        <span className={isSelected ? "font-semibold text-[var(--color-text-primary)]" : "text-[var(--color-text-primary)]"}>
                           {opt.label}
                         </span>
                         {isBest && (
-                          <span className="text-xs bg-accent/20 text-accent px-2 py-0.5 rounded-full font-medium">
+                          <span className="text-xs bg-[var(--color-accent)]/20 text-[var(--color-accent)] px-2 py-0.5 rounded-full font-medium">
                             Best
                           </span>
                         )}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-center">
-                      <span className={isBest ? "font-semibold text-accent" : "text-primary"}>
+                      <span className={isBest ? "font-semibold text-[var(--color-accent)]" : "text-[var(--color-text-primary)]"}>
                         {opt.years < 0 ? "Adjust inputs" : opt.years === 0 ? "Already FI" : `${opt.years} yrs`}
                       </span>
                     </td>
-                    <td className="py-3.5 pl-4 text-right font-medium text-primary tabular-nums">
+                    <td className="py-3.5 pl-4 text-right font-medium text-[var(--color-text-primary)] tabular-nums">
                       {opt.years < 0 ? "—" : formatCurrency(balance)}
                     </td>
                   </tr>
@@ -498,22 +498,22 @@ export function WindfallImpactCalculator() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-secondary mt-3">
+        <p className="text-xs text-[var(--color-text-secondary)] mt-3">
           * Portfolio value shown at year {inputs.yearsToRetirement} with annual contributions of{" "}
           {formatCurrency(scenarios.annualSavings)}/yr.
         </p>
       </div>
 
       {/* -- What your windfall becomes -- */}
-      <div className="animate-fade-in-up rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 hover:shadow-lg hover:border-primary/30 transition-all duration-200">
+      <div className="animate-fade-in-up rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-6 hover:shadow-lg hover:border-[var(--color-primary)]/30 transition-all duration-200">
         <div className="flex items-center gap-2 mb-4">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-primary flex-shrink-0">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-[var(--color-text-primary)] flex-shrink-0">
             <path d="M10 18s-7-5.5-7-10a7 7 0 0114 0 7 7 0 01-7 10z" stroke="currentColor" strokeWidth="1.5" fill="none"/>
             <circle cx="10" cy="8" r="3" stroke="currentColor" strokeWidth="1.5"/>
           </svg>
-          <h3 className="font-serif text-xl text-primary">What Your Windfall Becomes</h3>
+          <h3 className="font-serif text-xl text-[var(--color-text-primary)]">What Your Windfall Becomes</h3>
         </div>
-        <p className="text-sm text-secondary mb-5">
+        <p className="text-sm text-[var(--color-text-secondary)] mb-5">
           Your {formatCurrency(inputs.windfallAmount)} grows over {inputs.yearsToRetirement} years
           at {inputs.annualReturn}% annual return:
         </p>
@@ -529,17 +529,17 @@ export function WindfallImpactCalculator() {
                 key={opt.action}
                 className={`rounded-xl p-4 border transition-all duration-200 hover:shadow-md hover:scale-105 ${
                   isSelected
-                    ? "border-accent/40 bg-gradient-to-br from-accent/10 to-accent/5"
+                    ? "border-[var(--color-accent)]/40 bg-gradient-to-br from-[var(--color-accent)]/10 to-[var(--color-accent)]/5"
                     : isBest
-                    ? "border-accent/20 bg-gradient-to-br from-accent/8 to-accent/3"
-                    : "border-primary/10 bg-surface hover:border-primary/20"
+                    ? "border-[var(--color-accent)]/20 bg-gradient-to-br from-[var(--color-accent)]/8 to-[var(--color-accent)]/3"
+                    : "border-[var(--color-primary)]/10 bg-[var(--color-surface)] hover:border-[var(--color-primary)]/20"
                 }`}
               >
-                <p className="text-xs text-secondary mb-1">{opt.label}</p>
-                <p className="font-serif text-2xl text-primary leading-tight mb-1">
+                <p className="text-xs text-[var(--color-text-secondary)] mb-1">{opt.label}</p>
+                <p className="font-serif text-2xl text-[var(--color-text-primary)] leading-tight mb-1">
                   {formatCurrency(grownAmt)}
                 </p>
-                <p className="text-xs text-secondary">on {formatCurrency(investedAmt)} invested</p>
+                <p className="text-xs text-[var(--color-text-secondary)]">on {formatCurrency(investedAmt)} invested</p>
               </div>
             );
           })}
@@ -548,8 +548,8 @@ export function WindfallImpactCalculator() {
 
       {/* -- Emotional note card -- */}
       {(savedYearsDisplay > 0 || savedMonthsDisplay > 0) ? (
-        <div className="animate-fade-in-up rounded-2xl border-2 border-accent/30 bg-gradient-to-br from-accent/8 to-accent/3 p-6 text-center hover:shadow-lg hover:scale-[1.01] hover:border-accent/50 transition-all duration-200">
-          <p className="font-serif text-xl text-primary leading-snug">
+        <div className="animate-fade-in-up rounded-2xl border-2 border-[var(--color-accent)]/30 bg-gradient-to-br from-[var(--color-accent)]/8 to-[var(--color-accent)]/3 p-6 text-center hover:shadow-lg hover:scale-[1.01] hover:border-[var(--color-accent)]/50 transition-all duration-200">
+          <p className="font-serif text-xl text-[var(--color-text-primary)] leading-snug">
             A {formatCurrency(inputs.windfallAmount)} windfall saved{" "}
             {savedYearsDisplay > 0
               ? `${savedYearsDisplay} ${savedYearsDisplay === 1 ? "year" : "years"}${savedMonthsDisplay > 0 ? ` ${savedMonthsDisplay} months` : ""}`
@@ -558,8 +558,8 @@ export function WindfallImpactCalculator() {
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 text-center hover:shadow-md transition-all duration-200">
-          <p className="text-sm text-secondary">
+        <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-6 text-center hover:shadow-md transition-all duration-200">
+          <p className="text-sm text-[var(--color-text-secondary)]">
             With your current trajectory, this windfall may already put you at financial
             independence — or very close.
           </p>

@@ -7,14 +7,14 @@ import { InputField } from "@/components/ui/InputField";
 import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
-import { ISA_LIMITS, SAVINGS_ACCOUNT_TYPES } from "@/lib/uk-tax-data";
+import { ISA_LIMITS, SAVINGS_ACCOUNT_TYPES, LISA_RATES } from "@/lib/uk-tax-data";
 import { validateCurrency } from "@/lib/validation";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import dynamic from "next/dynamic";
 
 const LazyIsaChart = dynamic(
   () => import("./charts/IsaGrowthChart").then((m) => m.IsaGrowthChart),
-  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> }
+  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-[var(--color-primary)]/5" /> }
 );
 
 interface IsaTypeConfig {
@@ -30,7 +30,6 @@ const ISA_TYPES: IsaTypeConfig[] = [
   { id: "lifetime", label: "Lifetime ISA (LISA)", annualLimit: ISA_LIMITS.lifetime, typicalRate: SAVINGS_ACCOUNT_TYPES.find(a => a.id === "lisa")?.typicalRate ?? 4.25 },
 ];
 
-const LISA_BONUS_RATE = 0.25;
 const LISA_MAX_ANNUAL_CONTRIBUTION = ISA_LIMITS.lifetime;
 
 type IsaTypeId = "stocks" | "cash" | "lifetime";
@@ -95,7 +94,7 @@ function generateAnnualSummaryCSV(
 
     let lisaBonusFV = 0;
     if (isLifetime && annualContribsForLISA > 0) {
-      const lisaBonusMonthlyYr = annualContribsForLISA * LISA_BONUS_RATE / 12;
+      const lisaBonusMonthlyYr = annualContribsForLISA * LISA_RATES.bonusRate / 12;
       lisaBonusFV = rYr > 0
         ? lisaBonusMonthlyYr * ((Math.pow(1 + rYr, nYr) - 1) / rYr)
         : lisaBonusMonthlyYr * nYr;
@@ -160,7 +159,7 @@ export function UkIsaCalculator() {
     const r = typicalRate / 100 / 12;
     const n = years * 12;
     const annualContribsForLISA = Math.min(monthlyCapped * 12, LISA_MAX_ANNUAL_CONTRIBUTION);
-    const lisaBonusMonthly = annualContribsForLISA * LISA_BONUS_RATE / 12;
+    const lisaBonusMonthly = annualContribsForLISA * LISA_RATES.bonusRate / 12;
     if (lisaBonusMonthly <= 0 || r <= 0) return lisaBonusMonthly * n;
     return lisaBonusMonthly * ((Math.pow(1 + r, n) - 1) / r);
   }, [isaType, monthlyCapped, typicalRate, years]);
@@ -179,7 +178,7 @@ export function UkIsaCalculator() {
       const contribs = lumpSum + monthlyCapped * nYr;
 
       const annualContribsForLISA = Math.min(monthlyCapped * 12, LISA_MAX_ANNUAL_CONTRIBUTION);
-      const lisaBonusMonthlyYr = annualContribsForLISA * LISA_BONUS_RATE / 12;
+      const lisaBonusMonthlyYr = annualContribsForLISA * LISA_RATES.bonusRate / 12;
       const lisaBonusFV = lisaBonusMonthlyYr > 0 && rYr > 0
         ? lisaBonusMonthlyYr * ((Math.pow(1 + rYr, nYr) - 1) / rYr)
         : lisaBonusMonthlyYr * nYr;
@@ -217,7 +216,7 @@ export function UkIsaCalculator() {
     const baseVal = lumpFV + monthlyFV;
     const annualContribsForLISA = Math.min(monthlyCapped * 12, LISA_MAX_ANNUAL_CONTRIBUTION);
     const lisaBonusFV = isaType === "lifetime"
-      ? (annualContribsForLISA * LISA_BONUS_RATE / 12) * ((Math.pow(1 + rYr, nYr) - 1) / rYr)
+      ? (annualContribsForLISA * LISA_RATES.bonusRate / 12) * ((Math.pow(1 + rYr, nYr) - 1) / rYr)
       : 0;
     return { years: yr, value: isaType === "lifetime" ? baseVal + lisaBonusFV : baseVal };
   });
@@ -227,11 +226,11 @@ export function UkIsaCalculator() {
   return (
     <>
       <CalculatorActions calculatorName="ISA Growth" resultsSummary={resultsSummary} />
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-emerald-500/10 border border-primary/15 p-6">
-        <div className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-success/10 rounded-full blur-2xl" />
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-emerald)]/10 border border-[var(--color-primary)]/15 p-6">
+        <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-primary)]/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-success)]/10 rounded-full blur-2xl" />
         <div className="relative flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-emerald)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
             <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
               <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
@@ -239,8 +238,8 @@ export function UkIsaCalculator() {
             </svg>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-primary">ISA Growth Calculator</h2>
-            <p className="text-sm text-secondary mt-0.5">Project your ISA savings with compound growth over time</p>
+            <h2 className="text-xl font-bold text-[var(--color-text-primary)]">ISA Growth Calculator</h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">Project your ISA savings with compound growth over time</p>
           </div>
         </div>
       </div>
@@ -248,12 +247,12 @@ export function UkIsaCalculator() {
       <CalculatorShell
         header={
           <div className="flex items-center gap-2">
-            <svg className="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="w-5 h-5 text-[var(--color-text-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
               <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
               <line x1="12" y1="22.08" x2="12" y2="12"/>
             </svg>
-            <p className="text-xs uppercase tracking-wider text-primary font-medium">ISA Configuration</p>
+            <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">ISA Configuration</p>
           </div>
         }
         left={
@@ -290,7 +289,7 @@ export function UkIsaCalculator() {
               min={0}
               max={annualLimit / 12}
               step={10}
-              formatValue={(v) => `£${v}/month`}
+              formatValue={(v) => `${formatGBP(v)}/month`}
               helper={`Annual limit: £${annualLimit.toLocaleString()} (${isaConfig.label})`}
             />
 
@@ -301,11 +300,11 @@ export function UkIsaCalculator() {
               min={1}
               max={40}
               step={1}
-              formatValue={(v) => `${v} years`}
+              formatValue={(v) => `${v} year${v !== 1 ? "s" : ""}`}
             />
 
-            <div className="bg-warning/10 border border-warning/40 rounded-card p-4">
-              <p className="text-xs text-warning leading-relaxed">
+            <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/40 rounded-card p-4">
+              <p className="text-xs text-[var(--color-warning)] leading-relaxed">
                 <strong>Note:</strong> Growth rates are illustrative estimates, not guaranteed. Stocks & Shares ISAs can go down as well as up. Past performance is not a reliable indicator of future results.
               </p>
             </div>
@@ -320,70 +319,69 @@ export function UkIsaCalculator() {
               variant="primary"
             />
 
-            <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3">
               <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4 text-[var(--color-text-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="12" y1="1" x2="12" y2="23"/>
                   <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Projection Breakdown</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Projection Breakdown</p>
               </div>
               {projectionBreakdownRows.map(({ label, amount }) => (
-                <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                  <span className="text-sm text-secondary">{label}</span>
-                  <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(amount)}</span>
+                <div key={label} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                  <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(amount)}</span>
                 </div>
               ))}
               {isaType === "lifetime" && (
-                <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                  <span className="text-sm text-secondary">LISA bonus (25%)</span>
-                  <span className="text-sm font-semibold text-success tabular-nums">+{formatGBP(Math.round(lisaBonusFuture))}</span>
+                <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                  <span className="text-sm text-[var(--color-text-secondary)]">LISA bonus (25%)</span>
+                  <span className="text-sm font-semibold text-[var(--color-success)] tabular-nums">+{formatGBP(Math.round(lisaBonusFuture))}</span>
                 </div>
               )}
-              <div className="border-t border-primary/10 pt-3 flex items-start justify-between gap-3">
-                <span className="text-sm font-semibold text-primary">Total</span>
-                <span className="text-sm font-bold text-primary tabular-nums">
+              <div className="border-t border-[var(--color-primary)]/10 pt-3 flex items-start justify-between gap-3">
+                <span className="text-sm font-semibold text-[var(--color-text-primary)]">Total</span>
+                <span className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
                   {formatGBP(Math.round(isaType === "lifetime" ? totalWithBonus : totalFuture))}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
               <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4 text-[var(--color-text-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
                   <polyline points="17 6 23 6 23 12"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Annual Growth at Different Periods</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Annual Growth at Different Periods</p>
               </div>
               {periodRows.map(({ years: yr, value }) => (
-                <div key={yr} className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded transition-colors">
-                  <span className="text-sm text-secondary">{yr} years</span>
-                  <span className="text-sm font-semibold text-primary tabular-nums">{formatGBP(Math.round(value))}</span>
+                <div key={yr} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded transition-colors">
+                  <span className="text-sm text-[var(--color-text-secondary)]">{yr} years</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-primary)] tabular-nums">{formatGBP(Math.round(value))}</span>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-card border border-primary/20 bg-surface p-5">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
               <div className="flex items-center gap-2 mb-3">
-                <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4 text-[var(--color-text-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
                   <polyline points="14 2 14 8 20 8"/>
                   <line x1="12" y1="18" x2="12" y2="12"/>
                   <line x1="9" y1="15" x2="15" y2="15"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Export Summary</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Export Summary</p>
               </div>
-              <p className="text-xs text-secondary mb-3 leading-relaxed">
+              <p className="text-xs text-[var(--color-text-secondary)] mb-3 leading-relaxed">
                 Download a year-by-year breakdown of your ISA projections as a CSV file.
               </p>
-              <button
-                type="button"
+              <button type="button"
                 onClick={() => {
                   const csv = generateAnnualSummaryCSV(30, lumpSum, monthlyCapped, typicalRate, years, isaType);
                   downloadCSV(csv, `isa-projection-${isaType}-${new Date().toISOString().split('T')[0]}.csv`);
                 }}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white text-sm font-medium rounded-xl hover:bg-primary/90 transition-all duration-200 shadow-md hover:shadow-lg"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] text-white text-sm font-medium rounded-xl hover:bg-[var(--color-primary)]/90 transition-all duration-200 shadow-md hover:shadow-lg"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
@@ -398,34 +396,34 @@ export function UkIsaCalculator() {
       />
 
       <div className="flex items-center gap-4">
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-        <span className="text-xs text-secondary/60 uppercase tracking-widest font-medium">Projection</span>
-        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
+        <span className="text-xs text-[var(--color-text-secondary)]/60 uppercase tracking-widest font-medium">Projection</span>
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/20 to-transparent" />
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-br from-surface via-surface to-primary/5 border border-primary/15 p-6 flex flex-col gap-4">
+      <div className="rounded-2xl bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-surface)] to-[var(--color-primary)]/5 border border-[var(--color-primary)]/15 p-6 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-md shadow-primary/20">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary)]/80 flex items-center justify-center shadow-md shadow-[var(--color-primary)]/20">
               <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="18" y1="20" x2="18" y2="10"/>
                 <line x1="12" y1="20" x2="12" y2="4"/>
                 <line x1="6" y1="20" x2="6" y2="14"/>
               </svg>
             </div>
-            <p className="text-sm font-bold text-primary">Compound Growth Projection</p>
+            <p className="text-sm font-bold text-[var(--color-text-primary)]">Compound Growth Projection</p>
           </div>
           <div className="flex gap-4 text-xs">
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 bg-primary rounded" />
+              <span className="w-3 h-3 bg-[var(--color-primary)] rounded" />
               Current
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 bg-success rounded" />
+              <span className="w-3 h-3 bg-[var(--color-success)] rounded" />
               Double
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 bg-warning rounded" />
+              <span className="w-3 h-3 bg-[var(--color-warning)] rounded" />
               Half
             </span>
           </div>
@@ -433,7 +431,7 @@ export function UkIsaCalculator() {
         <div className="h-72">
           <LazyIsaChart data={projectionData} />
         </div>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Comparison showing how different contribution amounts affect your ISA growth over {years} years at {typicalRate}% annual growth.
         </p>
       </div>

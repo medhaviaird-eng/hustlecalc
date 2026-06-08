@@ -26,20 +26,20 @@ export default function FireMovementGuidePage() {
     <main className="max-w-[720px] mx-auto px-6 py-12">
       {/* Breadcrumb */}
       <nav className="mb-4" aria-label="Breadcrumb">
-        <ol className="flex items-center gap-2 text-xs text-secondary">
+        <ol className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
           <li>
-            <Link href="/" className="hover:text-primary">
+            <Link href="/" className="hover:text-[var(--color-text-primary)]">
               Home
             </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link href="/guides" className="hover:text-primary">
+            <Link href="/guides" className="hover:text-[var(--color-text-primary)]">
               Guides
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li className="text-primary font-medium" aria-current="page">
+          <li className="text-[var(--color-text-primary)] font-medium" aria-current="page">
             The FIRE Movement Explained
           </li>
         </ol>
@@ -47,18 +47,18 @@ export default function FireMovementGuidePage() {
 
       {/* Article header */}
       <header className="mb-10">
-        <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary uppercase tracking-widest mb-4">
+        <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-[var(--color-text-primary)] uppercase tracking-widest mb-4">
           FIRE &amp; Retirement
         </span>
-        <h1 className="font-serif text-4xl md:text-5xl text-primary leading-tight mb-4">
+        <h1 className="font-serif text-4xl md:text-5xl text-[var(--color-text-primary)] leading-tight mb-4">
           The FIRE Movement Explained
         </h1>
-        <p className="text-secondary text-lg leading-relaxed mb-6">
+        <p className="text-[var(--color-text-secondary)] text-lg leading-relaxed mb-6">
           Financial Independence, Retire Early. Three words that have mobilised a generation of
           twenty- and thirty-somethings to rethink what money is actually for — and whether
           working until 65 is a plan, or just a default.
         </p>
-        <div className="flex items-center gap-3 text-sm text-secondary">
+        <div className="flex items-center gap-3 text-sm text-[var(--color-text-secondary)]">
           <span>By GrindStack</span>
           <span aria-hidden="true">·</span>
           <time dateTime="2026-05-06">May 6, 2026</time>
@@ -70,10 +70,10 @@ export default function FireMovementGuidePage() {
       {/* ── Introduction ── */}
       <article className="space-y-8">
         <section aria-labelledby="intro-heading">
-          <h2 id="intro-heading" className="font-serif text-2xl text-primary mb-4">
+          <h2 id="intro-heading" className="font-serif text-2xl text-[var(--color-text-primary)] mb-4">
             What Is FIRE — and Why Does It Resonate?
           </h2>
-          <p className="text-secondary leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-4">
             FIRE is not a get-rich-quick scheme. It is a framework — a way of thinking about
             income, spending, and time that treats financial independence as the primary goal of
             personal finance. The premise is straightforward: if you save and invest aggressively
@@ -81,7 +81,7 @@ export default function FireMovementGuidePage() {
             its returns cover your living expenses permanently. At that point, you are financially
             independent. You can keep working if you want to — but you no longer have to.
           </p>
-          <p className="text-secondary leading-relaxed">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed">
             The movement took off in the 2010s, propelled by bloggers like Mr. Money Mustache,
             JL Collins, and the Mad Fientist — ordinary people who tracked their journey to
             FI and shared their spreadsheets. The appeal cuts across income levels: a six-figure
@@ -93,19 +93,19 @@ export default function FireMovementGuidePage() {
         </section>
 
         {/* Inline CTA after intro */}
-        <div className="bg-primary/5 border border-primary/20 rounded-card p-6 flex items-center justify-between gap-4 flex-wrap">
+        <div className="bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-6 flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <p className="font-semibold text-primary text-sm mb-1">
+            <p className="font-semibold text-[var(--color-text-primary)] text-sm mb-1">
               Ready to find your FIRE number?
             </p>
-            <p className="text-secondary text-sm leading-relaxed">
+            <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed">
               Skip the manual calculations. Enter your numbers once and get your FI target,
               years-to-FI projection, and portfolio recommendation.
             </p>
           </div>
           <Link
             href="/tools/fire-calculator"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-primary text-white text-sm font-semibold no-underline transition-colors hover:bg-primary/90 flex-shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-[var(--color-primary)] text-white text-sm font-semibold no-underline transition-colors hover:bg-[var(--color-primary)]/90 flex-shrink-0"
           >
             Open FIRE Calculator
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -122,39 +122,39 @@ export default function FireMovementGuidePage() {
 
         {/* ── What is the FIRE Number ── */}
         <section aria-labelledby="fire-number-heading">
-          <h2 id="fire-number-heading" className="font-serif text-2xl text-primary mb-4">
+          <h2 id="fire-number-heading" className="font-serif text-2xl text-[var(--color-text-primary)] mb-4">
             What Is the FIRE Number?
           </h2>
-          <p className="text-secondary leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-4">
             Your FIRE number is the amount of investable assets you need to be financially
             independent. It is the denominator that drives everything else in the calculation.
-            The most widely used method for deriving it is the <strong className="text-primary">
+            The most widely used method for deriving it is the <strong className="text-[var(--color-text-primary)]">
             4% safe withdrawal rate rule</strong>, which comes from a landmark 1998 study by
             financial planner William Bengen. He found that a portfolio of 50% stocks and 50%
             bonds, withdrawing 4% in year one and adjusting for inflation each year after, had
             never run out of money over any 30-year period in US market history.
           </p>
-          <p className="text-secondary leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-4">
             The 4% rule gives us a simple formula:
           </p>
-          <div className="bg-surface border border-primary/20 rounded-card p-5 text-center mb-4">
-            <p className="font-serif text-2xl text-primary mb-1">
+          <div className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card p-5 text-center mb-4">
+            <p className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">
               FIRE Number = Annual Expenses × 25
             </p>
-            <p className="text-xs text-secondary mt-2">
+            <p className="text-xs text-[var(--color-text-secondary)] mt-2">
               Based on the 4% safe withdrawal rate (1 ÷ 0.04 = 25)
             </p>
           </div>
-          <p className="text-secondary leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-4">
             For a person spending {formatCurrency(EXAMPLE_EXPENSES)} per year, their FIRE number
             is {formatCurrency(EXAMPLE_FI_NUMBER)}. At that size, a 4% withdrawal from their portfolio
             covers their {formatCurrency(EXAMPLE_EXPENSES)} in annual expenses, and they never need
             to touch the principal — it continues generating returns that sustain them indefinitely.
           </p>
-          <h3 className="font-serif text-xl text-primary mb-3 mt-6">
+          <h3 className="font-serif text-xl text-[var(--color-text-primary)] mb-3 mt-6">
             Why 25x, Not 30x or 20x?
           </h3>
-          <p className="text-secondary leading-relaxed">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed">
             The multiplier is the inverse of the withdrawal rate. 4% is roughly the historical
             safe rate for a 30-year retirement horizon. The Trinity Study, which Bengen&apos;s work
             extends, showed 4% as the highest sustainable rate across all historical periods tested.
@@ -167,10 +167,10 @@ export default function FireMovementGuidePage() {
 
         {/* ── Types of FIRE ── */}
         <section aria-labelledby="types-heading">
-          <h2 id="types-heading" className="font-serif text-2xl text-primary mb-4">
+          <h2 id="types-heading" className="font-serif text-2xl text-[var(--color-text-primary)] mb-4">
             The Five Flavours of FIRE
           </h2>
-          <p className="text-secondary leading-relaxed mb-6">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-6">
             FIRE is not a monolith. The community has evolved distinct variants to accommodate
             different income levels, risk tolerances, and lifestyle preferences. The right
             version for you depends on how much you spend, how much you earn, and what you
@@ -216,16 +216,16 @@ export default function FireMovementGuidePage() {
           ].map((item) => (
             <div
               key={item.title}
-              className="bg-surface border border-primary/20 rounded-card p-5 mb-4"
+              className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card p-5 mb-4"
             >
-              <h3 className="font-serif text-lg text-primary mb-1">{item.title}</h3>
-              <p className="text-xs font-mono text-accent mb-3 font-medium">
+              <h3 className="font-serif text-lg text-[var(--color-text-primary)] mb-1">{item.title}</h3>
+              <p className="text-xs font-mono text-[var(--color-accent)] mb-3 font-medium">
                 {item.formula}
               </p>
-              <p className="text-sm text-secondary leading-relaxed mb-3">
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-3">
                 {item.description}
               </p>
-              <p className="text-xs text-primary font-medium italic">
+              <p className="text-xs text-[var(--color-text-primary)] font-medium italic">
                 {item.ideal}
               </p>
             </div>
@@ -233,17 +233,17 @@ export default function FireMovementGuidePage() {
         </section>
 
         {/* CTA for FIRE Calculator — after types section */}
-        <div className="bg-accent/5 border border-accent/30 rounded-card p-6">
-          <p className="font-semibold text-primary text-sm mb-2">
+        <div className="bg-[var(--color-accent)]/5 border border-[var(--color-accent)]/30 rounded-card p-6">
+          <p className="font-semibold text-[var(--color-text-primary)] text-sm mb-2">
             Calculate your personalised FIRE number now
           </p>
-          <p className="text-secondary text-sm leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed mb-4">
             Enter your income, expenses, and savings to get your exact FI target, years-to-FI
             projection, savings rate signal, and recommended portfolio — all in under 60 seconds.
           </p>
           <Link
             href="/tools/fire-calculator"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-primary text-white text-sm font-semibold no-underline transition-colors hover:bg-primary/90"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-[var(--color-primary)] text-white text-sm font-semibold no-underline transition-colors hover:bg-[var(--color-primary)]/90"
           >
             Try the FIRE Calculator
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -260,10 +260,10 @@ export default function FireMovementGuidePage() {
 
         {/* ── How to Calculate ── */}
         <section aria-labelledby="calculate-heading">
-          <h2 id="calculate-heading" className="font-serif text-2xl text-primary mb-4">
+          <h2 id="calculate-heading" className="font-serif text-2xl text-[var(--color-text-primary)] mb-4">
             How to Calculate Your FIRE Number
           </h2>
-          <p className="text-secondary leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-4">
             The calculation is a three-step process that most people overcomplicate. Here is the
             version you can do in a spreadsheet or on the back of an envelope.
           </p>
@@ -287,14 +287,14 @@ export default function FireMovementGuidePage() {
             ].map(({ step, title, body }) => (
               <li
                 key={step}
-                className="flex gap-4 bg-surface border border-primary/20 rounded-card p-4"
+                className="flex gap-4 bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card p-4"
               >
-                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">
+                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-sm font-bold flex items-center justify-center">
                   {step}
                 </span>
                 <div>
-                  <p className="font-semibold text-primary mb-1">{title}</p>
-                  <p className="text-sm text-secondary leading-relaxed">{body}</p>
+                  <p className="font-semibold text-[var(--color-text-primary)] mb-1">{title}</p>
+                  <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{body}</p>
                 </div>
               </li>
             ))}
@@ -303,10 +303,10 @@ export default function FireMovementGuidePage() {
 
         {/* ── Is FIRE realistic ── */}
         <section aria-labelledby="realistic-heading">
-          <h2 id="realistic-heading" className="font-serif text-2xl text-primary mb-4">
+          <h2 id="realistic-heading" className="font-serif text-2xl text-[var(--color-text-primary)] mb-4">
             Is FIRE Realistic for You?
           </h2>
-          <p className="text-secondary leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-4">
             The honest answer is: it depends. FIRE is more achievable for some people than others,
             and the variables that matter most are not what most personal finance advice emphasises.
             Here is an honest accounting of the key factors.
@@ -340,55 +340,55 @@ export default function FireMovementGuidePage() {
           ].map(({ title, body }) => (
             <div
               key={title}
-              className="border-l-4 border-l-primary/40 pl-4 py-1"
+              className="border-l-4 border-l-[var(--color-primary)]/40 pl-4 py-1"
             >
-              <p className="font-semibold text-primary mb-2">{title}</p>
-              <p className="text-sm text-secondary leading-relaxed">{body}</p>
+              <p className="font-semibold text-[var(--color-text-primary)] mb-2">{title}</p>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{body}</p>
             </div>
           ))}
         </section>
 
         {/* ── The Math ── */}
         <section aria-labelledby="math-heading">
-          <h2 id="math-heading" className="font-serif text-2xl text-primary mb-4">
+          <h2 id="math-heading" className="font-serif text-2xl text-[var(--color-text-primary)] mb-4">
             The Math Behind Early Retirement
           </h2>
-          <p className="text-secondary leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-4">
             The reason FIRE works — and the reason it is achievable for ordinary people earning
             ordinary salaries — comes down to the mathematics of compound growth. Understanding this
             math does not require a finance degree. It requires understanding one concept: returns
             on returns.
           </p>
-          <p className="text-secondary leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-4">
             When you invest money, you earn a return on your principal. But you also earn a return
             on your previous returns. Over long time periods, this effect is enormous. A dollar
             invested at 7% annual return becomes $7.61 after 30 years, without adding another cent.
             This is why the FIRE community is so focused on the accumulation phase: every dollar
             invested early has decades to compound, and those decades are irreplaceable.
           </p>
-          <div className="bg-surface border border-primary/20 rounded-card p-5 mb-4">
-            <p className="text-xs font-semibold uppercase tracking-widest text-secondary mb-3">
+          <div className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card p-5 mb-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-secondary)] mb-3">
               The compound growth formula
             </p>
-            <p className="font-mono text-primary text-lg text-center mb-2">
+            <p className="font-mono text-[var(--color-text-primary)] text-lg text-center mb-2">
               FV = PV × (1 + r)<sup>n</sup> + PMT × [((1 + r)<sup>n</sup> − 1) / r]
             </p>
-            <div className="grid grid-cols-2 gap-2 text-xs text-secondary mt-4">
-              <p><span className="font-semibold text-primary">FV</span> = Future Value</p>
-              <p><span className="font-semibold text-primary">PV</span> = Present Value (start)</p>
-              <p><span className="font-semibold text-primary">r</span> = Annual return rate</p>
-              <p><span className="font-semibold text-primary">PMT</span> = Monthly contribution</p>
-              <p><span className="font-semibold text-primary">n</span> = Number of years</p>
+            <div className="grid grid-cols-2 gap-2 text-xs text-[var(--color-text-secondary)] mt-4">
+              <p><span className="font-semibold text-[var(--color-text-primary)]">FV</span> = Future Value</p>
+              <p><span className="font-semibold text-[var(--color-text-primary)]">PV</span> = Present Value (start)</p>
+              <p><span className="font-semibold text-[var(--color-text-primary)]">r</span> = Annual return rate</p>
+              <p><span className="font-semibold text-[var(--color-text-primary)]">PMT</span> = Monthly contribution</p>
+              <p><span className="font-semibold text-[var(--color-text-primary)]">n</span> = Number of years</p>
             </div>
           </div>
-          <p className="text-secondary leading-relaxed mb-4">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed mb-4">
             The FIRE Calculator uses this formula to simulate your portfolio year-by-year,
             adding your monthly contributions and investment returns, until your balance reaches
             your FIRE number. The visual comparison table shows three portfolio allocations —
             conservative (40/60 stocks/bonds), your recommended personalised profile, and
             aggressive (85/15 stocks/bonds) — projected over 10, 20, and 30 years.
           </p>
-          <p className="text-secondary leading-relaxed">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed">
             Notice how a single percentage point in annual return makes a significant difference
             over 30 years, but monthly contribution consistency matters more in the first 15
             years. This is the insight that drives the FIRE community&apos;s obsession with savings
@@ -400,16 +400,16 @@ export default function FireMovementGuidePage() {
         </section>
 
         {/* Final CTA */}
-        <div className="bg-primary/5 border border-primary/20 rounded-card p-6 mt-4">
-          <p className="font-serif text-xl text-primary mb-2">Ready to run your numbers?</p>
-          <p className="text-secondary text-sm leading-relaxed mb-4">
+        <div className="bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-6 mt-4">
+          <p className="font-serif text-xl text-[var(--color-text-primary)] mb-2">Ready to run your numbers?</p>
+          <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed mb-4">
             The FIRE Calculator gives you your personalised FI number, years-to-FI projection,
             portfolio recommendation, and a comparison of three investment strategies — in
             under a minute.
           </p>
           <Link
             href="/tools/fire-calculator"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] bg-primary text-white text-sm font-semibold no-underline transition-colors hover:bg-primary/90"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] bg-[var(--color-primary)] text-white text-sm font-semibold no-underline transition-colors hover:bg-[var(--color-primary)]/90"
           >
             Open FIRE Calculator
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">

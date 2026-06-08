@@ -104,7 +104,7 @@ const categories = [
       { name: "Child Benefit Calculator", slug: "child-benefit-calculator", desc: "Calculate child benefit amounts and impact on your household income" },
       { name: "Tax Credit Checker", slug: "tax-credit-checker", desc: "Working Tax Credit and Child Tax Credit estimates" },
       { name: "Marriage Allowance Calculator", slug: "marriage-allowance-calculator", desc: "Transfer £1,260 of PA between spouses — who benefits?" },
-      { name: "Maternity Pay Calculator", slug: "maternity-pay-calculator", desc: "SMP: 6 weeks at 90% + 33 weeks at £184.03/week" },
+      { name: "Maternity Pay Calculator", slug: "maternity-pay-calculator", desc: "SMP: 6 weeks at 90% + 33 weeks at £194.32/week" },
       { name: "Childcare Cost Calculator", slug: "childcare-cost-calculator", desc: "Tax-free childcare, 30 hours, and nursery costs" },
     ],
   },
@@ -137,22 +137,22 @@ export default function UkHubPage() {
     <main className="max-w-[1400px] mx-auto px-6 py-12">
       {/* UK badge */}
       <div className="mb-4">
-        <span className="text-xs font-medium uppercase tracking-widest text-secondary">
+        <span className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-secondary)]">
           🇬🇧 United Kingdom
         </span>
       </div>
 
-      <h1 className="font-serif text-4xl text-primary mb-4 leading-tight">
+      <h1 className="font-serif text-4xl text-[var(--color-text-primary)] mb-4 leading-tight">
         UK Calculators
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-12">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-12">
         Accurate UK salary, tax, and financial calculators — built for the UK tax system. No guessing, no US-centric assumptions. See exactly what hits your bank account each month.
       </p>
 
       {/* UK-specific disclaimer */}
-      <div className="bg-surface border border-primary/20 rounded-card p-4 mb-12 max-w-2xl">
-        <p className="text-sm text-secondary leading-relaxed">
-          <strong className="text-primary">UK tax year 2024–25:</strong> England, Scotland, Wales, and Northern Ireland have different income tax bands. These calculators default to England & Wales. Select your country in each calculator for accurate results.
+      <div className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-card p-4 mb-12 max-w-2xl">
+        <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+          <strong className="text-[var(--color-primary)]">UK tax year 2026–27:</strong> England, Scotland, Wales, and Northern Ireland have different income tax bands. These calculators default to England & Wales. Select your country in each calculator for accurate results.
         </p>
       </div>
 
@@ -160,7 +160,7 @@ export default function UkHubPage() {
       <div className="flex flex-col gap-6 md:gap-12">
         {categories.map((category) => (
           <section key={category.name}>
-            <h2 className="font-serif text-2xl text-primary mb-5 flex items-center gap-2">
+            <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-5 flex items-center gap-2">
               <span>{category.emoji}</span>
               {category.name}
             </h2>
@@ -169,14 +169,14 @@ export default function UkHubPage() {
                 <Link
                   key={tool.slug}
                   href={`/tools/uk/${tool.slug}`}
-                  className="group block bg-surface rounded-card border border-primary/20 p-5 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+                  className="group block bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-5 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
                 >
                   <div className="flex items-start justify-between gap-3 mb-1.5">
-                    <h3 className="font-sans font-semibold text-base text-primary leading-snug">
+                    <h3 className="font-sans font-semibold text-base text-[var(--color-text-primary)] leading-snug">
                       {tool.name}
                     </h3>
                     <svg
-                      className="flex-shrink-0 mt-0.5 text-secondary group-hover:text-primary transition-colors"
+                      className="flex-shrink-0 mt-0.5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors"
                       width="16"
                       height="16"
                       viewBox="0 0 16 16"
@@ -192,7 +192,7 @@ export default function UkHubPage() {
                       />
                     </svg>
                   </div>
-                  <p className="text-xs text-secondary leading-relaxed">{tool.desc}</p>
+                  <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">{tool.desc}</p>
                 </Link>
               ))}
             </div>
@@ -201,9 +201,9 @@ export default function UkHubPage() {
       </div>
 
       {/* Coming soon teaser */}
-      <div className="mt-16 bg-primary/5 border border-primary/20 rounded-card p-6 text-center">
-        <p className="text-sm text-primary font-medium mb-1">More UK calculators coming</p>
-        <p className="text-xs text-secondary">
+      <div className="mt-16 bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-6 text-center">
+        <p className="text-sm text-[var(--color-primary)] font-medium mb-1">More UK calculators coming</p>
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Mortgage overpayment, pension drawdown, child benefit taper, and more — all built into the same clean interface.
         </p>
       </div>

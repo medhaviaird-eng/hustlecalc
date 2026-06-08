@@ -8,7 +8,7 @@ import { SliderInput } from "@/components/ui/SliderInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { formatGBP } from "@/lib/uk-tax-engine";
 import { validateCurrency } from "@/lib/validation";
-import { CGT_RATES } from "@/lib/uk-tax-data";
+import { CGT_RATES, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
 import { CalculatorActions } from "@/components/CalculatorActions";
 
 const ASSET_TYPE_OPTIONS = [
@@ -20,9 +20,9 @@ const ASSET_TYPE_OPTIONS = [
 ];
 
 const INCOME_TAX_BAND_OPTIONS = [
-  { value: "basic", label: "Basic rate (20%)" },
-  { value: "higher", label: "Higher rate (40%)" },
-  { value: "additional", label: "Additional rate (45%)" },
+  { value: "basic", label: `Basic rate (${(UK_INCOME_TAX_BANDS.basicRate.rate * 100).toFixed(0)}%)` },
+  { value: "higher", label: `Higher rate (${(UK_INCOME_TAX_BANDS.higherRate.rate * 100).toFixed(0)}%)` },
+  { value: "additional", label: `Additional rate (${(UK_INCOME_TAX_BANDS.additionalRate.rate * 100).toFixed(0)}%)` },
 ];
 
 const RESIDENCE_RELIEF_OPTIONS = [
@@ -62,7 +62,7 @@ export function UkCapitalGainsTaxCalculator() {
   // Calculate the gain
   const grossGain = Math.max(0, proceeds - cost);
   const prrAmount = residenceRelief === "full" ? grossGain : residenceRelief === "partial" ? Math.min(residenceReliefAmount, grossGain) : 0;
-  const lettingRelief = hasLetPropertyElection ? Math.min(40000, grossGain - prrAmount) : 0;
+  const lettingRelief = hasLetPropertyElection ? Math.min(CGT_RATES.lettingReliefMax, grossGain - prrAmount) : 0;
   const adjustedGain = grossGain - prrAmount - lettingRelief;
 
   // Right-to-buy reduces the cost basis
@@ -73,17 +73,17 @@ export function UkCapitalGainsTaxCalculator() {
   // Losses and exemption
   const currentYearLosses = Math.min(allowableLosses, totalGain);
   const afterLosses = Math.max(0, totalGain - currentYearLosses);
-  const previousYearLossUsed = Math.min(previousYearLosses, Math.min(5000, afterLosses));
+  const previousYearLossUsed = Math.min(previousYearLosses, Math.min(CGT_RATES.previousYearLossCap, afterLosses));
   const afterPrevLosses = Math.max(0, afterLosses - previousYearLossUsed);
   const exemptionUsed = Math.min(annualGainUsed, Math.min(annualExemption, afterPrevLosses));
   const taxableGain = Math.max(0, afterPrevLosses - exemptionUsed);
 
-  // CGT rate
-  const cgtRate = assetType === "business" && claimsBADR ? 0.10
-    : assetType === "property" ? (incomeTaxBand === "basic" ? 0.18 : incomeTaxBand === "higher" ? 0.28 : 0.28)
-    : incomeTaxBand === "basic" ? 0.10
-    : incomeTaxBand === "higher" ? 0.20
-    : 0.24;
+  // CGT rate — uses CGT_RATES from uk-tax-data.ts (2026-27: basic 18%, higher 24%, property +8% surcharge)
+  const cgtRate = assetType === "business" && claimsBADR ? CGT_RATES.badrRate  // BADR rate: 14% from April 2025 (confirmed 2026-27)
+    : assetType === "property" ? (incomeTaxBand === "basic" ? CGT_RATES.basicRate + CGT_RATES.propertyAdditional : CGT_RATES.higherRate + CGT_RATES.propertyAdditional)
+    : incomeTaxBand === "basic" ? CGT_RATES.basicRate
+    : incomeTaxBand === "higher" ? CGT_RATES.higherRate
+    : CGT_RATES.higherRate;
 
   const cgt = taxableGain * cgtRate;
   const netProceeds = proceeds - cgt;
@@ -133,29 +133,29 @@ export function UkCapitalGainsTaxCalculator() {
       <CalculatorActions calculatorName="Capital Gains Tax" resultsSummary={resultsSummary} />
       <CalculatorShell
         header={
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-amber-500/10 border border-primary/15 p-6">
-            <div className="absolute -top-8 -right-8 w-32 h-32 bg-warning/10 rounded-full blur-3xl" />
-            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-            <div className="absolute top-4 right-4 w-2 h-2 bg-warning/30 rounded-full" />
-            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-primary/20 rounded-full" />
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-amber)]/10 border border-[var(--color-primary)]/15 p-6">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-warning)]/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
+            <div className="absolute top-4 right-4 w-2 h-2 bg-[var(--color-warning)]/30 rounded-full" />
+            <div className="absolute bottom-4 right-12 w-1.5 h-1.5 bg-[var(--color-primary)]/20 rounded-full" />
             <div className="relative flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-amber)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
                   <polyline points="16 7 22 7 22 13"/>
                 </svg>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-widest text-secondary mb-1">UK Capital Gains Tax</p>
+                <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">UK Capital Gains Tax</p>
                 <div className="flex items-center gap-2">
-                <h2 className="font-serif text-2xl text-primary">Capital Gains Tax Calculator</h2>
+                <h2 className="font-serif text-2xl text-[var(--color-text-primary)]">Capital Gains Tax Calculator</h2>
                 {isLoading && (
-                  <span className="text-[10px] text-warning bg-warning/10 px-1.5 py-0.5 rounded border border-warning/20 font-medium">
+                  <span className="text-[10px] text-[var(--color-warning)] bg-[var(--color-warning)]/10 px-1.5 py-0.5 rounded border border-[var(--color-warning)]/20 font-medium">
                     syncing
                   </span>
                 )}
               </div>
-                <p className="text-sm text-secondary leading-relaxed">Calculate CGT on asset disposals with reliefs and exemptions</p>
+                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Calculate CGT on asset disposals with reliefs and exemptions</p>
               </div>
             </div>
           </div>
@@ -197,8 +197,8 @@ export function UkCapitalGainsTaxCalculator() {
             />
 
             {assetType === "property" && (
-              <div className="rounded-card border border-primary/20 bg-surface p-5">
-                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-4">Property-Specific Options</p>
+              <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-4">Property-Specific Options</p>
                 <div className="flex flex-col gap-4">
                   <SelectField
                     label="Private Residence Relief"
@@ -222,26 +222,26 @@ export function UkCapitalGainsTaxCalculator() {
 
                   <fieldset className="border-0 p-0 m-0">
                     <legend className="sr-only">Property elections and options</legend>
-                    <div className="flex items-center gap-3 p-3 bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-lg hover:shadow-md hover:border-amber-300 transition-all duration-200">
+                    <div className="flex items-center gap-3 p-3 bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-lg hover:shadow-md hover:border-[var(--color-warning)] transition-all duration-200">
                       <input
                         type="checkbox"
                         id="hasLetPropertyElection"
                         checked={hasLetPropertyElection}
                         onChange={(e) => setHasLetPropertyElection(e.target.checked)}
-                        className="w-4 h-4 rounded border-[var(--color-warning)]/40 text-primary focus:ring-primary"
+                        className="w-4 h-4 rounded border-[var(--color-warning)]/40 text-[var(--color-text-primary)] focus-visible:ring-[var(--color-primary)]"
                       />
                       <label htmlFor="hasLetPropertyElection" className="text-sm text-[var(--color-warning)] cursor-pointer">
                         <strong>Let Property Election:</strong> Elected to treat property as main residence while letting
                       </label>
                     </div>
 
-                    <div className="flex items-center gap-3 p-3 bg-[var(--color-blue-50)] border border-[var(--color-blue)]/30 rounded-lg hover:shadow-md hover:border-blue-400 transition-all duration-200">
+                    <div className="flex items-center gap-3 p-3 bg-[var(--color-blue-50)] border border-[var(--color-blue)]/30 rounded-lg hover:shadow-md hover:border-[var(--color-info)] transition-all duration-200">
                       <input
                         type="checkbox"
                         id="isRightToBuy"
                         checked={isRightToBuy}
                         onChange={(e) => setIsRightToBuy(e.target.checked)}
-                        className="w-4 h-4 rounded border-[var(--color-blue)]/40 text-primary focus:ring-primary"
+                        className="w-4 h-4 rounded border-[var(--color-blue)]/40 text-[var(--color-text-primary)] focus-visible:ring-[var(--color-primary)]"
                       />
                       <label htmlFor="isRightToBuy" className="text-sm text-[var(--color-blue)] cursor-pointer">
                         <strong>Right-to-Buy:</strong> Property purchased under right-to-buy scheme
@@ -266,32 +266,32 @@ export function UkCapitalGainsTaxCalculator() {
             )}
 
             {assetType === "business" && (
-              <div className="rounded-card border border-primary/20 bg-surface p-5">
-                <p className="text-xs uppercase tracking-wider text-primary font-medium mb-4">Business Asset Disposal Relief (BADR)</p>
+              <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5">
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium mb-4">Business Asset Disposal Relief (BADR)</p>
                 <fieldset className="border-0 p-0 m-0">
                   <legend className="sr-only">BADR options</legend>
                   <div className="flex flex-col gap-4">
-                    <div className="flex items-center gap-3 p-3 bg-[var(--color-emerald-50)] border border-[var(--color-emerald)]/30 rounded-lg hover:shadow-md hover:border-emerald-400 transition-all duration-200">
+                    <div className="flex items-center gap-3 p-3 bg-[var(--color-emerald-50)] border border-[var(--color-emerald)]/30 rounded-lg hover:shadow-md hover:border-[var(--color-emerald)] transition-all duration-200">
                       <input
                         type="checkbox"
                         id="claimsBADR"
                         checked={claimsBADR}
                         onChange={(e) => setClaimsBADR(e.target.checked)}
-                        className="w-4 h-4 rounded border-[var(--color-emerald)]/40 text-primary focus:ring-primary"
+                        className="w-4 h-4 rounded border-[var(--color-emerald)]/40 text-[var(--color-text-primary)] focus-visible:ring-[var(--color-primary)]"
                       />
                       <label htmlFor="claimsBADR" className="text-sm text-[var(--color-emerald)] cursor-pointer">
-                        <strong>Claim BADR (formerly Entrepreneurs' Relief):</strong> 10% CGT rate on qualifying business disposals
+                        <strong>Claim BADR (formerly Entrepreneurs' Relief):</strong> {Math.round(CGT_RATES.badrRate * 100)}% CGT rate on qualifying business disposals
                       </label>
                     </div>
 
                     {claimsBADR && (
-                      <div className="flex items-center gap-3 p-3 bg-[var(--color-emerald-50)] border border-[var(--color-emerald)]/30 rounded-lg hover:shadow-md hover:border-emerald-400 transition-all duration-200">
+                      <div className="flex items-center gap-3 p-3 bg-[var(--color-emerald-50)] border border-[var(--color-emerald)]/30 rounded-lg hover:shadow-md hover:border-[var(--color-emerald)] transition-all duration-200">
                         <input
                           type="checkbox"
                           id="badgerQualifyingPeriod"
                           checked={badgerQualifyingPeriod}
                           onChange={(e) => setBadgerQualifyingPeriod(e.target.checked)}
-                          className="w-4 h-4 rounded border-[var(--color-emerald)]/40 text-primary focus:ring-primary"
+                          className="w-4 h-4 rounded border-[var(--color-emerald)]/40 text-[var(--color-text-primary)] focus-visible:ring-[var(--color-primary)]"
                         />
                         <label htmlFor="badgerQualifyingPeriod" className="text-sm text-[var(--color-emerald)] cursor-pointer">
                           Held qualifying business for 2+ years
@@ -306,8 +306,8 @@ export function UkCapitalGainsTaxCalculator() {
                     )}
                   </div>
                 </fieldset>
-                <p className="text-xs text-secondary leading-relaxed mt-4">
-                  BADR reduces CGT to 10% on qualifying business asset disposals, up to a lifetime limit of £1 million.
+                <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed mt-4">
+                  BADR reduces CGT to {Math.round(CGT_RATES.badrRate * 100)}% on qualifying business asset disposals, up to a lifetime limit of {formatGBP(CGT_RATES.badrLifetimeLimit)}.
                 </p>
               </div>
             )}
@@ -347,13 +347,13 @@ export function UkCapitalGainsTaxCalculator() {
             />
 
             {(displayPrrAmount > 0 || displayLettingRelief > 0) && (
-              <div className="bg-success/10 border border-success/30 rounded-card p-4">
+              <div className="bg-[var(--color-success)]/10 border border-[var(--color-success)]/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-success mt-0.5 flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-success)] mt-0.5 flex-shrink-0">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                     <polyline points="22 4 12 14.01 9 11.01"/>
                   </svg>
-                  <div className="text-xs text-success leading-relaxed">
+                  <div className="text-xs text-[var(--color-success)] leading-relaxed">
                     {displayPrrAmount > 0 && <p><strong>Private Residence Relief:</strong> {formatGBP(displayPrrAmount)} of your gain is sheltered from CGT.</p>}
                     {displayLettingRelief > 0 && <p className="mt-1"><strong>Letting Relief:</strong> Additional {formatGBP(displayLettingRelief)} relief applied.</p>}
                   </div>
@@ -362,14 +362,14 @@ export function UkCapitalGainsTaxCalculator() {
             )}
 
             {isRightToBuy && rightToBuyDiscount > 0 && (
-              <div className="bg-info/10 border border-info/30 rounded-card p-4">
+              <div className="bg-[var(--color-info)]/10 border border-[var(--color-info)]/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-info mt-0.5 flex-shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-info)] mt-0.5 flex-shrink-0">
                     <circle cx="12" cy="12" r="10"/>
                     <line x1="12" y1="8" x2="12" y2="12"/>
                     <line x1="12" y1="16" x2="12.01" y2="16"/>
                   </svg>
-                  <p className="text-xs text-info leading-relaxed">
+                  <p className="text-xs text-[var(--color-info)] leading-relaxed">
                     <strong>Right-to-Buy:</strong> The {formatGBP(rightToBuyDiscount)} discount reduces your chargeable gain. The full gain calculation is still shown for transparency.
                   </p>
                 </div>
@@ -379,7 +379,7 @@ export function UkCapitalGainsTaxCalculator() {
         }
         right={
           <>
-            <div className="rounded-2xl bg-gradient-to-br from-primary via-primary/95 to-primary/90 p-6 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 hover:scale-[1.02] transition-all duration-300">
+            <div className="rounded-2xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary)]/95 to-[var(--color-primary)]/90 p-6 shadow-xl shadow-[var(--color-primary)]/20 hover:shadow-2xl hover:shadow-[var(--color-primary)]/25 hover:scale-[1.02] transition-all duration-300">
               <ResultCard
                 label="Estimated CGT"
                 value={formatGBP(Math.round(displayCgt))}
@@ -397,82 +397,82 @@ export function UkCapitalGainsTaxCalculator() {
               />
             )}
 
-            <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Gain Calculation</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Gain Calculation</p>
               </div>
               {[
                 { label: "Sale proceeds", value: formatGBP(proceeds) },
-                { label: "Original cost", value: `-${formatGBP(cost)}`, color: "text-error" },
-                ...(isRightToBuy && rightToBuyDiscount > 0 ? [{ label: "Right-to-buy discount", value: `-${formatGBP(rightToBuyDiscount)}`, color: "text-info" }] : []),
+                { label: "Original cost", value: `-${formatGBP(cost)}`, color: "text-[var(--color-error)]" },
+                ...(isRightToBuy && rightToBuyDiscount > 0 ? [{ label: "Right-to-buy discount", value: `-${formatGBP(rightToBuyDiscount)}`, color: "text-[var(--color-info)]" }] : []),
                 { label: "Gross gain", value: formatGBP(Math.round(displayGrossGain)), bold: true },
-                ...(displayPrrAmount > 0 ? [{ label: "Private Residence Relief", value: `-${formatGBP(displayPrrAmount)}`, color: "text-success" }] : []),
-                ...(displayLettingRelief > 0 ? [{ label: "Letting Relief", value: `-${formatGBP(displayLettingRelief)}`, color: "text-success" }] : []),
-                { label: "Annual exemption used", value: `-${formatGBP(displayExemptionUsed)}`, color: "text-success" },
-                ...(displayCurrentYearLosses > 0 ? [{ label: "Current year losses", value: `-${formatGBP(displayCurrentYearLosses)}`, color: "text-error" }] : []),
-                ...(displayPreviousYearLossUsed > 0 ? [{ label: "Brought-forward losses", value: `-${formatGBP(displayPreviousYearLossUsed)}`, color: "text-error" }] : []),
+                ...(displayPrrAmount > 0 ? [{ label: "Private Residence Relief", value: `-${formatGBP(displayPrrAmount)}`, color: "text-[var(--color-success)]" }] : []),
+                ...(displayLettingRelief > 0 ? [{ label: "Letting Relief", value: `-${formatGBP(displayLettingRelief)}`, color: "text-[var(--color-success)]" }] : []),
+                { label: "Annual exemption used", value: `-${formatGBP(displayExemptionUsed)}`, color: "text-[var(--color-success)]" },
+                ...(displayCurrentYearLosses > 0 ? [{ label: "Current year losses", value: `-${formatGBP(displayCurrentYearLosses)}`, color: "text-[var(--color-error)]" }] : []),
+                ...(displayPreviousYearLossUsed > 0 ? [{ label: "Brought-forward losses", value: `-${formatGBP(displayPreviousYearLossUsed)}`, color: "text-[var(--color-error)]" }] : []),
                 { label: "Taxable gain", value: formatGBP(Math.round(displayTaxableGain)), bold: true },
               ].map(({ label, value, color, bold }) => (
-                <div key={label} className={`flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200 ${bold ? 'border-t border-primary/10 pt-2 mt-1' : ''}`}>
-                  <span className={`text-sm ${bold ? 'font-semibold text-primary' : 'text-secondary'}`}>{label}</span>
-                  <span className={`text-sm ${bold ? 'font-bold text-primary' : color ? `font-semibold ${color}` : 'font-semibold text-primary'} tabular-nums`}>{value}</span>
+                <div key={label} className={`flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded transition-colors duration-200 ${bold ? 'border-t border-[var(--color-primary)]/10 pt-2 mt-1' : ''}`}>
+                  <span className={`text-sm ${bold ? 'font-semibold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'}`}>{label}</span>
+                  <span className={`text-sm ${bold ? 'font-bold text-[var(--color-text-primary)]' : color ? `font-semibold ${color}` : 'font-semibold text-[var(--color-text-primary)]'} tabular-nums`}>{value}</span>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                   <line x1="3" y1="9" x2="21" y2="9"/>
                   <line x1="9" y1="21" x2="9" y2="9"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">CGT Rate Applied</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">CGT Rate Applied</p>
               </div>
               {[
                 { label: "Asset type", value: assetType === "business" && claimsBADR ? "Business (BADR)" : assetType === "property" ? "Residential property" : assetType === "shares" ? "Shares" : assetType === "crypto" ? "Crypto" : "Other" },
                 { label: "Income tax band", value: incomeTaxBand === "basic" ? "Basic" : incomeTaxBand === "higher" ? "Higher" : "Additional" },
                 { label: "Effective CGT rate", value: `${(displayCgtRate * 100).toFixed(0)}%`, bold: true },
               ].map(({ label, value, bold }) => (
-                <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-                  <span className="text-sm text-secondary">{label}</span>
-                  <span className={`text-sm ${bold ? 'font-bold text-primary' : 'font-semibold text-primary'} tabular-nums`}>{value}</span>
+                <div key={label} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
+                  <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                  <span className={`text-sm ${bold ? 'font-bold text-[var(--color-text-primary)]' : 'font-semibold text-[var(--color-text-primary)]'} tabular-nums`}>{value}</span>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-card border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
+            <div className="rounded-card border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:scale-[1.01] hover:shadow-md transition-all duration-200">
               <div className="flex items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
                   <circle cx="12" cy="12" r="10"/>
                   <path d="M12 8v4M12 16h.01"/>
                 </svg>
-                <p className="text-xs uppercase tracking-wider text-primary font-medium">Key Thresholds 2024-25</p>
+                <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Key Thresholds 2026-27</p>
               </div>
               {[
                 { label: "Annual exempt amount", value: formatGBP(annualExemption) },
-                { label: "Shares CGT (basic rate)", value: "10%" },
-                { label: "Property CGT (basic rate)", value: "18%" },
-                { label: "BADR lifetime limit", value: "£1 million", color: "text-success" },
+                { label: "Shares CGT (basic rate)", value: `${Math.round(CGT_RATES.basicRate * 100)}%` },
+                { label: "Property CGT (basic rate)", value: `${Math.round((CGT_RATES.basicRate + CGT_RATES.propertyAdditional) * 100)}%` },
+                { label: "BADR lifetime limit", value: formatGBP(CGT_RATES.badrLifetimeLimit), color: "text-[var(--color-success)]" },
               ].map(({ label, value, color }) => (
-                <div key={label} className="flex items-start justify-between gap-3 hover:bg-primary/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
-                  <span className="text-xs text-secondary">{label}</span>
-                  <span className={`text-xs ${color || 'font-semibold text-primary'} tabular-nums`}>{value}</span>
+                <div key={label} className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 -mx-2 px-2 py-1 rounded transition-colors duration-200">
+                  <span className="text-xs text-[var(--color-text-secondary)]">{label}</span>
+                  <span className={`text-xs ${color || 'font-semibold text-[var(--color-text-primary)]'} tabular-nums`}>{value}</span>
                 </div>
               ))}
             </div>
 
             {assetType === "property" && (
-              <div className="bg-warning/10 border border-warning/30 rounded-card p-4">
+              <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-card p-4">
                 <div className="flex items-start gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-warning)] mt-0.5 flex-shrink-0">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 8v4M12 16h.01"/>
                   </svg>
-                  <p className="text-xs text-warning leading-relaxed">
+                  <p className="text-xs text-[var(--color-warning)] leading-relaxed">
                     <strong>Note:</strong> CGT on residential property is due within 60 days of completion. Use HMRC's CGT real-time service (CRTS) to report and pay.
                   </p>
                 </div>
@@ -482,9 +482,9 @@ export function UkCapitalGainsTaxCalculator() {
         }
       />
 
-      <div className="border-t border-primary/10 pt-8">
-        <h3 className="font-serif text-xl text-primary mb-4 flex items-center gap-2">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary flex-shrink-0">
+      <div className="border-t border-[var(--color-primary)]/10 pt-8">
+        <h3 className="font-serif text-xl text-[var(--color-text-primary)] mb-4 flex items-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-text-primary)] flex-shrink-0">
             <circle cx="12" cy="12" r="10"/>
             <path d="M12 8v4M12 16h.01"/>
           </svg>
@@ -494,13 +494,13 @@ export function UkCapitalGainsTaxCalculator() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[
             { title: "Private Residence Relief", body: "If the property was your main home throughout ownership, you may get full CGT relief. Partial relief applies if you let part of the property or had multiple homes." },
-            { title: "Letting Relief", body: "If you let a property that was once your main home, you can claim letting relief up to £40,000. Requires a valid residence election with HMRC." },
+            { title: "Letting Relief", body: `If you let a property that was once your main home, you can claim letting relief up to ${formatGBP(CGT_RATES.lettingReliefMax)}. Requires a valid residence election with HMRC.` },
             { title: "Right-to-Buy", body: "If you bought under right-to-buy, the discount received is deducted from your gain. The original purchase price already reflects this benefit." },
-            { title: "Business Asset Disposal Relief", body: "BADR (formerly Entrepreneurs' Relief) gives a 10% CGT rate on qualifying business asset disposals. £1 million lifetime limit applies." },
+            { title: "Business Asset Disposal Relief", body: `BADR (formerly Entrepreneurs' Relief) gives a ${Math.round(CGT_RATES.badrRate * 100)}% CGT rate on qualifying business asset disposals. ${formatGBP(CGT_RATES.badrLifetimeLimit)} lifetime limit applies.` },
           ].map(({ title, body }) => (
-            <div key={title} className="bg-gradient-to-br from-surface to-primary/5 border border-primary/20 rounded-card p-5 hover:bg-primary/10 hover:scale-[1.02] hover:shadow-md transition-all duration-200">
-              <h4 className="font-semibold text-sm text-primary mb-2">{title}</h4>
-              <p className="text-xs text-secondary leading-relaxed">{body}</p>
+            <div key={title} className="bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-card p-5 hover:bg-[var(--color-primary)]/10 hover:scale-[1.02] hover:shadow-md transition-all duration-200">
+              <h4 className="font-semibold text-sm text-[var(--color-text-primary)] mb-2">{title}</h4>
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">{body}</p>
             </div>
           ))}
         </div>

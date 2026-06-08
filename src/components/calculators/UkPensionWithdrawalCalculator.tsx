@@ -11,23 +11,23 @@ import { CalculatorShell } from "@/components/CalculatorShell";
 import { CalculatorActions } from "@/components/CalculatorActions";
 import { formatGBP, formatGBP2, getMarginalRate } from "@/lib/uk-tax-engine";
 import { validateCurrency, clampNumber } from "@/lib/validation";
-import { STATE_PENSION, SCOTTISH_TAX_BANDS, UK_INCOME_TAX_BANDS } from "@/lib/uk-tax-data";
+import { STATE_PENSION, SCOTTISH_TAX_BANDS, UK_INCOME_TAX_BANDS, PENSION_TAX_FREE_LUMP_SUM_RATE, MISC_RATES } from "@/lib/uk-tax-data";
 
 const LazyPensionChart = dynamic(
   () => import("./charts/PensionWithdrawalChart").then((m) => m.PensionWithdrawalChart),
-  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-primary/5" /> }
+  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-[var(--color-primary)]/5" /> }
 );
 
 type Country = "england" | "scotland" | "wales" | "northern_ireland";
 type RetirementAge = 55 | 57 | 60 | 65;
 
-// 2024/25 annuity rates (approximate, per £100,000 of pension — age dependent)
-// Source: Canada Life / LV= indicative rates
+// Annuity rates per £100k of pension fund — imported from MISC_RATES (market indicative, Canada Life / LV=)
+// FLAG: These are approximate market rates, not government-set tax rates — verify before use
 const ANNUITY_RATES: Record<RetirementAge, number> = {
-  55: 0.042,  // 4.2% per annum
-  57: 0.045,  // 4.5%
-  60: 0.050,  // 5.0%
-  65: 0.060,  // 6.0%
+  55: MISC_RATES.annuityRatesPer100k.age55,
+  57: MISC_RATES.annuityRatesPer100k.age57,
+  60: MISC_RATES.annuityRatesPer100k.age60,
+  65: MISC_RATES.annuityRatesPer100k.age65,
 };
 
 const STATE_PENSION_ANNUAL = STATE_PENSION.fullNewStatePension * 52;
@@ -38,7 +38,7 @@ function computeDrawdownTax(
   country: Country
 ): number {
   const totalIncome = statePension + annualWithdrawal;
-  const personalAllowance = 12570;
+  const personalAllowance = UK_INCOME_TAX_BANDS.personalAllowance;
   const incomeAbovePA = Math.max(0, totalIncome - personalAllowance);
 
   // Scotland has distinct tax bands; rest of UK shares same structure
@@ -48,7 +48,7 @@ function computeDrawdownTax(
     let tax = 0;
     let remaining = incomeAbovePA;
 
-    // Starter rate 19% (band: 2306 - 14866)
+    // Starter rate 19% (band: 0 - 2,306)
     if (remaining > starterRate.threshold) {
       const starterBand = Math.min(remaining, starterRate.threshold);
       tax += starterBand * starterRate.rate;
@@ -57,7 +57,7 @@ function computeDrawdownTax(
       return 0; // All income within personal allowance
     }
 
-    // Basic rate 20% (band: 14866 - 26156)
+    // Basic rate 20% (band: 2,307 - 14,673)
     const basicBandWidth = basicRate.threshold - starterRate.threshold;
     if (remaining > 0) {
       const basicBand = Math.min(remaining, basicBandWidth);
@@ -65,7 +65,7 @@ function computeDrawdownTax(
       remaining -= basicBand;
     }
 
-    // Intermediate rate 21% (band: 26156 - 75000)
+    // Intermediate rate 21% (band: 14,674 - 26,205)
     const intermediateBandWidth = intermediateRate.threshold - basicRate.threshold;
     if (remaining > 0) {
       const intermediateBand = Math.min(remaining, intermediateBandWidth);
@@ -73,7 +73,7 @@ function computeDrawdownTax(
       remaining -= intermediateBand;
     }
 
-    // Higher rate 42% (band: 75000 - 125570)
+    // Higher rate 42% (band: 26,206 - 75,000)
     const higherBandWidth = higherRate.threshold - intermediateRate.threshold;
     if (remaining > 0) {
       const higherBand = Math.min(remaining, higherBandWidth);
@@ -81,7 +81,7 @@ function computeDrawdownTax(
       remaining -= higherBand;
     }
 
-    // Advanced rate 45% (band: 125570 - infinity)
+    // Advanced rate 45% (band: 75,001 - 125,570)
     const advancedBandWidth = advancedRate.threshold - higherRate.threshold;
     if (remaining > 0) {
       const advancedBand = Math.min(remaining, advancedBandWidth);
@@ -148,19 +148,19 @@ function computeDrawdownTax(
 
   // Basic rate 20%
   const basicBand = Math.min(remaining, Math.max(0, basicThreshold - personalAllowance));
-  tax += basicBand * 0.20;
+  tax += basicBand * UK_INCOME_TAX_BANDS.basicRate.rate;
   remaining -= basicBand;
 
   // Higher rate 40%
   if (remaining > 0) {
     const higherBand = Math.min(remaining, higherThreshold - basicThreshold);
-    tax += higherBand * 0.40;
+    tax += higherBand * UK_INCOME_TAX_BANDS.higherRate.rate;
     remaining -= higherBand;
   }
 
   // Additional rate 45%
   if (remaining > 0) {
-    tax += remaining * 0.45;
+    tax += remaining * UK_INCOME_TAX_BANDS.additionalRate.rate;
   }
 
   // Minus tax on state pension portion already included
@@ -169,9 +169,9 @@ function computeDrawdownTax(
   const pensionBasic = Math.min(pensionAbovePA, basicBand);
   const pensionHigher = pensionAbovePA - pensionBasic;
   const statePensionTax =
-    pensionBasic * 0.20 +
-    pensionHigher * 0.40 +
-    Math.max(0, pensionAbovePA - pensionBasic - pensionHigher) * 0.40;
+    pensionBasic * UK_INCOME_TAX_BANDS.basicRate.rate +
+    pensionHigher * UK_INCOME_TAX_BANDS.higherRate.rate +
+    Math.max(0, pensionAbovePA - pensionBasic - pensionHigher) * UK_INCOME_TAX_BANDS.higherRate.rate;
 
   return Math.max(0, tax - statePensionTax);
 }
@@ -232,7 +232,7 @@ function projectAnnuity(pensionPurchase: number, annuityRate: number, years: num
 
 function SectionCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-4 hover:border-primary/30 hover:shadow-md transition-all duration-300 ${className}`}>
+    <div className={`rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-4 hover:border-[var(--color-primary)]/30 hover:shadow-md transition-all duration-300 ${className}`}>
       {children}
     </div>
   );
@@ -242,7 +242,7 @@ function SectionLabel({ children, icon }: { children: ReactNode; icon: ReactNode
   return (
     <div className="flex items-center gap-2">
       {icon}
-      <p className="text-xs uppercase tracking-wider text-primary font-medium">{children}</p>
+      <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">{children}</p>
     </div>
   );
 }
@@ -257,15 +257,15 @@ interface ComparisonRowDef {
 
 function ComparisonRow({ label, value, variant = "default" }: ComparisonRowDef) {
   const valueColor = {
-    default: "text-primary",
-    highlight: "text-primary",
-    red: "text-error",
-    green: "text-success",
-  }[variant] ?? "text-primary";
+    default: "text-[var(--color-text-primary)]",
+    highlight: "text-[var(--color-text-primary)]",
+    red: "text-[var(--color-error)]",
+    green: "text-[var(--color-success)]",
+  }[variant] ?? "text-[var(--color-text-primary)]";
 
   return (
-    <div className="flex items-start justify-between gap-3 hover:bg-primary/5 p-2 -mx-2 rounded-lg transition-all duration-200">
-      <span className="text-sm text-secondary">{label}</span>
+    <div className="flex items-start justify-between gap-3 hover:bg-[var(--color-primary)]/5 p-2 -mx-2 rounded-lg transition-all duration-200">
+      <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
       <span className={`text-sm font-semibold tabular-nums ${valueColor}`}>{value}</span>
     </div>
   );
@@ -282,9 +282,9 @@ function ComparisonSection({
   rows: ComparisonRowDef[];
   accent?: boolean;
 }) {
-  const borderClass = accent ? "border-accent/30 from-accent/5" : "border-primary/20";
+  const borderClass = accent ? "border-[var(--color-accent)]/30 from-[var(--color-accent)]/5" : "border-[var(--color-primary)]/20";
   return (
-    <div className={`rounded-2xl border ${borderClass} bg-gradient-to-br ${accent ? "from-accent/5" : "from-surface"} to-surface p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all duration-300`}>
+    <div className={`rounded-2xl border ${borderClass} bg-gradient-to-br ${accent ? "from-[var(--color-accent)]/5" : "from-[var(--color-surface)]"} to-[var(--color-surface)] p-5 flex flex-col gap-3 hover:border-[var(--color-primary)]/30 hover:shadow-md transition-all duration-300`}>
       <SectionLabel icon={icon}>{label}</SectionLabel>
       {rows.map((row, i) => (
         <ComparisonRow key={i} {...row} />
@@ -307,7 +307,7 @@ export function UkPensionWithdrawalCalculator() {
   const [lumpSumTaken, setLumpSumTaken] = useState(true);
 
   // Computed values
-  const taxFreeLumpSum = lumpSumTaken ? pensionFund * 0.25 : 0;
+  const taxFreeLumpSum = lumpSumTaken ? pensionFund * PENSION_TAX_FREE_LUMP_SUM_RATE : 0;
   const remainingAfterUFPLS = pensionFund - taxFreeLumpSum;
 
   // Annuity rate based on retirement age
@@ -390,16 +390,16 @@ export function UkPensionWithdrawalCalculator() {
             id="lumpSum"
             checked={lumpSumTaken}
             onChange={(e) => setLumpSumTaken(e.target.checked)}
-            className="w-4 h-4 rounded border-primary/30 text-primary focus:ring-primary"
+            className="w-4 h-4 rounded border-[var(--color-primary)]/30 text-[var(--color-text-primary)] focus-visible:ring-[var(--color-primary)]"
           />
-          <label htmlFor="lumpSum" className="text-sm text-primary font-medium">
-            Take 25% tax-free lump sum ({formatGBP(Math.round(pensionFund * 0.25))})
+          <label htmlFor="lumpSum" className="text-sm text-[var(--color-text-primary)] font-medium">
+            Take 25% tax-free lump sum ({formatGBP(Math.round(pensionFund * PENSION_TAX_FREE_LUMP_SUM_RATE))})
           </label>
         </div>
-        <div className="bg-primary/5 rounded-lg p-3">
+        <div className="bg-[var(--color-primary)]/5 rounded-lg p-3">
           <div className="flex items-start justify-between gap-3">
-            <span className="text-xs text-secondary">Remaining after lump sum</span>
-            <span className="text-xs font-semibold text-primary tabular-nums">
+            <span className="text-xs text-[var(--color-text-secondary)]">Remaining after lump sum</span>
+            <span className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatGBP(remainingAfterUFPLS)}
             </span>
           </div>
@@ -427,7 +427,7 @@ export function UkPensionWithdrawalCalculator() {
           min={5}
           max={50}
           step={1}
-          formatValue={(v) => `${v} years`}
+          formatValue={(v) => `${v} year${v !== 1 ? "s" : ""}`}
         />
         <SelectField
           label="Tax region"
@@ -472,36 +472,36 @@ export function UkPensionWithdrawalCalculator() {
           step={0.5}
           formatValue={(v) => `${v}%`}
         />
-        <div className="bg-primary/5 rounded-lg p-3 flex items-start justify-between gap-3">
-          <span className="text-xs text-secondary">Marginal tax rate on withdrawals</span>
-          <span className="text-xs font-semibold text-primary tabular-nums">
+        <div className="bg-[var(--color-primary)]/5 rounded-lg p-3 flex items-start justify-between gap-3">
+          <span className="text-xs text-[var(--color-text-secondary)]">Marginal tax rate on withdrawals</span>
+          <span className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums">
             {(marginalRate * 100).toFixed(0)}%
           </span>
         </div>
       </SectionCard>
 
       {/* Info box */}
-      <div className="bg-warning/10 border border-warning/40 rounded-2xl p-4 hover:shadow-md transition-all duration-300">
+      <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/40 rounded-2xl p-4 hover:shadow-md transition-all duration-300">
         <div className="flex items-start gap-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning mt-0.5 flex-shrink-0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-warning)] mt-0.5 flex-shrink-0">
             <circle cx="12" cy="12" r="10" />
             <path d="M12 8v4M12 16h.01" />
           </svg>
-          <p className="text-xs text-warning leading-relaxed">
-            <strong>2024/25 UK Rules:</strong> You can access your pension from age 55 (rising to 57 from 6 April 2028). The first 25% is tax-free; the remainder is taxed as income. State Pension ({formatGBP(STATE_PENSION_ANNUAL)}/yr) is included in income calculations for tax purposes.
+          <p className="text-xs text-[var(--color-warning)] leading-relaxed">
+            <strong>2026-27 UK Rules:</strong> You can access your pension from age 55 (rising to 57 from 6 April 2028). The first 25% is tax-free; the remainder is taxed as income. State Pension ({formatGBP(STATE_PENSION_ANNUAL)}/yr) is included in income calculations for tax purposes.
           </p>
         </div>
       </div>
 
       {drawdownFinalFund <= 0 && retirementDuration > 0 && (
-        <div className="bg-error/10 border border-error/30 rounded-card p-4 hover:bg-error/20 transition-colors">
+        <div className="bg-[var(--color-error)]/10 border border-[var(--color-error)]/30 rounded-card p-4 hover:bg-[var(--color-error)]/20 transition-colors">
           <div className="flex items-start gap-2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-error mt-0.5 flex-shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-error)] mt-0.5 flex-shrink-0">
               <circle cx="12" cy="12" r="10" />
               <line x1="15" y1="9" x2="9" y2="15" />
               <line x1="9" y1="9" x2="15" y2="15" />
             </svg>
-            <p className="text-xs text-error leading-relaxed">
+            <p className="text-xs text-[var(--color-error)] leading-relaxed">
               <strong>Fund depleted:</strong> At your current withdrawal rate, the pension fund runs out before the end of retirement. Consider reducing annual withdrawals or increasing growth assumptions.
             </p>
           </div>
@@ -581,11 +581,11 @@ export function UkPensionWithdrawalCalculator() {
 
       {/* State Pension Card */}
       <SectionCard>
-        <SectionLabel icon={<HomeIcon />}>State Pension (2024/25)</SectionLabel>
+        <SectionLabel icon={<HomeIcon />}>State Pension (2026/27)</SectionLabel>
         <ComparisonRow label="Annual State Pension" value={formatGBP(STATE_PENSION_ANNUAL)} />
         <ComparisonRow label="Weekly" value={formatGBP2(STATE_PENSION_ANNUAL / 52)} />
-        <div className="bg-info/10 border border-info/20 rounded-lg p-3">
-          <p className="text-xs text-info">
+        <div className="bg-[var(--color-info)]/10 border border-[var(--color-info)]/20 rounded-lg p-3">
+          <p className="text-xs text-[var(--color-info)]">
             <strong>Note:</strong> State Pension is included in your total income for tax calculations. Your pension withdrawals stack on top for tax purposes.
           </p>
         </div>
@@ -597,12 +597,12 @@ export function UkPensionWithdrawalCalculator() {
   const resultsSummary = `Fund: £${pensionFund.toLocaleString()} | Withdrawal: ${formatGBP(annualWithdrawal)}/yr | Drawdown net: ${formatGBP(Math.round(drawdownTotalNet))}`;
 
   const header = (
-    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-surface via-primary/5 to-primary/10 p-6">
-      <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-accent/10 to-primary/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-2xl" />
-      <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-accent/10 to-primary/5 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl" />
-      <div className="absolute top-4 right-12 w-3 h-3 bg-accent/40 rounded-full animate-pulse" />
+    <div className="relative overflow-hidden rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-primary)]/5 to-[var(--color-primary)]/10 p-6">
+      <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-[var(--color-accent)]/10 to-[var(--color-primary)]/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-2xl" />
+      <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-[var(--color-accent)]/10 to-[var(--color-primary)]/5 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl" />
+      <div className="absolute top-4 right-12 w-3 h-3 bg-[var(--color-accent)]/40 rounded-full animate-pulse" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20 border border-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-accent)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20 border border-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
             <polyline points="3.29 7 12 12 20.71 7" />
@@ -610,9 +610,9 @@ export function UkPensionWithdrawalCalculator() {
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-wider text-accent font-semibold mb-0.5">Retirement Planning</p>
-          <h2 className="font-serif text-2xl text-primary">Pension Withdrawal Calculator</h2>
-          <p className="text-sm text-secondary mt-0.5">Compare drawdown vs annuity tax implications for your UK pension</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-accent)] font-semibold mb-0.5">Retirement Planning</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)]">Pension Withdrawal Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">Compare drawdown vs annuity tax implications for your UK pension</p>
         </div>
       </div>
     </div>
@@ -628,25 +628,25 @@ export function UkPensionWithdrawalCalculator() {
       />
 
       {/* Fund Projection Chart */}
-      <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-6 flex flex-col gap-4 hover:border-primary/30 hover:shadow-md transition-all">
+      <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-6 flex flex-col gap-4 hover:border-[var(--color-primary)]/30 hover:shadow-md transition-all">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-accent)] flex items-center justify-center shadow-sm">
               <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="18" y1="20" x2="18" y2="10" />
                 <line x1="12" y1="20" x2="12" y2="4" />
                 <line x1="6" y1="20" x2="6" y2="14" />
               </svg>
             </div>
-            <p className="text-sm font-semibold text-primary">Fund Value Over Retirement</p>
+            <p className="text-sm font-semibold text-[var(--color-text-primary)]">Fund Value Over Retirement</p>
           </div>
           <div className="flex gap-4 text-xs">
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 bg-primary rounded" />
+              <span className="w-3 h-3 bg-[var(--color-primary)] rounded" />
               Flexible Drawdown
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 bg-accent/50 rounded" />
+              <span className="w-3 h-3 bg-[var(--color-accent)]/50 rounded" />
               Annuity (no fund left)
             </span>
           </div>
@@ -654,20 +654,20 @@ export function UkPensionWithdrawalCalculator() {
         <div className="h-64">
           <LazyPensionChart data={chartData} />
         </div>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Drawdown allows your remaining fund to continue growing (or depleting). An annuity purchase provides a guaranteed income but no remaining fund.
         </p>
       </div>
 
       {/* Key Differences */}
-      <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-surface to-primary/5 p-5 flex flex-col gap-3 hover:border-primary/30 hover:shadow-md transition-all">
+      <div className="rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-primary)]/5 p-5 flex flex-col gap-3 hover:border-[var(--color-primary)]/30 hover:shadow-md transition-all">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-sm">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-accent)] flex items-center justify-center shadow-sm">
             <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
           </div>
-          <p className="text-xs uppercase tracking-wider text-primary font-medium">Drawdown vs Annuity — Key Differences</p>
+          <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Drawdown vs Annuity — Key Differences</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {([
@@ -688,9 +688,9 @@ export function UkPensionWithdrawalCalculator() {
               body: `Your State Pension (${formatGBP(STATE_PENSION_ANNUAL)}/yr) counts as income and pushes into higher tax bands if your private pension withdrawals are large.`,
             },
           ] as { title: string; body: string }[]).map((item, i) => (
-            <div key={i} className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl p-3 hover:from-primary/10 hover:to-primary/15 hover:shadow-md transition-all duration-200 cursor-default">
-              <p className="text-xs font-semibold text-primary mb-1">{item.title}</p>
-              <p className="text-xs text-secondary leading-relaxed">{item.body}</p>
+            <div key={i} className="bg-gradient-to-br from-[var(--color-primary)]/5 to-[var(--color-primary)]/10 rounded-xl p-3 hover:from-[var(--color-primary)]/10 hover:to-[var(--color-primary)]/15 hover:shadow-md transition-all duration-200 cursor-default">
+              <p className="text-xs font-semibold text-[var(--color-text-primary)] mb-1">{item.title}</p>
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">{item.body}</p>
             </div>
           ))}
         </div>
@@ -703,7 +703,7 @@ export function UkPensionWithdrawalCalculator() {
 
 function FundIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
       <rect x="2" y="4" width="20" height="16" rx="2" />
       <path d="M12 9v6M9 12h6" />
     </svg>
@@ -712,7 +712,7 @@ function FundIcon() {
 
 function ClockIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
       <circle cx="12" cy="12" r="10" />
       <polyline points="12 6 12 12 16 14" />
     </svg>
@@ -721,7 +721,7 @@ function ClockIcon() {
 
 function ChartIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
       <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
       <polyline points="16 7 22 7 22 13" />
     </svg>
@@ -730,7 +730,7 @@ function ChartIcon() {
 
 function GridIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
       <path d="M9 7h6M9 11h6M9 15h4" />
       <rect x="3" y="3" width="18" height="18" rx="2" />
     </svg>
@@ -739,7 +739,7 @@ function GridIcon() {
 
 function ShieldIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-accent)]">
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
     </svg>
   );
@@ -747,7 +747,7 @@ function ShieldIcon() {
 
 function HomeIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-text-primary)]">
       <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
       <polyline points="9 22 9 12 15 12 15 22" />
     </svg>

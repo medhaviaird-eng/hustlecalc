@@ -59,30 +59,30 @@ export default function LoanPrepaymentPage() {
   return (
     <main className="max-w-[960px] mx-auto px-6 py-12">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-xs text-secondary mb-6">
-        <Link href="/tools" className="hover:text-primary transition-colors">
+      <nav className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)] mb-6">
+        <Link href="/tools" className="hover:text-[var(--color-primary)] transition-colors">
           Tools
         </Link>
         <span aria-hidden="true">/</span>
-        <Link href="/tools/debt" className="hover:text-primary transition-colors">
+        <Link href="/tools/debt" className="hover:text-[var(--color-primary)] transition-colors">
           Debt & Loans
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="text-primary">Loan Prepayment</span>
+        <span className="text-[var(--color-primary)]">Loan Prepayment</span>
       </nav>
 
       {/* Category badge */}
       <div className="mb-4">
-        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary leading-none">
+        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] leading-none">
           Debt & Loans
         </span>
       </div>
 
       {/* Page title */}
-      <h1 className="font-serif text-3xl text-primary mb-2">
+      <h1 className="font-serif text-3xl text-[var(--color-text-primary)] mb-2">
         Loan Prepayment Calculator
       </h1>
-      <p className="text-secondary text-base leading-relaxed max-w-2xl mb-10">
+      <p className="text-[var(--color-text-secondary)] text-base leading-relaxed max-w-2xl mb-10">
         See exactly how much time and interest you save by paying extra on your loan each month —
         and how that extra payment is split between principal and interest.
       </p>
@@ -91,25 +91,25 @@ export default function LoanPrepaymentPage() {
       <LoanPrepaymentCalculator />
 
       {/* Related tools */}
-      <div className="mt-12 pt-8 border-t border-primary/10">
-        <p className="text-xs uppercase tracking-widest text-secondary font-medium mb-4">
+      <div className="mt-12 pt-8 border-t border-[var(--color-primary)]/10">
+        <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] font-medium mb-4">
           Related Tools
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Link
             href="/tools/debt-snowball-vs-avalanche"
-            className="group flex items-center justify-between gap-3 bg-surface rounded-card border border-primary/20 p-4 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+            className="group flex items-center justify-between gap-3 bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-4 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
           >
             <div>
-              <p className="font-sans font-semibold text-primary text-sm mb-1">
+              <p className="font-sans font-semibold text-[var(--color-text-primary)] text-sm mb-1">
                 Debt Snowball vs Avalanche
               </p>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-[var(--color-text-secondary)]">
                 Compare strategies for paying off multiple debts faster.
               </p>
             </div>
             <svg
-              className="flex-shrink-0 text-secondary group-hover:text-primary transition-colors"
+              className="flex-shrink-0 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors"
               width="14"
               height="14"
               viewBox="0 0 14 14"
@@ -127,18 +127,18 @@ export default function LoanPrepaymentPage() {
           </Link>
           <Link
             href="/tools/refinance-breakeven"
-            className="group flex items-center justify-between gap-3 bg-surface rounded-card border border-primary/20 p-4 no-underline transition-all duration-200 hover:border-primary/40 hover:shadow-card"
+            className="group flex items-center justify-between gap-3 bg-[var(--color-surface)] rounded-card border border-[var(--color-primary)]/20 p-4 no-underline transition-all duration-200 hover:border-[var(--color-primary)]/40 hover:shadow-card"
           >
             <div>
-              <p className="font-sans font-semibold text-primary text-sm mb-1">
+              <p className="font-sans font-semibold text-[var(--color-text-primary)] text-sm mb-1">
                 Refinance Breakeven
               </p>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-[var(--color-text-secondary)]">
                 Find out if a lower rate justifies the closing costs.
               </p>
             </div>
             <svg
-              className="flex-shrink-0 text-secondary group-hover:text-primary transition-colors"
+              className="flex-shrink-0 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors"
               width="14"
               height="14"
               viewBox="0 0 14 14"

@@ -44,7 +44,7 @@ export function TaxBreakdownChart({ data, grossAnnual }: TaxBreakdownChartProps)
   return (
     <div className="flex flex-col gap-3">
       {/* Header */}
-      <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
         Where Your Money Goes
       </p>
 
@@ -93,13 +93,13 @@ export function TaxBreakdownChart({ data, grossAnnual }: TaxBreakdownChartProps)
                   className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                   style={{ backgroundColor: color }}
                 />
-                <span className="text-xs text-secondary">{name}</span>
+                <span className="text-xs text-[var(--color-text-secondary)]">{name}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-primary tabular-nums">
+                <span className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums">
                   {formatGBP(Math.round(value))}
                 </span>
-                <span className="text-xs text-secondary tabular-nums w-10 text-right">
+                <span className="text-xs text-[var(--color-text-secondary)] tabular-nums w-10 text-right">
                   {pct}%
                 </span>
               </div>
@@ -108,9 +108,9 @@ export function TaxBreakdownChart({ data, grossAnnual }: TaxBreakdownChartProps)
         })}
 
         {/* Gross total divider */}
-        <div className="border-t border-primary/10 pt-1.5 mt-1 flex items-center justify-between">
-          <span className="text-xs font-semibold text-primary">Gross salary</span>
-          <span className="text-xs font-bold text-primary tabular-nums">
+        <div className="border-t border-[var(--color-primary)]/10 pt-1.5 mt-1 flex items-center justify-between">
+          <span className="text-xs font-semibold text-[var(--color-text-primary)]">Gross salary</span>
+          <span className="text-xs font-bold text-[var(--color-text-primary)] tabular-nums">
             {formatGBP(grossAnnual)}
           </span>
         </div>

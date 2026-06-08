@@ -186,19 +186,19 @@ export function LifeExpectancyCalculator() {
 
   // -- Header -------------------------------------------------------------------
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-rose-500/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-rose)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-rose)]10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center shadow-lg shadow-primary/20">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-rose)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Health</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Life Expectancy Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Estimate your life expectancy based on health factors</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Health</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Life Expectancy Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Estimate your life expectancy based on health factors</p>
         </div>
       </div>
     </div>
@@ -208,12 +208,12 @@ export function LifeExpectancyCalculator() {
   const left = (
     <>
       {/* Disclaimer banner */}
-      <div className="bg-warning/10 border border-warning/30 rounded-card p-4 flex items-start gap-3">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5 text-warning" aria-hidden="true">
+      <div className="bg-[var(--color-warning)]/10 border border-[var(--color-warning)]/30 rounded-card p-4 flex items-start gap-3">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5 text-[var(--color-warning)]" aria-hidden="true">
           <path d="M9 2L16 15H2L9 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           <path d="M9 7v4M9 13.5v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
-        <p className="text-sm text-warning leading-relaxed">
+        <p className="text-sm text-[var(--color-warning)] leading-relaxed">
           <strong>Estimate only — not medical advice.</strong> This calculator uses simplified
           actuarial factors and does not constitute personalised health or longevity guidance.
           Consult a qualified medical or financial professional for individualised advice.
@@ -221,8 +221,8 @@ export function LifeExpectancyCalculator() {
       </div>
 
       {/* Input section */}
-      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-6">
-        <h2 className="font-serif text-2xl text-primary">Your Details</h2>
+      <div className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-2xl p-6 space-y-6">
+        <h2 className="font-serif text-2xl text-[var(--color-text-primary)]">Your Details</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <InputField
@@ -283,13 +283,14 @@ export function LifeExpectancyCalculator() {
   const right = (
     <>
       {/* Main results */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ResultCard
-          label="Estimated Life Expectancy"
-          value={`${estimatedLE} yrs`}
-          sublabel={`Range: ${lowEstimate}–${highEstimate} years`}
-          variant="primary"
-        />
+      <ResultCard
+        label="Estimated Life Expectancy"
+        value={`${estimatedLE} yrs`}
+        sublabel={`Range: ${lowEstimate}–${highEstimate} years`}
+        variant="primary"
+        className="w-full"
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {yearsInRetirement !== null ? (
           <ResultCard
             label="Years in Retirement"
@@ -314,10 +315,10 @@ export function LifeExpectancyCalculator() {
       </div>
 
       {/* Years to milestones */}
-      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-5">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-2xl p-6 space-y-5">
         <div>
-          <h3 className="font-serif text-lg text-primary mb-1">Years to Key Milestones</h3>
-          <p className="text-sm text-secondary">
+          <h3 className="font-serif text-lg text-[var(--color-text-primary)] mb-1">Years to Key Milestones</h3>
+          <p className="text-sm text-[var(--color-text-secondary)]">
             Based on your estimated life expectancy of <strong>{estimatedLE} years</strong>, see when
             you might reach important financial and life milestones.
           </p>
@@ -326,20 +327,20 @@ export function LifeExpectancyCalculator() {
         {/* Milestone timeline */}
         <div className="relative">
           {/* Timeline track */}
-          <div className="relative h-2 bg-primary/10 rounded-full overflow-hidden">
+          <div className="relative h-2 bg-[var(--color-primary)]/10 rounded-full overflow-hidden">
             <div
-              className="absolute top-0 left-0 h-full bg-primary/40 rounded-full transition-all duration-300"
+              className="absolute top-0 left-0 h-full bg-[var(--color-primary)]/40 rounded-full transition-all duration-300"
               style={{ width: `${Math.min(100, ((inputs.currentAge) / estimatedLE) * 100)}%` }}
             />
             {/* Current age marker */}
             <div
-              className="absolute top-1/2 w-4 h-4 bg-primary rounded-full shadow -translate-y-1/2 -translate-x-2"
+              className="absolute top-1/2 w-4 h-4 bg-[var(--color-primary)] rounded-full shadow -translate-y-1/2 -translate-x-2"
               style={{ left: `${((inputs.currentAge) / estimatedLE) * 100}%` }}
               title={`You are here: age ${inputs.currentAge}`}
             />
             {/* Life expectancy marker */}
             <div
-              className="absolute top-1/2 w-4 h-4 bg-accent rounded-full shadow -translate-y-1/2 -translate-x-2"
+              className="absolute top-1/2 w-4 h-4 bg-[var(--color-accent)] rounded-full shadow -translate-y-1/2 -translate-x-2"
               style={{ left: "100%" }}
               title={`End of estimate: age ${estimatedLE}`}
             />
@@ -385,21 +386,21 @@ export function LifeExpectancyCalculator() {
               return (
                 <div key={milestone.label} className="flex flex-col items-center text-center">
                   <div className="text-2xl mb-1">{milestone.icon}</div>
-                  <p className="text-xs font-semibold text-primary">{milestone.label}</p>
-                  <p className="font-serif text-xl text-primary mt-1">
+                  <p className="text-xs font-semibold text-[var(--color-text-primary)]">{milestone.label}</p>
+                  <p className="font-serif text-xl text-[var(--color-text-primary)] mt-1">
                     {milestone.age !== null ? `Age ${milestone.age}` : "—"}
                   </p>
-                  <p className="text-xs text-secondary mt-0.5">{milestone.desc}</p>
+                  <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{milestone.desc}</p>
                   {yearsAway !== null && yearsAway > 0 && (
-                    <p className="text-xs font-medium text-accent mt-1">
+                    <p className="text-xs font-medium text-[var(--color-accent)] mt-1">
                       {yearsAway} {yearsAway === 1 ? "year" : "years"} away
                     </p>
                   )}
                   {yearsAway === 0 && milestone.highlight && (
-                    <p className="text-xs font-medium text-success mt-1">You are here</p>
+                    <p className="text-xs font-medium text-[var(--color-success)] mt-1">You are here</p>
                   )}
                   {milestone.age !== null && milestone.age <= inputs.currentAge && (
-                    <p className="text-xs font-medium text-secondary mt-1">Reached</p>
+                    <p className="text-xs font-medium text-[var(--color-text-secondary)] mt-1">Reached</p>
                   )}
                 </div>
               );
@@ -407,13 +408,13 @@ export function LifeExpectancyCalculator() {
           </div>
 
           {/* Timeline legend */}
-          <div className="flex items-center justify-center gap-6 mt-4 text-xs text-secondary">
+          <div className="flex items-center justify-center gap-6 mt-4 text-xs text-[var(--color-text-secondary)]">
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 bg-primary rounded-full" />
+              <div className="w-3 h-3 bg-[var(--color-primary)] rounded-full" />
               <span>You are here</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 bg-accent rounded-full" />
+              <div className="w-3 h-3 bg-[var(--color-accent)] rounded-full" />
               <span>End of estimate</span>
             </div>
           </div>
@@ -421,47 +422,47 @@ export function LifeExpectancyCalculator() {
       </div>
 
       {/* Range bar */}
-      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-4">
-        <h3 className="font-serif text-lg text-primary">Life Expectancy Range</h3>
+      <div className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-2xl p-6 space-y-4">
+        <h3 className="font-serif text-lg text-[var(--color-text-primary)]">Life Expectancy Range</h3>
         <div className="relative">
           {/* Track */}
-          <div className="relative h-4 bg-primary/10 rounded-full overflow-hidden">
+          <div className="relative h-4 bg-[var(--color-primary)]/10 rounded-full overflow-hidden">
             {/* Range fill */}
             <div
-              className="absolute top-0 h-full bg-primary/30 rounded-full transition-all duration-300"
+              className="absolute top-0 h-full bg-[var(--color-primary)]/30 rounded-full transition-all duration-300"
               style={{ left: `${lowPct}%`, width: `${highPct - lowPct}%` }}
             />
             {/* Estimate marker */}
             <div
-              className="absolute top-1/2 w-3 h-3 bg-primary rounded-full shadow-md -translate-y-1/2 -translate-x-1.5"
+              className="absolute top-1/2 w-3 h-3 bg-[var(--color-primary)] rounded-full shadow-md -translate-y-1/2 -translate-x-1.5"
               style={{ left: `${estimatePct}%` }}
               title={`${estimatedLE} years`}
             />
           </div>
           {/* Labels */}
           <div className="flex justify-between mt-2">
-            <span className="text-xs text-secondary">{barMin} yrs</span>
-            <span className="text-xs text-secondary font-medium">You are here at {inputs.currentAge}</span>
-            <span className="text-xs text-secondary">{barMax} yrs</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">{barMin} yrs</span>
+            <span className="text-xs text-[var(--color-text-secondary)] font-medium">You are here at {inputs.currentAge}</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">{barMax} yrs</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-6 text-xs text-secondary">
+        <div className="flex items-center gap-6 text-xs text-[var(--color-text-secondary)]">
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 bg-primary/30 rounded-full" />
+            <div className="w-2.5 h-2.5 bg-[var(--color-primary)]/30 rounded-full" />
             <span>Estimated range</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 bg-primary rounded-full" />
+            <div className="w-3 h-3 bg-[var(--color-primary)] rounded-full" />
             <span>Central estimate</span>
           </div>
         </div>
       </div>
 
       {/* Key factors */}
-      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-3">
-        <h3 className="font-serif text-lg text-primary">Factors Affecting Your Estimate</h3>
-        <p className="text-sm text-secondary">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-2xl p-6 space-y-3">
+        <h3 className="font-serif text-lg text-[var(--color-text-primary)]">Factors Affecting Your Estimate</h3>
+        <p className="text-sm text-[var(--color-text-secondary)]">
           How each factor adjusts your base life expectancy of{" "}
           <strong>{inputs.biologicalSex === "Male" ? "81" : inputs.biologicalSex === "Female" ? "87" : "82"} years</strong>:
         </p>
@@ -469,16 +470,16 @@ export function LifeExpectancyCalculator() {
           {adjustments.map((adj) => (
             <div
               key={adj.label}
-              className="flex items-center justify-between bg-primary/5 rounded-[6px] px-4 py-2.5"
+              className="flex items-center justify-between bg-[var(--color-primary)]/5 rounded-[6px] px-4 py-2.5"
             >
-              <span className="text-sm text-primary">{adj.label}</span>
+              <span className="text-sm text-[var(--color-text-primary)]">{adj.label}</span>
               <span
                 className={`text-sm font-semibold ${
                   adj.value === "No impact" || adj.value === "+0 yrs"
-                    ? "text-secondary"
+                    ? "text-[var(--color-text-secondary)]"
                     : adj.value.startsWith("+")
-                    ? "text-success"
-                    : "text-error"
+                    ? "text-[var(--color-success)]"
+                    : "text-[var(--color-error)]"
                 }`}
               >
                 {adj.value}
@@ -489,15 +490,15 @@ export function LifeExpectancyCalculator() {
       </div>
 
       {/* Disclaimer card */}
-      <div className="bg-surface border border-primary/20 rounded-2xl p-6 space-y-2">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-primary)]/20 rounded-2xl p-6 space-y-2">
         <div className="flex items-start gap-3">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="flex-shrink-0 mt-0.5" aria-hidden="true">
-            <circle cx="9" cy="9" r="7.5" stroke="#5C6B7A" strokeWidth="1.25" />
-            <path d="M9 5v4M9 11v1" stroke="#5C6B7A" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="9" cy="9" r="7.5" stroke="var(--color-text-[var(--color-text-secondary)])" strokeWidth="1.25" />
+            <path d="M9 5v4M9 11v1" stroke="var(--color-text-[var(--color-text-secondary)])" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
           <div className="space-y-1.5">
-            <p className="font-semibold text-primary text-sm">Important Disclaimer</p>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p className="font-semibold text-[var(--color-text-primary)] text-sm">Important Disclaimer</p>
+            <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
               This estimate is based on simplified actuarial averages and population-level health
               research. It does not account for individual medical conditions, genetics, access to
               healthcare, socioeconomic factors, or other personal circumstances. This tool is for

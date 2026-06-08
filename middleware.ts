@@ -8,27 +8,25 @@ const ALLOWED_EMBED_DOMAINS = (
   .map((d) => d.trim())
   .filter(Boolean);
 
-const CSP_BASE_EMBED = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://plausible.io",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https:",
-  "font-src 'self'",
-  "connect-src 'self' https://plausible.io",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join("; ");
-
-const CSP_BASE = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join("; ");
+function buildCsp(nonce: string, isEmbed: boolean, frameAncestors?: string): string {
+  const scriptSrc = isEmbed
+    ? `'self' 'nonce-${nonce}' https://plausible.io`
+    : `'self' 'nonce-${nonce}'`;
+  const parts = [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    `style-src 'self' 'nonce-${nonce}'`,
+    "img-src 'self' data: https:",
+    "font-src 'self'",
+    isEmbed ? "connect-src 'self' https://plausible.io" : "connect-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ];
+  if (frameAncestors) {
+    parts.push(`frame-ancestors ${frameAncestors}`);
+  }
+  return parts.join("; ");
+}
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -37,10 +35,12 @@ export function middleware(req: NextRequest) {
     req.headers.set(CORRELATION_ID_HEADER, generateCorrelationId());
   }
 
+  // Next.js 14 with nonce: true experimental config provides request.nonce
+  const nonce = (req as NextRequest & { nonce?: string }).nonce ?? "";
+
   const addSecurityHeaders = (response: NextResponse, correlationId: string) => {
-    response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+    response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
     response.headers.set("X-Content-Type-Options", "nosniff");
-    response.headers.set("X-XSS-Protection", "1; mode=block");
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
     response.headers.set("Cross-Origin-Resource-Policy", "same-origin");
@@ -57,11 +57,8 @@ export function middleware(req: NextRequest) {
     const correlationId = req.headers.get(CORRELATION_ID_HEADER) ?? generateCorrelationId();
     const response = NextResponse.next();
     response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
-    response.headers.set(
-      "Content-Security-Policy",
-      [CSP_BASE_EMBED, "frame-ancestors 'self'"].join("; ")
-    );
-    response.headers.set("X-Frame-Options", "SAMEORIGIN");
+    response.headers.set("Content-Security-Policy", buildCsp(nonce, true, "'self'"));
+    response.headers.set("X-Frame-Options", "DENY");
     return addSecurityHeaders(response, correlationId);
   }
 
@@ -76,25 +73,27 @@ export function middleware(req: NextRequest) {
       if (!d.includes(".") || /^[.-]|[.-]$/.test(d)) return false;
       if (/\.\./.test(d)) return false;
       if (!/^[a-zA-Z0-9.-]+$/.test(d)) return false;
+      // Per RFC 1123: each domain label must not start or end with a hyphen
+      const labels = d.split(".");
+      for (const label of labels) {
+        if (!label || label.startsWith("-") || label.endsWith("-")) return false;
+      }
       return true;
     }
+    // Only allow embedding if ALLOWED_EMBED_DOMAINS is explicitly configured with at least one domain
     const safeDomain =
-      isSafeDomain(embedDomain) &&
-      (ALLOWED_EMBED_DOMAINS.length === 0 || ALLOWED_EMBED_DOMAINS.includes(embedDomain))
+      isSafeDomain(embedDomain) && ALLOWED_EMBED_DOMAINS.length > 0 && ALLOWED_EMBED_DOMAINS.map(d => d.toLowerCase()).includes(embedDomain.toLowerCase())
         ? embedDomain
         : "";
 
     const frameAncestors = safeDomain
       ? `'self' https://${safeDomain} https://*.${safeDomain}`
-      : "'self'";
+      : "'none'";
 
     const correlationId = req.headers.get(CORRELATION_ID_HEADER) ?? generateCorrelationId();
 
     const response = NextResponse.next();
-    response.headers.set(
-      "Content-Security-Policy",
-      [CSP_BASE, `frame-ancestors ${frameAncestors}`].join("; ")
-    );
+    response.headers.set("Content-Security-Policy", buildCsp(nonce, false, frameAncestors));
     response.headers.set("X-Frame-Options", safeDomain ? "SAMEORIGIN" : "DENY");
     return addSecurityHeaders(response, correlationId);
   }
@@ -102,10 +101,7 @@ export function middleware(req: NextRequest) {
   // Apply global security headers to all other routes
   const correlationId = req.headers.get(CORRELATION_ID_HEADER) ?? generateCorrelationId();
   const response = NextResponse.next();
-  response.headers.set(
-    "Content-Security-Policy",
-    [CSP_BASE, "frame-ancestors 'none'"].join("; ")
-  );
+  response.headers.set("Content-Security-Policy", buildCsp(nonce, false, "'none'"));
   response.headers.set("X-Frame-Options", "DENY");
   return addSecurityHeaders(response, correlationId);
 }

@@ -39,6 +39,7 @@ const FEDERAL_BRACKETS = [
 ];
 
 function getEffectiveFederalRate(income: number): number {
+  if (income <= 0) return 0;
   let tax = 0;
   let prevMax = 0;
   for (const bracket of FEDERAL_BRACKETS) {
@@ -76,7 +77,8 @@ export function RothVsTraditionalCalculator() {
   // Traditional: contribute pre-tax, full balance taxed at retirement
   // To spend $contribution after-tax NOW, you need gross = contribution / (1 - currentTaxRate)
   // That gross amount goes in Traditional pre-tax
-  const traditionalGross = contribution / (1 - currentTaxRate / 100);
+  const taxFactor = Math.max(0.01, 1 - currentTaxRate / 100); // Guard against 100% rate
+  const traditionalGross = contribution / taxFactor;
   const traditionalGrossValue = traditionalGross * growthFactor;
   const traditionalNet = traditionalGrossValue * (1 - retirementTaxRate / 100);
 
@@ -134,21 +136,21 @@ export function RothVsTraditionalCalculator() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   const header = (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-success/10 border border-primary/15 p-6">
-      <div className="absolute -top-8 -right-8 w-32 h-32 bg-success/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--color-primary)]/5 to-[var(--color-success)]/10 border border-[var(--color-primary)]/15 p-6">
+      <div className="absolute -top-8 -right-8 w-32 h-32 bg-[var(--color-success)]/10 rounded-full blur-3xl" />
+      <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-[var(--color-primary)]/10 rounded-full blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-success flex items-center justify-center shadow-lg shadow-primary/20">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-success)] flex items-center justify-center shadow-lg shadow-[var(--color-primary)]/20">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white" aria-hidden="true">
             <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
             <path d="M2 9v1c0 1.1.9 2 2 2h1"/>
             <path d="M16 11h.01"/>
           </svg>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-secondary mb-1">Retirement</p>
-          <h2 className="font-serif text-2xl text-primary mb-1">Roth vs Traditional Calculator</h2>
-          <p className="text-sm text-secondary leading-relaxed">Compare Roth and Traditional IRA contributions</p>
+          <p className="text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-1">Retirement</p>
+          <h2 className="font-serif text-2xl text-[var(--color-text-primary)] mb-1">Roth vs Traditional Calculator</h2>
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">Compare Roth and Traditional IRA contributions</p>
         </div>
       </div>
     </div>
@@ -156,7 +158,7 @@ export function RothVsTraditionalCalculator() {
 
   const left = (
     <Card className="space-y-6">
-      <h2 className="font-serif text-xl text-primary">Your Tax Situation</h2>
+      <h2 className="font-serif text-xl text-[var(--color-text-primary)]">Your Tax Situation</h2>
       <InputField
         label="Current annual income"
         prefix="$"
@@ -180,25 +182,25 @@ export function RothVsTraditionalCalculator() {
       />
 
       {/* Tax bracket visualization */}
-      <div className="rounded-card border border-primary/20 bg-surface p-4">
-        <p className="text-xs text-secondary mb-2 font-medium">Tax bracket position</p>
-        <div className="relative h-3 bg-primary/10 rounded-full overflow-hidden">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-4">
+        <p className="text-xs text-[var(--color-text-secondary)] mb-2 font-medium">Tax bracket position</p>
+        <div className="relative h-3 bg-[var(--color-primary)]/10 rounded-full overflow-hidden">
           <div
-            className="absolute top-0 left-0 h-full bg-accent rounded-full transition-all duration-300"
+            className="absolute top-0 left-0 h-full bg-[var(--color-accent)] rounded-full transition-all duration-300"
             style={{ width: `${((currentTaxRate - 10) / 30) * 100}%` }}
           />
           <div
-            className="absolute top-0 w-0.5 h-full bg-primary/60"
+            className="absolute top-0 w-0.5 h-full bg-[var(--color-primary)]/60"
             style={{ left: `${((bracketMaxRate - 10) / 30) * 100}%` }}
             title={`Federal bracket: ${bracketMaxRate}%`}
           />
         </div>
         <div className="flex justify-between mt-1">
-          <span className="text-xs text-secondary">10%</span>
-          <span className="text-xs text-secondary">40%</span>
+          <span className="text-xs text-[var(--color-text-secondary)]">10%</span>
+          <span className="text-xs text-[var(--color-text-secondary)]">40%</span>
         </div>
-        <p className="text-xs text-secondary mt-1.5">
-          You&apos;re at <span className="font-semibold text-primary">{currentTaxRate}%</span> marginal rate
+        <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
+          You&apos;re at <span className="font-semibold text-[var(--color-text-primary)]">{currentTaxRate}%</span> marginal rate
           {bracketMaxRate !== currentTaxRate && (
             <> — federal bracket tops out at {bracketMaxRate}%</>
           )}
@@ -216,7 +218,7 @@ export function RothVsTraditionalCalculator() {
         helper="Account for potential changes in tax law, Social Security, state taxes"
       />
 
-      <h2 className="font-serif text-xl text-primary pt-2">Contribution Details</h2>
+      <h2 className="font-serif text-xl text-[var(--color-text-primary)] pt-2">Contribution Details</h2>
 
       <InputField
         label="Annual contribution amount"
@@ -226,7 +228,7 @@ export function RothVsTraditionalCalculator() {
           const raw = v.replace(/[^0-9.]/g, "");
           update("contribution", Number(raw) || 0);
         }}
-        helper="IRA contribution limit: $7,000 in 2024 ($8,000 if 50+)"
+        helper="IRA contribution limit: $7,500 in 2025 ($8,500 if 50+)"
       />
 
       <SliderInput
@@ -236,7 +238,7 @@ export function RothVsTraditionalCalculator() {
         min={10}
         max={50}
         step={1}
-        formatValue={(v) => `${v} years`}
+        formatValue={(v) => `${v} year${v !== 1 ? "s" : ""}`}
       />
 
       <SliderInput
@@ -252,9 +254,9 @@ export function RothVsTraditionalCalculator() {
 
       {/* Share button */}
       <div className="pt-2">
-        <button
+        <button type="button"
           onClick={handleCopyShare}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-full px-4 py-2 hover:border-primary/60 hover:bg-primary/5 transition-all duration-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)] border border-[var(--color-primary)]/30 rounded-full px-4 py-2 hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-primary)]/5 transition-all duration-200"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path
@@ -268,7 +270,7 @@ export function RothVsTraditionalCalculator() {
           Share results
         </button>
         {shareUrl && (
-          <p className="text-xs text-secondary mt-1.5">
+          <p className="text-xs text-[var(--color-text-secondary)] mt-1.5">
             Shares all inputs via URL
           </p>
         )}
@@ -313,8 +315,8 @@ export function RothVsTraditionalCalculator() {
       />
 
       {/* After-tax value comparison */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           After-Tax Value at Year {yearsUntilWithdrawal}
         </p>
 
@@ -322,27 +324,27 @@ export function RothVsTraditionalCalculator() {
           {/* Roth */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-secondary">Roth IRA</span>
-              <span className={`text-sm font-bold tabular-nums ${rothWins ? "text-success" : "text-primary"}`}>
+              <span className="text-sm text-[var(--color-text-secondary)]">Roth IRA</span>
+              <span className={`text-sm font-bold tabular-nums ${rothWins ? "text-[var(--color-success)]" : "text-[var(--color-text-primary)]"}`}>
                 {formatCurrency(rothValue)}
               </span>
             </div>
-            <p className="text-xs text-secondary pl-0">
+            <p className="text-xs text-[var(--color-text-secondary)] pl-0">
               {formatCurrency(contribution)} × {growthFactor.toFixed(2)} growth, tax-free
             </p>
           </div>
 
-          <div className="border-t border-primary/10" />
+          <div className="border-t border-[var(--color-primary)]/10" />
 
           {/* Traditional */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-secondary">Traditional IRA</span>
-              <span className={`text-sm font-bold tabular-nums ${traditionalWins ? "text-success" : "text-primary"}`}>
+              <span className="text-sm text-[var(--color-text-secondary)]">Traditional IRA</span>
+              <span className={`text-sm font-bold tabular-nums ${traditionalWins ? "text-[var(--color-success)]" : "text-[var(--color-text-primary)]"}`}>
                 {formatCurrency(traditionalNet)}
               </span>
             </div>
-            <p className="text-xs text-secondary">
+            <p className="text-xs text-[var(--color-text-secondary)]">
               {formatCurrency(traditionalGross)} gross × {growthFactor.toFixed(2)} growth, taxed at {retirementTaxRate}%
             </p>
           </div>
@@ -350,12 +352,12 @@ export function RothVsTraditionalCalculator() {
 
         {difference > 0 && (
           <>
-            <div className="border-t border-primary/10" />
+            <div className="border-t border-[var(--color-primary)]/10" />
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm font-medium text-primary">
+              <span className="text-sm font-medium text-[var(--color-text-primary)]">
                 {traditionalWins ? "Traditional advantage" : "Roth advantage"}
               </span>
-              <span className={`text-sm font-bold tabular-nums ${traditionalWins ? "text-success" : "text-success"}`}>
+              <span className={`text-sm font-bold tabular-nums ${traditionalWins ? "text-[var(--color-success)]" : "text-[var(--color-success)]"}`}>
                 +{formatCurrency(difference)}
               </span>
             </div>
@@ -364,38 +366,38 @@ export function RothVsTraditionalCalculator() {
       </div>
 
       {/* Annual tax comparison */}
-      <div className="rounded-card border border-primary/20 bg-surface p-5 flex flex-col gap-3">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">
+      <div className="rounded-card border border-[var(--color-primary)]/20 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">
           Tax Paid Comparison
         </p>
 
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Traditional — paid at retirement</span>
-          <span className="text-sm font-semibold text-error tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Traditional — paid at retirement</span>
+          <span className="text-sm font-semibold text-[var(--color-error)] tabular-nums">
             {formatCurrency(traditionalTaxPaidAtRetirement)}
           </span>
         </div>
-        <p className="text-xs text-secondary pl-0 -mt-1">
+        <p className="text-xs text-[var(--color-text-secondary)] pl-0 -mt-1">
           On {formatCurrency(traditionalGrossValue)} gross value at {retirementTaxRate}%
         </p>
 
-        <div className="border-t border-primary/10" />
+        <div className="border-t border-[var(--color-primary)]/10" />
 
         <div className="flex items-start justify-between gap-3">
-          <span className="text-sm text-secondary">Roth — paid now</span>
-          <span className="text-sm font-semibold text-warning tabular-nums">
+          <span className="text-sm text-[var(--color-text-secondary)]">Roth — paid now</span>
+          <span className="text-sm font-semibold text-[var(--color-warning)] tabular-nums">
             {formatCurrency(rothTaxPaidNow)}
           </span>
         </div>
-        <p className="text-xs text-secondary pl-0 -mt-1">
+        <p className="text-xs text-[var(--color-text-secondary)] pl-0 -mt-1">
           On equivalent gross contribution at {currentTaxRate}% now
         </p>
       </div>
 
       {/* Practical note */}
-      <div className="rounded-card border border-accent/30 bg-accent/5 p-4 flex flex-col gap-2">
-        <p className="text-xs uppercase tracking-wider text-primary font-medium">Key Insight</p>
-        <p className="text-sm text-primary leading-relaxed">
+      <div className="rounded-card border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 p-4 flex flex-col gap-2">
+        <p className="text-xs uppercase tracking-wider text-[var(--color-text-primary)] font-medium">Key Insight</p>
+        <p className="text-sm text-[var(--color-text-primary)] leading-relaxed">
           {traditionalWins ? (
             <>
               Your <span className="font-semibold">{currentTaxRate}%</span> current rate is higher than

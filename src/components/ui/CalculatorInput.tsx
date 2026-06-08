@@ -121,13 +121,13 @@ export const CalculatorInput = forwardRef<HTMLInputElement, CalculatorInputProps
 
     return (
       <div className="flex flex-col gap-1.5 w-full">
-        <label htmlFor={inputId} className="text-sm font-medium text-primary">
+        <label htmlFor={inputId} className="text-sm font-medium text-[var(--color-text-primary)]">
           {label}
         </label>
 
         <div className="relative flex items-center">
           {prefix && (
-            <span className="absolute left-3.5 text-secondary pointer-events-none select-none text-base">
+            <span className="absolute left-3.5 text-[var(--color-text-secondary)] pointer-events-none select-none text-base">
               {prefix}
             </span>
           )}
@@ -143,13 +143,13 @@ export const CalculatorInput = forwardRef<HTMLInputElement, CalculatorInputProps
             aria-describedby={error ? `${inputId}-error` : helper ? `${inputId}-helper` : undefined}
             aria-invalid={error ? "true" : undefined}
             className={cn(
-              "w-full min-h-[52px] rounded-input border bg-surface px-4",
-              "text-base text-primary placeholder:text-secondary",
+              "w-full min-h-[52px] rounded-input border bg-[var(--color-surface)] px-4",
+              "text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]",
               "transition-colors duration-200",
-              "focus:outline-none focus:border-primary focus:shadow-input",
+              "focus:outline-none focus:border-[var(--color-primary)] focus:shadow-input",
               error
-                ? "border-error focus:border-error focus:shadow-[0_0_0_3px_rgba(192,57,43,0.12)] pr-10"
-                : "border-primary/20",
+                ? "border-[var(--color-error)] focus:border-[var(--color-error)] focus:shadow-[var(--shadow-error-focus)] pr-10"
+                : "border-[var(--color-primary)]/20",
               prefix && "pl-8",
               (suffix || type === "percent") && "pr-8",
               className
@@ -158,18 +158,18 @@ export const CalculatorInput = forwardRef<HTMLInputElement, CalculatorInputProps
           />
 
           {(suffix || type === "percent") && (
-            <span className="absolute right-3.5 text-secondary pointer-events-none select-none text-base">
+            <span className="absolute right-3.5 text-[var(--color-text-secondary)] pointer-events-none select-none text-base">
               {suffix ?? "%"}
             </span>
           )}
         </div>
 
         {error ? (
-          <span id={`${inputId}-error`} className="text-xs text-error" role="alert">
+          <span id={`${inputId}-error`} className="text-xs text-[var(--color-error)]" role="alert">
             {error}
           </span>
         ) : helper ? (
-          <span id={`${inputId}-helper`} className="text-xs text-secondary">
+          <span id={`${inputId}-helper`} className="text-xs text-[var(--color-text-secondary)]">
             {helper}
           </span>
         ) : null}
